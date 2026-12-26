@@ -1,0 +1,97 @@
+#include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/header.hpp>
+#include <fastdiam/core/wireTypes.hpp>
+
+#include <cassert>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string_view>
+#include <type_traits>
+
+using TestAvp      = fastdiam::Avp<1234, 5678, std::uint32_t>;
+using TestRequired = fastdiam::Required<TestAvp>;
+using TestOptional = fastdiam::Optional<TestAvp>;
+using TestUtf8Avp  = fastdiam::Avp<42, 0, fastdiam::UTF8String>;
+using TestOctetAvp = fastdiam::Avp<43, 0, fastdiam::OctetString>;
+struct TestGroupData
+{
+    fastdiam::Required<fastdiam::Avp<1, 0, fastdiam::Unsigned32>> first;
+    fastdiam::Optional<fastdiam::Avp<2, 0, fastdiam::UTF8String>> second;
+};
+
+using TestGroupAvp = fastdiam::Avp<44, 0, TestGroupData>;
+
+static_assert(TestAvp::code == 1234);
+static_assert(TestAvp::vendor == 5678);
+static_assert(std::is_same_v<TestAvp::ValueType, std::uint32_t>);
+static_assert(std::is_same_v<TestRequired::AvpType, TestAvp>);
+static_assert(std::is_same_v<TestOptional::AvpType, TestAvp>);
+static_assert(TestRequired::isRequired);
+static_assert(not TestOptional::isRequired);
+static_assert(sizeof(TestRequired) == sizeof(TestAvp));
+static_assert(std::is_same_v<TestUtf8Avp::ValueType, fastdiam::UTF8String>);
+static_assert(std::is_same_v<TestOctetAvp::ValueType, fastdiam::OctetString>);
+static_assert(fastdiam::StringValue<fastdiam::UTF8String>);
+static_assert(fastdiam::StringValue<fastdiam::DiameterIdentity>);
+static_assert(fastdiam::StringValue<fastdiam::DiameterURI>);
+static_assert(fastdiam::StringValue<fastdiam::IPFilterRule>);
+static_assert(not fastdiam::StringValue<fastdiam::OctetString>);
+static_assert(not fastdiam::StringValue<std::string_view>);
+static_assert(std::derived_from<TestAvp, fastdiam::DiameterTypeTag>);
+static_assert(std::derived_from<TestUtf8Avp, fastdiam::DiameterTypeTag>);
+static_assert(std::derived_from<TestOctetAvp, fastdiam::DiameterTypeTag>);
+static_assert(std::derived_from<TestGroupAvp, fastdiam::DiameterTypeTag>);
+static_assert(std::derived_from<TestRequired, fastdiam::DiameterTypeTag>);
+static_assert(std::derived_from<TestOptional, fastdiam::DiameterTypeTag>);
+static_assert(fastdiam::DiameterField<fastdiam::Required<fastdiam::Avp<1, 0, fastdiam::Unsigned32>>>);
+static_assert(fastdiam::DiameterField<fastdiam::Optional<fastdiam::Avp<2, 0, fastdiam::UTF8String>>>);
+static_assert(fastdiam::GroupedValue<TestGroupData>);
+static_assert(not fastdiam::GroupedValue<fastdiam::UTF8String>);
+static_assert(not fastdiam::GroupedValue<fastdiam::Address>);
+static_assert(std::is_same_v<TestGroupAvp::ValueType, TestGroupData>);
+static_assert(fastdiam::OctetStringValue<fastdiam::OctetString>);
+static_assert(not fastdiam::OctetStringValue<fastdiam::UTF8String>);
+static_assert(fastdiam::diamHeaderSize == 20);
+static_assert(fastdiam::diameterVersion == 1);
+
+int main()
+{
+    TestRequired required {};
+    required.value = 10;
+    assert(required.value == 10);
+
+    TestOptional optional {};
+    assert(not optional.exists());
+    assert(not static_cast<bool>(optional));
+    optional.value   = 20;
+    optional.present = true;
+    assert(optional.exists());
+    assert(static_cast<bool>(optional));
+    assert(*optional == 20);
+
+    TestUtf8Avp text {};
+    assert(text.value.empty());
+    assert(text.arena == nullptr);
+    text.value = fastdiam::UTF8String {"hello"};
+    assert(text.value.view() == "hello");
+
+    constexpr std::byte bytes[] {std::byte {1}, std::byte {2}};
+    TestOctetAvp        octets {};
+    octets.value = fastdiam::OctetString {bytes};
+    assert(octets.value.size() == 2);
+    assert(octets.arena == nullptr);
+
+    TestGroupData groupData {};
+    groupData.first.value = 7;
+    TestGroupAvp group {};
+    assert(group.value == nullptr);
+    group.value = &groupData;
+    assert(group.operator->() == &groupData);
+    assert((*group).first.value == 7);
+
+    fastdiam::DiamHeader header {.commandFlags = 0x80};
+    assert(header.hasFlag(fastdiam::CommandFlag::Request));
+    assert(not header.hasFlag(fastdiam::CommandFlag::Error));
+    return 0;
+}

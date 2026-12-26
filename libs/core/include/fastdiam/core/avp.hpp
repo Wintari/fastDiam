@@ -1,0 +1,130 @@
+#ifndef FASTDIAM_CORE_AVP_HPP
+#define FASTDIAM_CORE_AVP_HPP
+
+#include <concepts>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string_view>
+#include <type_traits>
+#include <utility>
+
+#include <yautils/reflect.hpp>
+
+namespace yautils::allocators
+{
+class Arena;
+}
+
+namespace fastdiam
+{
+struct DiameterTypeTag
+{
+};
+
+template <std::uint32_t codeValue, std::uint32_t vendorValue, class ValueT>
+struct Avp : DiameterTypeTag
+{
+    using ValueType = ValueT;
+
+    static constexpr std::uint32_t code   = codeValue;
+    static constexpr std::uint32_t vendor = vendorValue;
+
+    ValueT value {};
+};
+
+template <class ValueT>
+concept StringValue = std::is_aggregate_v<ValueT> and yautils::fieldsCount<ValueT>() == 1 and
+                      std::same_as<yautils::FieldType<0, ValueT>, std::string_view>;
+
+template <class ValueT>
+concept OctetStringValue = std::is_aggregate_v<ValueT> and yautils::fieldsCount<ValueT>() == 1 and
+                           std::same_as<yautils::FieldType<0, ValueT>, std::span<const std::byte>>;
+
+template <std::uint32_t codeValue, std::uint32_t vendorValue, StringValue ValueT>
+struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
+{
+    using ValueType = ValueT;
+
+    static constexpr std::uint32_t code   = codeValue;
+    static constexpr std::uint32_t vendor = vendorValue;
+
+    ValueType                   value;
+    yautils::allocators::Arena* arena = nullptr;
+};
+
+template <std::uint32_t codeValue, std::uint32_t vendorValue, OctetStringValue ValueT>
+struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
+{
+    using ValueType = ValueT;
+
+    static constexpr std::uint32_t code   = codeValue;
+    static constexpr std::uint32_t vendor = vendorValue;
+
+    ValueType                   value;
+    yautils::allocators::Arena* arena = nullptr;
+};
+
+template <class FieldT>
+concept DiameterField = std::derived_from<FieldT, DiameterTypeTag>;
+
+namespace details
+{
+template <class BodyT, std::size_t... indices>
+consteval bool fieldsAreDiameter(std::index_sequence<indices...>) noexcept
+{
+    return (DiameterField<yautils::FieldType<indices, BodyT>> and ...);
+}
+}  // namespace details
+
+template <class ValueT>
+concept GroupedValue = std::is_aggregate_v<ValueT> and
+                       details::fieldsAreDiameter<ValueT>(std::make_index_sequence<yautils::fieldsCount<ValueT>()> {});
+
+template <std::uint32_t codeValue, std::uint32_t vendorValue, GroupedValue ValueT>
+struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
+{
+    using ValueType = ValueT;
+
+    static constexpr std::uint32_t code   = codeValue;
+    static constexpr std::uint32_t vendor = vendorValue;
+
+    ValueType*                  value = nullptr;
+    yautils::allocators::Arena* arena = nullptr;
+
+    [[nodiscard]] ValueType*       operator->() noexcept { return value; }
+    [[nodiscard]] const ValueType* operator->() const noexcept { return value; }
+    [[nodiscard]] ValueType&       operator*() noexcept { return *value; }
+    [[nodiscard]] const ValueType& operator*() const noexcept { return *value; }
+};
+
+template <class AvpT>
+struct Required : AvpT
+{
+    using ValueType = AvpT::ValueType;
+    using AvpType   = AvpT;
+
+    static constexpr bool isRequired = true;
+};
+
+template <class AvpT>
+struct Optional : AvpT
+{
+    using ValueType = AvpT::ValueType;
+    using AvpType   = AvpT;
+
+    static constexpr bool isRequired = false;
+
+    bool present = false;
+
+    [[nodiscard]] bool exists() const noexcept { return present; }
+    explicit           operator bool() const noexcept { return present; }
+
+    ValueType*       operator->() noexcept { return &this->value; }
+    const ValueType* operator->() const noexcept { return &this->value; }
+    ValueType&       operator*() noexcept { return this->value; }
+    const ValueType& operator*() const noexcept { return this->value; }
+};
+}  // namespace fastdiam
+
+#endif

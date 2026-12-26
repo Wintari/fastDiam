@@ -1,0 +1,7 @@
+add_executable(fastdiamCoreWireTypesTests wireTypesTests.cpp)
+target_link_libraries(fastdiamCoreWireTypesTests PRIVATE fastdiam::core)
+add_test(NAME fastdiamCoreWireTypesTests COMMAND fastdiamCoreWireTypesTests)
+
+add_executable(fastdiamCoreAvpTests avpTests.cpp)
+target_link_libraries(fastdiamCoreAvpTests PRIVATE fastdiam::core)
+add_test(NAME fastdiamCoreAvpTests COMMAND fastdiamCoreAvpTests)
