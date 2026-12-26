@@ -139,10 +139,55 @@ struct Optional : AvpT
     [[nodiscard]] bool exists() const noexcept { return present; }
     explicit           operator bool() const noexcept { return present; }
 
-    ValueType*       operator->() noexcept { return &this->value; }
-    const ValueType* operator->() const noexcept { return &this->value; }
-    ValueType&       operator*() noexcept { return this->value; }
-    const ValueType& operator*() const noexcept { return this->value; }
+    [[nodiscard]] decltype(auto) operator->() noexcept
+    {
+        if constexpr (GroupedValue<ValueType>)
+        {
+            return this->value;
+        }
+        else
+        {
+            return &this->value;
+        }
+    }
+
+    [[nodiscard]] decltype(auto) operator->() const noexcept
+    {
+        if constexpr (GroupedValue<ValueType>)
+        {
+            return this->value;
+        }
+        else
+        {
+            return &this->value;
+        }
+    }
+
+    [[nodiscard]] decltype(auto) operator*() noexcept
+    {
+        if constexpr (GroupedValue<ValueType>)
+        {
+            return *this->value;
+        }
+        else
+        {
+            // NOLINTNEXTLINE(readability-redundant-parentheses): parentheses preserve the reference for decltype(auto).
+            return (this->value);
+        }
+    }
+
+    [[nodiscard]] decltype(auto) operator*() const noexcept
+    {
+        if constexpr (GroupedValue<ValueType>)
+        {
+            return *this->value;
+        }
+        else
+        {
+            // NOLINTNEXTLINE(readability-redundant-parentheses): parentheses preserve the reference for decltype(auto).
+            return (this->value);
+        }
+    }
 };
 
 template <class AvpT, std::size_t minValue, std::size_t maxValue>
@@ -162,16 +207,14 @@ struct Repeated : DiameterTypeTag
     [[nodiscard]] constexpr std::size_t size() const noexcept { return value.size(); }
     [[nodiscard]] constexpr bool        empty() const noexcept { return value.empty(); }
 
-    [[nodiscard]] constexpr AvpT& operator[](
-        std::size_t index) noexcept  // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+    [[nodiscard]] constexpr AvpT& operator[](std::size_t index) noexcept
     {
-        return value[index];
+        return value[index];  // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     }
 
-    [[nodiscard]] constexpr const AvpT& operator[](
-        std::size_t index) const noexcept  // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+    [[nodiscard]] constexpr const AvpT& operator[](std::size_t index) const noexcept
     {
-        return value[index];
+        return value[index];  // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     }
 
     [[nodiscard]] constexpr auto begin() noexcept { return value.begin(); }
