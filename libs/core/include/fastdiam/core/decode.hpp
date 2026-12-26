@@ -35,14 +35,15 @@ namespace details
         std::terminate();
     }
 
-    DiamHeader header {};
-    header.version       = std::to_integer<std::uint8_t>(message.front());
-    header.messageLength = details::loadBigEndian(message.subspan(1, 3));
-    header.commandFlags  = std::to_integer<std::uint8_t>(message.subspan(4, 1).front());
-    header.commandCode   = details::loadBigEndian(message.subspan(5, 3));
-    header.applicationId = details::loadBigEndian(message.subspan(8, 4));
-    header.hopByHopId    = details::loadBigEndian(message.subspan(12, 4));
-    header.endToEndId    = details::loadBigEndian(message.subspan(16, 4));
+    const auto       messageLength = details::loadBigEndian(message.subspan(1, 3));
+    const DiamHeader header {
+        .version       = std::to_integer<std::uint8_t>(message.front()),
+        .commandFlags  = std::to_integer<std::uint8_t>(message.subspan(4, 1).front()),
+        .commandCode   = details::loadBigEndian(message.subspan(5, 3)),
+        .applicationId = details::loadBigEndian(message.subspan(8, 4)),
+        .hopByHopId    = details::loadBigEndian(message.subspan(12, 4)),
+        .endToEndId    = details::loadBigEndian(message.subspan(16, 4)),
+    };
 
     if (header.version != diameterVersion)
     {
@@ -50,10 +51,10 @@ namespace details
             yautils::makeUnexpected(details::makeDecodeError<UnsupportedVersionError>(header)));
     }
 
-    if (header.messageLength != message.size() or header.messageLength % 4U != 0U)
+    if (messageLength != message.size() or messageLength % 4U != 0U)
     {
         return yautils::Expected<DiamHeader, DecodeError>(yautils::makeUnexpected(
-            details::makeDecodeError<InvalidMessageLengthError>(header, header.messageLength, message.size())));
+            details::makeDecodeError<InvalidMessageLengthError>(header, messageLength, message.size())));
     }
 
     const bool isRequest = header.hasFlag(CommandFlag::Request);

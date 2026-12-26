@@ -53,6 +53,9 @@ static_assert(std::same_as<fastdiam::DecodeError, yautils::intrusive::Ptr<fastdi
 static_assert(std::derived_from<fastdiam::UnsupportedVersionError, fastdiam::Error>);
 static_assert(std::derived_from<fastdiam::InvalidMessageLengthError, fastdiam::Error>);
 static_assert(std::derived_from<fastdiam::InvalidHeaderFlagsError, fastdiam::Error>);
+static_assert(std::is_const_v<decltype(fastdiam::DiamHeader::version)>);
+static_assert(std::is_const_v<decltype(fastdiam::DiamHeader::commandFlags)>);
+static_assert(std::is_const_v<decltype(fastdiam::DiamHeader::applicationId)>);
 
 int main()
 {
@@ -63,9 +66,9 @@ int main()
         return 1;
     }
     const auto& header = result.value();
-    if (header.version != 1 or header.messageLength != 20 or header.commandFlags != 0x80U or
-        header.commandCode != commandCodeValue or header.applicationId != applicationIdValue or
-        header.hopByHopId != hopByHopValue or header.endToEndId != endToEndValue)
+    if (header.version != 1 or header.commandFlags != 0x80U or header.commandCode != commandCodeValue or
+        header.applicationId != applicationIdValue or header.hopByHopId != hopByHopValue or
+        header.endToEndId != endToEndValue)
     {
         return 2;
     }

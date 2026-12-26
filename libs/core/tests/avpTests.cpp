@@ -116,7 +116,14 @@ int main()
     groupData.repeated = repeated;
     assert(groupData.repeated.size() == 2);
 
-    fastdiam::DiamHeader header {.commandFlags = 0x80};
+    fastdiam::DiamHeader header {
+        .version       = 1U,
+        .commandFlags  = 0x80U,
+        .commandCode   = 0U,
+        .applicationId = 0U,
+        .hopByHopId    = 0U,
+        .endToEndId    = 0U,
+    };
     assert(header.hasFlag(fastdiam::CommandFlag::Request));
     assert(not header.hasFlag(fastdiam::CommandFlag::Error));
     return 0;

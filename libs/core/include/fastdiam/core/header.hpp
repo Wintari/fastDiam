@@ -17,21 +17,22 @@ enum class CommandFlag : std::uint8_t
     Retransmitted = 0x10,
 };
 
+// NOLINTBEGIN(cppcoreguidelines-avoid-const-or-ref-data-members): header fields are immutable after decode/make.
 struct DiamHeader
 {
-    std::uint8_t  version {};
-    std::uint32_t messageLength {};
-    std::uint8_t  commandFlags {};
-    std::uint32_t commandCode {};
-    std::uint32_t applicationId {};
-    std::uint32_t hopByHopId {};
-    std::uint32_t endToEndId {};
+    const std::uint8_t  version;
+    const std::uint8_t  commandFlags;
+    const std::uint32_t commandCode;
+    const std::uint32_t applicationId;
+    const std::uint32_t hopByHopId;
+    const std::uint32_t endToEndId;
 
     [[nodiscard]] constexpr bool hasFlag(CommandFlag flag) const noexcept
     {
         return (commandFlags & static_cast<std::uint8_t>(flag)) != 0;
     }
 };
+// NOLINTEND(cppcoreguidelines-avoid-const-or-ref-data-members)
 }  // namespace fastdiam
 
 #endif
