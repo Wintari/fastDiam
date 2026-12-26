@@ -1,0 +1,124 @@
+// NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test helper builds wire bytes.
+#include <fastdiam/core/avpView.hpp>
+#include <fastdiam/core/error.hpp>
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+namespace
+{
+void store24(std::span<std::byte> bytes, std::uint32_t value) noexcept
+{
+    bytes[0] = static_cast<std::byte>((value >> 16U) & 0xFFU);
+    bytes[1] = static_cast<std::byte>((value >> 8U) & 0xFFU);
+    bytes[2] = static_cast<std::byte>(value & 0xFFU);
+}
+
+void store32(std::span<std::byte> bytes, std::uint32_t value) noexcept
+{
+    bytes[0] = static_cast<std::byte>((value >> 24U) & 0xFFU);
+    bytes[1] = static_cast<std::byte>((value >> 16U) & 0xFFU);
+    bytes[2] = static_cast<std::byte>((value >> 8U) & 0xFFU);
+    bytes[3] = static_cast<std::byte>(value & 0xFFU);
+}
+
+std::vector<std::byte> makeAvp(std::uint32_t              code,
+                               std::uint8_t               flags,
+                               std::uint32_t              vendor,
+                               std::span<const std::byte> value)
+{
+    const bool             hasVendor    = (flags & 0x80U) != 0;
+    const std::size_t      headerSize   = hasVendor ? 12U : 8U;
+    const std::size_t      avpLength    = headerSize + value.size();
+    const std::size_t      paddedLength = (avpLength + 3U) & ~std::size_t {3U};
+    std::vector<std::byte> bytes(paddedLength, std::byte {});
+    store32(std::span(bytes).first(4), code);
+    bytes[4] = static_cast<std::byte>(flags);
+    store24(std::span(bytes).subspan(5, 3), static_cast<std::uint32_t>(avpLength));
+    if (hasVendor)
+    {
+        store32(std::span(bytes).subspan(8, 4), vendor);
+    }
+    std::ranges::copy(value, bytes.begin() + static_cast<std::ptrdiff_t>(headerSize));
+    return bytes;
+}
+}  // namespace
+
+int main()
+{
+    const fastdiam::DiamHeader header {};
+
+    const std::vector<std::byte> value4 {std::byte {0xAA}, std::byte {0xBB}, std::byte {0xCC}, std::byte {0xDD}};
+    const auto                   noVendor       = makeAvp(0x0010U, 0x40U, 0, value4);
+    const auto                   parsedNoVendor = fastdiam::decodeAvp(header, noVendor);
+    if (not parsedNoVendor.hasValue())
+    {
+        return 1;
+    }
+    const auto& avp = parsedNoVendor.value();
+    if (avp.code != 0x0010U or avp.vendor != 0 or avp.flags != 0x40U or avp.length != 12 or avp.paddedLength != 12 or
+        not avp.hasFlag(fastdiam::AvpFlag::Mandatory) or avp.hasFlag(fastdiam::AvpFlag::Vendor) or
+        not std::equal(avp.value.begin(), avp.value.end(), value4.begin()))
+    {
+        return 2;
+    }
+
+    const std::vector<std::byte> value5 {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}, std::byte {5}};
+    const auto                   withVendor       = makeAvp(0x123456U, 0xC0U, 10415U, value5);
+    const auto                   parsedWithVendor = fastdiam::decodeAvp(header, withVendor, 25);
+    if (not parsedWithVendor.hasValue())
+    {
+        return 3;
+    }
+    const auto& vendorAvp = parsedWithVendor.value();
+    if (vendorAvp.code != 0x123456U or vendorAvp.vendor != 10415U or vendorAvp.length != 17 or
+        vendorAvp.paddedLength != 20 or vendorAvp.value.size() != 5 or vendorAvp.offset != 25 or
+        not vendorAvp.hasFlag(fastdiam::AvpFlag::Vendor) or
+        not std::equal(vendorAvp.value.begin(), vendorAvp.value.end(), value5.begin()))
+    {
+        return 4;
+    }
+
+    const auto reservedBits = fastdiam::decodeAvp(header, makeAvp(1U, 0x4FU, 0, value4));
+    if (not reservedBits.hasValue() or reservedBits.value().flags != 0x4FU)
+    {
+        return 5;
+    }
+
+    const std::vector<std::byte> tooShort(7, std::byte {});
+    const auto                   shortResult = fastdiam::decodeAvp(header, tooShort);
+    if (shortResult.hasValue())
+    {
+        return 6;
+    }
+    auto* shortError = shortResult.error()->as<fastdiam::InvalidAvpLengthError>();
+    if (shortError == nullptr or shortError->avp.availableBytes != 7)
+    {
+        return 7;
+    }
+
+    auto invalidLength = makeAvp(1U, 0x40U, 0, value4);
+    store24(std::span(invalidLength).subspan(5, 3), 7U);
+    const auto badLengthResult = fastdiam::decodeAvp(header, invalidLength);
+    if (badLengthResult.hasValue() or badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>() == nullptr or
+        badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp.declaredLength != 7)
+    {
+        return 8;
+    }
+
+    auto tooLarge = makeAvp(1U, 0x40U, 0, value4);
+    store24(std::span(tooLarge).subspan(5, 3), 17U);
+    const auto tooLargeResult = fastdiam::decodeAvp(header, tooLarge);
+    if (tooLargeResult.hasValue() or tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>() == nullptr or
+        tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp.declaredLength != 17 or
+        tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp.availableBytes != 12)
+    {
+        return 9;
+    }
+
+    return 0;
+}
+// NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)

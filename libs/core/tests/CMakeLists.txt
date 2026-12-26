@@ -9,3 +9,7 @@ add_test(NAME fastdiamCoreAvpTests COMMAND fastdiamCoreAvpTests)
 add_executable(fastdiamCoreDecodeTests decodeTests.cpp)
 target_link_libraries(fastdiamCoreDecodeTests PRIVATE fastdiam::core)
 add_test(NAME fastdiamCoreDecodeTests COMMAND fastdiamCoreDecodeTests)
+
+add_executable(fastdiamCoreAvpViewTests avpViewTests.cpp)
+target_link_libraries(fastdiamCoreAvpViewTests PRIVATE fastdiam::core)
+add_test(NAME fastdiamCoreAvpViewTests COMMAND fastdiamCoreAvpViewTests)
