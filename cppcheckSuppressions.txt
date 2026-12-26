@@ -5,4 +5,6 @@
 #   src/legacy.cpp:unusedFunction:legacy_helper
 # Add a suppression only with a short reason in the PR; prefer fixing the finding.
 
-# No project-specific suppressions yet.
+# cpp-utils Ptr has templated converting constructors that cppcheck mistakes for
+# unintended implicit constructors; clang-tidy still enforces explicit ctors.
+noExplicitConstructor:*yautils/intrusivePtr/ptr.hpp
