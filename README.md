@@ -29,10 +29,10 @@
 
 ## Checks
 
-Нужен установленный CMake-пакет `cpp_utils`: `fastdiam::core` ссылается на `yautils::reflect` (концепты типов значений) и `yautils::allocators` (арена). Укажите путь к его install-префиксу через `CMAKE_PREFIX_PATH`.
+`cpp_utils` подтягивается на configure через `FetchContent` с закреплённым commit (`fastdiam::core` линкует `yautils::reflect` и `yautils::allocators`). Для офлайн-сборки можно передать путь к локальному checkout: `-DFETCHCONTENT_SOURCE_DIR_CPP_UTILS=<path>`.
 
 ```powershell
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_PREFIX_PATH=<cpp-utils-install-prefix>
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 cmake --build build
 ctest --test-dir build --output-on-failure
 python runClangFormat.py

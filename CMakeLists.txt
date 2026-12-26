@@ -1,7 +1,21 @@
 cmake_minimum_required(VERSION 3.26)
 project(fastDiam VERSION 0.1.0 LANGUAGES CXX)
 
-find_package(cpp_utils CONFIG REQUIRED)
+include(CTest)
+
+# cpp-utils is fetched at configure time at a pinned commit. Keep its own tests
+# out of the fastDiam test tree while the subproject is configured.
+include(FetchContent)
+set(FASTDIAM_BUILD_TESTING ${BUILD_TESTING})
+set(BUILD_TESTING OFF CACHE BOOL "Temporarily disable tests for the cpp_utils subproject" FORCE)
+FetchContent_Declare(
+  cpp_utils
+  GIT_REPOSITORY https://github.com/Wintari/yet-another-cpp-utils.git
+  GIT_TAG 8bee5234dc353be5688231b10883cf27a8fbac02
+  GIT_PROGRESS TRUE
+)
+FetchContent_MakeAvailable(cpp_utils)
+set(BUILD_TESTING ${FASTDIAM_BUILD_TESTING} CACHE BOOL "Build fastDiam tests" FORCE)
 
 add_library(fastdiamCore INTERFACE)
 add_library(fastdiam::core ALIAS fastdiamCore)
@@ -14,7 +28,6 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   target_compile_options(fastdiamCore INTERFACE -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic)
 endif()
 
-include(CTest)
 if(BUILD_TESTING)
   add_subdirectory(libs/core/tests)
 endif()
