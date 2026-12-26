@@ -2,9 +2,11 @@
 #include <fastdiam/core/header.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
+#include <array>
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
+#include <numeric>
 #include <span>
 #include <string_view>
 #include <type_traits>
@@ -14,10 +16,13 @@ using TestRequired = fastdiam::Required<TestAvp>;
 using TestOptional = fastdiam::Optional<TestAvp>;
 using TestUtf8Avp  = fastdiam::Avp<42, 0, fastdiam::UTF8String>;
 using TestOctetAvp = fastdiam::Avp<43, 0, fastdiam::OctetString>;
+using TestRepeated = fastdiam::Repeated<fastdiam::Avp<3, 0, fastdiam::Unsigned32>, 0, 3>;
+
 struct TestGroupData
 {
     fastdiam::Required<fastdiam::Avp<1, 0, fastdiam::Unsigned32>> first;
     fastdiam::Optional<fastdiam::Avp<2, 0, fastdiam::UTF8String>> second;
+    TestRepeated                                                  repeated;
 };
 
 using TestGroupAvp = fastdiam::Avp<44, 0, TestGroupData>;
@@ -46,6 +51,12 @@ static_assert(std::derived_from<TestRequired, fastdiam::DiameterTypeTag>);
 static_assert(std::derived_from<TestOptional, fastdiam::DiameterTypeTag>);
 static_assert(fastdiam::DiameterField<fastdiam::Required<fastdiam::Avp<1, 0, fastdiam::Unsigned32>>>);
 static_assert(fastdiam::DiameterField<fastdiam::Optional<fastdiam::Avp<2, 0, fastdiam::UTF8String>>>);
+static_assert(fastdiam::DiameterField<TestRepeated>);
+static_assert(std::derived_from<TestRepeated, fastdiam::DiameterTypeTag>);
+static_assert(TestRepeated::minCount == 0);
+static_assert(TestRepeated::maxCount == 3);
+static_assert(std::is_same_v<TestRepeated::AvpType, fastdiam::Avp<3, 0, fastdiam::Unsigned32>>);
+static_assert(std::is_same_v<TestRepeated::ValueType, std::uint32_t>);
 static_assert(fastdiam::GroupedValue<TestGroupData>);
 static_assert(not fastdiam::GroupedValue<fastdiam::UTF8String>);
 static_assert(not fastdiam::GroupedValue<fastdiam::Address>);
@@ -89,6 +100,21 @@ int main()
     group.value = &groupData;
     assert(group.operator->() == &groupData);
     assert((*group).first.value == 7);
+
+    std::array<TestRepeated::AvpType, 2> repeatedValues {};
+    TestRepeated                         repeated {};
+    assert(repeated.empty());
+    repeated.value = repeatedValues;
+    assert(repeated.size() == 2);
+    repeated.begin()->value = 11;
+    const auto repeatedSum  = std::accumulate(repeated.begin(),
+                                              repeated.end(),
+                                              std::uint32_t {},
+                                              [](std::uint32_t sum, const auto& item) { return sum + item.value; });
+    assert(repeatedSum == 11);
+
+    groupData.repeated = repeated;
+    assert(groupData.repeated.size() == 2);
 
     fastdiam::DiamHeader header {.commandFlags = 0x80};
     assert(header.hasFlag(fastdiam::CommandFlag::Request));

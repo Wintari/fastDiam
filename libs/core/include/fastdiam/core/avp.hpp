@@ -125,6 +125,41 @@ struct Optional : AvpT
     ValueType&       operator*() noexcept { return this->value; }
     const ValueType& operator*() const noexcept { return this->value; }
 };
+
+template <class AvpT, std::size_t minValue, std::size_t maxValue>
+struct Repeated : DiameterTypeTag
+{
+    static_assert(minValue <= maxValue, "Repeated min must not exceed max");
+
+    using ValueType = AvpT::ValueType;
+    using AvpType   = AvpT;
+
+    static constexpr std::size_t minCount = minValue;
+    static constexpr std::size_t maxCount = maxValue;
+
+    std::span<AvpT>             value;
+    yautils::allocators::Arena* arena = nullptr;
+
+    [[nodiscard]] constexpr std::size_t size() const noexcept { return value.size(); }
+    [[nodiscard]] constexpr bool        empty() const noexcept { return value.empty(); }
+
+    [[nodiscard]] constexpr AvpT& operator[](
+        std::size_t index) noexcept  // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+    {
+        return value[index];
+    }
+
+    [[nodiscard]] constexpr const AvpT& operator[](
+        std::size_t index) const noexcept  // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+    {
+        return value[index];
+    }
+
+    [[nodiscard]] constexpr auto begin() noexcept { return value.begin(); }
+    [[nodiscard]] constexpr auto end() noexcept { return value.end(); }
+    [[nodiscard]] constexpr auto begin() const noexcept { return value.begin(); }
+    [[nodiscard]] constexpr auto end() const noexcept { return value.end(); }
+};
 }  // namespace fastdiam
 
 #endif
