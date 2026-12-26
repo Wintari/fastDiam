@@ -17,3 +17,7 @@ add_test(NAME fastdiamCoreAvpViewTests COMMAND fastdiamCoreAvpViewTests)
 add_executable(fastdiamCoreValueCodecTests valueCodecTests.cpp)
 target_link_libraries(fastdiamCoreValueCodecTests PRIVATE fastdiam::core)
 add_test(NAME fastdiamCoreValueCodecTests COMMAND fastdiamCoreValueCodecTests)
+
+add_executable(fastdiamCoreMessageTests messageTests.cpp)
+target_link_libraries(fastdiamCoreMessageTests PRIVATE fastdiam::core)
+add_test(NAME fastdiamCoreMessageTests COMMAND fastdiamCoreMessageTests)
