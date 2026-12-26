@@ -58,8 +58,6 @@ public:
         return reinterpret_cast<ValueT*>(storage.data() + offset);
     }
 
-    [[nodiscard]] std::size_t usedBytes() const noexcept { return used; }
-
 private:
     std::span<std::byte> storage;
     std::size_t          used = 0;
@@ -107,7 +105,7 @@ struct BuiltArray
     return sum;
 }
 
-[[nodiscard]] Node* buildList(std::span<const Record> records, BumpAllocator& arena, std::size_t gapBytes) noexcept
+[[nodiscard]] Node* buildList(std::span<const Record> records, BumpAllocator& arena) noexcept
 {
     Node*  head     = nullptr;
     Node** nextSlot = &head;
@@ -125,10 +123,6 @@ struct BuiltArray
         });
         *nextSlot = node;
         nextSlot  = &node->next;
-        if (gapBytes != 0)
-        {
-            static_cast<void>(arena.allocate<std::byte>(gapBytes));
-        }
     }
     return head;
 }
@@ -141,22 +135,6 @@ struct BuiltArray
         sum += node->element.payload0 ^ node->element.payload1;
     }
     return sum;
-}
-
-[[nodiscard]] std::uint64_t runArrayTotal(std::span<const Record> records, BumpAllocator& arena) noexcept
-{
-    arena.reset();
-    const auto built = buildArray(records, arena);
-    return checksumArray({built.elements, built.count});
-}
-
-[[nodiscard]] std::uint64_t runListTotal(std::span<const Record> records,
-                                         BumpAllocator&          arena,
-                                         std::size_t             gapBytes) noexcept
-{
-    arena.reset();
-    const auto* head = buildList(records, arena, gapBytes);
-    return checksumList(head);
 }
 
 volatile std::uint64_t sink = 0;
@@ -195,8 +173,6 @@ enum class Layout
 {
     Contiguous,
     Alternating,
-    Blocks4,
-    Sparse8,
 };
 
 [[nodiscard]] std::string_view layoutName(Layout layout) noexcept
@@ -207,10 +183,6 @@ enum class Layout
             return "contiguous";
         case Layout::Alternating:
             return "alternating-1";
-        case Layout::Blocks4:
-            return "blocks-4";
-        case Layout::Sparse8:
-            return "interleaved-8";
     }
     return "unknown";
 }
@@ -223,46 +195,22 @@ enum class Layout
 [[nodiscard]] std::vector<Record> makeRecords(Layout layout, std::size_t matchCount)
 {
     std::vector<Record> records;
-    auto                addMatches = [&records](std::size_t count)
+    std::size_t         matchIndex = 0;
+    std::size_t         otherIndex = 0;
+    auto                addMatches = [&](std::size_t count)
     {
         for (std::size_t index = 0; index < count; ++index)
         {
-            records.push_back(makeRecord(repeatedCode, index));
+            records.push_back(makeRecord(repeatedCode, matchIndex++));
         }
     };
-    auto addOthers = [&records](std::size_t count)
+    auto addOther = [&]
     {
-        for (std::size_t index = 0; index < count; ++index)
-        {
-            records.push_back(makeRecord(otherCode, index));
-        }
+        records.push_back(makeRecord(otherCode, otherIndex++));
     };
     if (layout == Layout::Contiguous)
     {
         addMatches(matchCount);
-    }
-    else if (layout == Layout::Alternating)
-    {
-        for (std::size_t index = 0; index < matchCount; ++index)
-        {
-            addMatches(1);
-            if (index + 1 != matchCount)
-            {
-                addOthers(1);
-            }
-        }
-    }
-    else if (layout == Layout::Blocks4)
-    {
-        constexpr std::size_t block = 4;
-        for (std::size_t start = 0; start < matchCount; start += block)
-        {
-            addMatches(std::min(block, matchCount - start));
-            if (start + block < matchCount)
-            {
-                addOthers(block);
-            }
-        }
     }
     else
     {
@@ -271,87 +219,89 @@ enum class Layout
             addMatches(1);
             if (index + 1 != matchCount)
             {
-                addOthers(8);
+                addOther();
             }
         }
     }
     return records;
 }
 
-void printMeasurements(Layout                  layout,
-                       std::span<const Record> records,
-                       std::span<std::byte>    storage,
-                       std::size_t             gapBytes)
+void printRow(Layout layout, std::size_t matchCount, std::span<const Record> records, std::span<std::byte> storage)
 {
-    constexpr int trials = 7;
+    constexpr int trials = 5;
     BumpAllocator arena(storage);
-    const auto    iterations = std::max<std::size_t>(10'000, 10'000'000 / records.size());
+    const auto    iterations = std::max<std::size_t>(10'000, 2'000'000 / records.size());
 
-    std::vector<double> arrayTotal;
-    std::vector<double> listTotal;
-    std::vector<double> countPass;
-    std::vector<double> arrayTraverse;
-    std::vector<double> listTraverse;
-
-    const auto count = countMatches(records);
     arena.reset();
-    const auto builtArray    = buildArray(records, arena);
-    const auto arrayChecksum = checksumArray({builtArray.elements, builtArray.count});
+    const auto builtArray = buildArray(records, arena);
+    const auto arraySum   = checksumArray({builtArray.elements, builtArray.count});
     arena.reset();
-    const auto* builtList    = buildList(records, arena, gapBytes);
-    const auto  listChecksum = checksumList(builtList);
-    if (arrayChecksum != listChecksum)
+    const auto* listHead = buildList(records, arena);
+    const auto  listSum  = checksumList(listHead);
+    if (arraySum != listSum)
     {
         std::fputs("checksum mismatch\n", stderr);
         return;
     }
 
+    std::vector<double> arrayWrite;
+    std::vector<double> listWrite;
+    std::vector<double> arrayRead;
+    std::vector<double> listRead;
+
     for (int trial = 0; trial < trials; ++trial)
     {
-        arrayTotal.push_back(measureNs([&] { return runArrayTotal(records, arena); }, iterations));
-        listTotal.push_back(measureNs([&] { return runListTotal(records, arena, gapBytes); }, iterations));
-        countPass.push_back(measureNs([&] { return countMatches(records); }, iterations));
+        arrayWrite.push_back(measureNs(
+            [&]
+            {
+                arena.reset();
+                const auto built = buildArray(records, arena);
+                return reinterpret_cast<std::uintptr_t>(built.elements);
+            },
+            iterations));
+        listWrite.push_back(measureNs(
+            [&]
+            {
+                arena.reset();
+                const auto* head = buildList(records, arena);
+                return reinterpret_cast<std::uintptr_t>(head);
+            },
+            iterations));
 
         arena.reset();
         const auto array = buildArray(records, arena);
-        arrayTraverse.push_back(measureNs([&] { return checksumArray({array.elements, array.count}); }, iterations));
+        arrayRead.push_back(measureNs([&] { return checksumArray({array.elements, array.count}); }, iterations));
 
         arena.reset();
-        const auto* list = buildList(records, arena, gapBytes);
-        listTraverse.push_back(measureNs([&] { return checksumList(list); }, iterations));
+        const auto* list = buildList(records, arena);
+        listRead.push_back(measureNs([&] { return checksumList(list); }, iterations));
     }
 
-    std::printf("%s,%zu,%zu,%zu,%.1f,%.1f,%.1f,%.1f,%.1f\n",
+    std::printf("%s,%zu,%zu,%.1f,%.1f,%.1f,%.1f\n",
                 std::string(layoutName(layout)).c_str(),
-                gapBytes,
-                count,
+                matchCount,
                 records.size(),
-                median(arrayTotal),
-                median(listTotal),
-                median(countPass),
-                median(arrayTraverse),
-                median(listTraverse));
+                median(arrayWrite),
+                median(listWrite),
+                median(arrayRead),
+                median(listRead));
 }
 }  // namespace
 
 int main()
 {
-    std::vector<std::byte> storage(4U * 1024U * 1024U);
-    constexpr std::size_t  matchCount = 512;
-    const Layout           layouts[]  = {Layout::Contiguous, Layout::Alternating, Layout::Blocks4, Layout::Sparse8};
+    std::vector<std::byte> storage(1U * 1024U * 1024U);
+    std::puts("layout,matches,records,array_write_ns,list_write_ns,array_read_ns,list_read_ns");
 
-    std::puts("layout,gap_bytes,matches,records,array_total_ns,list_total_ns,count_pass_ns,array_traverse_ns,list_"
-              "traverse_ns");
-    for (const auto layout : layouts)
+    for (std::size_t count = 1; count <= 10; ++count)
     {
-        auto records = makeRecords(layout, matchCount);
-        printMeasurements(layout, records, storage, 0);
+        const auto records = makeRecords(Layout::Contiguous, count);
+        printRow(Layout::Contiguous, count, records, storage);
     }
-
-    auto records = makeRecords(Layout::Contiguous, matchCount);
-    for (const std::size_t gapBytes : {std::size_t {24}, std::size_t {64}, std::size_t {128}})
+    for (std::size_t count = 2; count <= 10; ++count)
     {
-        printMeasurements(Layout::Contiguous, records, storage, gapBytes);
+        const auto records = makeRecords(Layout::Alternating, count);
+        printRow(Layout::Alternating, count, records, storage);
     }
     return 0;
 }
