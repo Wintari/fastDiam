@@ -1,9 +1,9 @@
 #ifndef FASTDIAM_CORE_MESSAGE_HPP
 #define FASTDIAM_CORE_MESSAGE_HPP
 
+#include <cassert>
 #include <concepts>
 #include <cstdint>
-#include <type_traits>
 #include <utility>
 
 #include <yautils/allocators/arena.hpp>
@@ -14,24 +14,36 @@
 
 namespace fastdiam
 {
-struct MessageKey
+enum class MessageKind : std::uint8_t
 {
-    std::uint32_t applicationId = 0;
-    std::uint32_t commandCode   = 0;
-    bool          isRequest     = false;
-    bool          isError       = false;
-
-    [[nodiscard]] constexpr bool operator==(const MessageKey& other) const noexcept = default;
+    Request,
+    Answer,
+    Error,
 };
 
-template <class BodyT>
-struct MessageTraits;
+template <class TypedMessageT>
+struct MessageInfo;
 
-template <class BodyT>
-concept MessageBody = std::is_class_v<BodyT> and requires { MessageTraits<BodyT>::messageKey; };
-
-template <class BodyT>
+template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageKind kindValue>
 class Message;
+
+template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageKind kindValue>
+struct MessageInfo<Message<DataT, applicationIdValue, commandCodeValue, kindValue>>
+{
+    using DataType = DataT;
+
+    static constexpr std::uint32_t applicationId = applicationIdValue;
+    static constexpr std::uint32_t commandCode   = commandCodeValue;
+    static constexpr MessageKind   kind          = kindValue;
+    static constexpr bool          isRequest     = kindValue == MessageKind::Request;
+    static constexpr bool          isError       = kindValue == MessageKind::Error;
+
+    [[nodiscard]] static constexpr bool matches(const DiamHeader& header) noexcept
+    {
+        return header.applicationId == applicationId and header.commandCode == commandCode and
+               header.hasFlag(CommandFlag::Request) == isRequest and header.hasFlag(CommandFlag::Error) == isError;
+    }
+};
 
 class BaseMessage : public DiamHeader, public yautils::intrusive::RefCounted<BaseMessage>
 {
@@ -43,30 +55,26 @@ public:
 
     yautils::intrusive::Ptr<yautils::allocators::Arena> arena;
 
-    template <class BodyT>
-    requires MessageBody<BodyT>
-    [[nodiscard]] BodyT* as() noexcept
+    template <class TypedMessageT>
+    requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; }
+    [[nodiscard]] TypedMessageT* as() noexcept
     {
-        constexpr auto key = MessageTraits<BodyT>::messageKey;
-        if (applicationId != key.applicationId or commandCode != key.commandCode or
-            hasFlag(CommandFlag::Request) != key.isRequest or hasFlag(CommandFlag::Error) != key.isError)
+        if (not MessageInfo<TypedMessageT>::matches(*this))
         {
             return nullptr;
         }
-        return static_cast<Message<BodyT>*>(this);
+        return static_cast<TypedMessageT*>(this);
     }
 
-    template <class BodyT>
-    requires MessageBody<BodyT>
-    [[nodiscard]] const BodyT* as() const noexcept
+    template <class TypedMessageT>
+    requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; }
+    [[nodiscard]] const TypedMessageT* as() const noexcept
     {
-        constexpr auto key = MessageTraits<BodyT>::messageKey;
-        if (applicationId != key.applicationId or commandCode != key.commandCode or
-            hasFlag(CommandFlag::Request) != key.isRequest or hasFlag(CommandFlag::Error) != key.isError)
+        if (not MessageInfo<TypedMessageT>::matches(*this))
         {
             return nullptr;
         }
-        return static_cast<const Message<BodyT>*>(this);
+        return static_cast<const TypedMessageT*>(this);
     }
 
     virtual ~BaseMessage() noexcept = default;
@@ -79,29 +87,67 @@ protected:
     }
 };
 
-template <class BodyT>
-class Message final : public BaseMessage, public BodyT
+template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageKind kindValue>
+class Message final : public BaseMessage, public DataT
 {
 public:
-    static_assert(MessageBody<BodyT>, "Message<BodyT> requires MessageTraits<BodyT>::messageKey");
+    using DataType = DataT;
 
     Message(const DiamHeader& headerValue, yautils::intrusive::Ptr<yautils::allocators::Arena> arenaValue) noexcept
         : BaseMessage(headerValue, std::move(arenaValue))
-        , BodyT()
+        , DataT()
     {
+        assert(MessageInfo<Message>::matches(headerValue));
     }
 };
 
-template <class BodyT>
-requires MessageBody<BodyT>
-[[nodiscard]] yautils::intrusive::Ptr<Message<BodyT>> makeMessage(const DiamHeader& headerValue) noexcept
+template <class TypedMessageT>
+requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; }
+[[nodiscard]] yautils::intrusive::Ptr<TypedMessageT> makeMessage(std::uint32_t hopByHopId,
+                                                                 std::uint32_t endToEndId,
+                                                                 bool          proxiable     = false,
+                                                                 bool          retransmitted = false) noexcept
 {
+    using Info = MessageInfo<TypedMessageT>;
+
+    if (retransmitted and Info::kind != MessageKind::Request)
+    {
+        return {};
+    }
+
+    std::uint8_t flags = 0;
+    if constexpr (Info::kind == MessageKind::Request)
+    {
+        flags |= static_cast<std::uint8_t>(CommandFlag::Request);
+    }
+    if constexpr (Info::kind == MessageKind::Error)
+    {
+        flags |= static_cast<std::uint8_t>(CommandFlag::Error);
+    }
+    if (proxiable)
+    {
+        flags |= static_cast<std::uint8_t>(CommandFlag::Proxiable);
+    }
+    if (retransmitted)
+    {
+        flags |= static_cast<std::uint8_t>(CommandFlag::Retransmitted);
+    }
+
+    const DiamHeader header {
+        .version       = diameterVersion,
+        .commandFlags  = flags,
+        .commandCode   = Info::commandCode,
+        .applicationId = Info::applicationId,
+        .hopByHopId    = hopByHopId,
+        .endToEndId    = endToEndId,
+    };
+
     auto arena = yautils::allocators::makeArena();
     if (not arena)
     {
         return {};
     }
-    return yautils::intrusive::make<Message<BodyT>>(headerValue, std::move(arena));
+    return yautils::intrusive::make<TypedMessageT>(header, std::move(arena));
 }
 }  // namespace fastdiam
 
