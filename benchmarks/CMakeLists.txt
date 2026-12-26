@@ -1,0 +1,2 @@
+add_executable(fastdiamRepeatedStorageBenchmark repeatedStorageBenchmark.cpp)
+target_link_libraries(fastdiamRepeatedStorageBenchmark PRIVATE fastdiam::core)

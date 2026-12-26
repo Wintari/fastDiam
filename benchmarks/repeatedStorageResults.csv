@@ -1,0 +1,8 @@
+layout,gap_bytes,matches,records,array_total_ns,list_total_ns,count_pass_ns,array_traverse_ns,list_traverse_ns
+contiguous,0,512,512,541.7,1586.7,135.9,123.2,696.4
+alternating-1,0,512,1023,870.5,1811.7,350.0,160.3,714.6
+blocks-4,0,512,1020,932.6,1694.3,301.6,121.8,718.6
+interleaved-8,0,512,4600,3375.4,3081.1,1562.5,118.0,719.9
+contiguous,24,512,512,592.7,2237.4,145.2,119.2,717.4
+contiguous,64,512,512,604.7,2305.7,147.5,127.1,723.5
+contiguous,128,512,512,582.8,2222.1,152.5,123.2,732.3
