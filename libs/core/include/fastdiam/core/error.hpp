@@ -30,6 +30,7 @@ enum class ErrorCode : std::uint8_t
     AvpOccursTooManyTimes,
     AvpOccursTooFewTimes,
     InvalidGroupedAvp,
+    OutOfMemory,
 };
 
 struct AvpKey
@@ -279,6 +280,20 @@ public:
     InvalidGroupedAvpError(const DiamHeader& headerValue, const AvpContext& avpValue) noexcept
         : Error(errorCodeValue, headerValue, {}, avpValue.offset)
         , avp(avpValue)
+    {
+    }
+};
+
+class OutOfMemoryError final : public Error
+{
+public:
+    static constexpr ErrorCode errorCodeValue = ErrorCode::OutOfMemory;
+
+    std::size_t requestedBytes = 0;
+
+    OutOfMemoryError(const DiamHeader& headerValue, std::size_t requestedBytesValue) noexcept
+        : Error(errorCodeValue, headerValue, {}, 0)
+        , requestedBytes(requestedBytesValue)
     {
     }
 };

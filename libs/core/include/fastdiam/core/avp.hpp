@@ -49,7 +49,7 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
     static constexpr std::uint32_t code   = codeValue;
     static constexpr std::uint32_t vendor = vendorValue;
 
-    ValueType                   value;
+    ValueType                   value {};  // NOLINT(readability-redundant-member-init)
     yautils::allocators::Arena* arena = nullptr;
 };
 
@@ -63,6 +63,25 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
 
     ValueType                   value;
     yautils::allocators::Arena* arena = nullptr;
+};
+
+template <std::uint32_t codeValue, std::uint32_t vendorValue, class EnumT>
+requires std::is_enum_v<EnumT>
+struct Avp<codeValue, vendorValue, EnumT> : DiameterTypeTag
+{
+    using ValueType      = EnumT;
+    using UnderlyingType = std::underlying_type_t<EnumT>;
+
+    static_assert(std::is_same_v<UnderlyingType, std::int32_t> or std::is_same_v<UnderlyingType, std::uint32_t>,
+                  "Enumerated AVP underlying type must be int32_t or uint32_t");
+
+    static constexpr std::uint32_t code   = codeValue;
+    static constexpr std::uint32_t vendor = vendorValue;
+
+    UnderlyingType value {};
+
+    [[nodiscard]] constexpr ValueType get() const noexcept { return static_cast<ValueType>(value); }
+    constexpr void set(ValueType newValue) noexcept { value = static_cast<UnderlyingType>(newValue); }
 };
 
 template <class FieldT>
