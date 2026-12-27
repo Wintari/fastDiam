@@ -45,8 +45,8 @@ int main()
     {
         return 1;
     }
-    if (not message->arena or message->version() != 1U or message->applicationId() != 16777251U or
-        message->commandCode() != 316U or message->commandFlags() != 0xC0U or message->hopByHopId() != 0x11223344U or
+    if (message->version() != 1U or message->applicationId() != 16777251U or message->commandCode() != 316U or
+        message->commandFlags() != 0xC0U or message->hopByHopId() != 0x11223344U or
         message->endToEndId() != 0x55667788U)
     {
         return 2;

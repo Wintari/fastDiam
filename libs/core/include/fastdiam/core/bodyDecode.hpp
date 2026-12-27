@@ -338,7 +338,7 @@ requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInf
                                            header,
                                            message.subspan(diamHeaderSize),
                                            diamHeaderSize,
-                                           *messageResult->arena);
+                                           *arena);
     if (error)
     {
         return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(error));
