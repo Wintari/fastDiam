@@ -40,6 +40,8 @@ static_assert(fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avp
 static_assert(*fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(21U, 0U)) == 0);
 static_assert(*fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(22U, 0U)) == 1);
 static_assert(fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(23U, 0U)) == nullptr);
+static_assert(fastdiam::AvpSchema<NestedData>::requiredMask.test(0));
+static_assert(not fastdiam::AvpSchema<NestedData>::requiredMask.test(1));
 
 void store24(std::span<std::byte> bytes, std::uint32_t value) noexcept
 {

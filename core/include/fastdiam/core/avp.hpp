@@ -190,21 +190,13 @@ private:
     yautils::allocators::Arena* arena = nullptr;
 };
 
-enum class AvpFieldKind : std::uint8_t
-{
-    Required,
-    Optional,
-    Repeated,
-};
-
 template <class AvpT>
 struct Required : AvpT
 {
     using ValueType = AvpT::ValueType;
     using AvpType   = AvpT;
 
-    static constexpr bool         isRequired = true;
-    static constexpr AvpFieldKind kind       = AvpFieldKind::Required;
+    static constexpr bool isRequired = true;
 };
 
 template <class AvpT>
@@ -213,8 +205,7 @@ struct Optional : AvpT
     using ValueType = AvpT::ValueType;
     using AvpType   = AvpT;
 
-    static constexpr bool         isRequired = false;
-    static constexpr AvpFieldKind kind       = AvpFieldKind::Optional;
+    static constexpr bool isRequired = false;
 
     [[nodiscard]] bool exists() const noexcept { return present; }
     explicit           operator bool() const noexcept { return present; }
@@ -309,9 +300,9 @@ public:
     using ValueType = AvpT::ValueType;
     using AvpType   = AvpT;
 
-    static constexpr std::size_t  minCount = minValue;
-    static constexpr std::size_t  maxCount = maxValue;
-    static constexpr AvpFieldKind kind     = AvpFieldKind::Repeated;
+    static constexpr std::size_t minCount   = minValue;
+    static constexpr std::size_t maxCount   = maxValue;
+    static constexpr bool        isRequired = false;
 
     Repeated() noexcept = default;
     explicit Repeated(yautils::allocators::Arena* arenaValue) noexcept : arena(arenaValue) {}
