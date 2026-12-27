@@ -115,23 +115,23 @@ namespace details
 {
 [[nodiscard]] constexpr std::uint64_t messageRouteKey(std::uint32_t applicationId,
                                                       std::uint32_t commandCode,
-                                                      MessageKind   kind) noexcept
+                                                      MessageType   kind) noexcept
 {
     return (static_cast<std::uint64_t>(applicationId) << 32U) | (static_cast<std::uint64_t>(commandCode) << 2U) |
            static_cast<std::uint8_t>(kind);
 }
 
-[[nodiscard]] inline MessageKind messageKindFromHeader(const DiamHeader& header) noexcept
+[[nodiscard]] inline MessageType messageTypeFromHeader(const DiamHeader& header) noexcept
 {
     if (header.hasFlag(CommandFlag::Request))
     {
-        return MessageKind::Request;
+        return MessageType::Request;
     }
     if (header.hasFlag(CommandFlag::Error))
     {
-        return MessageKind::Error;
+        return MessageType::Error;
     }
-    return MessageKind::Answer;
+    return MessageType::Answer;
 }
 
 template <class TypedMessageT>
@@ -199,7 +199,7 @@ template <class Registry>
 
     const auto& header = headerResult.value();
     const auto  key =
-        details::messageRouteKey(header.applicationId(), header.commandCode(), details::messageKindFromHeader(header));
+        details::messageRouteKey(header.applicationId(), header.commandCode(), details::messageTypeFromHeader(header));
     const auto* route = Registry::table.find(key);
     if (route == nullptr)
     {

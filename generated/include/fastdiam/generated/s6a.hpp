@@ -4,7 +4,6 @@
 #ifndef FASTDIAM_GENERATED_S6A_HPP
 #define FASTDIAM_GENERATED_S6A_HPP
 
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -15,7 +14,7 @@
 #include <fastdiam/core/message.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
-namespace fastdiam::generated
+namespace fastdiam
 {
 enum class AuthSessionStateEnum : std::uint32_t
 {
@@ -25,132 +24,90 @@ enum class RatTypeEnum : std::uint32_t
 {
 };
 
-using AcctApplicationId      = fastdiam::Avp<259U, 0U, fastdiam::Unsigned32>;
-using AuthApplicationId      = fastdiam::Avp<258U, 0U, fastdiam::Unsigned32>;
-using DestinationHost        = fastdiam::Avp<293U, 0U, fastdiam::DiameterIdentity>;
-using DestinationRealm       = fastdiam::Avp<283U, 0U, fastdiam::DiameterIdentity>;
-using ExperimentalResultCode = fastdiam::Avp<298U, 0U, fastdiam::Unsigned32>;
-using OriginHost             = fastdiam::Avp<264U, 0U, fastdiam::DiameterIdentity>;
-using OriginRealm            = fastdiam::Avp<296U, 0U, fastdiam::DiameterIdentity>;
-using ProxyHost              = fastdiam::Avp<280U, 0U, fastdiam::DiameterIdentity>;
-using ProxyState             = fastdiam::Avp<33U, 0U, fastdiam::OctetString>;
-using ResultCode             = fastdiam::Avp<268U, 0U, fastdiam::Unsigned32>;
-using RouteRecord            = fastdiam::Avp<282U, 0U, fastdiam::DiameterIdentity>;
-using SessionId              = fastdiam::Avp<263U, 0U, fastdiam::UTF8String>;
-using SgsnNumber             = fastdiam::Avp<1489U, 10415U, fastdiam::OctetString>;
-using UlaFlags               = fastdiam::Avp<1406U, 10415U, fastdiam::Unsigned32>;
-using UlrFlags               = fastdiam::Avp<1405U, 10415U, fastdiam::Unsigned32>;
-using UserName               = fastdiam::Avp<1U, 0U, fastdiam::UTF8String>;
-using VendorId               = fastdiam::Avp<266U, 0U, fastdiam::Unsigned32>;
-using VisitedPlmnId          = fastdiam::Avp<1407U, 10415U, fastdiam::OctetString>;
-using AuthSessionState       = fastdiam::Avp<277U, 0U, AuthSessionStateEnum>;
-using RatType                = fastdiam::Avp<1032U, 10415U, RatTypeEnum>;
+using AcctApplicationId      = Avp<259U, 0U, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AuthApplicationId      = Avp<258U, 0U, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DestinationHost        = Avp<293U, 0U, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DestinationRealm       = Avp<283U, 0U, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ExperimentalResultCode = Avp<298U, 0U, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using OriginHost             = Avp<264U, 0U, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using OriginRealm            = Avp<296U, 0U, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ProxyHost              = Avp<280U, 0U, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ProxyState             = Avp<33U, 0U, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ResultCode             = Avp<268U, 0U, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RouteRecord            = Avp<282U, 0U, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SessionId              = Avp<263U, 0U, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SgsnNumber             = Avp<1489U, 10415U, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using UlaFlags               = Avp<1406U, 10415U, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using UlrFlags               = Avp<1405U, 10415U, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using UserName               = Avp<1U, 0U, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using VendorId               = Avp<266U, 0U, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using VisitedPlmnId          = Avp<1407U, 10415U, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AuthSessionState       = Avp<277U, 0U, AuthSessionStateEnum, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RatType                = Avp<1032U, 10415U, RatTypeEnum, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct ExperimentalResultData
 {
-    fastdiam::Required<VendorId>               vendorId;
-    fastdiam::Required<ExperimentalResultCode> experimentalResultCode;
+    Required<VendorId>               vendorId;
+    Required<ExperimentalResultCode> experimentalResultCode;
 };
 
-using ExperimentalResult = fastdiam::Avp<297U, 0U, ExperimentalResultData>;
+using ExperimentalResult = Avp<297U, 0U, ExperimentalResultData, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct ProxyInfoData
 {
-    fastdiam::Required<ProxyHost>  proxyHost;
-    fastdiam::Required<ProxyState> proxyState;
+    Required<ProxyHost>  proxyHost;
+    Required<ProxyState> proxyState;
 };
 
-using ProxyInfo = fastdiam::Avp<284U, 0U, ProxyInfoData>;
+using ProxyInfo = Avp<284U, 0U, ProxyInfoData, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct VendorSpecificApplicationIdData
 {
-    fastdiam::Required<VendorId>          vendorId;
-    fastdiam::Optional<AuthApplicationId> authApplicationId;
-    fastdiam::Optional<AcctApplicationId> acctApplicationId;
+    Required<VendorId>          vendorId;
+    Optional<AuthApplicationId> authApplicationId;
+    Optional<AcctApplicationId> acctApplicationId;
 };
 
-using VendorSpecificApplicationId = fastdiam::Avp<260U, 0U, VendorSpecificApplicationIdData>;
+using VendorSpecificApplicationId =
+    Avp<260U, 0U, VendorSpecificApplicationIdData, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct UlaData
 {
-    fastdiam::Required<SessionId>                                                sessionId;
-    fastdiam::Optional<VendorSpecificApplicationId>                              vendorSpecificApplicationId;
-    fastdiam::Optional<ResultCode>                                               resultCode;
-    fastdiam::Optional<ExperimentalResult>                                       experimentalResult;
-    fastdiam::Required<AuthSessionState>                                         authSessionState;
-    fastdiam::Required<OriginHost>                                               originHost;
-    fastdiam::Required<OriginRealm>                                              originRealm;
-    fastdiam::Optional<UlaFlags>                                                 ulaFlags;
-    fastdiam::Repeated<ProxyInfo, 0U, std::numeric_limits<std::size_t>::max()>   proxyInfo;
-    fastdiam::Repeated<RouteRecord, 0U, std::numeric_limits<std::size_t>::max()> routeRecord;
+    Required<SessionId>                                                sessionId;
+    Optional<VendorSpecificApplicationId>                              vendorSpecificApplicationId;
+    Optional<ResultCode>                                               resultCode;
+    Optional<ExperimentalResult>                                       experimentalResult;
+    Required<AuthSessionState>                                         authSessionState;
+    Required<OriginHost>                                               originHost;
+    Required<OriginRealm>                                              originRealm;
+    Optional<UlaFlags>                                                 ulaFlags;
+    Repeated<ProxyInfo, 0U, std::numeric_limits<std::size_t>::max()>   proxyInfo;
+    Repeated<RouteRecord, 0U, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
 struct UlrData
 {
-    fastdiam::Required<SessionId>                                                sessionId;
-    fastdiam::Optional<VendorSpecificApplicationId>                              vendorSpecificApplicationId;
-    fastdiam::Required<AuthSessionState>                                         authSessionState;
-    fastdiam::Required<OriginHost>                                               originHost;
-    fastdiam::Required<OriginRealm>                                              originRealm;
-    fastdiam::Optional<DestinationHost>                                          destinationHost;
-    fastdiam::Required<DestinationRealm>                                         destinationRealm;
-    fastdiam::Required<UserName>                                                 userName;
-    fastdiam::Required<RatType>                                                  ratType;
-    fastdiam::Required<UlrFlags>                                                 ulrFlags;
-    fastdiam::Required<VisitedPlmnId>                                            visitedPlmnId;
-    fastdiam::Optional<SgsnNumber>                                               sgsnNumber;
-    fastdiam::Repeated<ProxyInfo, 0U, std::numeric_limits<std::size_t>::max()>   proxyInfo;
-    fastdiam::Repeated<RouteRecord, 0U, std::numeric_limits<std::size_t>::max()> routeRecord;
+    Required<SessionId>                                                sessionId;
+    Optional<VendorSpecificApplicationId>                              vendorSpecificApplicationId;
+    Required<AuthSessionState>                                         authSessionState;
+    Required<OriginHost>                                               originHost;
+    Required<OriginRealm>                                              originRealm;
+    Optional<DestinationHost>                                          destinationHost;
+    Required<DestinationRealm>                                         destinationRealm;
+    Required<UserName>                                                 userName;
+    Required<RatType>                                                  ratType;
+    Required<UlrFlags>                                                 ulrFlags;
+    Required<VisitedPlmnId>                                            visitedPlmnId;
+    Optional<SgsnNumber>                                               sgsnNumber;
+    Repeated<ProxyInfo, 0U, std::numeric_limits<std::size_t>::max()>   proxyInfo;
+    Repeated<RouteRecord, 0U, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using Ula = fastdiam::Message<UlaData, 16777251U, 316U, fastdiam::MessageKind::Answer>;
+using Ula = Message<UlaData, 16777251U, 316U, MessageType::Answer>;
 
-using Ulr = fastdiam::Message<UlrData, 16777251U, 316U, fastdiam::MessageKind::Request>;
+using Ulr = Message<UlrData, 16777251U, 316U, MessageType::Request>;
 
-using S6aRegistry = fastdiam::MessageRegistry<Ula, Ulr>;
-}  // namespace fastdiam::generated
-
-namespace fastdiam::details
-{
-template <>
-struct AvpFieldFlagTable<generated::ExperimentalResultData>
-{
-    static constexpr std::array<std::uint8_t, 2> flags {0x40U, 0x40U};
-    static constexpr std::array<std::uint8_t, 2> masks {0x40U, 0x40U};
-};
-
-template <>
-struct AvpFieldFlagTable<generated::ProxyInfoData>
-{
-    static constexpr std::array<std::uint8_t, 2> flags {0x40U, 0x40U};
-    static constexpr std::array<std::uint8_t, 2> masks {0x40U, 0x40U};
-};
-
-template <>
-struct AvpFieldFlagTable<generated::VendorSpecificApplicationIdData>
-{
-    static constexpr std::array<std::uint8_t, 3> flags {0x40U, 0x40U, 0x40U};
-    static constexpr std::array<std::uint8_t, 3> masks {0x40U, 0x40U, 0x40U};
-};
-
-template <>
-struct AvpFieldFlagTable<generated::UlaData>
-{
-    static constexpr std::array<std::uint8_t, 10>
-        flags {0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U};
-    static constexpr std::array<std::uint8_t, 10>
-        masks {0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U};
-};
-
-template <>
-struct AvpFieldFlagTable<generated::UlrData>
-{
-    static constexpr std::array<std::uint8_t, 14>
-        flags {0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x00U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U};
-    static constexpr std::array<std::uint8_t, 14>
-        masks {0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U, 0x00U, 0x40U, 0x40U, 0x40U, 0x40U, 0x40U};
-};
-
-}  // namespace fastdiam::details
+using S6aRegistry = MessageRegistry<Ula, Ulr>;
+}  // namespace fastdiam
 
 #endif

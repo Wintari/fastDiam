@@ -74,7 +74,7 @@ enum class TestEnum : std::uint32_t  // NOLINT(performance-enum-size): test enum
     Two = 2,
 };
 
-using TestEnumAvp = fastdiam::Avp<123, 0, TestEnum>;
+using TestEnumAvp = fastdiam::Avp<123, 0, TestEnum, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>;
 static_assert(std::is_same_v<TestEnumAvp::UnderlyingType, std::uint32_t>);
 }  // namespace
 

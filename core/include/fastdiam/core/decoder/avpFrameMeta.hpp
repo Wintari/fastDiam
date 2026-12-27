@@ -13,16 +13,10 @@
 #include <yautils/expected.hpp>
 
 #include <fastdiam/core/error.hpp>
+#include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
 {
-enum class AvpFlag : std::uint8_t
-{
-    Vendor    = 0x80U,
-    Mandatory = 0x40U,
-    Protected = 0x20U,
-};
-
 class AvpFrameMeta
 {
 public:

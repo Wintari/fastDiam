@@ -57,13 +57,6 @@ struct FieldMask
 };
 // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index, cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
-template <class DataT>
-struct AvpFieldFlagTable
-{
-    static constexpr std::array<std::uint8_t, yautils::fieldsCount<DataT>()> flags {};
-    static constexpr std::array<std::uint8_t, yautils::fieldsCount<DataT>()> masks {};
-};
-
 struct AvpFieldInfo
 {
     std::uint64_t key {};
@@ -92,8 +85,8 @@ template <std::size_t index, class DataT>
     using AvpType = FieldT::AvpType;
     return AvpFieldInfo {
         avpKey(AvpType::code, AvpType::vendor),
-        std::get<index>(AvpFieldFlagTable<DataT>::flags),
-        std::get<index>(AvpFieldFlagTable<DataT>::masks),
+        static_cast<std::uint8_t>(AvpType::flags),
+        static_cast<std::uint8_t>(AvpType::flagsMask),
     };
 }
 
