@@ -16,8 +16,9 @@ struct OctetStringValueTag
 {
 };
 
-struct UTF8String : StringValueTag
+class UTF8String : public StringValueTag
 {
+public:
     constexpr UTF8String() noexcept = default;
     constexpr explicit UTF8String(std::string_view valueValue) noexcept : value(valueValue) {}
 
@@ -30,8 +31,9 @@ private:
     std::string_view value;
 };
 
-struct DiameterIdentity : StringValueTag
+class DiameterIdentity : public StringValueTag
 {
+public:
     constexpr DiameterIdentity() noexcept = default;
     constexpr explicit DiameterIdentity(std::string_view valueValue) noexcept : value(valueValue) {}
 
@@ -44,8 +46,9 @@ private:
     std::string_view value;
 };
 
-struct DiameterURI : StringValueTag
+class DiameterURI : public StringValueTag
 {
+public:
     constexpr DiameterURI() noexcept = default;
     constexpr explicit DiameterURI(std::string_view valueValue) noexcept : value(valueValue) {}
 
@@ -58,8 +61,9 @@ private:
     std::string_view value;
 };
 
-struct IPFilterRule : StringValueTag
+class IPFilterRule : public StringValueTag
 {
+public:
     constexpr IPFilterRule() noexcept = default;
     constexpr explicit IPFilterRule(std::string_view valueValue) noexcept : value(valueValue) {}
 
@@ -72,8 +76,9 @@ private:
     std::string_view value;
 };
 
-struct OctetString : OctetStringValueTag
+class OctetString : public OctetStringValueTag
 {
+public:
     constexpr OctetString() noexcept = default;
     constexpr explicit OctetString(std::span<const std::byte> valueValue) noexcept : value(valueValue) {}
 
@@ -100,8 +105,9 @@ enum class AddressFamily : std::uint16_t  // NOLINT(performance-enum-size): wire
     Ipv6    = 2,
 };
 
-struct Address
+class Address
 {
+public:
     constexpr Address() noexcept = default;
     constexpr Address(AddressFamily familyValue, std::span<const std::byte> bytesValue) noexcept
         : familyValue(familyValue)
@@ -117,8 +123,9 @@ private:
     std::span<const std::byte> bytesValue;
 };
 
-struct Time
+class Time
 {
+public:
     constexpr Time() noexcept = default;
     constexpr explicit Time(std::uint32_t secondsSince1900Value) noexcept : secondsSince1900Value(secondsSince1900Value)
     {

@@ -18,8 +18,8 @@
 #include <yautils/expected.hpp>
 
 #include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/decoder/avpFrame.hpp>
 #include <fastdiam/core/decoder/avpSchema.hpp>
+#include <fastdiam/core/decoder/avpView.hpp>
 #include <fastdiam/core/error.hpp>
 #include <fastdiam/core/message.hpp>
 #include <fastdiam/core/wireTypes.hpp>

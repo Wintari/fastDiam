@@ -35,8 +35,9 @@ enum class ErrorCode : std::uint8_t
     OutOfMemory,
 };
 
-struct AvpKey
+class AvpKey
 {
+public:
     constexpr AvpKey() noexcept = default;
     constexpr AvpKey(std::uint32_t codeValue, std::uint32_t vendorValue) noexcept
         : codeValue(codeValue)
@@ -52,8 +53,9 @@ private:
     std::uint32_t vendorValue = 0;
 };
 
-struct AvpContext
+class AvpContext
 {
+public:
     constexpr AvpContext() noexcept = default;
     constexpr AvpContext(AvpKey        keyValue,
                          std::uint8_t  flagsValue,
@@ -84,8 +86,9 @@ private:
 
 class Error;
 
-struct ErrorDeleter
+class ErrorDeleter
 {
+public:
     explicit ErrorDeleter(ArenaPtr arenaValue) noexcept : arena(std::move(arenaValue)) {}
 
     void operator()(Error* error) noexcept;

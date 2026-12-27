@@ -62,8 +62,9 @@ void bindArenaToData(DataT& data, yautils::allocators::Arena* arenaValue) noexce
 }  // namespace details
 
 template <std::uint32_t codeValue, std::uint32_t vendorValue, class ValueT>
-struct Avp : DiameterTypeTag
+class Avp : public DiameterTypeTag
 {
+public:
     using ValueType = ValueT;
 
     static constexpr std::uint32_t code   = codeValue;
@@ -84,8 +85,9 @@ template <class ValueT>
 concept OctetStringValue = std::derived_from<ValueT, OctetStringValueTag>;
 
 template <std::uint32_t codeValue, std::uint32_t vendorValue, StringValue ValueT>
-struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
+class Avp<codeValue, vendorValue, ValueT> : public DiameterTypeTag
 {
+public:
     using ValueType = ValueT;
 
     static constexpr std::uint32_t code   = codeValue;
@@ -106,8 +108,9 @@ private:
 };
 
 template <std::uint32_t codeValue, std::uint32_t vendorValue, OctetStringValue ValueT>
-struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
+class Avp<codeValue, vendorValue, ValueT> : public DiameterTypeTag
 {
+public:
     using ValueType = ValueT;
 
     static constexpr std::uint32_t code   = codeValue;
@@ -129,8 +132,9 @@ private:
 
 template <std::uint32_t codeValue, std::uint32_t vendorValue, class EnumT>
 requires std::is_enum_v<EnumT>
-struct Avp<codeValue, vendorValue, EnumT> : DiameterTypeTag
+class Avp<codeValue, vendorValue, EnumT> : public DiameterTypeTag
 {
+public:
     using ValueType      = EnumT;
     using UnderlyingType = std::underlying_type_t<EnumT>;
 
@@ -156,8 +160,9 @@ concept GroupedValue = std::is_aggregate_v<ValueT> and
                        details::fieldsAreDiameter<ValueT>(std::make_index_sequence<yautils::fieldsCount<ValueT>()> {});
 
 template <std::uint32_t codeValue, std::uint32_t vendorValue, GroupedValue ValueT>
-struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
+class Avp<codeValue, vendorValue, ValueT> : public DiameterTypeTag
 {
+public:
     using ValueType = ValueT;
 
     static constexpr std::uint32_t code   = codeValue;
@@ -200,8 +205,9 @@ struct Required : AvpT
 };
 
 template <class AvpT>
-struct Optional : AvpT
+class Optional : public AvpT
 {
+public:
     using ValueType = AvpT::ValueType;
     using AvpType   = AvpT;
 
