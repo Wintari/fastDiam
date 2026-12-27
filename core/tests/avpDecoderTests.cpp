@@ -6,7 +6,10 @@
 #include <cstdint>
 #include <span>
 #include <string_view>
+#include <utility>
 #include <vector>
+
+#include <yautils/allocators/blockAllocator.hpp>
 
 namespace
 {
@@ -133,6 +136,37 @@ std::vector<std::byte> makeWire(const std::vector<std::byte>& data, std::uint8_t
     std::ranges::copy(data, result.begin() + 20);
     return result;
 }
+class CountingBlockSource
+{
+public:
+    [[nodiscard]] std::size_t blockSize() const noexcept { return decltype(pool)::blockSize(); }
+    [[nodiscard]] std::size_t blockAlignment() const noexcept { return decltype(pool)::blockAlignment(); }
+    [[nodiscard]] std::size_t activeBlocks() const noexcept { return activeBlocksValue; }
+
+    [[nodiscard]] void* allocateBlock() noexcept
+    {
+        auto* block = pool.allocateBlock();
+        if (block != nullptr)
+        {
+            ++activeBlocksValue;
+        }
+        return block;
+    }
+
+    void releaseBlock(void* block) noexcept
+    {
+        if (block != nullptr)
+        {
+            --activeBlocksValue;
+            pool.releaseBlock(block);
+        }
+    }
+
+private:
+    yautils::allocators::BlockAllocator<4096, 4096, 64> pool;
+    std::size_t                                         activeBlocksValue = 0;
+};
+
 }  // namespace
 
 int main()
@@ -323,6 +357,88 @@ int main()
     if (extraData == nullptr)
     {
         return 29;
+    }
+
+    // 5.3: malformed AVP length is the first error; Expected holds only the ErrorPtr, never a partial DTO.
+    auto badLengthData = makeData();
+    store24(std::span(badLengthData).subspan(5, 3), 3U);
+    auto badLengthResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(badLengthData));
+    if (badLengthResult.hasValue())
+    {
+        return 30;
+    }
+    auto* badLengthError = badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>();
+    if (badLengthError == nullptr or badLengthError->errorCode() != fastdiam::ErrorCode::InvalidAvpLength)
+    {
+        return 31;
+    }
+
+    // 5.4: decoded fields own arena data and stay valid after the input vector is destroyed.
+    {
+        CountingBlockSource               source;
+        fastdiam::MessagePtr<TestMessage> ownedMessage;
+        {
+            auto lifetimeWire   = makeWire(makeData());
+            auto lifetimeResult = fastdiam::decodeTypedMessage<TestMessage>(lifetimeWire, source);
+            if (not lifetimeResult.hasValue())
+            {
+                return 32;
+            }
+            ownedMessage = std::move(lifetimeResult.value());
+        }
+        if (source.activeBlocks() == 0 or message->name.get().view() != "alice" or
+            message->nested->text.get().view() != "inner" or message->nestedList.size() != 2U or
+            message->numbers.size() != 2U)
+        {
+            return 33;
+        }
+        auto retained = ownedMessage;
+        ownedMessage.reset();
+        // cppcheck-suppress knownConditionTrueFalse
+        if (source.activeBlocks() == 0 or retained->name.get().view() != "alice")
+        {
+            return 34;
+        }
+        retained.reset();
+        // cppcheck-suppress knownConditionTrueFalse
+        if (source.activeBlocks() != 0)
+        {
+            return 35;
+        }
+    }
+
+    // 5.4: an error keeps the arena alive after input is gone and the message candidate was dropped.
+    {
+        CountingBlockSource source;
+        fastdiam::ErrorPtr  error;
+        {
+            auto shortIdWire = makeWire(shortIdData);
+            auto errorResult = fastdiam::decodeTypedMessage<TestMessage>(shortIdWire, source);
+            if (errorResult.hasValue())
+            {
+                return 36;
+            }
+            error = std::move(errorResult.error());
+        }
+        auto* valueError = error->as<fastdiam::InvalidAvpValueError>();
+        if (valueError == nullptr or valueError->errorCode() != fastdiam::ErrorCode::InvalidAvpValue or
+            valueError->version() != 1U or valueError->avp().key().code() != 11U or source.activeBlocks() == 0)
+        {
+            return 37;
+        }
+        auto retained = error;
+        error.reset();
+        // cppcheck-suppress knownConditionTrueFalse
+        if (source.activeBlocks() == 0 or retained->as<fastdiam::InvalidAvpValueError>() == nullptr)
+        {
+            return 38;
+        }
+        retained.reset();
+        // cppcheck-suppress knownConditionTrueFalse
+        if (source.activeBlocks() != 0)
+        {
+            return 39;
+        }
     }
 
     return 0;
