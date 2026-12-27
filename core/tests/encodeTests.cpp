@@ -285,6 +285,19 @@ int main()
         return 29;
     }
 
+    std::vector<std::byte> missingRequiredGroupWire(requiredGroupedWire.begin(), requiredGroupedWire.begin() + 20);
+    store24(std::span(missingRequiredGroupWire).subspan(1, 3), 20U);
+    auto missingRequiredGroup = fastdiam::decodeTypedMessage<RequiredGroupedMessage>(missingRequiredGroupWire);
+    if (missingRequiredGroup.hasValue())
+    {
+        return 35;
+    }
+    auto* missingRequiredGroupError = missingRequiredGroup.error()->as<fastdiam::MissingRequiredAvpError>();
+    if (missingRequiredGroupError == nullptr or missingRequiredGroupError->missing().code() != 59U)
+    {
+        return 36;
+    }
+
     auto optionalGrouped = fastdiam::makeMessage<OptionalGroupedMessage>(0x31415926U, 0x27182818U);
     if (not optionalGrouped or optionalGrouped->group.exists())
     {

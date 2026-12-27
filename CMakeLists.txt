@@ -11,7 +11,7 @@ set(BUILD_TESTING OFF CACHE BOOL "Temporarily disable tests for the cpp_utils su
 FetchContent_Declare(
   cpp_utils
   GIT_REPOSITORY https://github.com/Wintari/yet-another-cpp-utils.git
-  GIT_TAG 30293ea0b6307eac3cda7cfd4a4f11faa1e7286c
+  GIT_TAG 0f428ee87b426943cc1bed6ff23578c4ec14231a
   GIT_PROGRESS TRUE
 )
 FetchContent_MakeAvailable(cpp_utils)
