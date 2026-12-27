@@ -57,8 +57,6 @@ public:
     BaseMessage(BaseMessage&&)                 = delete;
     BaseMessage& operator=(BaseMessage&&)      = delete;
 
-    yautils::intrusive::Ptr<yautils::allocators::Arena> arena;
-
     template <class TypedMessageT>
     requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; }
     [[nodiscard]] TypedMessageT* as() noexcept
@@ -84,6 +82,9 @@ public:
     virtual ~BaseMessage() noexcept = default;
 
 protected:
+    // NOLINTNEXTLINE(cppcoreguidelines-non-private-member-variables-in-classes): derived Message needs the owning arena for binding.
+    yautils::intrusive::Ptr<yautils::allocators::Arena> arena;
+
     BaseMessage(const DiamHeader& headerValue, yautils::intrusive::Ptr<yautils::allocators::Arena> arenaValue) noexcept
         : DiamHeader(headerValue)
         , arena(std::move(arenaValue))
