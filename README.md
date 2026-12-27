@@ -14,7 +14,7 @@
 
 ## Статус
 
-Реализованы `fastdiam::core` (wire-типы, AVP-декодер, encode, `MessageRegistry`/`decode<Registry>`) и первый сгенерированный срез S6a ULR/ULA: AVP в `fastdiam/avps/`, сообщения в `fastdiam/messages/s6aS6d/` (AVP в namespace `fastdiam`, сообщения — в `fastdiam::s6aS6d`; registry пользователь собирает сам). Генератор и исходная грамматика находятся в контейнере проекта (`../generator/`). Актуальные решения ведутся в `designQuestions.md` контейнера проекта в хабе; change `design-diameter-codec` фиксирует контракт.
+Реализованы `fastdiam::core` (wire-типы, AVP-декодер, encode, `MessageRegistry`/`decode<Registry>`) и первый сгенерированный срез S6a ULR/ULA в `fastdiam/avps/` и `fastdiam/messages/3gpp/ts29272/` (типы в плоском namespace `fastdiam`; registry пользователь собирает сам). Генератор и исходная грамматика находятся в контейнере проекта (`../generator/`). Актуальные решения ведутся в `designQuestions.md` контейнера проекта в хабе; change `design-diameter-codec` фиксирует контракт.
 
 ## Не-цели
 
