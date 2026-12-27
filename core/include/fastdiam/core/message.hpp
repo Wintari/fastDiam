@@ -36,6 +36,8 @@ struct MessageInfo<Message<DataT, applicationIdValue, commandCodeValue, kindValu
 {
     using DataType = DataT;
 
+    static_assert(commandCodeValue <= 0xFFFFFFU, "Diameter command code must fit in 24 bits");
+
     static constexpr std::uint32_t applicationId = applicationIdValue;
     static constexpr std::uint32_t commandCode   = commandCodeValue;
     static constexpr MessageType   kind          = kindValue;
@@ -111,11 +113,13 @@ inline void MessageDeleter::operator()(BaseMessage* message) noexcept
 
 using BaseMessagePtr = yautils::intrusive::Ptr<BaseMessage>;
 
-template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageType kindValue>
+template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeArg, MessageType kindValue>
 class Message final : public BaseMessage, public DataT
 {
 public:
     using DataType = DataT;
+
+    static_assert(commandCodeArg <= 0xFFFFFFU, "Diameter command code must fit in 24 bits");
 
     Message(const DiamHeader& headerValue, const ArenaPtr& arenaValue) noexcept
         : BaseMessage(headerValue, arenaValue)

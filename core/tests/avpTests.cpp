@@ -22,6 +22,16 @@ using TestOctetAvp = fastdiam::Avp<43, 0, fastdiam::OctetString, fastdiam::AvpFl
 using TestRepeated = fastdiam::
     Repeated<fastdiam::Avp<3, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>, 0, 3>;
 
+enum class TestEnum : std::uint32_t  // NOLINT(performance-enum-size): matches the 32-bit wire enum
+{
+    Zero = 0,
+    One  = 1,
+    Two  = 2,
+};
+
+using TestEnumAvp      = fastdiam::Avp<1235, 0, TestEnum, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>;
+using TestEnumOptional = fastdiam::Optional<TestEnumAvp>;
+
 struct TestGroupData
 {
     fastdiam::Required<fastdiam::Avp<1, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
@@ -41,6 +51,12 @@ static_assert(std::is_same_v<TestOptional::AvpType, TestAvp>);
 static_assert(TestRequired::isRequired);
 static_assert(not TestOptional::isRequired);
 static_assert(sizeof(TestRequired) == sizeof(TestAvp));
+static_assert(std::is_same_v<decltype(std::declval<TestEnumAvp&>().get()), TestEnum&>);
+static_assert(std::is_same_v<decltype(std::declval<const TestEnumAvp&>().get()), const TestEnum&>);
+static_assert(std::is_same_v<decltype(std::declval<TestEnumOptional&>().operator->()), TestEnum*>);
+static_assert(std::is_same_v<decltype(std::declval<const TestEnumOptional&>().operator->()), const TestEnum*>);
+static_assert(std::is_same_v<decltype(*std::declval<TestEnumOptional&>()), TestEnum&>);
+static_assert(std::is_same_v<decltype(*std::declval<const TestEnumOptional&>()), const TestEnum&>);
 static_assert(std::is_same_v<TestUtf8Avp::ValueType, fastdiam::UTF8String>);
 static_assert(std::is_same_v<TestOctetAvp::ValueType, fastdiam::OctetString>);
 static_assert(fastdiam::StringValue<fastdiam::UTF8String>);
@@ -90,6 +106,19 @@ int main()
     assert(optional.exists());
     assert(static_cast<bool>(optional));
     assert(*optional == 20);
+    const TestOptional& constOptional = optional;
+    assert(*constOptional == 20);
+
+    TestEnumOptional enumOptional {};
+    enumOptional.set(TestEnum::Two);
+    fastdiam::details::markOptionalPresent(enumOptional);
+    assert(enumOptional.exists());
+    assert(*enumOptional == TestEnum::Two);
+    assert(enumOptional.operator->() != nullptr);
+    assert(*enumOptional.operator->() == TestEnum::Two);
+    const TestEnumOptional& constEnumOptional = enumOptional;
+    assert(*constEnumOptional == TestEnum::Two);
+    assert(*constEnumOptional.operator->() == TestEnum::Two);
 
     TestUtf8Avp text {};
     assert(text.get().empty());
