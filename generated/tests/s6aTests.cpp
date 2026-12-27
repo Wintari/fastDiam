@@ -1,8 +1,8 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): the test inspects raw wire offsets after validating them.
 #include <fastdiam/core/decode.hpp>
 #include <fastdiam/core/encode.hpp>
-#include <fastdiam/messages/s6aS6d/ula.hpp>
-#include <fastdiam/messages/s6aS6d/ulr.hpp>
+#include <fastdiam/messages/3gpp/ts29272/ula.hpp>
+#include <fastdiam/messages/3gpp/ts29272/ulr.hpp>
 
 #include <algorithm>
 #include <array>
@@ -14,7 +14,7 @@
 
 namespace
 {
-using S6aRegistry = fastdiam::MessageRegistry<fastdiam::s6aS6d::Ula, fastdiam::s6aS6d::Ulr>;
+using S6aRegistry = fastdiam::MessageRegistry<fastdiam::Ula, fastdiam::Ulr>;
 
 std::vector<std::byte> fromHex(std::string_view hex)
 {
@@ -70,7 +70,7 @@ int main()
     {
         return 1;
     }
-    auto* ulr = decoded.value()->as<fastdiam::s6aS6d::Ulr>();
+    auto* ulr = decoded.value()->as<fastdiam::Ulr>();
     if (ulr == nullptr)
     {
         return 2;
@@ -97,7 +97,7 @@ int main()
     {
         return 5;
     }
-    auto* ula = ulaResult.value()->as<fastdiam::s6aS6d::Ula>();
+    auto* ula = ulaResult.value()->as<fastdiam::Ula>();
     if (ula == nullptr or not ula->resultCode.exists() or ula->resultCode.get() != 2001U or
         not ula->ulaFlags.exists() or ula->ulaFlags.get() != 1U)
     {
@@ -115,7 +115,7 @@ int main()
     {
         return 22;
     }
-    auto* openDiameterDecoded = openDiameterUlaResult.value()->as<fastdiam::s6aS6d::Ula>();
+    auto* openDiameterDecoded = openDiameterUlaResult.value()->as<fastdiam::Ula>();
     if (openDiameterDecoded == nullptr or not openDiameterDecoded->resultCode.exists() or
         openDiameterDecoded->resultCode.get() != 2001U or not openDiameterDecoded->ulaFlags.exists() or
         openDiameterDecoded->ulaFlags.get() != 1U)
@@ -123,7 +123,7 @@ int main()
         return 23;
     }
 
-    auto made = fastdiam::makeMessage<fastdiam::s6aS6d::Ulr>(0x11223344U, 0x55667788U);
+    auto made = fastdiam::makeMessage<fastdiam::Ulr>(0x11223344U, 0x55667788U);
     if (not made)
     {
         return 8;
@@ -171,7 +171,7 @@ int main()
     {
         return 12;
     }
-    auto* madeDecoded = madeResult.value()->as<fastdiam::s6aS6d::Ulr>();
+    auto* madeDecoded = madeResult.value()->as<fastdiam::Ulr>();
     if (madeDecoded == nullptr or not madeDecoded->destinationHost.exists() or
         madeDecoded->destinationHost.get().view() != "host.example" or not madeDecoded->sgsnNumber.exists() or
         not std::ranges::equal(madeDecoded->sgsnNumber.get().view(), std::span {sgsnNumber}) or
