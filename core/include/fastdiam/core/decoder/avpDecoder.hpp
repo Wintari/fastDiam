@@ -374,17 +374,27 @@ struct FieldDecoder<Repeated<AvpT, minValue, maxValue>>
 };
 
 template <class DataT>
-using AvpFieldHandler = ErrorPtr (*)(DataT&, const DiamHeader&, const AvpView&, yautils::allocators::Arena*) noexcept;
+using AvpFieldHandler = ErrorPtr (*)(DataT&,
+                                     const DiamHeader&,
+                                     const AvpView&,
+                                     yautils::allocators::Arena*,
+                                     typename AvpSchema<DataT>::Mask&) noexcept;
 
 template <class DataT, std::size_t index>
-[[nodiscard]] ErrorPtr decodeAvpField(DataT&                      data,
-                                      const DiamHeader&           header,
-                                      const AvpView&              view,
-                                      yautils::allocators::Arena* arena) noexcept
+[[nodiscard]] ErrorPtr decodeAvpField(DataT&                           data,
+                                      const DiamHeader&                header,
+                                      const AvpView&                   view,
+                                      yautils::allocators::Arena*      arena,
+                                      typename AvpSchema<DataT>::Mask& seen) noexcept
 {
     using FieldT = yautils::FieldType<index, DataT>;
     auto& field  = yautils::getField<index>(data);
-    return FieldDecoder<FieldT>::decode(field, header, view, arena);
+    auto  error  = FieldDecoder<FieldT>::decode(field, header, view, arena);
+    if (not error)
+    {
+        seen.set(index);
+    }
+    return error;
 }
 
 template <class DataT, std::size_t... indices>
@@ -407,8 +417,8 @@ struct AvpDecoder
                                          std::size_t                 dataOffset,
                                          yautils::allocators::Arena* arena) noexcept
     {
-        std::array<bool, fieldCount> seen {};
-        std::size_t                  offset = 0;
+        typename Schema::Mask seenMask {};
+        std::size_t           offset = 0;
         while (offset < bytes.size())
         {
             auto avpResult = decodeAvp(header, bytes.subspan(offset), arena, dataOffset + offset);
@@ -421,9 +431,7 @@ struct AvpDecoder
             const auto  key     = avpKey(avp.code(), avp.vendor());
             if (const auto* indexPtr = Schema::table.find(key))
             {
-                const auto index = *indexPtr;
-                seen[index]      = true;
-                auto error       = handlers[index](data, header, avp, arena);
+                auto error = handlers[*indexPtr](data, header, avp, arena, seenMask);
                 if (error)
                 {
                     return error;
@@ -436,12 +444,17 @@ struct AvpDecoder
             offset += avp.paddedLength();
         }
 
-        for (std::size_t index = 0; index < fieldCount; ++index)
+        const auto missing = Schema::requiredMask & ~seenMask;
+        if (missing.any())
         {
-            const auto& info = Schema::fields[index];
-            if (info.kind == AvpFieldKind::Required and not seen[index])
+            for (std::size_t index = 0; index < fieldCount; ++index)
             {
-                const auto key = AvpKey {keyCode(info.key), keyVendor(info.key)};
+                if (not missing.test(index))
+                {
+                    continue;
+                }
+                const auto& info = Schema::fields[index];
+                const auto  key  = AvpKey {keyCode(info.key), keyVendor(info.key)};
                 return makeDecodeError<MissingRequiredAvpError>(arena, header, key);
             }
         }
