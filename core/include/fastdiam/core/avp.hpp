@@ -10,6 +10,7 @@
 #include <utility>
 
 #include <fastdiam/core/arena.hpp>
+#include <fastdiam/core/wireTypes.hpp>
 #include <yautils/intrusiveContainers/list.hpp>
 #include <yautils/reflect.hpp>
 
@@ -71,12 +72,10 @@ private:
 };
 
 template <class ValueT>
-concept StringValue = std::is_aggregate_v<ValueT> and yautils::fieldsCount<ValueT>() == 1 and
-                      std::same_as<yautils::FieldType<0, ValueT>, std::string_view>;
+concept StringValue = std::derived_from<ValueT, StringValueTag>;
 
 template <class ValueT>
-concept OctetStringValue = std::is_aggregate_v<ValueT> and yautils::fieldsCount<ValueT>() == 1 and
-                           std::same_as<yautils::FieldType<0, ValueT>, std::span<const std::byte>>;
+concept OctetStringValue = std::derived_from<ValueT, OctetStringValueTag>;
 
 template <std::uint32_t codeValue, std::uint32_t vendorValue, StringValue ValueT>
 struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
