@@ -28,6 +28,13 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   target_compile_options(fastdiamCore INTERFACE -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic)
 endif()
 
+add_library(fastdiamGenerated INTERFACE)
+add_library(fastdiam::generated ALIAS fastdiamGenerated)
+target_link_libraries(fastdiamGenerated INTERFACE fastdiamCore)
+target_include_directories(fastdiamGenerated INTERFACE
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/generated/include>")
+
 if(BUILD_TESTING)
   add_subdirectory(core/tests)
+  add_subdirectory(generated/tests)
 endif()
