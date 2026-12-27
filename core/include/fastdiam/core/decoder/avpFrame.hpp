@@ -1,9 +1,13 @@
 #ifndef FASTDIAM_CORE_DECODER_AVPFRAME_HPP
 #define FASTDIAM_CORE_DECODER_AVPFRAME_HPP
 
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cassert>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
-#include <numeric>
 #include <span>
 
 #include <yautils/expected.hpp>
@@ -63,13 +67,40 @@ private:
 
 namespace details
 {
-[[nodiscard]] constexpr std::uint32_t loadBigEndian(std::span<const std::byte> bytes) noexcept
+template <std::unsigned_integral UIntT>
+[[nodiscard]] constexpr UIntT swapBytes(UIntT value) noexcept
 {
-    return std::accumulate(bytes.begin(),
-                           bytes.end(),
-                           std::uint32_t {},
-                           [](std::uint32_t value, std::byte byte)
-                           { return (value << 8U) | std::to_integer<std::uint32_t>(byte); });
+#ifdef __cpp_lib_byteswap
+    return std::byteswap(value);
+#else
+    static_assert(sizeof(UIntT) == 2 or sizeof(UIntT) == 4 or sizeof(UIntT) == 8);
+    if constexpr (sizeof(UIntT) == 2)
+    {
+        return static_cast<UIntT>(__builtin_bswap16(value));
+    }
+    else if constexpr (sizeof(UIntT) == 4)
+    {
+        return static_cast<UIntT>(__builtin_bswap32(value));
+    }
+    else
+    {
+        return static_cast<UIntT>(__builtin_bswap64(value));
+    }
+#endif
+}
+
+template <std::unsigned_integral UIntT = std::uint32_t>
+[[nodiscard]] constexpr UIntT loadBigEndian(std::span<const std::byte> bytes) noexcept
+{
+    assert(bytes.size() <= sizeof(UIntT));
+    std::array<std::byte, sizeof(UIntT)> buffer {};
+    std::ranges::copy(bytes, buffer.begin() + static_cast<std::ptrdiff_t>(sizeof(UIntT) - bytes.size()));
+    auto value = std::bit_cast<UIntT>(buffer);
+    if constexpr (std::endian::native == std::endian::little)
+    {
+        value = swapBytes(value);
+    }
+    return value;
 }
 
 [[nodiscard]] constexpr std::size_t avpPaddedLength(std::size_t length) noexcept
