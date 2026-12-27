@@ -363,13 +363,6 @@ struct FieldDecoder<Repeated<AvpT, minValue, maxValue>>
     }
 };
 
-template <class DataT>
-using AvpFieldHandler = ErrorPtr (*)(DataT&,
-                                     const DiamHeader&,
-                                     const AvpFrameMeta&,
-                                     yautils::allocators::Arena*,
-                                     typename AvpSchema<DataT>::Mask&) noexcept;
-
 template <class DataT, std::size_t index>
 [[nodiscard]] ErrorPtr decodeAvpField(DataT&                           data,
                                       const DiamHeader&                header,
@@ -387,11 +380,39 @@ template <class DataT, std::size_t index>
     return error;
 }
 
-template <class DataT, std::size_t... indices>
-[[nodiscard]] consteval auto makeFieldHandlers(std::index_sequence<indices...>) noexcept
+// clang-format off
+// One library-wide X-macro list; field count is capped by YAUTILS_REFLECT_MAX_FIELDS=64.
+#define FASTDIAM_FIELD_DISPATCH_CASES(M) \
+    M(0) M(1) M(2) M(3) M(4) M(5) M(6) M(7) M(8) M(9) M(10) M(11) M(12) M(13) M(14) M(15) \
+    M(16) M(17) M(18) M(19) M(20) M(21) M(22) M(23) M(24) M(25) M(26) M(27) M(28) M(29) M(30) M(31) \
+    M(32) M(33) M(34) M(35) M(36) M(37) M(38) M(39) M(40) M(41) M(42) M(43) M(44) M(45) M(46) M(47) \
+    M(48) M(49) M(50) M(51) M(52) M(53) M(54) M(55) M(56) M(57) M(58) M(59) M(60) M(61) M(62) M(63)
+
+template <class DataT>
+[[gnu::always_inline]] ErrorPtr dispatchFieldIndex(std::size_t index,
+                                                   DataT& data,
+                                                   const DiamHeader& header,
+                                                   const AvpFrameMeta& avp,
+                                                   yautils::allocators::Arena* arena,
+                                                   typename AvpSchema<DataT>::Mask& seen) noexcept
 {
-    return std::array<AvpFieldHandler<DataT>, sizeof...(indices)> {&decodeAvpField<DataT, indices>...};
+    static_assert(AvpSchema<DataT>::fieldCount <= 64, "field dispatch supports at most 64 fields");
+    switch (index)
+    {
+#define FASTDIAM_FIELD_DISPATCH_CASE(N) \
+    case N: \
+        if constexpr ((N) < AvpSchema<DataT>::fieldCount) \
+            return decodeAvpField<DataT, N>(data, header, avp, arena, seen); \
+        break;
+        FASTDIAM_FIELD_DISPATCH_CASES(FASTDIAM_FIELD_DISPATCH_CASE)
+#undef FASTDIAM_FIELD_DISPATCH_CASE
+    default: break;
+    }
+    std::terminate();
 }
+
+#undef FASTDIAM_FIELD_DISPATCH_CASES
+// clang-format on
 
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index, cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 template <class DataT>
@@ -399,7 +420,6 @@ struct AvpDecoder
 {
     using Schema                            = AvpSchema<DataT>;
     static constexpr std::size_t fieldCount = Schema::fieldCount;
-    static constexpr auto        handlers   = makeFieldHandlers<DataT>(std::make_index_sequence<fieldCount> {});
 
     [[nodiscard]] static ErrorPtr decode(DataT&                      data,
                                          const DiamHeader&           header,
@@ -418,14 +438,13 @@ struct AvpDecoder
             }
             const auto& avp = avpResult.value();
             const auto  key = avpKey(avp.code(), avp.vendor());
-            if (const auto* indexPtr = Schema::table.find(key))
+            if (const auto* field = Schema::table.find(key))
             {
-                const auto& info = Schema::fields[*indexPtr];
-                if ((avp.flags() & info.flagsMask) != (info.flags & info.flagsMask)) [[unlikely]]
+                if ((avp.flags() & field->flagsMask) != (field->flags & field->flagsMask)) [[unlikely]]
                 {
                     return makeDecodeError<InvalidAvpFlagsError>(arena, header, avpContextFromView(avp));
                 }
-                auto error = handlers[*indexPtr](data, header, avp, arena, seenMask);
+                auto error = dispatchFieldIndex(field->index, data, header, avp, arena, seenMask);
                 if (error) [[unlikely]]
                 {
                     return error;
