@@ -24,13 +24,13 @@ namespace fastdiam
         std::terminate();
     }
 
-    const auto       messageLength = details::loadBigEndian(message.subspan(1, 3));
+    const auto       messageLength = details::loadBigEndian<std::uint32_t>(message.subspan(1, 3));
     const DiamHeader header {std::to_integer<std::uint8_t>(message.front()),
                              std::to_integer<std::uint8_t>(message.subspan(4, 1).front()),
-                             details::loadBigEndian(message.subspan(5, 3)),
-                             details::loadBigEndian(message.subspan(8, 4)),
-                             details::loadBigEndian(message.subspan(12, 4)),
-                             details::loadBigEndian(message.subspan(16, 4))};
+                             details::loadBigEndian<std::uint32_t>(message.subspan(5, 3)),
+                             details::loadBigEndian<std::uint32_t>(message.subspan(8, 4)),
+                             details::loadBigEndian<std::uint32_t>(message.subspan(12, 4)),
+                             details::loadBigEndian<std::uint32_t>(message.subspan(16, 4))};
 
     if (header.version() != diameterVersion)
     {

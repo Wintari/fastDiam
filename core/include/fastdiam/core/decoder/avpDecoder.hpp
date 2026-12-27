@@ -87,7 +87,7 @@ struct AvpValueDecoder<Unsigned32>
         {
             return invalidAvpValue<Unsigned32>(header, avp, arena);
         }
-        return loadBigEndian(avp.value());
+        return loadBigEndian<std::uint32_t>(avp.value());
     }
 };
 
@@ -117,7 +117,7 @@ struct AvpValueDecoder<Integer32>
         {
             return invalidAvpValue<Integer32>(header, avp, arena);
         }
-        return std::bit_cast<Integer32>(loadBigEndian(avp.value()));
+        return std::bit_cast<Integer32>(loadBigEndian<std::uint32_t>(avp.value()));
     }
 };
 
@@ -147,7 +147,7 @@ struct AvpValueDecoder<Float32>
         {
             return invalidAvpValue<Float32>(header, avp, arena);
         }
-        return std::bit_cast<Float32>(loadBigEndian(avp.value()));
+        return std::bit_cast<Float32>(loadBigEndian<std::uint32_t>(avp.value()));
     }
 };
 
@@ -213,7 +213,7 @@ struct AvpValueDecoder<Address>
         {
             return invalidAvpValue<Address>(header, avp, arena);
         }
-        const auto familyValue = static_cast<std::uint16_t>(loadBigEndian(avp.value().first(2)));
+        const auto familyValue = static_cast<std::uint16_t>(loadBigEndian<std::uint16_t>(avp.value().first(2)));
         if ((familyValue == 1 and avp.value().size() != 6) or (familyValue == 2 and avp.value().size() != 18))
         {
             return invalidAvpValue<Address>(header, avp, arena);
@@ -238,7 +238,7 @@ struct AvpValueDecoder<Time>
         {
             return invalidAvpValue<Time>(header, avp, arena);
         }
-        return Time {loadBigEndian(avp.value())};
+        return Time {loadBigEndian<std::uint32_t>(avp.value())};
     }
 };
 
@@ -258,11 +258,11 @@ struct AvpValueDecoder<ValueT>
         }
         if constexpr (std::is_signed_v<UnderlyingType>)
         {
-            return static_cast<ValueT>(std::bit_cast<std::int32_t>(loadBigEndian(avp.value())));
+            return static_cast<ValueT>(std::bit_cast<std::int32_t>(loadBigEndian<std::uint32_t>(avp.value())));
         }
         else
         {
-            return static_cast<ValueT>(loadBigEndian(avp.value()));
+            return static_cast<ValueT>(loadBigEndian<std::uint32_t>(avp.value()));
         }
     }
 };
