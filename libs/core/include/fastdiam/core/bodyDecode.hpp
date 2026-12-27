@@ -172,7 +172,7 @@ template <class AvpT>
     using ValueType = AvpT::ValueType;
     if constexpr (GroupedValue<ValueType>)
     {
-        target.bindArena(arena);
+        bindFieldArena(target, arena);
         auto* data = target.operator->();
         if (data == nullptr)
         {

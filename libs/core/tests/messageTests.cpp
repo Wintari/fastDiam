@@ -45,9 +45,9 @@ int main()
     {
         return 1;
     }
-    if (not message->arena or message->version != 1U or message->applicationId != 16777251U or
-        message->commandCode != 316U or message->commandFlags != 0xC0U or message->hopByHopId != 0x11223344U or
-        message->endToEndId != 0x55667788U)
+    if (not message->arena or message->version() != 1U or message->applicationId() != 16777251U or
+        message->commandCode() != 316U or message->commandFlags() != 0xC0U or message->hopByHopId() != 0x11223344U or
+        message->endToEndId() != 0x55667788U)
     {
         return 2;
     }
@@ -73,21 +73,21 @@ int main()
     }
 
     auto answer = fastdiam::makeMessage<TestMessageB>(0U, 1U);
-    if (not answer or answer->commandFlags != 0U or answer->as<TestMessageB>() == nullptr or
+    if (not answer or answer->commandFlags() != 0U or answer->as<TestMessageB>() == nullptr or
         answer->as<TestMessageA>() != nullptr)
     {
         return 6;
     }
 
     auto errorAnswer = fastdiam::makeMessage<TestMessageError>(0U, 1U);
-    if (not errorAnswer or errorAnswer->commandFlags != 0x20U or errorAnswer->as<TestMessageError>() == nullptr or
+    if (not errorAnswer or errorAnswer->commandFlags() != 0x20U or errorAnswer->as<TestMessageError>() == nullptr or
         errorAnswer->as<TestMessageB>() != nullptr)
     {
         return 7;
     }
 
     auto retransmitted = fastdiam::makeMessage<TestMessageA>(0U, 1U, false, true);
-    if (not retransmitted or retransmitted->commandFlags != 0x90U)
+    if (not retransmitted or retransmitted->commandFlags() != 0x90U)
     {
         return 8;
     }
