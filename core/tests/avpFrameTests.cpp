@@ -57,7 +57,7 @@ int main()
     const auto decode =
         [&arena](const fastdiam::DiamHeader& header, std::span<const std::byte> bytes, std::size_t offset = 0)
     {
-        return fastdiam::decodeAvp(header, bytes, arena.get(), offset);
+        return fastdiam::parseAvpView(header, bytes, arena.get(), offset);
     };
     const fastdiam::DiamHeader header {};
 

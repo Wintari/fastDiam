@@ -9,8 +9,8 @@
 #include <type_traits>
 #include <utility>
 
-#include <fastdiam/core/arena.hpp>
 #include <fastdiam/core/wireTypes.hpp>
+#include <yautils/allocators/arena.hpp>
 #include <yautils/intrusiveContainers/list.hpp>
 #include <yautils/reflect.hpp>
 

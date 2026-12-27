@@ -10,11 +10,13 @@
 #include <yautils/intrusivePtr/ptr.hpp>
 #include <yautils/intrusivePtr/refCounted.hpp>
 
-#include <fastdiam/core/arena.hpp>
 #include <fastdiam/core/header.hpp>
+#include <yautils/allocators/arena.hpp>
 
 namespace fastdiam
 {
+using ArenaPtr = yautils::intrusive::Ptr<yautils::allocators::Arena>;
+
 enum class ErrorCode : std::uint8_t
 {
     UnsupportedVersion,
