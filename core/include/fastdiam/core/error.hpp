@@ -15,6 +15,13 @@
 
 namespace fastdiam
 {
+
+namespace details
+{
+template <class ErrorT, class... ArgumentsT>
+[[nodiscard, gnu::noinline]] auto makeDecodeError(yautils::allocators::Arena* arena, ArgumentsT&&... arguments);
+}  // namespace details
+
 using ArenaPtr = yautils::intrusive::Ptr<yautils::allocators::Arena>;
 
 enum class ErrorCode : std::uint8_t
@@ -63,10 +70,10 @@ public:
                          std::uint32_t offsetValue,
                          std::uint32_t availableBytesValue) noexcept
         : keyValue(keyValue)
-        , flagsValue(flagsValue)
         , declaredLengthValue(declaredLengthValue)
         , offsetValue(offsetValue)
         , availableBytesValue(availableBytesValue)
+        , flagsValue(flagsValue)
     {
     }
 
@@ -78,10 +85,10 @@ public:
 
 private:
     AvpKey        keyValue;
-    std::uint8_t  flagsValue          = 0;
     std::uint32_t declaredLengthValue = 0;
     std::uint32_t offsetValue         = 0;
     std::uint32_t availableBytesValue = 0;
+    std::uint8_t  flagsValue          = 0;
 };
 
 class Error;
@@ -136,14 +143,14 @@ protected:
     Error(ErrorCode codeValue, const DiamHeader& headerValue, ArenaPtr arenaValue, std::size_t offsetValue) noexcept
         : DiamHeader(headerValue)
         , yautils::intrusive::RefCounted<Error, ErrorDeleter>(ErrorDeleter {std::move(arenaValue)})
-        , codeValue(codeValue)
         , offsetValue(offsetValue)
+        , codeValue(codeValue)
     {
     }
 
 private:
-    ErrorCode   codeValue {};
     std::size_t offsetValue = 0;
+    ErrorCode   codeValue {};
 };
 
 inline void ErrorDeleter::operator()(Error* error) noexcept
@@ -152,6 +159,21 @@ inline void ErrorDeleter::operator()(Error* error) noexcept
 }
 
 using ErrorPtr = yautils::intrusive::Ptr<Error>;
+
+template <class ErrorT, class... ArgumentsT>
+[[nodiscard, gnu::noinline]] auto details::makeDecodeError(yautils::allocators::Arena* arena, ArgumentsT&&... arguments)
+{
+    if (not arena)
+    {
+        std::terminate();
+    }
+    auto* error = arena->create<ErrorT>(std::forward<ArgumentsT>(arguments)..., ArenaPtr(arena));
+    if (error == nullptr)
+    {
+        std::terminate();
+    }
+    return ErrorPtr(error);
+}
 
 class UnsupportedVersionError final : public Error
 {
@@ -173,8 +195,8 @@ public:
     [[nodiscard]] std::size_t   actualLength() const noexcept { return actualLengthValue; }
 
 private:
-    std::uint32_t declaredLengthValue = 0;
     std::size_t   actualLengthValue   = 0;
+    std::uint32_t declaredLengthValue = 0;
 
 public:
     InvalidMessageLengthError(const DiamHeader& headerValue,
@@ -182,8 +204,8 @@ public:
                               std::size_t       actualLengthValue,
                               ArenaPtr          arenaValue) noexcept
         : Error(errorCodeValue, headerValue, std::move(arenaValue), 0)
-        , declaredLengthValue(declaredLengthValue)
         , actualLengthValue(actualLengthValue)
+        , declaredLengthValue(declaredLengthValue)
     {
     }
 };
@@ -326,22 +348,19 @@ public:
     [[nodiscard]] const AvpContext& avp() const noexcept { return avpValue; }
 
 private:
-    AvpContext avpValue;
+    std::size_t maximumValue = 0;
+    AvpContext  avpValue;
 
 public:
     [[nodiscard]] std::size_t maximum() const noexcept { return maximumValue; }
 
-private:
-    std::size_t maximumValue = 0;
-
-public:
     AvpOccursTooManyTimesError(const DiamHeader& headerValue,
                                const AvpContext& avpValue,
                                std::size_t       maximumValue,
                                ArenaPtr          arenaValue) noexcept
         : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.offset())
-        , avpValue(avpValue)
         , maximumValue(maximumValue)
+        , avpValue(avpValue)
     {
     }
 };
@@ -356,9 +375,9 @@ public:
     [[nodiscard]] std::size_t   actual() const noexcept { return actualValue; }
 
 private:
-    AvpKey      keyValue;
     std::size_t minimumValue = 0;
     std::size_t actualValue  = 0;
+    AvpKey      keyValue;
 
 public:
     AvpOccursTooFewTimesError(const DiamHeader& headerValue,
@@ -367,9 +386,9 @@ public:
                               std::size_t       actualValue,
                               ArenaPtr          arenaValue) noexcept
         : Error(errorCodeValue, headerValue, std::move(arenaValue), 0)
-        , keyValue(keyValue)
         , minimumValue(minimumValue)
         , actualValue(actualValue)
+        , keyValue(keyValue)
     {
     }
 };
@@ -409,24 +428,6 @@ public:
     {
     }
 };
-
-namespace details
-{
-template <class ErrorT, class... ArgumentsT>
-[[nodiscard, gnu::noinline]] ErrorPtr makeDecodeError(yautils::allocators::Arena* arena, ArgumentsT&&... arguments)
-{
-    if (not arena)
-    {
-        std::terminate();
-    }
-    auto* error = arena->create<ErrorT>(std::forward<ArgumentsT>(arguments)..., ArenaPtr(arena));
-    if (error == nullptr)
-    {
-        std::terminate();
-    }
-    return ErrorPtr(error);
-}
-}  // namespace details
 }  // namespace fastdiam
 
 #endif

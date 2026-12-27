@@ -17,50 +17,6 @@
 
 namespace fastdiam
 {
-class AvpFrameMeta
-{
-public:
-    constexpr AvpFrameMeta() noexcept = default;
-    constexpr AvpFrameMeta(std::uint32_t              codeValue,
-                           std::uint32_t              vendorValue,
-                           std::uint8_t               flagsValue,
-                           std::uint32_t              lengthValue,
-                           std::size_t                paddedLengthValue,
-                           std::span<const std::byte> valueValue,
-                           std::size_t                offsetValue) noexcept
-        : codeValue(codeValue)
-        , vendorValue(vendorValue)
-        , flagsValue(flagsValue)
-        , lengthValue(lengthValue)
-        , paddedLengthValue(paddedLengthValue)
-        , valueValue(valueValue)
-        , offsetValue(offsetValue)
-    {
-    }
-
-    [[nodiscard]] constexpr std::uint32_t              code() const noexcept { return codeValue; }
-    [[nodiscard]] constexpr std::uint32_t              vendor() const noexcept { return vendorValue; }
-    [[nodiscard]] constexpr std::uint8_t               flags() const noexcept { return flagsValue; }
-    [[nodiscard]] constexpr std::uint32_t              length() const noexcept { return lengthValue; }
-    [[nodiscard]] constexpr std::size_t                paddedLength() const noexcept { return paddedLengthValue; }
-    [[nodiscard]] constexpr std::span<const std::byte> value() const noexcept { return valueValue; }
-    [[nodiscard]] constexpr std::size_t                offset() const noexcept { return offsetValue; }
-
-    [[nodiscard]] constexpr bool hasFlag(AvpFlag flag) const noexcept
-    {
-        return (flagsValue & static_cast<std::uint8_t>(flag)) != 0;
-    }
-
-private:
-    std::uint32_t              codeValue         = 0;
-    std::uint32_t              vendorValue       = 0;
-    std::uint8_t               flagsValue        = 0;
-    std::uint32_t              lengthValue       = 0;
-    std::size_t                paddedLengthValue = 0;
-    std::span<const std::byte> valueValue;
-    std::size_t                offsetValue = 0;
-};
-
 namespace details
 {
 template <std::unsigned_integral UIntT>
@@ -114,6 +70,50 @@ constexpr void storeBigEndian(std::span<std::byte> bytes, UIntT value) noexcept
     return (length + 3U) & ~std::size_t {3U};
 }
 }  // namespace details
+
+class AvpFrameMeta
+{
+public:
+    constexpr AvpFrameMeta() noexcept = default;
+    constexpr AvpFrameMeta(std::uint32_t              codeValue,
+                           std::uint32_t              vendorValue,
+                           std::uint8_t               flagsValue,
+                           std::uint32_t              lengthValue,
+                           std::size_t                paddedLengthValue,
+                           std::span<const std::byte> valueValue,
+                           std::size_t                offsetValue) noexcept
+        : valueValue(valueValue)
+        , paddedLengthValue(paddedLengthValue)
+        , offsetValue(offsetValue)
+        , codeValue(codeValue)
+        , vendorValue(vendorValue)
+        , lengthValue(lengthValue)
+        , flagsValue(flagsValue)
+    {
+    }
+
+    [[nodiscard]] constexpr std::uint32_t              code() const noexcept { return codeValue; }
+    [[nodiscard]] constexpr std::uint32_t              vendor() const noexcept { return vendorValue; }
+    [[nodiscard]] constexpr std::uint8_t               flags() const noexcept { return flagsValue; }
+    [[nodiscard]] constexpr std::uint32_t              length() const noexcept { return lengthValue; }
+    [[nodiscard]] constexpr std::size_t                paddedLength() const noexcept { return paddedLengthValue; }
+    [[nodiscard]] constexpr std::span<const std::byte> value() const noexcept { return valueValue; }
+    [[nodiscard]] constexpr std::size_t                offset() const noexcept { return offsetValue; }
+
+    [[nodiscard]] constexpr bool hasFlag(AvpFlag flag) const noexcept
+    {
+        return (flagsValue & static_cast<std::uint8_t>(flag)) != 0;
+    }
+
+private:
+    std::span<const std::byte> valueValue;
+    std::size_t                paddedLengthValue = 0;
+    std::size_t                offsetValue       = 0;
+    std::uint32_t              codeValue         = 0;
+    std::uint32_t              vendorValue       = 0;
+    std::uint32_t              lengthValue       = 0;
+    std::uint8_t               flagsValue        = 0;
+};
 
 [[nodiscard]] inline yautils::Expected<AvpFrameMeta, ErrorPtr> decodeAvpFrameMeta(const DiamHeader&           header,
                                                                                   std::span<const std::byte>  bytes,

@@ -28,12 +28,12 @@ public:
                          std::uint32_t applicationIdValue,
                          std::uint32_t hopByHopIdValue,
                          std::uint32_t endToEndIdValue) noexcept
-        : versionValue(versionValue)
-        , commandFlagsValue(commandFlagsValue)
-        , commandCodeValue(commandCodeValue)
+        : commandCodeValue(commandCodeValue)
         , applicationIdValue(applicationIdValue)
         , hopByHopIdValue(hopByHopIdValue)
         , endToEndIdValue(endToEndIdValue)
+        , versionValue(versionValue)
+        , commandFlagsValue(commandFlagsValue)
     {
     }
 
@@ -50,12 +50,12 @@ public:
     }
 
 private:
-    std::uint8_t  versionValue       = 0;
-    std::uint8_t  commandFlagsValue  = 0;
     std::uint32_t commandCodeValue   = 0;
     std::uint32_t applicationIdValue = 0;
     std::uint32_t hopByHopIdValue    = 0;
     std::uint32_t endToEndIdValue    = 0;
+    std::uint8_t  versionValue       = 0;
+    std::uint8_t  commandFlagsValue  = 0;
 };
 
 }  // namespace fastdiam
