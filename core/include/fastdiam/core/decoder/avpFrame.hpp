@@ -3,12 +3,11 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <numeric>
 #include <span>
 
 #include <yautils/expected.hpp>
 
-#include <fastdiam/core/arena.hpp>
-#include <fastdiam/core/decoder/envelope.hpp>
 #include <fastdiam/core/error.hpp>
 
 namespace fastdiam
@@ -64,16 +63,25 @@ private:
 
 namespace details
 {
+[[nodiscard]] constexpr std::uint32_t loadBigEndian(std::span<const std::byte> bytes) noexcept
+{
+    return std::accumulate(bytes.begin(),
+                           bytes.end(),
+                           std::uint32_t {},
+                           [](std::uint32_t value, std::byte byte)
+                           { return (value << 8U) | std::to_integer<std::uint32_t>(byte); });
+}
+
 [[nodiscard]] constexpr std::size_t avpPaddedLength(std::size_t length) noexcept
 {
     return (length + 3U) & ~std::size_t {3U};
 }
 }  // namespace details
 
-[[nodiscard]] inline yautils::Expected<AvpView, ErrorPtr> decodeAvp(const DiamHeader&           header,
-                                                                    std::span<const std::byte>  bytes,
-                                                                    yautils::allocators::Arena* arena,
-                                                                    std::size_t                 offset = 0)
+[[nodiscard]] inline yautils::Expected<AvpView, ErrorPtr> parseAvpView(const DiamHeader&           header,
+                                                                       std::span<const std::byte>  bytes,
+                                                                       yautils::allocators::Arena* arena,
+                                                                       std::size_t                 offset = 0)
 {
     auto invalidLength = [&header, &arena, &bytes, offset](AvpKey key, std::uint8_t flags, std::uint32_t declaredLength)
     {

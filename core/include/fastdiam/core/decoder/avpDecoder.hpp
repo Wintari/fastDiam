@@ -20,7 +20,6 @@
 #include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/decoder/avpFrame.hpp>
 #include <fastdiam/core/decoder/avpSchema.hpp>
-#include <fastdiam/core/decoder/envelope.hpp>
 #include <fastdiam/core/error.hpp>
 #include <fastdiam/core/message.hpp>
 #include <fastdiam/core/wireTypes.hpp>
@@ -421,7 +420,7 @@ struct AvpDecoder
         std::size_t           offset = 0;
         while (offset < bytes.size())
         {
-            auto avpResult = decodeAvp(header, bytes.subspan(offset), arena, dataOffset + offset);
+            auto avpResult = parseAvpView(header, bytes.subspan(offset), arena, dataOffset + offset);
             if (not avpResult.hasValue())
             {
                 return avpResult.error();
@@ -481,50 +480,6 @@ template <class ValueT>
                                                                         yautils::allocators::Arena* arena) noexcept
 {
     return details::AvpValueDecoder<ValueT>::decode(header, avp, arena);
-}
-
-template <class TypedMessageT>
-requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; }
-[[nodiscard]] yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr> decodeTypedMessage(
-    std::span<const std::byte> message) noexcept
-{
-    auto arena = yautils::allocators::makeArena();
-    if (not arena)
-    {
-        std::terminate();
-    }
-
-    auto* arenaPtr     = arena.get();
-    auto  headerResult = decodeDiamHeader(message, arenaPtr);
-    if (not headerResult.hasValue())
-    {
-        return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(headerResult.error()));
-    }
-
-    const auto& header = headerResult.value();
-    if (not MessageInfo<TypedMessageT>::matches(header))
-    {
-        return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(
-            yautils::makeUnexpected(details::makeDecodeError<UnknownMessageTypeError>(arenaPtr, header)));
-    }
-
-    auto messageResult = yautils::intrusive::make<TypedMessageT>(header, arena);
-    if (not messageResult)
-    {
-        return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(
-            details::makeDecodeError<OutOfMemoryError>(arenaPtr, header, sizeof(TypedMessageT))));
-    }
-
-    auto error = details::decodeAvpFields(static_cast<MessageInfo<TypedMessageT>::DataType&>(*messageResult),
-                                          header,
-                                          message.subspan(diamHeaderSize),
-                                          diamHeaderSize,
-                                          arenaPtr);
-    if (error)
-    {
-        return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(error));
-    }
-    return messageResult;
 }
 }  // namespace fastdiam
 

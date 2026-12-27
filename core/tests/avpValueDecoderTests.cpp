@@ -89,7 +89,7 @@ int main()
 
     const auto parse = [&header, &arena](const std::vector<std::byte>& wire)
     {
-        return fastdiam::decodeAvp(header, wire, arena.get());
+        return fastdiam::parseAvpView(header, wire, arena.get());
     };
 
     {

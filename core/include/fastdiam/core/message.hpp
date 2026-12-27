@@ -6,11 +6,11 @@
 #include <cstdint>
 #include <utility>
 
-#include <fastdiam/core/arena.hpp>
 #include <yautils/intrusivePtr/ptr.hpp>
 #include <yautils/intrusivePtr/refCounted.hpp>
 
 #include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/error.hpp>
 #include <fastdiam/core/header.hpp>
 
 namespace fastdiam
