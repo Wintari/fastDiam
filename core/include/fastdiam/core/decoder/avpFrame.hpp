@@ -1,5 +1,5 @@
-#ifndef FASTDIAM_CORE_AVPVIEW_HPP
-#define FASTDIAM_CORE_AVPVIEW_HPP
+#ifndef FASTDIAM_CORE_DECODER_AVPFRAME_HPP
+#define FASTDIAM_CORE_DECODER_AVPFRAME_HPP
 
 #include <cstddef>
 #include <cstdint>
@@ -8,7 +8,7 @@
 #include <yautils/expected.hpp>
 
 #include <fastdiam/core/arena.hpp>
-#include <fastdiam/core/decode.hpp>
+#include <fastdiam/core/decoder/envelope.hpp>
 #include <fastdiam/core/error.hpp>
 
 namespace fastdiam

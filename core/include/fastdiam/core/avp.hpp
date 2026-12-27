@@ -30,10 +30,10 @@ concept DiameterField = std::derived_from<FieldT, DiameterTypeTag>;
 
 namespace details
 {
-template <class BodyT, std::size_t... indices>
+template <class DataT, std::size_t... indices>
 consteval bool fieldsAreDiameter(std::index_sequence<indices...>) noexcept
 {
-    return (DiameterField<yautils::FieldType<indices, BodyT>> and ...);
+    return (DiameterField<yautils::FieldType<indices, DataT>> and ...);
 }
 
 template <class FieldT>
@@ -51,12 +51,12 @@ void markOptionalPresent(OptionalT& optional) noexcept
     optional.markPresent();
 }
 
-template <class BodyT>
-void bindArenaToData(BodyT& body, yautils::allocators::Arena* arenaValue) noexcept
+template <class DataT>
+void bindArenaToData(DataT& data, yautils::allocators::Arena* arenaValue) noexcept
 {
-    if constexpr (std::is_aggregate_v<BodyT>)
+    if constexpr (std::is_aggregate_v<DataT>)
     {
-        yautils::forEachField(body, [&arenaValue](auto&... fields) { (bindArenaToField(fields, arenaValue), ...); });
+        yautils::forEachField(data, [&arenaValue](auto&... fields) { (bindArenaToField(fields, arenaValue), ...); });
     }
 }
 }  // namespace details

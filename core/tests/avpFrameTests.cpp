@@ -1,5 +1,5 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test helper builds wire bytes.
-#include <fastdiam/core/avpView.hpp>
+#include <fastdiam/core/decoder/avpFrame.hpp>
 #include <fastdiam/core/error.hpp>
 
 #include <algorithm>
