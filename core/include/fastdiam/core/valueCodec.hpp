@@ -47,8 +47,8 @@ inline constexpr bool alwaysFalse = false;
                            { return (value << 8U) | std::to_integer<std::uint64_t>(byte); });
 }
 
-[[nodiscard]] inline std::optional<std::span<const std::byte>> copyToArena(const ArenaPtr&            arena,
-                                                                           std::span<const std::byte> bytes) noexcept
+[[nodiscard]] inline std::optional<std::span<const std::byte>> copyToArena(yautils::allocators::Arena* arena,
+                                                                           std::span<const std::byte>  bytes) noexcept
 {
     if (bytes.empty())
     {
@@ -65,9 +65,9 @@ inline constexpr bool alwaysFalse = false;
 }  // namespace details
 
 template <class ValueT>
-[[nodiscard]] inline yautils::Expected<ValueT, ErrorPtr> decodeAvpValue(const DiamHeader& header,
-                                                                        const AvpView&    avp,
-                                                                        const ArenaPtr&   arena)
+[[nodiscard]] inline yautils::Expected<ValueT, ErrorPtr> decodeAvpValue(const DiamHeader&           header,
+                                                                        const AvpView&              avp,
+                                                                        yautils::allocators::Arena* arena)
 {
     auto invalidValue = [&header, &avp, &arena]() -> yautils::Expected<ValueT, ErrorPtr>
     {

@@ -70,10 +70,10 @@ namespace details
 }
 }  // namespace details
 
-[[nodiscard]] inline yautils::Expected<AvpView, ErrorPtr> decodeAvp(const DiamHeader&          header,
-                                                                    std::span<const std::byte> bytes,
-                                                                    const ArenaPtr&            arena,
-                                                                    std::size_t                offset = 0)
+[[nodiscard]] inline yautils::Expected<AvpView, ErrorPtr> decodeAvp(const DiamHeader&           header,
+                                                                    std::span<const std::byte>  bytes,
+                                                                    yautils::allocators::Arena* arena,
+                                                                    std::size_t                 offset = 0)
 {
     auto invalidLength = [&header, &arena, &bytes, offset](AvpKey key, std::uint8_t flags, std::uint32_t declaredLength)
     {

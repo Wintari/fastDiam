@@ -37,7 +37,7 @@ consteval bool fieldsAreDiameter(std::index_sequence<indices...>) noexcept
 }
 
 template <class FieldT>
-void bindArenaToField(FieldT& field, const ArenaPtr& arenaValue) noexcept
+void bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept
 {
     if constexpr (requires { field.attachArena(arenaValue); })
     {
@@ -45,8 +45,14 @@ void bindArenaToField(FieldT& field, const ArenaPtr& arenaValue) noexcept
     }
 }
 
+template <class OptionalT>
+void markOptionalPresent(OptionalT& optional) noexcept
+{
+    optional.markPresent();
+}
+
 template <class BodyT>
-void bindArenaToData(BodyT& body, const ArenaPtr& arenaValue) noexcept
+void bindArenaToData(BodyT& body, yautils::allocators::Arena* arenaValue) noexcept
 {
     if constexpr (std::is_aggregate_v<BodyT>)
     {
@@ -91,12 +97,12 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
 
 private:
     template <class FieldT>
-    friend void details::bindArenaToField(FieldT& field, const ArenaPtr& arenaValue) noexcept;
+    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept;
 
-    void attachArena(const ArenaPtr& arenaValue) noexcept { arena = arenaValue; }
+    void attachArena(yautils::allocators::Arena* arenaValue) noexcept { arena = arenaValue; }
 
-    ValueType value {};  // NOLINT(readability-redundant-member-init)
-    ArenaPtr  arena;
+    ValueType                   value {};  // NOLINT(readability-redundant-member-init)
+    yautils::allocators::Arena* arena = nullptr;
 };
 
 template <std::uint32_t codeValue, std::uint32_t vendorValue, OctetStringValue ValueT>
@@ -113,12 +119,12 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
 
 private:
     template <class FieldT>
-    friend void details::bindArenaToField(FieldT& field, const ArenaPtr& arenaValue) noexcept;
+    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept;
 
-    void attachArena(const ArenaPtr& arenaValue) noexcept { arena = arenaValue; }
+    void attachArena(yautils::allocators::Arena* arenaValue) noexcept { arena = arenaValue; }
 
-    ValueType value;
-    ArenaPtr  arena;
+    ValueType                   value;
+    yautils::allocators::Arena* arena = nullptr;
 };
 
 template <std::uint32_t codeValue, std::uint32_t vendorValue, class EnumT>
@@ -159,7 +165,7 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
 
     [[nodiscard]] ValueType* operator->() noexcept
     {
-        if (value == nullptr and arena)
+        if (value == nullptr and arena != nullptr)
         {
             value = arena->create<ValueType>();
             if (value != nullptr)
@@ -176,12 +182,12 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
 
 private:
     template <class FieldT>
-    friend void details::bindArenaToField(FieldT& field, const ArenaPtr& arenaValue) noexcept;
+    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept;
 
-    void attachArena(const ArenaPtr& arenaValue) noexcept { arena = arenaValue; }
+    void attachArena(yautils::allocators::Arena* arenaValue) noexcept { arena = arenaValue; }
 
-    ValueType* value = nullptr;
-    ArenaPtr   arena;
+    ValueType*                  value = nullptr;
+    yautils::allocators::Arena* arena = nullptr;
 };
 
 template <class AvpT>
@@ -203,7 +209,10 @@ struct Optional : AvpT
 
     [[nodiscard]] bool exists() const noexcept { return present; }
     explicit           operator bool() const noexcept { return present; }
-    void               markPresent() noexcept { present = true; }
+    template <class OptionalT>
+    friend void details::markOptionalPresent(OptionalT& optional) noexcept;
+
+    void markPresent() noexcept { present = true; }
 
 private:
     bool present = false;
@@ -295,7 +304,7 @@ public:
     static constexpr std::size_t maxCount = maxValue;
 
     Repeated() noexcept = default;
-    explicit Repeated(ArenaPtr arenaValue) noexcept : arena(std::move(arenaValue)) {}
+    explicit Repeated(yautils::allocators::Arena* arenaValue) noexcept : arena(arenaValue) {}
 
     class Iterator final
     {
@@ -379,7 +388,7 @@ public:
 
     [[nodiscard]] AvpT* emplaceBack() noexcept
     {
-        if (not arena)
+        if (arena == nullptr)
         {
             return nullptr;
         }
@@ -395,12 +404,12 @@ public:
 
 private:
     template <class FieldT>
-    friend void details::bindArenaToField(FieldT& field, const ArenaPtr& arenaValue) noexcept;
+    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept;
 
-    void attachArena(const ArenaPtr& arenaValue) noexcept { arena = arenaValue; }
+    void attachArena(yautils::allocators::Arena* arenaValue) noexcept { arena = arenaValue; }
 
-    NodeList values {};
-    ArenaPtr arena;
+    NodeList                    values {};
+    yautils::allocators::Arena* arena = nullptr;
 };
 }  // namespace fastdiam
 

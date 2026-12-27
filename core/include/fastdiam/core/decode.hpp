@@ -28,8 +28,8 @@ namespace details
 }
 }  // namespace details
 
-[[nodiscard]] inline yautils::Expected<DiamHeader, ErrorPtr> decodeDiamHeader(std::span<const std::byte> message,
-                                                                              const ArenaPtr&            arena)
+[[nodiscard]] inline yautils::Expected<DiamHeader, ErrorPtr> decodeDiamHeader(std::span<const std::byte>  message,
+                                                                              yautils::allocators::Arena* arena)
 {
     assert(message.size() >= diamHeaderSize);
     if (message.size() < diamHeaderSize)

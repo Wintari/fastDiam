@@ -84,9 +84,12 @@ class Error;
 
 struct ErrorDeleter
 {
-    ArenaPtr arena;
+    explicit ErrorDeleter(ArenaPtr arenaValue) noexcept : arena(std::move(arenaValue)) {}
 
     void operator()(Error* error) noexcept;
+
+private:
+    ArenaPtr arena;
 };
 
 class Error : public DiamHeader, public yautils::intrusive::RefCounted<Error, ErrorDeleter>
@@ -405,13 +408,13 @@ public:
 namespace details
 {
 template <class ErrorT, class... ArgumentsT>
-[[nodiscard]] ErrorPtr makeDecodeError(const ArenaPtr& arena, ArgumentsT&&... arguments)
+[[nodiscard]] ErrorPtr makeDecodeError(yautils::allocators::Arena* arena, ArgumentsT&&... arguments)
 {
     if (not arena)
     {
         std::terminate();
     }
-    auto* error = arena->create<ErrorT>(std::forward<ArgumentsT>(arguments)..., arena);
+    auto* error = arena->create<ErrorT>(std::forward<ArgumentsT>(arguments)..., ArenaPtr(arena));
     if (error == nullptr)
     {
         std::terminate();
