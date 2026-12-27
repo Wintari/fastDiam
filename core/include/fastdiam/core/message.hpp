@@ -18,7 +18,7 @@ namespace fastdiam
 template <class MessageT>
 using MessagePtr = yautils::intrusive::Ptr<MessageT>;
 
-enum class MessageKind : std::uint8_t
+enum class MessageType : std::uint8_t
 {
     Request,
     Answer,
@@ -28,19 +28,19 @@ enum class MessageKind : std::uint8_t
 template <class TypedMessageT>
 struct MessageInfo;
 
-template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageKind kindValue>
+template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageType kindValue>
 class Message;
 
-template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageKind kindValue>
+template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageType kindValue>
 struct MessageInfo<Message<DataT, applicationIdValue, commandCodeValue, kindValue>>
 {
     using DataType = DataT;
 
     static constexpr std::uint32_t applicationId = applicationIdValue;
     static constexpr std::uint32_t commandCode   = commandCodeValue;
-    static constexpr MessageKind   kind          = kindValue;
-    static constexpr bool          isRequest     = kindValue == MessageKind::Request;
-    static constexpr bool          isError       = kindValue == MessageKind::Error;
+    static constexpr MessageType   kind          = kindValue;
+    static constexpr bool          isRequest     = kindValue == MessageType::Request;
+    static constexpr bool          isError       = kindValue == MessageType::Error;
 
     [[nodiscard]] static constexpr bool matches(const DiamHeader& header) noexcept
     {
@@ -96,7 +96,7 @@ private:
 
 using BaseMessagePtr = yautils::intrusive::Ptr<BaseMessage>;
 
-template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageKind kindValue>
+template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageType kindValue>
 class Message final : public BaseMessage, public DataT
 {
 public:
@@ -121,17 +121,17 @@ requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInf
 {
     using Info = MessageInfo<TypedMessageT>;
 
-    if (retransmitted and Info::kind != MessageKind::Request)
+    if (retransmitted and Info::kind != MessageType::Request)
     {
         return {};
     }
 
     std::uint8_t flags = 0;
-    if constexpr (Info::kind == MessageKind::Request)
+    if constexpr (Info::kind == MessageType::Request)
     {
         flags |= static_cast<std::uint8_t>(CommandFlag::Request);
     }
-    if constexpr (Info::kind == MessageKind::Error)
+    if constexpr (Info::kind == MessageType::Error)
     {
         flags |= static_cast<std::uint8_t>(CommandFlag::Error);
     }

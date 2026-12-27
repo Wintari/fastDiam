@@ -15,49 +15,63 @@ constexpr std::uint32_t commandCodeValue   = 316U;
 
 struct NestedData
 {
-    fastdiam::Required<fastdiam::Avp<21, 0, fastdiam::Unsigned32>> value;
-    fastdiam::Optional<fastdiam::Avp<22, 0, fastdiam::UTF8String>> text;
+    fastdiam::Required<fastdiam::Avp<21, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        value;
+    fastdiam::Optional<fastdiam::Avp<22, 0, fastdiam::UTF8String, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        text;
 };
 
 struct TestData
 {
-    fastdiam::Required<fastdiam::Avp<11, 0, fastdiam::Unsigned32>>       id;
-    fastdiam::Optional<fastdiam::Avp<12, 0, fastdiam::UTF8String>>       name;
-    fastdiam::Required<fastdiam::Avp<13, 0, fastdiam::UTF8String>>       label;
-    fastdiam::Repeated<fastdiam::Avp<14, 0, fastdiam::Unsigned32>, 0, 3> numbers;
-    fastdiam::Optional<fastdiam::Avp<15, 0, NestedData>>                 nested;
-    fastdiam::Required<fastdiam::Avp<16, 0, fastdiam::Address>>          address;
-    fastdiam::Required<fastdiam::Avp<17, 0, fastdiam::Time>>             time;
+    fastdiam::Required<fastdiam::Avp<11, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>> id;
+    fastdiam::Optional<fastdiam::Avp<12, 0, fastdiam::UTF8String, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        name;
+    fastdiam::Required<fastdiam::Avp<13, 0, fastdiam::UTF8String, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        label;
+    fastdiam::
+        Repeated<fastdiam::Avp<14, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>, 0, 3>
+                                                                                                           numbers;
+    fastdiam::Optional<fastdiam::Avp<15, 0, NestedData, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>> nested;
+    fastdiam::Required<fastdiam::Avp<16, 0, fastdiam::Address, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+                                                                                                               address;
+    fastdiam::Required<fastdiam::Avp<17, 0, fastdiam::Time, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>> time;
 };
 
 struct OtherData
 {
-    fastdiam::Required<fastdiam::Avp<31, 0, fastdiam::Unsigned32>> value;
+    fastdiam::Required<fastdiam::Avp<31, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        value;
+};
+
+struct MustNotData
+{
+    fastdiam::Required<
+        fastdiam::Avp<51, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::Mandatory>>
+        value;
 };
 
 struct FlaggedData
 {
-    fastdiam::Required<fastdiam::Avp<41, 0, fastdiam::Unsigned32>> value;
+    fastdiam::Required<fastdiam::Avp<41,
+                                     0,
+                                     fastdiam::Unsigned32,
+                                     fastdiam::AvpFlag::Mandatory | fastdiam::AvpFlag::Protected,
+                                     fastdiam::AvpFlag::Mandatory | fastdiam::AvpFlag::Protected>>
+        value;
 };
 }  // namespace
 
-namespace fastdiam::details
-{
-template <>
-struct AvpFieldFlagTable<FlaggedData>
-{
-    static constexpr std::array<std::uint8_t, 1> flags {0x40U};
-    static constexpr std::array<std::uint8_t, 1> masks {0x40U};
-};
-}  // namespace fastdiam::details
-
-using TestMessage  = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageKind::Request>;
-using OtherMessage = fastdiam::Message<OtherData, applicationIdValue, 317U, fastdiam::MessageKind::Answer>;
-using FlaggedMessage = fastdiam::Message<FlaggedData, applicationIdValue, 318U, fastdiam::MessageKind::Request>;
-using TestRegistry   = fastdiam::MessageRegistry<TestMessage, OtherMessage>;
+using TestMessage  = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageType::Request>;
+using OtherMessage = fastdiam::Message<OtherData, applicationIdValue, 317U, fastdiam::MessageType::Answer>;
+using FlaggedMessage = fastdiam::Message<FlaggedData, applicationIdValue, 318U, fastdiam::MessageType::Request>;
+using MustNotMessage = fastdiam::Message<MustNotData, applicationIdValue, 319U, fastdiam::MessageType::Request>;
+using TestRegistry   = fastdiam::MessageRegistry<TestMessage, OtherMessage, MustNotMessage>;
 
 static_assert(fastdiam::AvpSchema<TestData>::fields[0].flags == 0);
-static_assert(fastdiam::AvpSchema<FlaggedData>::fields[0].flags == 0x40U);
+static_assert(fastdiam::AvpSchema<FlaggedData>::fields[0].flags == 0x60U);
+static_assert(fastdiam::AvpSchema<FlaggedData>::fields[0].flagsMask == 0x60U);
+static_assert(fastdiam::AvpSchema<MustNotData>::fields[0].flags == 0U);
+static_assert(fastdiam::AvpSchema<MustNotData>::fields[0].flagsMask == 0x40U);
 
 constexpr std::byte addressBytes[] {std::byte {0x7F}, std::byte {0x00}, std::byte {0x00}, std::byte {0x01}};
 
@@ -157,9 +171,32 @@ int main()
     {
         return 13;
     }
-    if (std::to_integer<std::uint8_t>(flaggedWire[24]) != 0x40U)
+    if (std::to_integer<std::uint8_t>(flaggedWire[24]) != 0x60U)
     {
         return 12;
+    }
+
+    auto mustNot = fastdiam::makeMessage<MustNotMessage>(3U, 4U);
+    if (not mustNot)
+    {
+        return 18;
+    }
+    mustNot->value.set(5U);
+    std::vector<std::byte> mustNotWire(fastdiam::encodedSize(*mustNot));
+    if (fastdiam::encode(*mustNot, mustNotWire) != mustNotWire.size() or
+        std::to_integer<std::uint8_t>(mustNotWire[24]) != 0U)
+    {
+        return 19;
+    }
+    if (not fastdiam::decode<TestRegistry>(mustNotWire).hasValue())
+    {
+        return 20;
+    }
+    mustNotWire[24]    = std::byte {0x40};
+    auto mustNotResult = fastdiam::decode<TestRegistry>(mustNotWire);
+    if (mustNotResult.hasValue() or mustNotResult.error()->as<fastdiam::InvalidAvpFlagsError>() == nullptr)
+    {
+        return 21;
     }
     return 0;
 }

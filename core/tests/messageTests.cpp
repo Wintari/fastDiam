@@ -21,16 +21,16 @@ struct TestMessageDataError
 };
 }  // namespace fastdiam
 
-using TestMessageA = fastdiam::Message<fastdiam::TestMessageDataA, 16777251U, 316U, fastdiam::MessageKind::Request>;
-using TestMessageB = fastdiam::Message<fastdiam::TestMessageDataB, 16777251U, 316U, fastdiam::MessageKind::Answer>;
+using TestMessageA = fastdiam::Message<fastdiam::TestMessageDataA, 16777251U, 316U, fastdiam::MessageType::Request>;
+using TestMessageB = fastdiam::Message<fastdiam::TestMessageDataB, 16777251U, 316U, fastdiam::MessageType::Answer>;
 using TestMessageError =
-    fastdiam::Message<fastdiam::TestMessageDataError, 16777251U, 316U, fastdiam::MessageKind::Error>;
+    fastdiam::Message<fastdiam::TestMessageDataError, 16777251U, 316U, fastdiam::MessageType::Error>;
 
 static_assert(std::same_as<TestMessageA::DataType, fastdiam::TestMessageDataA>);
 static_assert(std::same_as<fastdiam::MessageInfo<TestMessageA>::DataType, fastdiam::TestMessageDataA>);
 static_assert(fastdiam::MessageInfo<TestMessageA>::applicationId == 16777251U);
 static_assert(fastdiam::MessageInfo<TestMessageA>::commandCode == 316U);
-static_assert(fastdiam::MessageInfo<TestMessageA>::kind == fastdiam::MessageKind::Request);
+static_assert(fastdiam::MessageInfo<TestMessageA>::kind == fastdiam::MessageType::Request);
 static_assert(fastdiam::MessageInfo<TestMessageA>::isRequest);
 static_assert(not fastdiam::MessageInfo<TestMessageA>::isError);
 static_assert(fastdiam::MessageInfo<TestMessageError>::isError);

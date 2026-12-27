@@ -61,14 +61,16 @@ void bindArenaToData(DataT& data, yautils::allocators::Arena* arenaValue) noexce
 }
 }  // namespace details
 
-template <std::uint32_t codeValue, std::uint32_t vendorValue, class ValueT>
+template <std::uint32_t codeValue, std::uint32_t vendorValue, class ValueT, AvpFlag flagsValue, AvpFlag flagsMaskValue>
 class Avp : public DiameterTypeTag
 {
 public:
     using ValueType = ValueT;
 
-    static constexpr std::uint32_t code   = codeValue;
-    static constexpr std::uint32_t vendor = vendorValue;
+    static constexpr std::uint32_t code      = codeValue;
+    static constexpr std::uint32_t vendor    = vendorValue;
+    static constexpr AvpFlag       flags     = flagsValue;
+    static constexpr AvpFlag       flagsMask = flagsMaskValue;
 
     [[nodiscard]] constexpr ValueType&       get() noexcept { return value; }
     [[nodiscard]] constexpr const ValueType& get() const noexcept { return value; }
@@ -84,14 +86,20 @@ concept StringValue = std::derived_from<ValueT, StringValueTag>;
 template <class ValueT>
 concept OctetStringValue = std::derived_from<ValueT, OctetStringValueTag>;
 
-template <std::uint32_t codeValue, std::uint32_t vendorValue, StringValue ValueT>
-class Avp<codeValue, vendorValue, ValueT> : public DiameterTypeTag
+template <std::uint32_t codeValue,
+          std::uint32_t vendorValue,
+          StringValue   ValueT,
+          AvpFlag       flagsValue,
+          AvpFlag       flagsMaskValue>
+class Avp<codeValue, vendorValue, ValueT, flagsValue, flagsMaskValue> : public DiameterTypeTag
 {
 public:
     using ValueType = ValueT;
 
-    static constexpr std::uint32_t code   = codeValue;
-    static constexpr std::uint32_t vendor = vendorValue;
+    static constexpr std::uint32_t code      = codeValue;
+    static constexpr std::uint32_t vendor    = vendorValue;
+    static constexpr AvpFlag       flags     = flagsValue;
+    static constexpr AvpFlag       flagsMask = flagsMaskValue;
 
     [[nodiscard]] ValueType&       get() noexcept { return value; }
     [[nodiscard]] const ValueType& get() const noexcept { return value; }
@@ -107,14 +115,20 @@ private:
     yautils::allocators::Arena* arena = nullptr;
 };
 
-template <std::uint32_t codeValue, std::uint32_t vendorValue, OctetStringValue ValueT>
-class Avp<codeValue, vendorValue, ValueT> : public DiameterTypeTag
+template <std::uint32_t    codeValue,
+          std::uint32_t    vendorValue,
+          OctetStringValue ValueT,
+          AvpFlag          flagsValue,
+          AvpFlag          flagsMaskValue>
+class Avp<codeValue, vendorValue, ValueT, flagsValue, flagsMaskValue> : public DiameterTypeTag
 {
 public:
     using ValueType = ValueT;
 
-    static constexpr std::uint32_t code   = codeValue;
-    static constexpr std::uint32_t vendor = vendorValue;
+    static constexpr std::uint32_t code      = codeValue;
+    static constexpr std::uint32_t vendor    = vendorValue;
+    static constexpr AvpFlag       flags     = flagsValue;
+    static constexpr AvpFlag       flagsMask = flagsMaskValue;
 
     [[nodiscard]] ValueType&       get() noexcept { return value; }
     [[nodiscard]] const ValueType& get() const noexcept { return value; }
@@ -130,9 +144,9 @@ private:
     yautils::allocators::Arena* arena = nullptr;
 };
 
-template <std::uint32_t codeValue, std::uint32_t vendorValue, class EnumT>
+template <std::uint32_t codeValue, std::uint32_t vendorValue, class EnumT, AvpFlag flagsValue, AvpFlag flagsMaskValue>
 requires std::is_enum_v<EnumT>
-class Avp<codeValue, vendorValue, EnumT> : public DiameterTypeTag
+class Avp<codeValue, vendorValue, EnumT, flagsValue, flagsMaskValue> : public DiameterTypeTag
 {
 public:
     using ValueType      = EnumT;
@@ -141,8 +155,10 @@ public:
     static_assert(std::is_same_v<UnderlyingType, std::int32_t> or std::is_same_v<UnderlyingType, std::uint32_t>,
                   "Enumerated AVP underlying type must be int32_t or uint32_t");
 
-    static constexpr std::uint32_t code   = codeValue;
-    static constexpr std::uint32_t vendor = vendorValue;
+    static constexpr std::uint32_t code      = codeValue;
+    static constexpr std::uint32_t vendor    = vendorValue;
+    static constexpr AvpFlag       flags     = flagsValue;
+    static constexpr AvpFlag       flagsMask = flagsMaskValue;
 
     [[nodiscard]] constexpr ValueType get() const noexcept { return static_cast<ValueType>(value); }
     constexpr void set(ValueType newValue) noexcept { value = static_cast<UnderlyingType>(newValue); }
@@ -159,14 +175,20 @@ template <class ValueT>
 concept GroupedValue = std::is_aggregate_v<ValueT> and
                        details::fieldsAreDiameter<ValueT>(std::make_index_sequence<yautils::fieldsCount<ValueT>()> {});
 
-template <std::uint32_t codeValue, std::uint32_t vendorValue, GroupedValue ValueT>
-class Avp<codeValue, vendorValue, ValueT> : public DiameterTypeTag
+template <std::uint32_t codeValue,
+          std::uint32_t vendorValue,
+          GroupedValue  ValueT,
+          AvpFlag       flagsValue,
+          AvpFlag       flagsMaskValue>
+class Avp<codeValue, vendorValue, ValueT, flagsValue, flagsMaskValue> : public DiameterTypeTag
 {
 public:
     using ValueType = ValueT;
 
-    static constexpr std::uint32_t code   = codeValue;
-    static constexpr std::uint32_t vendor = vendorValue;
+    static constexpr std::uint32_t code      = codeValue;
+    static constexpr std::uint32_t vendor    = vendorValue;
+    static constexpr AvpFlag       flags     = flagsValue;
+    static constexpr AvpFlag       flagsMask = flagsMaskValue;
 
     [[nodiscard]] ValueType* operator->() noexcept
     {

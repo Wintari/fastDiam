@@ -17,21 +17,27 @@ constexpr std::uint32_t endToEndValue      = 0x55667788U;
 
 struct NestedData
 {
-    fastdiam::Required<fastdiam::Avp<21, 0, fastdiam::Unsigned32>> value;
-    fastdiam::Optional<fastdiam::Avp<22, 0, fastdiam::UTF8String>> text;
+    fastdiam::Required<fastdiam::Avp<21, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        value;
+    fastdiam::Optional<fastdiam::Avp<22, 0, fastdiam::UTF8String, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        text;
 };
 
 struct TestData
 {
-    fastdiam::Required<fastdiam::Avp<11, 0, fastdiam::Unsigned32>>       id;
-    fastdiam::Optional<fastdiam::Avp<12, 0, fastdiam::UTF8String>>       name;
-    fastdiam::Repeated<fastdiam::Avp<13, 0, fastdiam::Unsigned32>, 1, 3> numbers;
-    fastdiam::Optional<fastdiam::Avp<14, 0, NestedData>>                 nested;
-    fastdiam::Repeated<fastdiam::Avp<15, 0, NestedData>, 0, 2>           nestedList;
+    fastdiam::Required<fastdiam::Avp<11, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>> id;
+    fastdiam::Optional<fastdiam::Avp<12, 0, fastdiam::UTF8String, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        name;
+    fastdiam::
+        Repeated<fastdiam::Avp<13, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>, 1, 3>
+                                                                                                           numbers;
+    fastdiam::Optional<fastdiam::Avp<14, 0, NestedData, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>> nested;
+    fastdiam::Repeated<fastdiam::Avp<15, 0, NestedData, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>, 0, 2>
+        nestedList;
 };
 
-using TestMessage  = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageKind::Request>;
-using WrongMessage = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageKind::Answer>;
+using TestMessage  = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageType::Request>;
+using WrongMessage = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageType::Answer>;
 
 static_assert(fastdiam::GroupedValue<NestedData>);
 static_assert(fastdiam::GroupedValue<TestData>);

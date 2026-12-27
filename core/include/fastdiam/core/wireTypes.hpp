@@ -8,6 +8,19 @@
 
 namespace fastdiam
 {
+enum class AvpFlag : std::uint8_t
+{
+    None      = 0x00U,
+    Vendor    = 0x80U,
+    Mandatory = 0x40U,
+    Protected = 0x20U,
+};
+
+[[nodiscard]] constexpr AvpFlag operator|(AvpFlag left, AvpFlag right) noexcept
+{
+    return static_cast<AvpFlag>(static_cast<std::uint8_t>(left) | static_cast<std::uint8_t>(right));
+}
+
 struct StringValueTag
 {
 };

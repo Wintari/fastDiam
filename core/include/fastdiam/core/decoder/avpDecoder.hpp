@@ -421,6 +421,11 @@ struct AvpDecoder
             const auto  key     = avpKey(avp.code(), avp.vendor());
             if (const auto* indexPtr = Schema::table.find(key))
             {
+                const auto& info = Schema::fields[*indexPtr];
+                if ((avp.flags() & info.flagsMask) != (info.flags & info.flagsMask))
+                {
+                    return makeDecodeError<InvalidAvpFlagsError>(arena, header, context);
+                }
                 auto error = handlers[*indexPtr](data, header, avp, arena, seenMask);
                 if (error)
                 {

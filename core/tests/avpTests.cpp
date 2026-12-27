@@ -14,21 +14,24 @@
 #include <type_traits>
 #include <utility>
 
-using TestAvp      = fastdiam::Avp<1234, 5678, std::uint32_t>;
+using TestAvp      = fastdiam::Avp<1234, 5678, std::uint32_t, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>;
 using TestRequired = fastdiam::Required<TestAvp>;
 using TestOptional = fastdiam::Optional<TestAvp>;
-using TestUtf8Avp  = fastdiam::Avp<42, 0, fastdiam::UTF8String>;
-using TestOctetAvp = fastdiam::Avp<43, 0, fastdiam::OctetString>;
-using TestRepeated = fastdiam::Repeated<fastdiam::Avp<3, 0, fastdiam::Unsigned32>, 0, 3>;
+using TestUtf8Avp  = fastdiam::Avp<42, 0, fastdiam::UTF8String, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>;
+using TestOctetAvp = fastdiam::Avp<43, 0, fastdiam::OctetString, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>;
+using TestRepeated = fastdiam::
+    Repeated<fastdiam::Avp<3, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>, 0, 3>;
 
 struct TestGroupData
 {
-    fastdiam::Required<fastdiam::Avp<1, 0, fastdiam::Unsigned32>> first;
-    fastdiam::Optional<fastdiam::Avp<2, 0, fastdiam::UTF8String>> second;
-    TestRepeated                                                  repeated;
+    fastdiam::Required<fastdiam::Avp<1, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        first;
+    fastdiam::Optional<fastdiam::Avp<2, 0, fastdiam::UTF8String, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+                 second;
+    TestRepeated repeated;
 };
 
-using TestGroupAvp = fastdiam::Avp<44, 0, TestGroupData>;
+using TestGroupAvp = fastdiam::Avp<44, 0, TestGroupData, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>;
 
 static_assert(TestAvp::code == 1234);
 static_assert(TestAvp::vendor == 5678);
@@ -52,13 +55,17 @@ static_assert(std::derived_from<TestOctetAvp, fastdiam::DiameterTypeTag>);
 static_assert(std::derived_from<TestGroupAvp, fastdiam::DiameterTypeTag>);
 static_assert(std::derived_from<TestRequired, fastdiam::DiameterTypeTag>);
 static_assert(std::derived_from<TestOptional, fastdiam::DiameterTypeTag>);
-static_assert(fastdiam::DiameterField<fastdiam::Required<fastdiam::Avp<1, 0, fastdiam::Unsigned32>>>);
-static_assert(fastdiam::DiameterField<fastdiam::Optional<fastdiam::Avp<2, 0, fastdiam::UTF8String>>>);
+static_assert(fastdiam::DiameterField<fastdiam::Required<
+                  fastdiam::Avp<1, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>>);
+static_assert(fastdiam::DiameterField<fastdiam::Optional<
+                  fastdiam::Avp<2, 0, fastdiam::UTF8String, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>>);
 static_assert(fastdiam::DiameterField<TestRepeated>);
 static_assert(std::derived_from<TestRepeated, fastdiam::DiameterTypeTag>);
 static_assert(TestRepeated::minCount == 0);
 static_assert(TestRepeated::maxCount == 3);
-static_assert(std::is_same_v<TestRepeated::AvpType, fastdiam::Avp<3, 0, fastdiam::Unsigned32>>);
+static_assert(
+    std::is_same_v<TestRepeated::AvpType,
+                   fastdiam::Avp<3, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>);
 static_assert(std::is_same_v<TestRepeated::ValueType, std::uint32_t>);
 static_assert(fastdiam::GroupedValue<TestGroupData>);
 static_assert(not fastdiam::GroupedValue<fastdiam::UTF8String>);

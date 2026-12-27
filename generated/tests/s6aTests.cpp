@@ -41,7 +41,7 @@ std::vector<std::byte> fromHex(std::string_view hex)
 
 constexpr auto ulrHex = "010000B4C000013C010000230102030405060708000001074000000E736573732D310000000001154000000C000000"
                         "0100000108400000136873732E6578616D706C650000000128400000136578616D706C652E6F7267000000011B4000"
-                        "00136578616D706C652E6F726700000000014000001875736572406578616D706C652E6F7267000004088000001000"
+                        "00136578616D706C652E6F726700000000014000001875736572406578616D706C652E6F726700000408C000001000"
                         "0028AF000003EC0000057DC0000010000028AF000000010000057FC000000F000028AF00F11000";
 
 constexpr auto ulaHex = "010000744000013C010000230102030405060708000001074000000E736573732D3100000000010C4000000C000007"
@@ -56,21 +56,21 @@ constexpr std::array sgsnNumber {std::byte {0x00}, std::byte {0xF1}, std::byte {
 int main()
 {
     auto ulrBytes = fromHex(ulrHex);
-    auto decoded  = fastdiam::decode<fastdiam::generated::S6aRegistry>(ulrBytes);
+    auto decoded  = fastdiam::decode<fastdiam::S6aRegistry>(ulrBytes);
     if (not decoded.hasValue())
     {
         return 1;
     }
-    auto* ulr = decoded.value()->as<fastdiam::generated::Ulr>();
+    auto* ulr = decoded.value()->as<fastdiam::Ulr>();
     if (ulr == nullptr)
     {
         return 2;
     }
     if (ulr->sessionId.get().view() != "sess-1" or
-        ulr->authSessionState.get() != static_cast<fastdiam::generated::AuthSessionStateEnum>(1) or
+        ulr->authSessionState.get() != static_cast<fastdiam::AuthSessionStateEnum>(1) or
         ulr->originHost.get().view() != "hss.example" or ulr->originRealm.get().view() != "example.org" or
         ulr->destinationRealm.get().view() != "example.org" or ulr->userName.get().view() != "user@example.org" or
-        ulr->ratType.get() != static_cast<fastdiam::generated::RatTypeEnum>(1004) or ulr->ulrFlags.get() != 1U or
+        ulr->ratType.get() != static_cast<fastdiam::RatTypeEnum>(1004) or ulr->ulrFlags.get() != 1U or
         not std::ranges::equal(ulr->visitedPlmnId.get().view(), std::span {visitedPlmn}) or
         ulr->destinationHost.exists() or ulr->vendorSpecificApplicationId.exists())
     {
@@ -83,12 +83,12 @@ int main()
     }
 
     auto ulaBytes  = fromHex(ulaHex);
-    auto ulaResult = fastdiam::decode<fastdiam::generated::S6aRegistry>(ulaBytes);
+    auto ulaResult = fastdiam::decode<fastdiam::S6aRegistry>(ulaBytes);
     if (not ulaResult.hasValue())
     {
         return 5;
     }
-    auto* ula = ulaResult.value()->as<fastdiam::generated::Ula>();
+    auto* ula = ulaResult.value()->as<fastdiam::Ula>();
     if (ula == nullptr or not ula->resultCode.exists() or ula->resultCode.get() != 2001U or
         not ula->ulaFlags.exists() or ula->ulaFlags.get() != 1U)
     {
@@ -100,18 +100,18 @@ int main()
         return 7;
     }
 
-    auto made = fastdiam::makeMessage<fastdiam::generated::Ulr>(0x11223344U, 0x55667788U);
+    auto made = fastdiam::makeMessage<fastdiam::Ulr>(0x11223344U, 0x55667788U);
     if (not made)
     {
         return 8;
     }
     made->sessionId.set(fastdiam::UTF8String {"sess-2"});
-    made->authSessionState.set(static_cast<fastdiam::generated::AuthSessionStateEnum>(1));
+    made->authSessionState.set(static_cast<fastdiam::AuthSessionStateEnum>(1));
     made->originHost.set(fastdiam::DiameterIdentity {"hss.example"});
     made->originRealm.set(fastdiam::DiameterIdentity {"example.org"});
     made->destinationRealm.set(fastdiam::DiameterIdentity {"example.org"});
     made->userName.set(fastdiam::UTF8String {"user@example.org"});
-    made->ratType.set(static_cast<fastdiam::generated::RatTypeEnum>(1004));
+    made->ratType.set(static_cast<fastdiam::RatTypeEnum>(1004));
     made->ulrFlags.set(1U);
     made->visitedPlmnId.set(fastdiam::OctetString {visitedPlmn});
     made->destinationHost.markPresent();
@@ -143,12 +143,12 @@ int main()
     {
         return 16;
     }
-    auto madeResult = fastdiam::decode<fastdiam::generated::S6aRegistry>(madeWire);
+    auto madeResult = fastdiam::decode<fastdiam::S6aRegistry>(madeWire);
     if (not madeResult.hasValue())
     {
         return 12;
     }
-    auto* madeDecoded = madeResult.value()->as<fastdiam::generated::Ulr>();
+    auto* madeDecoded = madeResult.value()->as<fastdiam::Ulr>();
     if (madeDecoded == nullptr or not madeDecoded->destinationHost.exists() or
         madeDecoded->destinationHost.get().view() != "host.example" or not madeDecoded->sgsnNumber.exists() or
         not std::ranges::equal(madeDecoded->sgsnNumber.get().view(), std::span {sgsnNumber}) or
@@ -160,17 +160,25 @@ int main()
         return 13;
     }
 
+    auto badFlags    = ulrBytes;
+    badFlags[24]     = std::byte {0x00};
+    auto invalidFlag = fastdiam::decode<fastdiam::S6aRegistry>(badFlags);
+    if (invalidFlag.hasValue() or invalidFlag.error()->as<fastdiam::InvalidAvpFlagsError>() == nullptr)
+    {
+        return 17;
+    }
+
     auto unknownWire = ulrBytes;
     unknownWire[5]   = std::byte {0x00};
     unknownWire[6]   = std::byte {0x01};
     unknownWire[7]   = std::byte {0x3D};
-    auto unknown     = fastdiam::decode<fastdiam::generated::S6aRegistry>(unknownWire);
+    auto unknown     = fastdiam::decode<fastdiam::S6aRegistry>(unknownWire);
     if (unknown.hasValue() or unknown.error()->as<fastdiam::UnknownMessageTypeError>() == nullptr)
     {
         return 14;
     }
     auto truncated = std::vector(ulrBytes.begin(), ulrBytes.end() - 1);
-    auto bad       = fastdiam::decode<fastdiam::generated::S6aRegistry>(truncated);
+    auto bad       = fastdiam::decode<fastdiam::S6aRegistry>(truncated);
     if (bad.hasValue())
     {
         return 15;
