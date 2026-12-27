@@ -237,7 +237,7 @@ int main()
     // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): unknown values must survive
     const auto unknownValue = static_cast<TestEnum>(999U);
     enumAvp.set(unknownValue);
-    if (static_cast<std::uint32_t>(enumAvp.get()) != 999U or static_cast<std::uint32_t>(enumAvp.get()) != 999U)
+    if (static_cast<std::uint32_t>(enumAvp.get()) != 999U)
     {
         return 23;
     }
