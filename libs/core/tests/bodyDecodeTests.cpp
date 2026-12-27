@@ -135,7 +135,22 @@ int main()
     {
         return 2;
     }
-    if (message->numbers.size() != 2U or message->numbers[0].value != 5U or message->numbers[1].value != 6U)
+    if (message->numbers.size() != 2U)
+    {
+        return 3;
+    }
+    auto numberIt = message->numbers.begin();
+    if (numberIt == message->numbers.end() or numberIt->value != 5U)
+    {
+        return 3;
+    }
+    ++numberIt;
+    if (numberIt == message->numbers.end() or numberIt->value != 6U)
+    {
+        return 3;
+    }
+    ++numberIt;
+    if (numberIt != message->numbers.end())
     {
         return 3;
     }
@@ -144,13 +159,26 @@ int main()
     {
         return 4;
     }
-    if (message->nestedList.size() != 2U or message->nestedList[0]->value.value != 43U or
-        message->nestedList[0]->text.exists() or message->nestedList[1]->text.value.view() != "two")
+    if (message->nestedList.size() != 2U)
     {
         return 5;
     }
-    if (message->name.arena != message->arena.get() or message->numbers.arena != message->arena.get() or
-        message->nested.arena != message->arena.get())
+    auto nestedIt = message->nestedList.begin();
+    if (nestedIt == message->nestedList.end() or (*nestedIt)->value.value != 43U or (*nestedIt)->text.exists())
+    {
+        return 5;
+    }
+    ++nestedIt;
+    if (nestedIt == message->nestedList.end() or (*nestedIt)->text.value.view() != "two")
+    {
+        return 5;
+    }
+    ++nestedIt;
+    if (nestedIt != message->nestedList.end())
+    {
+        return 5;
+    }
+    if (message->name.arena != message->arena.get() or message->nested.arena != message->arena.get())
     {
         return 6;
     }
@@ -168,7 +196,7 @@ int main()
     appendAvp(reorderedBody, 12U, 0U, text("ordered"));
     auto reorderedResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(reorderedBody));
     if (not reorderedResult.hasValue() or reorderedResult.value()->id.value != 7U or
-        reorderedResult.value()->name.value.view() != "ordered")
+        reorderedResult.value()->name.value.view() != "ordered" or reorderedResult.value()->numbers.size() != 1U)
     {
         return 8;
     }

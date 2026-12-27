@@ -2,6 +2,8 @@
 #include <fastdiam/core/header.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
+#include <yautils/allocators/arena.hpp>
+
 #include <array>
 #include <cassert>
 #include <cstddef>
@@ -10,6 +12,7 @@
 #include <span>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 using TestAvp      = fastdiam::Avp<1234, 5678, std::uint32_t>;
 using TestRequired = fastdiam::Required<TestAvp>;
@@ -101,20 +104,35 @@ int main()
     assert(group.operator->() == &groupData);
     assert((*group).first.value == 7);
 
-    std::array<TestRepeated::AvpType, 2> repeatedValues {};
-    TestRepeated                         repeated {};
+    auto arena = yautils::allocators::makeArena();
+    assert(arena);
+    TestRepeated repeated {};
     assert(repeated.empty());
-    repeated.value = repeatedValues;
+    auto* first  = repeated.emplaceBack(*arena);
+    auto* second = repeated.emplaceBack(*arena);
+    assert(first != nullptr and second != nullptr);
+    first->value  = 11;
+    second->value = 22;
     assert(repeated.size() == 2);
-    repeated.begin()->value = 11;
-    const auto repeatedSum  = std::accumulate(repeated.begin(),
-                                              repeated.end(),
-                                              std::uint32_t {},
-                                              [](std::uint32_t sum, const auto& item) { return sum + item.value; });
-    assert(repeatedSum == 11);
+    assert(repeated.front() == first);
+    assert(repeated.begin()->value == 11);
+    const auto repeatedSum = std::accumulate(repeated.begin(),
+                                             repeated.end(),
+                                             std::uint32_t {},
+                                             [](std::uint32_t sum, const auto& item) { return sum + item.value; });
+    assert(repeatedSum == 33);
 
-    groupData.repeated = repeated;
+    groupData.repeated = std::move(repeated);
     assert(groupData.repeated.size() == 2);
+
+    const TestRepeated& constRepeated = groupData.repeated;
+    assert(constRepeated.front() != nullptr and constRepeated.front()->value == 11U);
+    assert(constRepeated.begin()->value == 11U);
+    const auto constRepeatedSum = std::accumulate(constRepeated.begin(),
+                                                  constRepeated.end(),
+                                                  std::uint32_t {},
+                                                  [](std::uint32_t sum, const auto& item) { return sum + item.value; });
+    assert(constRepeatedSum == 33U);
 
     fastdiam::DiamHeader header {
         .version       = 1U,
