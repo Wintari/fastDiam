@@ -14,7 +14,7 @@
 
 ## Статус
 
-Проект в начале реализации. Сейчас добавлен каркас `core` и типы wire-примитивов; разбор/сборка сообщений, генератор и остальные компоненты — следующие шаги. Актуальные решения ведутся в `designQuestions.md` контейнера проекта в хабе; старый change `design-diameter-codec` не является каноном.
+Реализованы `fastdiam::core` (wire-типы, AVP-декодер, encode, `MessageRegistry`/`decode<Registry>`) и первый сгенерированный срез `fastdiam::generated` для S6a ULR/ULA. Генератор и исходная грамматика находятся в контейнере проекта (`../generator/`). Актуальные решения ведутся в `designQuestions.md` контейнера проекта в хабе; change `design-diameter-codec` фиксирует контракт.
 
 ## Не-цели
 
@@ -38,6 +38,12 @@ ctest --test-dir build --output-on-failure
 python runClangFormat.py
 python runClangTidy.py --build-dir build
 python runCppcheck.py --build-dir build
+```
+
+Проверка свежести сгенерированного заголовка (из контейнера проекта, где лежит `generator/`):
+
+```powershell
+python generator/generate.py --check
 ```
 
 На Windows сборка проверялась MSYS2 clang64: `D:\msys64\clang64\bin` в PATH, C++-компилятор — `clang++` 23.1.8.

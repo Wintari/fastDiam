@@ -1,0 +1,3 @@
+add_executable(fastdiamGeneratedS6aTests s6aTests.cpp)
+target_link_libraries(fastdiamGeneratedS6aTests PRIVATE fastdiam::generated)
+add_test(NAME fastdiamGeneratedS6aTests COMMAND fastdiamGeneratedS6aTests)
