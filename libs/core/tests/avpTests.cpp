@@ -106,10 +106,10 @@ int main()
 
     auto arena = yautils::allocators::makeArena();
     assert(arena);
-    TestRepeated repeated {};
+    TestRepeated repeated {*arena};
     assert(repeated.empty());
-    auto* first  = repeated.emplaceBack(*arena);
-    auto* second = repeated.emplaceBack(*arena);
+    auto* first  = repeated.emplaceBack();
+    auto* second = repeated.emplaceBack();
     assert(first != nullptr and second != nullptr);
     first->value  = 11;
     second->value = 22;
@@ -133,6 +133,17 @@ int main()
                                                   std::uint32_t {},
                                                   [](std::uint32_t sum, const auto& item) { return sum + item.value; });
     assert(constRepeatedSum == 33U);
+
+    TestGroupAvp lazyGroup {};
+    assert(lazyGroup.operator->() == nullptr);
+    lazyGroup.bindArena(*arena);
+    auto* lazyData = lazyGroup.operator->();
+    assert(lazyData != nullptr and lazyGroup.operator->() == lazyData);
+    assert(lazyData->second.arena == arena.get());
+    assert(lazyData->repeated.empty());
+    auto* lazyNode = lazyData->repeated.emplaceBack();
+    assert(lazyNode != nullptr);
+    assert(lazyData->repeated.size() == 1U);
 
     fastdiam::DiamHeader header {
         .version       = 1U,

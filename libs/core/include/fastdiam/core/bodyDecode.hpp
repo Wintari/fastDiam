@@ -173,7 +173,8 @@ template <class AvpT>
     using ValueType = AvpT::ValueType;
     if constexpr (GroupedValue<ValueType>)
     {
-        auto* data = arena.create<ValueType>();
+        target.bindArena(arena);
+        auto* data = target.operator->();
         if (data == nullptr)
         {
             return makeDecodeError<OutOfMemoryError>(header, sizeof(ValueType));
@@ -184,7 +185,6 @@ template <class AvpT>
         {
             return error;
         }
-        target.value = data;
     }
     else
     {
@@ -230,7 +230,7 @@ template <class BodyT, std::size_t index = 0>
         if constexpr (Traits::shape == FieldShape::Repeated)
         {
             using AvpType = Traits::AvpType;
-            auto* slot    = field.emplaceBack(arena);
+            auto* slot    = field.emplaceBack();
             if (slot == nullptr)
             {
                 return makeDecodeError<OutOfMemoryError>(header, sizeof(AvpType));

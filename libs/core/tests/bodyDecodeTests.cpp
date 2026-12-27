@@ -296,6 +296,42 @@ int main()
         return 22;
     }
 
+    auto made = fastdiam::makeMessage<TestMessage>(0x12345678U, 0x9ABCDEF0U);
+    if (not made)
+    {
+        return 23;
+    }
+    if (made->name.arena != made->arena.get())
+    {
+        return 24;
+    }
+    if (made->nested.exists())
+    {
+        return 25;
+    }
+    auto* madeNested = made->nested.operator->();
+    if (madeNested == nullptr or not made->nested.exists() or madeNested->text.arena != made->arena.get())
+    {
+        return 26;
+    }
+    madeNested->value.value = 42U;
+    auto* extra             = made->numbers.emplaceBack();
+    if (extra == nullptr or made->numbers.size() != 1U)
+    {
+        return 27;
+    }
+    extra->value      = 5U;
+    auto* extraNested = made->nestedList.emplaceBack();
+    if (extraNested == nullptr)
+    {
+        return 28;
+    }
+    auto* extraData = extraNested->operator->();
+    if (extraData == nullptr or extraData->text.arena != made->arena.get())
+    {
+        return 29;
+    }
+
     return 0;
 }
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
