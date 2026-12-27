@@ -130,6 +130,20 @@ int main()
         return 9;
     }
 
+    auto invalidVendorLength = makeAvp(0x123456U, 0xC0U, 10415U, value5);
+    store24(std::span(invalidVendorLength).subspan(5, 3), 11U);
+    const auto vendorLengthResult = decode(header, invalidVendorLength);
+    if (vendorLengthResult.hasValue())
+    {
+        return 11;
+    }
+    auto* vendorLengthError = vendorLengthResult.error()->as<fastdiam::InvalidAvpLengthError>();
+    if (vendorLengthError == nullptr or vendorLengthError->avp().key().code() != 0x123456U or
+        vendorLengthError->avp().key().vendor() != 10415U or vendorLengthError->avp().declaredLength() != 11U)
+    {
+        return 12;
+    }
+
     return 0;
 }
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)

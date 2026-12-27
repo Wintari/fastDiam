@@ -61,6 +61,31 @@ struct FlaggedData
                                      fastdiam::AvpFlag::Mandatory | fastdiam::AvpFlag::Protected>>
         value;
 };
+struct RequiredGroupLeafData
+{
+    fastdiam::Required<fastdiam::Avp<61, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        value;
+};
+
+using RequiredGroupLeafAvp =
+    fastdiam::Avp<60, 0, RequiredGroupLeafData, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>;
+
+struct RequiredGroupData
+{
+    fastdiam::Required<RequiredGroupLeafAvp> leaf;
+};
+
+using RequiredGroupAvp = fastdiam::Avp<59, 0, RequiredGroupData, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>;
+
+struct RequiredGroupedMessageData
+{
+    fastdiam::Required<RequiredGroupAvp> group;
+};
+
+struct OptionalGroupedMessageData
+{
+    fastdiam::Optional<RequiredGroupAvp> group;
+};
 }  // namespace
 
 using TestMessage  = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageType::Request>;
@@ -68,6 +93,10 @@ using OtherMessage = fastdiam::Message<OtherData, applicationIdValue, 317U, fast
 using FlaggedMessage = fastdiam::Message<FlaggedData, applicationIdValue, 318U, fastdiam::MessageType::Request>;
 using MustNotMessage = fastdiam::Message<MustNotData, applicationIdValue, 319U, fastdiam::MessageType::Request>;
 using TestRegistry   = fastdiam::MessageRegistry<TestMessage, OtherMessage, MustNotMessage>;
+using RequiredGroupedMessage =
+    fastdiam::Message<RequiredGroupedMessageData, applicationIdValue, 320U, fastdiam::MessageType::Request>;
+using OptionalGroupedMessage =
+    fastdiam::Message<OptionalGroupedMessageData, applicationIdValue, 321U, fastdiam::MessageType::Request>;
 
 static_assert(fastdiam::AvpSchema<TestData>::fields[0].flags == 0);
 static_assert(fastdiam::AvpSchema<FlaggedData>::fields[0].flags == 0x60U);
@@ -233,6 +262,53 @@ int main()
     if (largeDecoded.value()->label.get().view() != std::string_view(largeText))
     {
         return 25;
+    }
+
+    auto requiredGrouped = fastdiam::makeMessage<RequiredGroupedMessage>(0x11223344U, 0x55667788U);
+    if (not requiredGrouped)
+    {
+        return 26;
+    }
+    const auto             requiredGroupedSize = fastdiam::encodedSize(*requiredGrouped);
+    std::vector<std::byte> requiredGroupedWire(requiredGroupedSize);
+    if (fastdiam::encode(*requiredGrouped, requiredGroupedWire) != requiredGroupedSize)
+    {
+        return 27;
+    }
+    auto requiredGroupedDecoded = fastdiam::decodeTypedMessage<RequiredGroupedMessage>(requiredGroupedWire);
+    if (not requiredGroupedDecoded.hasValue())
+    {
+        return 28;
+    }
+    if (requiredGroupedDecoded.value()->group->leaf->value.get() != 0U)
+    {
+        return 29;
+    }
+
+    auto optionalGrouped = fastdiam::makeMessage<OptionalGroupedMessage>(0x31415926U, 0x27182818U);
+    if (not optionalGrouped or optionalGrouped->group.exists())
+    {
+        return 30;
+    }
+    auto* optionalGroupData = optionalGrouped->group.operator->();
+    if (optionalGroupData == nullptr)
+    {
+        return 31;
+    }
+    const auto& constOptionalGroup = optionalGrouped->group;
+    if (constOptionalGroup.operator->() == nullptr or constOptionalGroup->leaf.operator->() == nullptr)
+    {
+        return 32;
+    }
+    const auto             optionalGroupedSize = fastdiam::encodedSize(*optionalGrouped);
+    std::vector<std::byte> optionalGroupedWire(optionalGroupedSize);
+    if (fastdiam::encode(*optionalGrouped, optionalGroupedWire) != optionalGroupedSize)
+    {
+        return 33;
+    }
+    if (not fastdiam::decodeTypedMessage<OptionalGroupedMessage>(optionalGroupedWire).hasValue())
+    {
+        return 34;
     }
     return 0;
 }

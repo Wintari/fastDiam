@@ -51,12 +51,19 @@ void markOptionalPresent(OptionalT& optional) noexcept
     optional.markPresent();
 }
 
+template <class FieldT>
+void materializeRequiredGroupedField(FieldT& field) noexcept;
+
+template <class DataT>
+void materializeRequiredGroupedData(DataT& data) noexcept;
+
 template <class DataT>
 void bindArenaToData(DataT& data, yautils::allocators::Arena* arenaValue) noexcept
 {
     if constexpr (std::is_aggregate_v<DataT>)
     {
         yautils::forEachField(data, [&arenaValue](auto&... fields) { (bindArenaToField(fields, arenaValue), ...); });
+        materializeRequiredGroupedData(data);
     }
 }
 }  // namespace details
@@ -160,15 +167,14 @@ public:
     static constexpr AvpFlag       flags     = flagsValue;
     static constexpr AvpFlag       flagsMask = flagsMaskValue;
 
-    [[nodiscard]] constexpr ValueType get() const noexcept { return static_cast<ValueType>(value); }
-    constexpr void set(ValueType newValue) noexcept { value = static_cast<UnderlyingType>(newValue); }
-
-protected:
-    [[nodiscard]] constexpr UnderlyingType&       underlyingValue() noexcept { return value; }
-    [[nodiscard]] constexpr const UnderlyingType& underlyingValue() const noexcept { return value; }
+    [[nodiscard]] constexpr const ValueType& get() const noexcept { return value; }
+    [[nodiscard]] constexpr ValueType&       get() noexcept { return value; }
+    constexpr void                           set(ValueType newValue) noexcept { value = newValue; }
 
 private:
-    UnderlyingType value {};
+    // Fixed-underlying enums admit every underlying value, including 0 without an enumerator.
+    // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization)
+    ValueType value {};
 };
 
 template <class ValueT>
@@ -257,10 +263,6 @@ public:
             }
             return result;
         }
-        else if constexpr (std::is_enum_v<ValueType>)
-        {
-            return &this->underlyingValue();
-        }
         else
         {
             return &this->get();
@@ -273,10 +275,6 @@ public:
         {
             return static_cast<const AvpType&>(*this).operator->();
         }
-        else if constexpr (std::is_enum_v<ValueType>)
-        {
-            return &this->underlyingValue();
-        }
         else
         {
             return &this->get();
@@ -288,10 +286,6 @@ public:
         if constexpr (GroupedValue<ValueType>)
         {
             return *operator->();
-        }
-        else if constexpr (std::is_enum_v<ValueType>)
-        {
-            return this->underlyingValue();
         }
         else
         {
@@ -307,8 +301,7 @@ public:
         }
         else
         {
-            // NOLINTNEXTLINE(readability-redundant-parentheses): parentheses preserve the reference for decltype(auto).
-            return (this->value);
+            return this->get();
         }
     }
 };
@@ -440,6 +433,27 @@ private:
     NodeList                    values {};
     yautils::allocators::Arena* arena = nullptr;
 };
+
+template <class FieldT>
+void details::materializeRequiredGroupedField(FieldT& field) noexcept
+{
+    if constexpr (requires { FieldT::isRequired; })
+    {
+        if constexpr (FieldT::isRequired and GroupedValue<typename FieldT::ValueType>)
+        {
+            static_cast<void>(field.operator->());
+        }
+    }
+}
+
+template <class DataT>
+void details::materializeRequiredGroupedData(DataT& data) noexcept
+{
+    if constexpr (std::is_aggregate_v<DataT>)
+    {
+        yautils::forEachField(data, [](auto&... fields) { (materializeRequiredGroupedField(fields), ...); });
+    }
+}
 }  // namespace fastdiam
 
 #endif

@@ -137,11 +137,16 @@ private:
         return invalidLength(AvpKey {}, 0, 0);
     }
 
-    const auto code       = details::loadBigEndian<std::uint32_t>(bytes.first(4));
-    const auto flags      = std::to_integer<std::uint8_t>(bytes.subspan(4, 1).front());
-    const auto avpLength  = details::loadBigEndian<std::uint32_t>(bytes.subspan(5, 3));
-    const auto key        = AvpKey {code, 0};
-    const bool hasVendor  = (flags & static_cast<std::uint8_t>(AvpFlag::Vendor)) != 0;
+    const auto    code      = details::loadBigEndian<std::uint32_t>(bytes.first(4));
+    const auto    flags     = std::to_integer<std::uint8_t>(bytes.subspan(4, 1).front());
+    const auto    avpLength = details::loadBigEndian<std::uint32_t>(bytes.subspan(5, 3));
+    const bool    hasVendor = (flags & static_cast<std::uint8_t>(AvpFlag::Vendor)) != 0;
+    std::uint32_t vendor    = 0;
+    if (hasVendor and bytes.size() >= 12)
+    {
+        vendor = details::loadBigEndian<std::uint32_t>(bytes.subspan(8, 4));
+    }
+    const auto key        = AvpKey {code, vendor};
     const auto headerSize = hasVendor ? 12U : 8U;
     if (avpLength < headerSize or avpLength > bytes.size())
     {
@@ -152,12 +157,6 @@ private:
     if (paddedLength > bytes.size())
     {
         return invalidLength(key, flags, avpLength);
-    }
-
-    std::uint32_t vendor = 0;
-    if (hasVendor)
-    {
-        vendor = details::loadBigEndian<std::uint32_t>(bytes.subspan(8, 4));
     }
 
     return AvpFrameMeta {code,
