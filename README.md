@@ -14,7 +14,7 @@
 
 ## Статус
 
-Проект в начале реализации. Сейчас добавлен каркас `libs/core` и типы wire-примитивов; разбор/сборка сообщений, генератор и остальные компоненты — следующие шаги. Актуальные решения ведутся в `designQuestions.md` контейнера проекта в хабе; старый change `design-diameter-codec` не является каноном.
+Проект в начале реализации. Сейчас добавлен каркас `core` и типы wire-примитивов; разбор/сборка сообщений, генератор и остальные компоненты — следующие шаги. Актуальные решения ведутся в `designQuestions.md` контейнера проекта в хабе; старый change `design-diameter-codec` не является каноном.
 
 ## Не-цели
 
@@ -41,10 +41,6 @@ python runCppcheck.py --build-dir build
 ```
 
 На Windows сборка проверялась MSYS2 clang64: `D:\msys64\clang64\bin` в PATH, C++-компилятор — `clang++` 23.1.8.
-
-## Benchmark
-
-Синтетический замер repeated storage (array vs list): [benchmarks/README.md](benchmarks/README.md). Сборка: `cmake -S . -B build-bench -G Ninja -DCMAKE_BUILD_TYPE=Release -DFASTDIAM_BUILD_BENCHMARKS=ON`. Запуск: `build-bench/benchmarks/fastdiamRepeatedStorageBenchmark.exe`.
 
 ## Ссылки
 

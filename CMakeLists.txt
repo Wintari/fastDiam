@@ -22,17 +22,12 @@ add_library(fastdiam::core ALIAS fastdiamCore)
 target_compile_features(fastdiamCore INTERFACE cxx_std_20)
 target_link_libraries(fastdiamCore INTERFACE yautils::allocators yautils::intrusiveContainers yautils::expected yautils::reflect)
 target_include_directories(fastdiamCore INTERFACE
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/libs/core/include>")
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/core/include>")
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   target_compile_options(fastdiamCore INTERFACE -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic)
 endif()
 
 if(BUILD_TESTING)
-  add_subdirectory(libs/core/tests)
-endif()
-
-option(FASTDIAM_BUILD_BENCHMARKS "Build synthetic fastDiam benchmarks" OFF)
-if(FASTDIAM_BUILD_BENCHMARKS)
-  add_subdirectory(benchmarks)
+  add_subdirectory(core/tests)
 endif()
