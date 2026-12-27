@@ -10,6 +10,7 @@
 #include <yautils/intrusivePtr/ptr.hpp>
 #include <yautils/intrusivePtr/refCounted.hpp>
 
+#include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/header.hpp>
 
 namespace fastdiam
@@ -98,6 +99,8 @@ public:
         , DataT()
     {
         assert(MessageInfo<Message>::matches(headerValue));
+        assert(this->arena);
+        details::bindArena(static_cast<DataT&>(*this), *this->arena);
     }
 };
 

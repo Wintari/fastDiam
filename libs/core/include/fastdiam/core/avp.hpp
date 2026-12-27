@@ -53,6 +53,8 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
 
     ValueType                   value {};  // NOLINT(readability-redundant-member-init)
     yautils::allocators::Arena* arena = nullptr;
+
+    void bindArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
 };
 
 template <std::uint32_t codeValue, std::uint32_t vendorValue, OctetStringValue ValueT>
@@ -65,6 +67,8 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
 
     ValueType                   value;
     yautils::allocators::Arena* arena = nullptr;
+
+    void bindArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
 };
 
 template <std::uint32_t codeValue, std::uint32_t vendorValue, class EnumT>
@@ -96,6 +100,24 @@ consteval bool fieldsAreDiameter(std::index_sequence<indices...>) noexcept
 {
     return (DiameterField<yautils::FieldType<indices, BodyT>> and ...);
 }
+
+template <class FieldT>
+void bindFieldArena(FieldT& field, yautils::allocators::Arena& arenaValue) noexcept
+{
+    if constexpr (requires { field.bindArena(arenaValue); })
+    {
+        field.bindArena(arenaValue);
+    }
+}
+
+template <class BodyT>
+void bindArena(BodyT& body, yautils::allocators::Arena& arenaValue) noexcept
+{
+    if constexpr (std::is_aggregate_v<BodyT>)
+    {
+        yautils::forEachField(body, [&arenaValue](auto&... fields) { (bindFieldArena(fields, arenaValue), ...); });
+    }
+}
 }  // namespace details
 
 template <class ValueT>
@@ -113,9 +135,23 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
     ValueType*                  value = nullptr;
     yautils::allocators::Arena* arena = nullptr;
 
-    [[nodiscard]] ValueType*       operator->() noexcept { return value; }
+    void bindArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
+
+    [[nodiscard]] ValueType* operator->() noexcept
+    {
+        if (value == nullptr and arena != nullptr)
+        {
+            value = arena->create<ValueType>();
+            if (value != nullptr)
+            {
+                details::bindArena(*value, *arena);
+            }
+        }
+        return value;
+    }
+
     [[nodiscard]] const ValueType* operator->() const noexcept { return value; }
-    [[nodiscard]] ValueType&       operator*() noexcept { return *value; }
+    [[nodiscard]] ValueType&       operator*() noexcept { return *operator->(); }
     [[nodiscard]] const ValueType& operator*() const noexcept { return *value; }
 };
 
@@ -145,7 +181,12 @@ struct Optional : AvpT
     {
         if constexpr (GroupedValue<ValueType>)
         {
-            return this->value;
+            auto* result = static_cast<AvpType&>(*this).operator->();
+            if (result != nullptr)
+            {
+                present = true;
+            }
+            return result;
         }
         else
         {
@@ -157,7 +198,7 @@ struct Optional : AvpT
     {
         if constexpr (GroupedValue<ValueType>)
         {
-            return this->value;
+            return static_cast<const AvpType&>(*this).operator->();
         }
         else
         {
@@ -169,7 +210,7 @@ struct Optional : AvpT
     {
         if constexpr (GroupedValue<ValueType>)
         {
-            return *this->value;
+            return *operator->();
         }
         else
         {
@@ -182,7 +223,7 @@ struct Optional : AvpT
     {
         if constexpr (GroupedValue<ValueType>)
         {
-            return *this->value;
+            return *static_cast<const AvpType&>(*this).operator->();
         }
         else
         {
@@ -209,6 +250,9 @@ public:
 
     static constexpr std::size_t minCount = minValue;
     static constexpr std::size_t maxCount = maxValue;
+
+    Repeated() noexcept = default;
+    explicit Repeated(yautils::allocators::Arena& arenaValue) noexcept : arena(&arenaValue) {}
 
     class Iterator final
     {
@@ -276,6 +320,8 @@ public:
         friend class Repeated;
     };
 
+    void bindArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
+
     [[nodiscard]] std::size_t size() const noexcept { return values.size(); }
     [[nodiscard]] bool        empty() const noexcept { return values.empty(); }
 
@@ -290,19 +336,28 @@ public:
     // cppcheck-suppress functionStatic
     [[nodiscard]] ConstIterator end() const noexcept { return {}; }
 
-    [[nodiscard]] AvpT* emplaceBack(yautils::allocators::Arena& arena) noexcept
+    [[nodiscard]] AvpT* emplaceBack() noexcept
     {
-        auto* node = arena.create<Node>();
+        if (arena == nullptr)
+        {
+            return nullptr;
+        }
+        auto* node = arena->create<Node>();
         if (node == nullptr)
         {
             return nullptr;
+        }
+        if constexpr (requires { node->bindArena(*arena); })
+        {
+            node->bindArena(*arena);
         }
         values.pushBack(node);
         return node;
     }
 
 private:
-    NodeList values {};
+    NodeList                    values {};
+    yautils::allocators::Arena* arena = nullptr;
 };
 }  // namespace fastdiam
 
