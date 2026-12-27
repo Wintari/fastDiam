@@ -1,5 +1,5 @@
-#ifndef FASTDIAM_CORE_DECODER_AVPVIEW_HPP
-#define FASTDIAM_CORE_DECODER_AVPVIEW_HPP
+#ifndef FASTDIAM_CORE_DECODER_AVPFRAMEMETA_HPP
+#define FASTDIAM_CORE_DECODER_AVPFRAMEMETA_HPP
 
 #include <algorithm>
 #include <array>
@@ -22,17 +22,17 @@ enum class AvpFlag : std::uint8_t
     Mandatory = 0x40U,
 };
 
-class AvpView
+class AvpFrameMeta
 {
 public:
-    constexpr AvpView() noexcept = default;
-    constexpr AvpView(std::uint32_t              codeValue,
-                      std::uint32_t              vendorValue,
-                      std::uint8_t               flagsValue,
-                      std::uint32_t              lengthValue,
-                      std::size_t                paddedLengthValue,
-                      std::span<const std::byte> valueValue,
-                      std::size_t                offsetValue) noexcept
+    constexpr AvpFrameMeta() noexcept = default;
+    constexpr AvpFrameMeta(std::uint32_t              codeValue,
+                           std::uint32_t              vendorValue,
+                           std::uint8_t               flagsValue,
+                           std::uint32_t              lengthValue,
+                           std::size_t                paddedLengthValue,
+                           std::span<const std::byte> valueValue,
+                           std::size_t                offsetValue) noexcept
         : codeValue(codeValue)
         , vendorValue(vendorValue)
         , flagsValue(flagsValue)
@@ -106,14 +106,14 @@ template <std::unsigned_integral UIntT>
 }
 }  // namespace details
 
-[[nodiscard]] inline yautils::Expected<AvpView, ErrorPtr> parseAvpView(const DiamHeader&           header,
-                                                                       std::span<const std::byte>  bytes,
-                                                                       yautils::allocators::Arena* arena,
-                                                                       std::size_t                 offset = 0)
+[[nodiscard]] inline yautils::Expected<AvpFrameMeta, ErrorPtr> decodeAvpFrameMeta(const DiamHeader&           header,
+                                                                                  std::span<const std::byte>  bytes,
+                                                                                  yautils::allocators::Arena* arena,
+                                                                                  std::size_t offset = 0)
 {
     auto invalidLength = [&header, &arena, &bytes, offset](AvpKey key, std::uint8_t flags, std::uint32_t declaredLength)
     {
-        return yautils::Expected<AvpView, ErrorPtr>(yautils::makeUnexpected(
+        return yautils::Expected<AvpFrameMeta, ErrorPtr>(yautils::makeUnexpected(
             details::makeDecodeError<InvalidAvpLengthError>(arena,
                                                             header,
                                                             AvpContext {key,
@@ -151,13 +151,13 @@ template <std::unsigned_integral UIntT>
         vendor = details::loadBigEndian<std::uint32_t>(bytes.subspan(8, 4));
     }
 
-    return AvpView {code,
-                    vendor,
-                    flags,
-                    avpLength,
-                    paddedLength,
-                    bytes.subspan(headerSize, avpLength - headerSize),
-                    offset};
+    return AvpFrameMeta {code,
+                         vendor,
+                         flags,
+                         avpLength,
+                         paddedLength,
+                         bytes.subspan(headerSize, avpLength - headerSize),
+                         offset};
 }
 }  // namespace fastdiam
 
