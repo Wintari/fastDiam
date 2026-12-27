@@ -1,5 +1,5 @@
-#ifndef FASTDIAM_CORE_DECODER_AVPFRAME_HPP
-#define FASTDIAM_CORE_DECODER_AVPFRAME_HPP
+#ifndef FASTDIAM_CORE_DECODER_AVPVIEW_HPP
+#define FASTDIAM_CORE_DECODER_AVPVIEW_HPP
 
 #include <algorithm>
 #include <array>
@@ -22,8 +22,9 @@ enum class AvpFlag : std::uint8_t
     Mandatory = 0x40U,
 };
 
-struct AvpView
+class AvpView
 {
+public:
     constexpr AvpView() noexcept = default;
     constexpr AvpView(std::uint32_t              codeValue,
                       std::uint32_t              vendorValue,
