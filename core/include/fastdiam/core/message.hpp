@@ -82,14 +82,16 @@ public:
     virtual ~BaseMessage() noexcept = default;
 
 protected:
-    // NOLINTNEXTLINE(cppcoreguidelines-non-private-member-variables-in-classes): derived Message needs the owning arena for binding.
-    ArenaPtr arena;
-
     BaseMessage(const DiamHeader& headerValue, ArenaPtr arenaValue) noexcept
         : DiamHeader(headerValue)
-        , arena(std::move(arenaValue))
+        , arenaValue(std::move(arenaValue))
     {
     }
+
+    [[nodiscard]] const ArenaPtr& arena() const noexcept { return arenaValue; }
+
+private:
+    ArenaPtr arenaValue;
 };
 
 using BaseMessagePtr = yautils::intrusive::Ptr<BaseMessage>;
@@ -105,8 +107,8 @@ public:
         , DataT()
     {
         assert(MessageInfo<Message>::matches(headerValue));
-        assert(this->arena);
-        details::bindArenaToData(static_cast<DataT&>(*this), this->arena);
+        assert(this->arena());
+        details::bindArenaToData(static_cast<DataT&>(*this), this->arena().get());
     }
 };
 

@@ -87,11 +87,11 @@ template <class BodyT, std::size_t index = 0>
 }
 
 template <class BodyT>
-[[nodiscard]] ErrorPtr decodeBodyFields(BodyT&                     body,
-                                        const DiamHeader&          header,
-                                        std::span<const std::byte> bodyBytes,
-                                        std::size_t                bodyOffset,
-                                        const ArenaPtr&            arena) noexcept;
+[[nodiscard]] ErrorPtr decodeBodyFields(BodyT&                      body,
+                                        const DiamHeader&           header,
+                                        std::span<const std::byte>  bodyBytes,
+                                        std::size_t                 bodyOffset,
+                                        yautils::allocators::Arena* arena) noexcept;
 
 template <class BodyT>
 [[nodiscard]] ErrorPtr scanBodyFieldCounts(BodyT&                                                  body,
@@ -100,7 +100,7 @@ template <class BodyT>
                                            std::size_t                                             bodyOffset,
                                            std::array<std::size_t, yautils::fieldsCount<BodyT>()>& counts,
                                            std::array<AvpContext, yautils::fieldsCount<BodyT>()>&  lastContexts,
-                                           const ArenaPtr&                                         arena) noexcept
+                                           yautils::allocators::Arena*                             arena) noexcept
 {
     (void)body;
     constexpr auto fieldCount = yautils::fieldsCount<BodyT>();
@@ -136,7 +136,7 @@ template <class BodyT, std::size_t index = 0>
     const DiamHeader&                                             header,
     const std::array<std::size_t, yautils::fieldsCount<BodyT>()>& counts,
     const std::array<AvpContext, yautils::fieldsCount<BodyT>()>&  lastContexts,
-    const ArenaPtr&                                               arena) noexcept
+    yautils::allocators::Arena*                                   arena) noexcept
 {
     constexpr auto fieldCount = yautils::fieldsCount<BodyT>();
     if constexpr (index == fieldCount)
@@ -166,10 +166,10 @@ template <class BodyT, std::size_t index = 0>
 }
 
 template <class AvpT>
-[[nodiscard]] ErrorPtr decodeBodyValue(const DiamHeader& header,
-                                       const AvpView&    view,
-                                       const ArenaPtr&   arena,
-                                       AvpT&             target) noexcept
+[[nodiscard]] ErrorPtr decodeBodyValue(const DiamHeader&           header,
+                                       const AvpView&              view,
+                                       yautils::allocators::Arena* arena,
+                                       AvpT&                       target) noexcept
 {
     using ValueType = AvpT::ValueType;
     if constexpr (GroupedValue<ValueType>)
@@ -200,11 +200,11 @@ template <class AvpT>
 }
 
 template <class BodyT, std::size_t index = 0>
-[[nodiscard]] ErrorPtr assignBodyFieldOccurrence(BodyT&            body,
-                                                 std::size_t       fieldIndex,
-                                                 const DiamHeader& header,
-                                                 const AvpView&    view,
-                                                 const ArenaPtr&   arena) noexcept
+[[nodiscard]] ErrorPtr assignBodyFieldOccurrence(BodyT&                      body,
+                                                 std::size_t                 fieldIndex,
+                                                 const DiamHeader&           header,
+                                                 const AvpView&              view,
+                                                 yautils::allocators::Arena* arena) noexcept
 {
     constexpr auto fieldCount = yautils::fieldsCount<BodyT>();
     if constexpr (index == fieldCount)
@@ -235,7 +235,7 @@ template <class BodyT, std::size_t index = 0>
             }
             if constexpr (Traits::shape == FieldShape::Optional)
             {
-                field.markPresent();
+                markOptionalPresent(field);
             }
             return {};
         }
@@ -247,11 +247,11 @@ template <class BodyT, std::size_t index = 0>
 }
 
 template <class BodyT>
-[[nodiscard]] ErrorPtr fillBodyFields(BodyT&                     body,
-                                      const DiamHeader&          header,
-                                      std::span<const std::byte> bodyBytes,
-                                      std::size_t                bodyOffset,
-                                      const ArenaPtr&            arena) noexcept
+[[nodiscard]] ErrorPtr fillBodyFields(BodyT&                      body,
+                                      const DiamHeader&           header,
+                                      std::span<const std::byte>  bodyBytes,
+                                      std::size_t                 bodyOffset,
+                                      yautils::allocators::Arena* arena) noexcept
 {
     constexpr auto fieldCount = yautils::fieldsCount<BodyT>();
     std::size_t    offset     = 0;
@@ -278,11 +278,11 @@ template <class BodyT>
 }
 
 template <class BodyT>
-[[nodiscard]] ErrorPtr decodeBodyFields(BodyT&                     body,
-                                        const DiamHeader&          header,
-                                        std::span<const std::byte> bodyBytes,
-                                        std::size_t                bodyOffset,
-                                        const ArenaPtr&            arena) noexcept
+[[nodiscard]] ErrorPtr decodeBodyFields(BodyT&                      body,
+                                        const DiamHeader&           header,
+                                        std::span<const std::byte>  bodyBytes,
+                                        std::size_t                 bodyOffset,
+                                        yautils::allocators::Arena* arena) noexcept
 {
     static_assert(GroupedValue<BodyT>, "BodyT must be an aggregate of Diameter fields");
     constexpr auto                      fieldCount = yautils::fieldsCount<BodyT>();
@@ -315,7 +315,8 @@ requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInf
         std::terminate();
     }
 
-    auto headerResult = decodeDiamHeader(message, arena);
+    auto* arenaPtr     = arena.get();
+    auto  headerResult = decodeDiamHeader(message, arenaPtr);
     if (not headerResult.hasValue())
     {
         return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(headerResult.error()));
@@ -325,21 +326,21 @@ requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInf
     if (not MessageInfo<TypedMessageT>::matches(header))
     {
         return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(
-            yautils::makeUnexpected(details::makeDecodeError<UnknownMessageTypeError>(arena, header)));
+            yautils::makeUnexpected(details::makeDecodeError<UnknownMessageTypeError>(arenaPtr, header)));
     }
 
     auto messageResult = yautils::intrusive::make<TypedMessageT>(header, arena);
     if (not messageResult)
     {
-        return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(
-            yautils::makeUnexpected(details::makeDecodeError<OutOfMemoryError>(arena, header, sizeof(TypedMessageT))));
+        return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(
+            details::makeDecodeError<OutOfMemoryError>(arenaPtr, header, sizeof(TypedMessageT))));
     }
 
     auto error = details::decodeBodyFields(static_cast<MessageInfo<TypedMessageT>::DataType&>(*messageResult),
                                            header,
                                            message.subspan(diamHeaderSize),
                                            diamHeaderSize,
-                                           arena);
+                                           arenaPtr);
     if (error)
     {
         return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(error));

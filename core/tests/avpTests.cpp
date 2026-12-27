@@ -79,7 +79,7 @@ int main()
     assert(not optional.exists());
     assert(not static_cast<bool>(optional));
     optional.set(20);
-    optional.markPresent();
+    fastdiam::details::markOptionalPresent(optional);
     assert(optional.exists());
     assert(static_cast<bool>(optional));
     assert(*optional == 20);
@@ -101,13 +101,13 @@ int main()
     groupData.first.set(7);
     TestGroupAvp group {};
     assert(group.operator->() == nullptr);
-    fastdiam::details::bindArenaToField(group, arena);
+    fastdiam::details::bindArenaToField(group, arena.get());
     auto* groupValue = group.operator->();
     assert(groupValue != nullptr and group.operator->() == groupValue);
     groupValue->first.set(7);
     assert(groupValue->first.get() == 7);
 
-    TestRepeated repeated {arena};
+    TestRepeated repeated {arena.get()};
     assert(repeated.empty());
     auto* first  = repeated.emplaceBack();
     auto* second = repeated.emplaceBack();
@@ -137,7 +137,7 @@ int main()
 
     TestGroupAvp lazyGroup {};
     assert(lazyGroup.operator->() == nullptr);
-    fastdiam::details::bindArenaToField(lazyGroup, arena);
+    fastdiam::details::bindArenaToField(lazyGroup, arena.get());
     auto* lazyData = lazyGroup.operator->();
     assert(lazyData != nullptr and lazyGroup.operator->() == lazyData);
     assert(lazyData->repeated.empty());

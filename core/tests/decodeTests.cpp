@@ -62,7 +62,7 @@ int main()
     }
     const auto decode = [&arena](std::span<const std::byte> message)
     {
-        return fastdiam::decodeDiamHeader(message, arena);
+        return fastdiam::decodeDiamHeader(message, arena.get());
     };
     const auto valid  = makeMessage(20);
     auto       result = decode(valid);
