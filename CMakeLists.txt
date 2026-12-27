@@ -11,7 +11,7 @@ set(BUILD_TESTING OFF CACHE BOOL "Temporarily disable tests for the cpp_utils su
 FetchContent_Declare(
   cpp_utils
   GIT_REPOSITORY https://github.com/Wintari/yet-another-cpp-utils.git
-  GIT_TAG 0f428ee87b426943cc1bed6ff23578c4ec14231a
+  GIT_TAG 95a5319b5d3e615b7f2d77869c4510cda60839dc
   GIT_PROGRESS TRUE
 )
 FetchContent_MakeAvailable(cpp_utils)
@@ -35,6 +35,16 @@ target_include_directories(fastdiamGenerated INTERFACE
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/generated/include>")
 
 if(BUILD_TESTING)
+  set(BUILD_GMOCK OFF CACHE BOOL "Disable GoogleMock for fastDiam tests" FORCE)
+  set(INSTALL_GTEST OFF CACHE BOOL "Do not install GoogleTest" FORCE)
+  FetchContent_Declare(
+    googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG v1.18.0
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
+  )
+  FetchContent_MakeAvailable(googletest)
   add_subdirectory(core/tests)
   add_subdirectory(generated/tests)
 endif()

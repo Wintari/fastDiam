@@ -3,6 +3,7 @@
 #include <fastdiam/core/encode.hpp>
 #include <fastdiam/messages/3gpp/ts29272/ula.hpp>
 #include <fastdiam/messages/3gpp/ts29272/ulr.hpp>
+#include <gtest/gtest.h>
 
 #include <algorithm>
 #include <array>
@@ -62,18 +63,18 @@ constexpr std::array sgsnNumber {std::byte {0x00}, std::byte {0xF1}, std::byte {
 
 }  // namespace
 
-int main()
+TEST(S6aTests, All)
 {
     auto ulrBytes = fromHex(ulrHex);
     auto decoded  = fastdiam::decode<S6aRegistry>(ulrBytes);
     if (not decoded.hasValue())
     {
-        return 1;
+        FAIL() << "legacy exit code " << 1;
     }
     auto* ulr = decoded.value()->as<fastdiam::Ulr>();
     if (ulr == nullptr)
     {
-        return 2;
+        FAIL() << "legacy exit code " << 2;
     }
     if (ulr->sessionId.get().view() != "sess-1" or
         ulr->authSessionState.get() != static_cast<fastdiam::AuthSessionStateEnum>(1) or
@@ -83,104 +84,104 @@ int main()
         not std::ranges::equal(ulr->visitedPlmnId.get().view(), std::span {visitedPlmn}) or
         ulr->destinationHost.exists() or ulr->vendorSpecificApplicationId.exists())
     {
-        return 3;
+        FAIL() << "legacy exit code " << 3;
     }
     std::vector<std::byte> reencodedUlr(fastdiam::encodedSize(*ulr));
     if (fastdiam::encode(*ulr, reencodedUlr) != reencodedUlr.size() or reencodedUlr != ulrBytes)
     {
-        return 4;
+        FAIL() << "legacy exit code " << 4;
     }
 
     auto ulaBytes  = fromHex(ulaHex);
     auto ulaResult = fastdiam::decode<S6aRegistry>(ulaBytes);
     if (not ulaResult.hasValue())
     {
-        return 5;
+        FAIL() << "legacy exit code " << 5;
     }
     auto* ula = ulaResult.value()->as<fastdiam::Ula>();
-    if (ula == nullptr or not ula->resultCode.exists() or ula->resultCode.get() != 2001U or
-        not ula->ulaFlags.exists() or ula->ulaFlags.get() != 1U)
+    if (ula == nullptr or not ula->resultCode.exists() or *ula->resultCode.value() != 2001U or
+        not ula->ulaFlags.exists() or *ula->ulaFlags.value() != 1U)
     {
-        return 6;
+        FAIL() << "legacy exit code " << 6;
     }
     std::vector<std::byte> reencodedUla(fastdiam::encodedSize(*ula));
     if (fastdiam::encode(*ula, reencodedUla) != reencodedUla.size() or reencodedUla != ulaBytes)
     {
-        return 7;
+        FAIL() << "legacy exit code " << 7;
     }
 
     auto openDiameterUla       = fromHex(openDiameterUlaHex);
     auto openDiameterUlaResult = fastdiam::decode<S6aRegistry>(openDiameterUla);
     if (not openDiameterUlaResult.hasValue())
     {
-        return 22;
+        FAIL() << "legacy exit code " << 22;
     }
     auto* openDiameterDecoded = openDiameterUlaResult.value()->as<fastdiam::Ula>();
     if (openDiameterDecoded == nullptr or not openDiameterDecoded->resultCode.exists() or
-        openDiameterDecoded->resultCode.get() != 2001U or not openDiameterDecoded->ulaFlags.exists() or
-        openDiameterDecoded->ulaFlags.get() != 1U)
+        *openDiameterDecoded->resultCode.value() != 2001U or not openDiameterDecoded->ulaFlags.exists() or
+        *openDiameterDecoded->ulaFlags.value() != 1U)
     {
-        return 23;
+        FAIL() << "legacy exit code " << 23;
     }
 
-    auto made = fastdiam::makeMessage<fastdiam::Ulr>(0x11223344U, 0x55667788U);
+    auto made = fastdiam::Ulr::create(0x11223344U, 0x55667788U);
     if (not made)
     {
-        return 8;
+        FAIL() << "legacy exit code " << 8;
     }
-    made->sessionId.set(fastdiam::UTF8String {"sess-2"});
-    made->authSessionState.set(static_cast<fastdiam::AuthSessionStateEnum>(1));
-    made->originHost.set(fastdiam::DiameterIdentity {"hss.example"});
-    made->originRealm.set(fastdiam::DiameterIdentity {"example.org"});
-    made->destinationRealm.set(fastdiam::DiameterIdentity {"example.org"});
-    made->userName.set(fastdiam::UTF8String {"user@example.org"});
-    made->ratType.set(static_cast<fastdiam::RatTypeEnum>(1004));
-    made->ulrFlags.set(1U);
-    made->visitedPlmnId.set(fastdiam::OctetString {visitedPlmn});
+    ASSERT_TRUE(made->sessionId.set(fastdiam::UTF8String {"sess-2"}));
+    ASSERT_TRUE(made->authSessionState.set(static_cast<fastdiam::AuthSessionStateEnum>(1)));
+    ASSERT_TRUE(made->originHost.set(fastdiam::DiameterIdentity {"hss.example"}));
+    ASSERT_TRUE(made->originRealm.set(fastdiam::DiameterIdentity {"example.org"}));
+    ASSERT_TRUE(made->destinationRealm.set(fastdiam::DiameterIdentity {"example.org"}));
+    ASSERT_TRUE(made->userName.set(fastdiam::UTF8String {"user@example.org"}));
+    ASSERT_TRUE(made->ratType.set(static_cast<fastdiam::RatTypeEnum>(1004)));
+    ASSERT_TRUE(made->ulrFlags.set(1U));
+    ASSERT_TRUE(made->visitedPlmnId.set(fastdiam::OctetString {visitedPlmn}));
     made->destinationHost.markPresent();
-    made->destinationHost.set(fastdiam::DiameterIdentity {"host.example"});
+    ASSERT_TRUE(made->destinationHost.set(fastdiam::DiameterIdentity {"host.example"}));
     made->sgsnNumber.markPresent();
-    made->sgsnNumber.set(fastdiam::OctetString {sgsnNumber});
+    ASSERT_TRUE(made->sgsnNumber.set(fastdiam::OctetString {sgsnNumber}));
     auto* vendorSpecific = made->vendorSpecificApplicationId.operator->();
     if (vendorSpecific == nullptr)
     {
-        return 9;
+        FAIL() << "legacy exit code " << 9;
     }
-    vendorSpecific->vendorId.set(10415U);
+    ASSERT_TRUE(vendorSpecific->vendorId.set(10415U));
     auto* proxy = made->proxyInfo.emplaceBack();
     if (proxy == nullptr)
     {
-        return 10;
+        FAIL() << "legacy exit code " << 10;
     }
-    (*proxy)->proxyHost.set(fastdiam::DiameterIdentity {"proxy.example"});
-    (*proxy)->proxyState.set(fastdiam::OctetString {sgsnNumber});
+    ASSERT_TRUE((*proxy)->proxyHost.set(fastdiam::DiameterIdentity {"proxy.example"}));
+    ASSERT_TRUE((*proxy)->proxyState.set(fastdiam::OctetString {sgsnNumber}));
     auto* route = made->routeRecord.emplaceBack();
     if (route == nullptr)
     {
-        return 11;
+        FAIL() << "legacy exit code " << 11;
     }
     route->set(fastdiam::DiameterIdentity {"router.example"});
     std::vector<std::byte> madeWire(fastdiam::encodedSize(*made));
     const auto             madeSize = fastdiam::encode(*made, madeWire);
     if (madeSize != madeWire.size())
     {
-        return 16;
+        FAIL() << "legacy exit code " << 16;
     }
     auto madeResult = fastdiam::decode<S6aRegistry>(madeWire);
     if (not madeResult.hasValue())
     {
-        return 12;
+        FAIL() << "legacy exit code " << 12;
     }
     auto* madeDecoded = madeResult.value()->as<fastdiam::Ulr>();
     if (madeDecoded == nullptr or not madeDecoded->destinationHost.exists() or
-        madeDecoded->destinationHost.get().view() != "host.example" or not madeDecoded->sgsnNumber.exists() or
-        not std::ranges::equal(madeDecoded->sgsnNumber.get().view(), std::span {sgsnNumber}) or
+        madeDecoded->destinationHost.value()->view() != "host.example" or not madeDecoded->sgsnNumber.exists() or
+        not std::ranges::equal(madeDecoded->sgsnNumber.value()->view(), std::span {sgsnNumber}) or
         not madeDecoded->vendorSpecificApplicationId.exists() or
         madeDecoded->vendorSpecificApplicationId->vendorId.get() != 10415U or madeDecoded->proxyInfo.size() != 1 or
         (*madeDecoded->proxyInfo.front())->proxyHost.get().view() != "proxy.example" or
         madeDecoded->routeRecord.size() != 1 or madeDecoded->routeRecord.front()->get().view() != "router.example")
     {
-        return 13;
+        FAIL() << "legacy exit code " << 13;
     }
 
     auto badFlags    = ulrBytes;
@@ -188,7 +189,7 @@ int main()
     auto invalidFlag = fastdiam::decode<S6aRegistry>(badFlags);
     if (invalidFlag.hasValue() or invalidFlag.error()->as<fastdiam::InvalidAvpFlagsError>() == nullptr)
     {
-        return 17;
+        FAIL() << "legacy exit code " << 17;
     }
 
     auto unknownWire = ulrBytes;
@@ -198,14 +199,13 @@ int main()
     auto unknown     = fastdiam::decode<S6aRegistry>(unknownWire);
     if (unknown.hasValue() or unknown.error()->as<fastdiam::UnknownMessageTypeError>() == nullptr)
     {
-        return 14;
+        FAIL() << "legacy exit code " << 14;
     }
     auto truncated = std::vector(ulrBytes.begin(), ulrBytes.end() - 1);
     auto bad       = fastdiam::decode<S6aRegistry>(truncated);
     if (bad.hasValue())
     {
-        return 15;
+        FAIL() << "legacy exit code " << 15;
     }
-    return 0;
 }
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)

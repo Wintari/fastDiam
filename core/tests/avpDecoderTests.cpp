@@ -1,5 +1,6 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test helpers build wire bytes.
 #include <fastdiam/core/decode.hpp>
+#include <gtest/gtest.h>
 
 #include <algorithm>
 #include <cstddef>
@@ -49,8 +50,8 @@ static_assert(fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avp
 static_assert(fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(21U, 0U))->index == 0);
 static_assert(fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(22U, 0U))->index == 1);
 static_assert(fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(23U, 0U)) == nullptr);
-static_assert(fastdiam::AvpSchema<NestedData>::requiredMask.test(0));
-static_assert(not fastdiam::AvpSchema<NestedData>::requiredMask.test(1));
+static_assert((fastdiam::AvpSchema<NestedData>::requiredMask & (std::uint64_t {1} << 0U)) != 0);
+static_assert((fastdiam::AvpSchema<NestedData>::requiredMask & (std::uint64_t {1} << 1U)) == 0);
 
 void store24(std::span<std::byte> bytes, std::uint32_t value) noexcept
 {
@@ -169,67 +170,67 @@ private:
 
 }  // namespace
 
-int main()
+TEST(AvpDecoderTests, All)
 {
     auto wire   = makeWire(makeData());
     auto result = fastdiam::decodeTypedMessage<TestMessage>(wire);
     if (not result.hasValue())
     {
-        return 1;
+        FAIL() << "legacy exit code " << 1;
     }
     const auto& message = result.value();
-    if (message->id.get() != 7U or not message->name.exists() or message->name.get().view() != "alice")
+    if (message->id.get() != 7U or not message->name.exists() or message->name.value()->view() != "alice")
     {
-        return 2;
+        FAIL() << "legacy exit code " << 2;
     }
     if (message->numbers.size() != 2U)
     {
-        return 3;
+        FAIL() << "legacy exit code " << 3;
     }
     auto numberIt = message->numbers.begin();
     if (numberIt == message->numbers.end() or numberIt->get() != 5U)
     {
-        return 3;
+        FAIL() << "legacy exit code " << 3;
     }
     ++numberIt;
     if (numberIt == message->numbers.end() or numberIt->get() != 6U)
     {
-        return 3;
+        FAIL() << "legacy exit code " << 3;
     }
     ++numberIt;
     if (numberIt != message->numbers.end())
     {
-        return 3;
+        FAIL() << "legacy exit code " << 3;
     }
     if (not message->nested.exists() or message->nested->value.get() != 42U or
-        message->nested->text.get().view() != "inner")
+        message->nested->text.value()->view() != "inner")
     {
-        return 4;
+        FAIL() << "legacy exit code " << 4;
     }
     if (message->nestedList.size() != 2U)
     {
-        return 5;
+        FAIL() << "legacy exit code " << 5;
     }
     auto nestedIt = message->nestedList.begin();
     if (nestedIt == message->nestedList.end() or (*nestedIt)->value.get() != 43U or (*nestedIt)->text.exists())
     {
-        return 5;
+        FAIL() << "legacy exit code " << 5;
     }
     ++nestedIt;
-    if (nestedIt == message->nestedList.end() or (*nestedIt)->text.get().view() != "two")
+    if (nestedIt == message->nestedList.end() or (*nestedIt)->text.value()->view() != "two")
     {
-        return 5;
+        FAIL() << "legacy exit code " << 5;
     }
     ++nestedIt;
     if (nestedIt != message->nestedList.end())
     {
-        return 5;
+        FAIL() << "legacy exit code " << 5;
     }
-    const auto savedText = message->name.get().view();
+    const auto savedText = message->name.value()->view();
     wire.assign(wire.size(), std::byte {0xAA});
-    if (savedText != "alice" or message->name.get().view() != "alice")
+    if (savedText != "alice" or message->name.value()->view() != "alice")
     {
-        return 7;
+        FAIL() << "legacy exit code " << 7;
     }
 
     std::vector<std::byte> reorderedData;
@@ -238,15 +239,15 @@ int main()
     appendAvp(reorderedData, 12U, 0U, text("ordered"));
     auto reorderedResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(reorderedData));
     if (not reorderedResult.hasValue() or reorderedResult.value()->id.get() != 7U or
-        reorderedResult.value()->name.get().view() != "ordered" or reorderedResult.value()->numbers.size() != 1U)
+        reorderedResult.value()->name.value()->view() != "ordered" or reorderedResult.value()->numbers.size() != 1U)
     {
-        return 8;
+        FAIL() << "legacy exit code " << 8;
     }
 
     auto wrongMessage = fastdiam::decodeTypedMessage<WrongMessage>(makeWire(makeData()));
     if (wrongMessage.hasValue() or wrongMessage.error()->as<fastdiam::UnknownMessageTypeError>() == nullptr)
     {
-        return 9;
+        FAIL() << "legacy exit code " << 9;
     }
 
     auto missingData = makeData(7U, 2U, false);
@@ -254,39 +255,61 @@ int main()
     auto missingResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(missingData));
     if (missingResult.hasValue())
     {
-        return 10;
+        FAIL() << "legacy exit code " << 10;
     }
     auto* missingError = missingResult.error()->as<fastdiam::MissingRequiredAvpError>();
     if (missingError == nullptr or missingError->missing().code() != 11U or missingError->missing().vendor() != 0U)
     {
-        return 11;
+        FAIL() << "legacy exit code " << 11;
     }
 
     auto duplicateData = makeData(7U, 2U, false);
     appendAvp(duplicateData, 12U, 0U, text("again"));
     auto duplicateResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(duplicateData));
-    if (not duplicateResult.hasValue() or duplicateResult.value()->name.get().view() != "again")
+    if (duplicateResult.hasValue())
     {
-        return 12;
+        FAIL() << "legacy exit code " << 12;
+    }
+    auto* duplicateError = duplicateResult.error()->as<fastdiam::AvpOccursTooManyTimesError>();
+    if (duplicateError == nullptr or duplicateError->maximum() != 1U or duplicateError->avp().key().code() != 12U or
+        duplicateError->avp().availableBytes() != 13U)
+    {
+        FAIL() << "legacy exit code " << 13;
+    }
+
+    if (not fastdiam::decodeTypedMessage<TestMessage>(makeWire(makeData(7U, 3U, false))).hasValue())
+    {
+        FAIL() << "legacy exit code " << 6;
     }
 
     auto tooManyResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(makeData(7U, 4U, false)));
-    if (not tooManyResult.hasValue() or tooManyResult.value()->numbers.size() != 4U)
+    if (tooManyResult.hasValue())
     {
-        return 14;
+        FAIL() << "legacy exit code " << 14;
+    }
+    auto* tooManyError = tooManyResult.error()->as<fastdiam::AvpOccursTooManyTimesError>();
+    if (tooManyError == nullptr or tooManyError->maximum() != 3U or tooManyError->avp().key().code() != 13U)
+    {
+        FAIL() << "legacy exit code " << 16;
     }
 
     auto tooFewResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(makeData(7U, 0U, false)));
-    if (not tooFewResult.hasValue() or not tooFewResult.value()->numbers.empty())
+    if (tooFewResult.hasValue())
     {
-        return 15;
+        FAIL() << "legacy exit code " << 15;
+    }
+    auto* tooFewError = tooFewResult.error()->as<fastdiam::AvpOccursTooFewTimesError>();
+    if (tooFewError == nullptr or tooFewError->minimum() != 1U or tooFewError->actual() != 0U or
+        tooFewError->key().code() != 13U)
+    {
+        FAIL() << "legacy exit code " << 24;
     }
 
     auto unknownOptionalData = makeData(7U, 2U, false);
     appendAvp(unknownOptionalData, 200U, 0U, u32(1U));
     if (not fastdiam::decodeTypedMessage<TestMessage>(makeWire(unknownOptionalData)).hasValue())
     {
-        return 17;
+        FAIL() << "legacy exit code " << 17;
     }
 
     auto unknownMandatoryData = makeData(7U, 2U, false);
@@ -294,12 +317,12 @@ int main()
     auto unknownResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(unknownMandatoryData));
     if (unknownResult.hasValue())
     {
-        return 18;
+        FAIL() << "legacy exit code " << 18;
     }
     auto* unknownError = unknownResult.error()->as<fastdiam::UnknownMandatoryAvpError>();
     if (unknownError == nullptr or unknownError->avp().key().code() != 200U)
     {
-        return 19;
+        FAIL() << "legacy exit code " << 19;
     }
 
     std::vector<std::byte> shortIdData;
@@ -309,7 +332,7 @@ int main()
     auto shortIdResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(shortIdData));
     if (shortIdResult.hasValue() or shortIdResult.error()->as<fastdiam::InvalidAvpValueError>() == nullptr)
     {
-        return 20;
+        FAIL() << "legacy exit code " << 20;
     }
 
     std::vector<std::byte> badNested;
@@ -319,44 +342,44 @@ int main()
     auto nestedResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(nestedData));
     if (nestedResult.hasValue())
     {
-        return 21;
+        FAIL() << "legacy exit code " << 21;
     }
     auto* nestedError = nestedResult.error()->as<fastdiam::MissingRequiredAvpError>();
     if (nestedError == nullptr or nestedError->missing().code() != 21U)
     {
-        return 22;
+        FAIL() << "legacy exit code " << 22;
     }
 
-    auto made = fastdiam::makeMessage<TestMessage>(0x12345678U, 0x9ABCDEF0U);
+    auto made = TestMessage::create(0x12345678U, 0x9ABCDEF0U);
     if (not made)
     {
-        return 23;
+        FAIL() << "legacy exit code " << 23;
     }
     if (made->nested.exists())
     {
-        return 25;
+        FAIL() << "legacy exit code " << 25;
     }
     auto* madeNested = made->nested.operator->();
     if (madeNested == nullptr or not made->nested.exists())
     {
-        return 26;
+        FAIL() << "legacy exit code " << 26;
     }
-    madeNested->value.set(42U);
+    ASSERT_TRUE(madeNested->value.set(42U));
     auto* extra = made->numbers.emplaceBack();
     if (extra == nullptr or made->numbers.size() != 1U)
     {
-        return 27;
+        FAIL() << "legacy exit code " << 27;
     }
-    extra->set(5U);
+    ASSERT_TRUE(extra->set(5U));
     auto* extraNested = made->nestedList.emplaceBack();
     if (extraNested == nullptr)
     {
-        return 28;
+        FAIL() << "legacy exit code " << 28;
     }
     auto* extraData = extraNested->operator->();
     if (extraData == nullptr)
     {
-        return 29;
+        FAIL() << "legacy exit code " << 29;
     }
 
     // 5.3: malformed AVP length is the first error; Expected holds only the ErrorPtr, never a partial DTO.
@@ -365,12 +388,12 @@ int main()
     auto badLengthResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(badLengthData));
     if (badLengthResult.hasValue())
     {
-        return 30;
+        FAIL() << "legacy exit code " << 30;
     }
     auto* badLengthError = badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>();
     if (badLengthError == nullptr or badLengthError->errorCode() != fastdiam::ErrorCode::InvalidAvpLength)
     {
-        return 31;
+        FAIL() << "legacy exit code " << 31;
     }
 
     // 5.4: decoded fields own arena data and stay valid after the input vector is destroyed.
@@ -382,28 +405,28 @@ int main()
             auto lifetimeResult = fastdiam::decodeTypedMessage<TestMessage>(lifetimeWire, source);
             if (not lifetimeResult.hasValue())
             {
-                return 32;
+                FAIL() << "legacy exit code " << 32;
             }
             ownedMessage = std::move(lifetimeResult.value());
         }
-        if (source.activeBlocks() == 0 or message->name.get().view() != "alice" or
-            message->nested->text.get().view() != "inner" or message->nestedList.size() != 2U or
+        if (source.activeBlocks() == 0 or message->name.value()->view() != "alice" or
+            message->nested->text.value()->view() != "inner" or message->nestedList.size() != 2U or
             message->numbers.size() != 2U)
         {
-            return 33;
+            FAIL() << "legacy exit code " << 33;
         }
         auto retained = ownedMessage;
         ownedMessage.reset();
         // cppcheck-suppress knownConditionTrueFalse
-        if (source.activeBlocks() == 0 or retained->name.get().view() != "alice")
+        if (source.activeBlocks() == 0 or retained->name.value()->view() != "alice")
         {
-            return 34;
+            FAIL() << "legacy exit code " << 34;
         }
         retained.reset();
         // cppcheck-suppress knownConditionTrueFalse
         if (source.activeBlocks() != 0)
         {
-            return 35;
+            FAIL() << "legacy exit code " << 35;
         }
     }
 
@@ -416,7 +439,7 @@ int main()
             auto errorResult = fastdiam::decodeTypedMessage<TestMessage>(shortIdWire, source);
             if (errorResult.hasValue())
             {
-                return 36;
+                FAIL() << "legacy exit code " << 36;
             }
             error = std::move(errorResult.error());
         }
@@ -424,23 +447,21 @@ int main()
         if (valueError == nullptr or valueError->errorCode() != fastdiam::ErrorCode::InvalidAvpValue or
             valueError->version() != 1U or valueError->avp().key().code() != 11U or source.activeBlocks() == 0)
         {
-            return 37;
+            FAIL() << "legacy exit code " << 37;
         }
         auto retained = error;
         error.reset();
         // cppcheck-suppress knownConditionTrueFalse
         if (source.activeBlocks() == 0 or retained->as<fastdiam::InvalidAvpValueError>() == nullptr)
         {
-            return 38;
+            FAIL() << "legacy exit code " << 38;
         }
         retained.reset();
         // cppcheck-suppress knownConditionTrueFalse
         if (source.activeBlocks() != 0)
         {
-            return 39;
+            FAIL() << "legacy exit code " << 39;
         }
     }
-
-    return 0;
 }
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)

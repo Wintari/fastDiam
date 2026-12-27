@@ -1,6 +1,7 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test helper writes header bytes.
 #include <fastdiam/core/decode.hpp>
 #include <fastdiam/core/error.hpp>
+#include <gtest/gtest.h>
 
 #include <concepts>
 #include <cstddef>
@@ -31,7 +32,7 @@ void store32(std::span<std::byte> bytes, std::uint32_t value) noexcept
     bytes[3] = static_cast<std::byte>(value & 0xFFU);
 }
 
-std::vector<std::byte> makeMessage(std::size_t size, std::uint8_t flags = 0x80U, std::uint8_t version = 1U)
+std::vector<std::byte> rawMessage(std::size_t size, std::uint8_t flags = 0x80U, std::uint8_t version = 1U)
 {
     std::vector<std::byte> message(size, std::byte {});
     if (size < 20)
@@ -53,85 +54,83 @@ static_assert(std::derived_from<fastdiam::UnsupportedVersionError, fastdiam::Err
 static_assert(std::derived_from<fastdiam::InvalidMessageLengthError, fastdiam::Error>);
 static_assert(std::derived_from<fastdiam::InvalidHeaderFlagsError, fastdiam::Error>);
 
-int main()
+TEST(DecodeTests, All)
 {
-    const auto arena = yautils::allocators::makeArena();
+    const auto arena = yautils::allocators::Arena::create();
     if (not arena)
     {
-        return 11;
+        FAIL() << "legacy exit code " << 11;
     }
     const auto decode = [&arena](std::span<const std::byte> message)
     {
         return fastdiam::decodeDiamHeader(message, arena.get());
     };
-    const auto valid  = makeMessage(20);
+    const auto valid  = rawMessage(20);
     auto       result = decode(valid);
     if (not result.hasValue())
     {
-        return 1;
+        FAIL() << "legacy exit code " << 1;
     }
     const auto& header = result.value();
     if (header.version() != 1 or header.commandFlags() != 0x80U or header.commandCode() != commandCodeValue or
         header.applicationId() != applicationIdValue or header.hopByHopId() != hopByHopValue or
         header.endToEndId() != endToEndValue)
     {
-        return 2;
+        FAIL() << "legacy exit code " << 2;
     }
 
-    auto badVersion    = makeMessage(20, 0x80U, 2U);
+    auto badVersion    = rawMessage(20, 0x80U, 2U);
     auto versionResult = decode(badVersion);
     if (versionResult.hasValue())
     {
-        return 3;
+        FAIL() << "legacy exit code " << 3;
     }
     const auto& versionError = versionResult.error();
     if (versionError->errorCode() != fastdiam::ErrorCode::UnsupportedVersion or
         versionError->as<fastdiam::UnsupportedVersionError>() == nullptr or
         versionError->as<fastdiam::InvalidMessageLengthError>() != nullptr or versionError->version() != 2)
     {
-        return 4;
+        FAIL() << "legacy exit code " << 4;
     }
 
-    auto shortBuffer = makeMessage(24);
+    auto shortBuffer = rawMessage(24);
     store24(std::span(shortBuffer).subspan(1, 3), 20U);
     auto lengthResult = decode(shortBuffer);
     if (lengthResult.hasValue())
     {
-        return 5;
+        FAIL() << "legacy exit code " << 5;
     }
     auto* lengthError = lengthResult.error()->as<fastdiam::InvalidMessageLengthError>();
     if (lengthError == nullptr or lengthError->declaredLength() != 20 or lengthError->actualLength() != 24)
     {
-        return 6;
+        FAIL() << "legacy exit code " << 6;
     }
 
-    auto misaligned       = makeMessage(21);
+    auto misaligned       = rawMessage(21);
     auto misalignedResult = decode(misaligned);
     if (misalignedResult.hasValue() or misalignedResult.error()->as<fastdiam::InvalidMessageLengthError>() == nullptr)
     {
-        return 7;
+        FAIL() << "legacy exit code " << 7;
     }
 
-    auto requestWithError = decode(makeMessage(20, 0xA0U));
+    auto requestWithError = decode(rawMessage(20, 0xA0U));
     if (requestWithError.hasValue() or requestWithError.error()->as<fastdiam::InvalidHeaderFlagsError>() == nullptr)
     {
-        return 8;
+        FAIL() << "legacy exit code " << 8;
     }
 
-    auto answerWithRetransmitted = decode(makeMessage(20, 0x10U));
+    auto answerWithRetransmitted = decode(rawMessage(20, 0x10U));
     if (answerWithRetransmitted.hasValue() or
         answerWithRetransmitted.error()->as<fastdiam::InvalidHeaderFlagsError>() == nullptr)
     {
-        return 9;
+        FAIL() << "legacy exit code " << 9;
     }
 
-    auto reservedBits = decode(makeMessage(20, 0x8FU));
+    auto reservedBits = decode(rawMessage(20, 0x8FU));
     if (not reservedBits.hasValue() or reservedBits.value().commandFlags() != 0x8FU)
     {
-        return 10;
+        FAIL() << "legacy exit code " << 10;
     }
-
-    return 0;
 }
 
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)

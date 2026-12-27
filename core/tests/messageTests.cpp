@@ -1,4 +1,5 @@
 #include <fastdiam/core/message.hpp>
+#include <gtest/gtest.h>
 
 #include <cstdint>
 #include <type_traits>
@@ -37,65 +38,88 @@ static_assert(fastdiam::MessageInfo<TestMessageError>::isError);
 static_assert(std::has_virtual_destructor_v<fastdiam::BaseMessage>);
 static_assert(std::derived_from<TestMessageA, fastdiam::BaseMessage>);
 static_assert(std::derived_from<TestMessageA, fastdiam::TestMessageDataA>);
+static_assert(not std::is_constructible_v<TestMessageA, const fastdiam::DiamHeader&, const fastdiam::ArenaPtr&>);
 
-int main()
+TEST(MessageTests, All)
 {
-    auto message = fastdiam::makeMessage<TestMessageA>(0x11223344U, 0x55667788U, true, false);
+    auto message = TestMessageA::create(0x11223344U, 0x55667788U, true, false);
     if (not message)
     {
-        return 1;
+        FAIL() << "legacy exit code " << 1;
     }
     if (message->version() != 1U or message->applicationId() != 16777251U or message->commandCode() != 316U or
         message->commandFlags() != 0xC0U or message->hopByHopId() != 0x11223344U or
         message->endToEndId() != 0x55667788U)
     {
-        return 2;
+        FAIL() << "legacy exit code " << 2;
     }
 
     auto* typed = message->as<TestMessageA>();
     if (typed == nullptr or typed != message.get() or message->as<TestMessageB>() != nullptr or
         message->as<TestMessageError>() != nullptr)
     {
-        return 3;
+        FAIL() << "legacy exit code " << 3;
     }
 
     typed->value = 42;
     if (message->value != 42)
     {
-        return 4;
+        FAIL() << "legacy exit code " << 4;
     }
 
     fastdiam::BaseMessage*       base      = message.get();
     const fastdiam::BaseMessage& constBase = *base;
     if (base->as<TestMessageA>() != typed or constBase.as<TestMessageA>() != typed)
     {
-        return 5;
+        FAIL() << "legacy exit code " << 5;
     }
 
-    auto answer = fastdiam::makeMessage<TestMessageB>(0U, 1U);
+    auto answer = TestMessageB::create(0U, 1U);
     if (not answer or answer->commandFlags() != 0U or answer->as<TestMessageB>() == nullptr or
         answer->as<TestMessageA>() != nullptr)
     {
-        return 6;
+        FAIL() << "legacy exit code " << 6;
     }
 
-    auto errorAnswer = fastdiam::makeMessage<TestMessageError>(0U, 1U);
+    auto errorAnswer = TestMessageError::create(0U, 1U);
     if (not errorAnswer or errorAnswer->commandFlags() != 0x20U or errorAnswer->as<TestMessageError>() == nullptr or
         errorAnswer->as<TestMessageB>() != nullptr)
     {
-        return 7;
+        FAIL() << "legacy exit code " << 7;
     }
 
-    auto retransmitted = fastdiam::makeMessage<TestMessageA>(0U, 1U, false, true);
+    auto retransmitted = TestMessageA::create(0U, 1U, false, true);
     if (not retransmitted or retransmitted->commandFlags() != 0x90U)
     {
-        return 8;
+        FAIL() << "legacy exit code " << 8;
     }
 
-    if (fastdiam::makeMessage<TestMessageB>(0U, 1U, false, true))
+    if (TestMessageB::create(0U, 1U, false, true))
     {
-        return 9;
+        FAIL() << "legacy exit code " << 9;
     }
 
-    return 0;
+    auto factoryArena = yautils::allocators::Arena::create();
+    ASSERT_TRUE(factoryArena);
+    const fastdiam::DiamHeader factoryHeader {fastdiam::diameterVersion,
+                                              std::uint8_t {0x80U},
+                                              316U,
+                                              16777251U,
+                                              0x11223344U,
+                                              0x55667788U};
+    auto                       created = TestMessageA::create(factoryHeader, factoryArena);
+    ASSERT_TRUE(created);
+    EXPECT_EQ(created->commandCode(), 316U);
+    EXPECT_NE(created->as<TestMessageA>(), nullptr);
+
+    const fastdiam::DiamHeader mismatchedHeader {fastdiam::diameterVersion,
+                                                 std::uint8_t {0U},
+                                                 316U,
+                                                 16777251U,
+                                                 0x11223344U,
+                                                 0x55667788U};
+    EXPECT_FALSE(TestMessageA::create(mismatchedHeader, factoryArena));
+    EXPECT_TRUE(static_cast<bool>(TestMessageA::create(factoryHeader)));
+    EXPECT_TRUE(static_cast<bool>(TestMessageA::create(factoryHeader, fastdiam::ArenaPtr {})));
+    EXPECT_TRUE(static_cast<bool>(TestMessageA::create(0x1234U, 0x5678U, false, false, factoryArena)));
 }

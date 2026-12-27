@@ -1,31 +1,39 @@
 add_executable(fastdiamCoreWireTypesTests wireTypesTests.cpp)
-target_link_libraries(fastdiamCoreWireTypesTests PRIVATE fastdiam::core)
+target_link_libraries(fastdiamCoreWireTypesTests PRIVATE fastdiam::core GTest::gtest_main)
 add_test(NAME fastdiamCoreWireTypesTests COMMAND fastdiamCoreWireTypesTests)
 
 add_executable(fastdiamCoreAvpTests avpTests.cpp)
-target_link_libraries(fastdiamCoreAvpTests PRIVATE fastdiam::core)
+target_link_libraries(fastdiamCoreAvpTests PRIVATE fastdiam::core GTest::gtest_main)
 add_test(NAME fastdiamCoreAvpTests COMMAND fastdiamCoreAvpTests)
 
 add_executable(fastdiamCoreDecodeTests decodeTests.cpp)
-target_link_libraries(fastdiamCoreDecodeTests PRIVATE fastdiam::core)
+target_link_libraries(fastdiamCoreDecodeTests PRIVATE fastdiam::core GTest::gtest_main)
 add_test(NAME fastdiamCoreDecodeTests COMMAND fastdiamCoreDecodeTests)
 
 add_executable(fastdiamCoreAvpFrameMetaTests avpFrameMetaTests.cpp)
-target_link_libraries(fastdiamCoreAvpFrameMetaTests PRIVATE fastdiam::core)
+target_link_libraries(fastdiamCoreAvpFrameMetaTests PRIVATE fastdiam::core GTest::gtest_main)
 add_test(NAME fastdiamCoreAvpFrameMetaTests COMMAND fastdiamCoreAvpFrameMetaTests)
 
 add_executable(fastdiamCoreAvpValueDecoderTests avpValueDecoderTests.cpp)
-target_link_libraries(fastdiamCoreAvpValueDecoderTests PRIVATE fastdiam::core)
+target_link_libraries(fastdiamCoreAvpValueDecoderTests PRIVATE fastdiam::core GTest::gtest_main)
 add_test(NAME fastdiamCoreAvpValueDecoderTests COMMAND fastdiamCoreAvpValueDecoderTests)
 
 add_executable(fastdiamCoreMessageTests messageTests.cpp)
-target_link_libraries(fastdiamCoreMessageTests PRIVATE fastdiam::core)
+target_link_libraries(fastdiamCoreMessageTests PRIVATE fastdiam::core GTest::gtest_main)
 add_test(NAME fastdiamCoreMessageTests COMMAND fastdiamCoreMessageTests)
 
 add_executable(fastdiamCoreAvpDecoderTests avpDecoderTests.cpp)
-target_link_libraries(fastdiamCoreAvpDecoderTests PRIVATE fastdiam::core)
+target_link_libraries(fastdiamCoreAvpDecoderTests PRIVATE fastdiam::core GTest::gtest_main)
 add_test(NAME fastdiamCoreAvpDecoderTests COMMAND fastdiamCoreAvpDecoderTests)
 
 add_executable(fastdiamCoreEncodeTests encodeTests.cpp)
-target_link_libraries(fastdiamCoreEncodeTests PRIVATE fastdiam::core)
+target_link_libraries(fastdiamCoreEncodeTests PRIVATE fastdiam::core GTest::gtest_main)
 add_test(NAME fastdiamCoreEncodeTests COMMAND fastdiamCoreEncodeTests)
+
+add_executable(fastdiamCoreMaterializationOomTests materializationOomTests.cpp)
+target_link_libraries(fastdiamCoreMaterializationOomTests PRIVATE fastdiam::core GTest::gtest_main)
+add_test(NAME fastdiamCoreMaterializationOomTests COMMAND fastdiamCoreMaterializationOomTests)
+
+add_executable(fastdiamCoreErrorTests errorTests.cpp)
+target_link_libraries(fastdiamCoreErrorTests PRIVATE fastdiam::core GTest::gtest_main)
+add_test(NAME fastdiamCoreErrorTests COMMAND fastdiamCoreErrorTests)

@@ -1,9 +1,11 @@
 #ifndef FASTDIAM_CORE_AVP_HPP
 #define FASTDIAM_CORE_AVP_HPP
 
+#include <algorithm>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string_view>
 #include <type_traits>
@@ -36,6 +38,29 @@ consteval bool fieldsAreDiameter(std::index_sequence<indices...>) noexcept
     return (DiameterField<yautils::FieldType<indices, DataT>> and ...);
 }
 
+template <class AvpT>
+struct AvpTargetDecoder;
+
+[[nodiscard]] inline std::optional<std::span<const std::byte>> copyToArena(yautils::allocators::Arena* arena,
+                                                                           std::span<const std::byte>  bytes) noexcept
+{
+    if (bytes.empty())
+    {
+        return std::span<const std::byte> {};
+    }
+    if (arena == nullptr)
+    {
+        return std::nullopt;
+    }
+    auto* target = arena->allocate(bytes.size(), alignof(std::byte));
+    if (target == nullptr)
+    {
+        return std::nullopt;
+    }
+    std::ranges::copy(bytes, target);
+    return std::span<const std::byte> {target, bytes.size()};
+}
+
 template <class FieldT>
 void bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept
 {
@@ -52,19 +77,26 @@ void markOptionalPresent(OptionalT& optional) noexcept
 }
 
 template <class FieldT>
-void materializeRequiredGroupedField(FieldT& field) noexcept;
+[[nodiscard]] bool materializeRequiredGroupedField(FieldT& field) noexcept;
 
 template <class DataT>
-void materializeRequiredGroupedData(DataT& data) noexcept;
+[[nodiscard]] bool materializeRequiredGroupedData(DataT& data) noexcept;
+
+template <class FieldT>
+[[nodiscard]] bool requiredGroupedFieldIsMaterialized(const FieldT& field) noexcept;
 
 template <class DataT>
-void bindArenaToData(DataT& data, yautils::allocators::Arena* arenaValue) noexcept
+[[nodiscard]] bool requiredGroupedFieldsMaterialized(const DataT& data) noexcept;
+
+template <class DataT>
+[[nodiscard]] bool bindArenaToData(DataT& data, yautils::allocators::Arena* arenaValue) noexcept
 {
     if constexpr (std::is_aggregate_v<DataT>)
     {
         yautils::forEachField(data, [&arenaValue](auto&... fields) { (bindArenaToField(fields, arenaValue), ...); });
-        materializeRequiredGroupedData(data);
+        return materializeRequiredGroupedData(data);
     }
+    return true;
 }
 }  // namespace details
 
@@ -81,7 +113,11 @@ public:
 
     [[nodiscard]] constexpr ValueType&       get() noexcept { return value; }
     [[nodiscard]] constexpr const ValueType& get() const noexcept { return value; }
-    constexpr void                           set(const ValueType& newValue) noexcept { value = newValue; }
+    [[nodiscard]] constexpr bool             set(const ValueType& newValue) noexcept
+    {
+        value = newValue;
+        return true;
+    }
 
 private:
     ValueT value {};
@@ -110,11 +146,39 @@ public:
 
     [[nodiscard]] ValueType&       get() noexcept { return value; }
     [[nodiscard]] const ValueType& get() const noexcept { return value; }
-    void                           set(const ValueType& newValue) noexcept { value = newValue; }
+    [[nodiscard]] bool             set(const ValueType& newValue) noexcept
+    {
+        if (arena == nullptr)
+        {
+            return false;
+        }
+        const auto source = newValue.view();
+        if (source.empty())
+        {
+            value = ValueType {};
+            return true;
+        }
+        const auto bytes =
+            std::span<const std::byte> {reinterpret_cast<const std::byte*>(source.data()), source.size()};
+        const auto copied = details::copyToArena(arena, bytes);
+        if (not copied.has_value())
+        {
+            return false;
+        }
+        value = ValueType {
+            std::string_view {reinterpret_cast<const char*>(copied->data()), copied->size()},
+        };
+        return true;
+    }
 
 private:
     template <class FieldT>
     friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept;
+
+    template <class AvpType>
+    friend struct details::AvpTargetDecoder;
+
+    void setArenaView(const ValueType& newValue) noexcept { value = newValue; }
 
     void attachArena(yautils::allocators::Arena* arenaValue) noexcept { arena = arenaValue; }
 
@@ -139,11 +203,34 @@ public:
 
     [[nodiscard]] ValueType&       get() noexcept { return value; }
     [[nodiscard]] const ValueType& get() const noexcept { return value; }
-    void                           set(const ValueType& newValue) noexcept { value = newValue; }
+    [[nodiscard]] bool             set(const ValueType& newValue) noexcept
+    {
+        if (arena == nullptr)
+        {
+            return false;
+        }
+        if (newValue.view().empty())
+        {
+            value = ValueType {};
+            return true;
+        }
+        const auto copied = details::copyToArena(arena, newValue.view());
+        if (not copied.has_value())
+        {
+            return false;
+        }
+        value = ValueType {*copied};
+        return true;
+    }
 
 private:
     template <class FieldT>
     friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept;
+
+    template <class AvpType>
+    friend struct details::AvpTargetDecoder;
+
+    void setArenaView(const ValueType& newValue) noexcept { value = newValue; }
 
     void attachArena(yautils::allocators::Arena* arenaValue) noexcept { arena = arenaValue; }
 
@@ -169,7 +256,11 @@ public:
 
     [[nodiscard]] constexpr const ValueType& get() const noexcept { return value; }
     [[nodiscard]] constexpr ValueType&       get() noexcept { return value; }
-    constexpr void                           set(ValueType newValue) noexcept { value = newValue; }
+    [[nodiscard]] constexpr bool             set(ValueType newValue) noexcept
+    {
+        value = newValue;
+        return true;
+    }
 
 private:
     // Fixed-underlying enums admit every underlying value, including 0 without an enumerator.
@@ -196,22 +287,26 @@ public:
     static constexpr AvpFlag       flags     = flagsValue;
     static constexpr AvpFlag       flagsMask = flagsMaskValue;
 
-    [[nodiscard]] ValueType* operator->() noexcept
+    [[nodiscard]] ValueType*       value() noexcept { return groupedValue; }
+    [[nodiscard]] const ValueType* value() const noexcept { return groupedValue; }
+
+    [[nodiscard]] ValueType* valueOrNew() noexcept
     {
-        if (value == nullptr and arena != nullptr)
+        if (groupedValue == nullptr and arena != nullptr)
         {
-            value = arena->create<ValueType>();
-            if (value != nullptr)
+            auto* created = arena->create<ValueType>();
+            if (created != nullptr and details::bindArenaToData(*created, arena))
             {
-                details::bindArenaToData(*value, arena);
+                groupedValue = created;
             }
         }
-        return value;
+        return groupedValue;
     }
 
-    [[nodiscard]] const ValueType* operator->() const noexcept { return value; }
-    [[nodiscard]] ValueType&       operator*() noexcept { return *operator->(); }
-    [[nodiscard]] const ValueType& operator*() const noexcept { return *value; }
+    [[nodiscard]] ValueType*       operator->() noexcept { return valueOrNew(); }
+    [[nodiscard]] const ValueType* operator->() const noexcept { return value(); }
+    [[nodiscard]] ValueType&       operator*() noexcept { return *valueOrNew(); }
+    [[nodiscard]] const ValueType& operator*() const noexcept { return *value(); }
 
 private:
     template <class FieldT>
@@ -219,8 +314,8 @@ private:
 
     void attachArena(yautils::allocators::Arena* arenaValue) noexcept { arena = arenaValue; }
 
-    ValueType*                  value = nullptr;
-    yautils::allocators::Arena* arena = nullptr;
+    ValueType*                  groupedValue = nullptr;
+    yautils::allocators::Arena* arena        = nullptr;
 };
 
 template <class AvpT>
@@ -230,6 +325,7 @@ struct Required : AvpT
     using AvpType   = AvpT;
 
     static constexpr bool isRequired = true;
+    static constexpr bool isRepeated = false;
 };
 
 template <class AvpT>
@@ -240,6 +336,7 @@ public:
     using AvpType   = AvpT;
 
     static constexpr bool isRequired = false;
+    static constexpr bool isRepeated = false;
 
     [[nodiscard]] bool exists() const noexcept { return present; }
     explicit           operator bool() const noexcept { return present; }
@@ -248,15 +345,35 @@ public:
 
     void markPresent() noexcept { present = true; }
 
-private:
-    bool present = false;
-
-public:
-    [[nodiscard]] decltype(auto) operator->() noexcept
+    [[nodiscard]] ValueType* value() noexcept
     {
         if constexpr (GroupedValue<ValueType>)
         {
-            auto* result = static_cast<AvpType&>(*this).operator->();
+            return static_cast<AvpType&>(*this).value();
+        }
+        else
+        {
+            return &AvpType::get();
+        }
+    }
+
+    [[nodiscard]] const ValueType* value() const noexcept
+    {
+        if constexpr (GroupedValue<ValueType>)
+        {
+            return static_cast<const AvpType&>(*this).value();
+        }
+        else
+        {
+            return &AvpType::get();
+        }
+    }
+
+    [[nodiscard]] ValueType* valueOrNew() noexcept
+    {
+        if constexpr (GroupedValue<ValueType>)
+        {
+            auto* result = static_cast<AvpType&>(*this).valueOrNew();
             if (result != nullptr)
             {
                 present = true;
@@ -265,45 +382,31 @@ public:
         }
         else
         {
-            return &this->get();
+            present = true;
+            return &AvpType::get();
         }
     }
 
-    [[nodiscard]] decltype(auto) operator->() const noexcept
+    [[nodiscard]] bool set(const ValueType& newValue) noexcept
+    requires(not GroupedValue<ValueType>)
     {
-        if constexpr (GroupedValue<ValueType>)
+        if (not AvpType::set(newValue))
         {
-            return static_cast<const AvpType&>(*this).operator->();
+            return false;
         }
-        else
-        {
-            return &this->get();
-        }
+        present = true;
+        return true;
     }
 
-    [[nodiscard]] decltype(auto) operator*() noexcept
-    {
-        if constexpr (GroupedValue<ValueType>)
-        {
-            return *operator->();
-        }
-        else
-        {
-            return this->get();
-        }
-    }
+    [[nodiscard]] ValueType*       operator->() noexcept { return valueOrNew(); }
+    [[nodiscard]] const ValueType* operator->() const noexcept { return value(); }
+    [[nodiscard]] ValueType&       operator*() noexcept { return *valueOrNew(); }
+    [[nodiscard]] const ValueType& operator*() const noexcept { return *value(); }
 
-    [[nodiscard]] decltype(auto) operator*() const noexcept
-    {
-        if constexpr (GroupedValue<ValueType>)
-        {
-            return *static_cast<const AvpType&>(*this).operator->();
-        }
-        else
-        {
-            return this->get();
-        }
-    }
+private:
+    // cppcheck-suppress unusedPrivateFunction
+    void get()   = delete;
+    bool present = false;
 };
 
 template <class AvpT, std::size_t minValue, std::size_t maxValue>
@@ -324,6 +427,7 @@ public:
     static constexpr std::size_t minCount   = minValue;
     static constexpr std::size_t maxCount   = maxValue;
     static constexpr bool        isRequired = false;
+    static constexpr bool        isRepeated = true;
 
     Repeated() noexcept = default;
     explicit Repeated(yautils::allocators::Arena* arenaValue) noexcept : arena(arenaValue) {}
@@ -435,24 +539,55 @@ private:
 };
 
 template <class FieldT>
-void details::materializeRequiredGroupedField(FieldT& field) noexcept
+[[nodiscard]] bool details::materializeRequiredGroupedField(FieldT& field) noexcept
 {
     if constexpr (requires { FieldT::isRequired; })
     {
         if constexpr (FieldT::isRequired and GroupedValue<typename FieldT::ValueType>)
         {
-            static_cast<void>(field.operator->());
+            return field.operator->() != nullptr;
         }
     }
+    return true;
 }
 
 template <class DataT>
-void details::materializeRequiredGroupedData(DataT& data) noexcept
+[[nodiscard]] bool details::materializeRequiredGroupedData(DataT& data) noexcept
 {
+    bool materialized = true;
     if constexpr (std::is_aggregate_v<DataT>)
     {
-        yautils::forEachField(data, [](auto&... fields) { (materializeRequiredGroupedField(fields), ...); });
+        yautils::forEachField(data,
+                              [&materialized](auto&... fields)
+                              { ((materialized = materializeRequiredGroupedField(fields) and materialized), ...); });
     }
+    return materialized;
+}
+
+template <class FieldT>
+[[nodiscard]] bool details::requiredGroupedFieldIsMaterialized(const FieldT& field) noexcept
+{
+    if constexpr (requires { FieldT::isRequired; })
+    {
+        if constexpr (FieldT::isRequired and GroupedValue<typename FieldT::ValueType>)
+        {
+            return field.operator->() != nullptr;
+        }
+    }
+    return true;
+}
+
+template <class DataT>
+[[nodiscard]] bool details::requiredGroupedFieldsMaterialized(const DataT& data) noexcept
+{
+    bool materialized = true;
+    if constexpr (std::is_aggregate_v<DataT>)
+    {
+        yautils::forEachField(data,
+                              [&materialized](const auto&... fields)
+                              { ((materialized = requiredGroupedFieldIsMaterialized(fields) and materialized), ...); });
+    }
+    return materialized;
 }
 }  // namespace fastdiam
 

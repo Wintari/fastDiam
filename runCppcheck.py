@@ -43,7 +43,9 @@ def main() -> int:
     filtered_entries = [
         entry
         for entry in entries
-        if "compileFail" not in Path(entry["file"]).parts and "installConsumer" not in Path(entry["file"]).parts
+        if "compileFail" not in Path(entry["file"]).parts
+        and "installConsumer" not in Path(entry["file"]).parts
+        and "_deps" not in Path(entry["file"]).parts
     ]
     if not filtered_entries:
         print("runCppcheck: no non-compile-fail translation units found.", file=sys.stderr)

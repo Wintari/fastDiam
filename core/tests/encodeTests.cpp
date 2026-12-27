@@ -1,6 +1,7 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test checks raw wire offsets after its own size assertions.
 #include <fastdiam/core/decode.hpp>
 #include <fastdiam/core/encode.hpp>
+#include <gtest/gtest.h>
 #include <yautils/allocators/blockAllocator.hpp>
 
 #include <array>
@@ -86,6 +87,12 @@ struct OptionalGroupedMessageData
 {
     fastdiam::Optional<RequiredGroupAvp> group;
 };
+
+struct OptionalScalarData
+{
+    fastdiam::Optional<fastdiam::Avp<70, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        number;
+};
 }  // namespace
 
 using TestMessage  = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageType::Request>;
@@ -97,6 +104,8 @@ using RequiredGroupedMessage =
     fastdiam::Message<RequiredGroupedMessageData, applicationIdValue, 320U, fastdiam::MessageType::Request>;
 using OptionalGroupedMessage =
     fastdiam::Message<OptionalGroupedMessageData, applicationIdValue, 321U, fastdiam::MessageType::Request>;
+using OptionalScalarMessage =
+    fastdiam::Message<OptionalScalarData, applicationIdValue, 322U, fastdiam::MessageType::Request>;
 
 static_assert(fastdiam::AvpSchema<TestData>::fields[0].flags == 0);
 static_assert(fastdiam::AvpSchema<FlaggedData>::fields[0].flags == 0x60U);
@@ -119,48 +128,48 @@ std::uint32_t load24(std::span<const std::byte> bytes) noexcept
            std::to_integer<std::uint32_t>(bytes[2]);
 }
 
-int main()
+TEST(EncodeTests, All)
 {
-    auto message = fastdiam::makeMessage<TestMessage>(0x11223344U, 0x55667788U);
+    auto message = TestMessage::create(0x11223344U, 0x55667788U);
     if (not message)
     {
-        return 1;
+        FAIL() << "legacy exit code " << 1;
     }
-    message->id.set(7U);
-    message->label.set(fastdiam::UTF8String {"hello"});
+    ASSERT_TRUE(message->id.set(7U));
+    ASSERT_TRUE(message->label.set(fastdiam::UTF8String {"hello"}));
     auto* first  = message->numbers.emplaceBack();
     auto* second = message->numbers.emplaceBack();
     if (first == nullptr or second == nullptr)
     {
-        return 2;
+        FAIL() << "legacy exit code " << 2;
     }
-    first->set(1U);
-    second->set(2U);
+    ASSERT_TRUE(first->set(1U));
+    ASSERT_TRUE(second->set(2U));
     auto* nested = message->nested.operator->();
     if (nested == nullptr)
     {
-        return 3;
+        FAIL() << "legacy exit code " << 3;
     }
-    nested->value.set(42U);
-    message->address.set(fastdiam::Address {fastdiam::AddressFamily::Ipv4, addressBytes});
-    message->time.set(fastdiam::Time {1234U});
+    ASSERT_TRUE(nested->value.set(42U));
+    ASSERT_TRUE(message->address.set(fastdiam::Address {fastdiam::AddressFamily::Ipv4, addressBytes}));
+    ASSERT_TRUE(message->time.set(fastdiam::Time {1234U}));
 
     const auto             total = fastdiam::encodedSize(*message);
     std::vector<std::byte> wire(total, std::byte {});
     if (fastdiam::encode(*message, wire) != total)
     {
-        return 4;
+        FAIL() << "legacy exit code " << 4;
     }
     if (std::to_integer<std::uint8_t>(wire[0]) != 1U or load24(std::span(wire).subspan(1, 3)) != total or
         load24(std::span(wire).subspan(5, 3)) != commandCodeValue)
     {
-        return 5;
+        FAIL() << "legacy exit code " << 5;
     }
 
     auto decoded = fastdiam::decodeTypedMessage<TestMessage>(wire);
     if (not decoded.hasValue())
     {
-        return 6;
+        FAIL() << "legacy exit code " << 6;
     }
     const auto& result = decoded.value();
     if (result->id.get() != 7U or result->label.get().view() != "hello" or result->name.exists() or
@@ -168,25 +177,25 @@ int main()
         result->nested->value.get() != 42U or result->address.get().family() != fastdiam::AddressFamily::Ipv4 or
         result->address.get().bytes().size() != 4U or result->time.get().secondsSince1900() != 1234U)
     {
-        return 7;
+        FAIL() << "legacy exit code " << 7;
     }
     if (fastdiam::encodedSize(*result) != total)
     {
-        return 8;
+        FAIL() << "legacy exit code " << 8;
     }
 
     auto routed = fastdiam::decode<TestRegistry>(wire);
     if (not routed.hasValue() or routed.value()->as<TestMessage>() == nullptr or
         routed.value()->as<OtherMessage>() != nullptr)
     {
-        return 9;
+        FAIL() << "legacy exit code " << 9;
     }
 
     yautils::allocators::BlockAllocator<4096, 4096, 1024> blockPool;
     auto                                                  blockRouted = fastdiam::decode<TestRegistry>(wire, blockPool);
     if (not blockRouted.hasValue() or blockRouted.value()->as<TestMessage>() == nullptr)
     {
-        return 23;
+        FAIL() << "legacy exit code " << 23;
     }
 
     auto unknownWire = wire;
@@ -194,95 +203,95 @@ int main()
     auto unknown = fastdiam::decode<TestRegistry>(unknownWire);
     if (unknown.hasValue() or unknown.error()->as<fastdiam::UnknownMessageTypeError>() == nullptr)
     {
-        return 10;
+        FAIL() << "legacy exit code " << 10;
     }
 
-    auto flagged = fastdiam::makeMessage<FlaggedMessage>(1U, 2U);
+    auto flagged = FlaggedMessage::create(1U, 2U);
     if (not flagged)
     {
-        return 11;
+        FAIL() << "legacy exit code " << 11;
     }
-    flagged->value.set(5U);
+    ASSERT_TRUE(flagged->value.set(5U));
     std::vector<std::byte> flaggedWire(fastdiam::encodedSize(*flagged));
     const auto             flaggedWritten = fastdiam::encode(*flagged, flaggedWire);
     if (flaggedWritten != flaggedWire.size())
     {
-        return 13;
+        FAIL() << "legacy exit code " << 13;
     }
     if (std::to_integer<std::uint8_t>(flaggedWire[24]) != 0x60U)
     {
-        return 12;
+        FAIL() << "legacy exit code " << 12;
     }
 
-    auto mustNot = fastdiam::makeMessage<MustNotMessage>(3U, 4U);
+    auto mustNot = MustNotMessage::create(3U, 4U);
     if (not mustNot)
     {
-        return 18;
+        FAIL() << "legacy exit code " << 18;
     }
-    mustNot->value.set(5U);
+    ASSERT_TRUE(mustNot->value.set(5U));
     std::vector<std::byte> mustNotWire(fastdiam::encodedSize(*mustNot));
     if (fastdiam::encode(*mustNot, mustNotWire) != mustNotWire.size() or
         std::to_integer<std::uint8_t>(mustNotWire[24]) != 0U)
     {
-        return 19;
+        FAIL() << "legacy exit code " << 19;
     }
     if (not fastdiam::decode<TestRegistry>(mustNotWire).hasValue())
     {
-        return 20;
+        FAIL() << "legacy exit code " << 20;
     }
     mustNotWire[24]    = std::byte {0x40};
     auto mustNotResult = fastdiam::decode<TestRegistry>(mustNotWire);
     if (mustNotResult.hasValue() or mustNotResult.error()->as<fastdiam::InvalidAvpFlagsError>() == nullptr)
     {
-        return 21;
+        FAIL() << "legacy exit code " << 21;
     }
 
     // A leaf larger than the old 4096-byte arena block must be served by the arena fallback.
-    auto largeStringMessage = fastdiam::makeMessage<TestMessage>(0x13572468U, 0x24681357U);
+    auto largeStringMessage = TestMessage::create(0x13572468U, 0x24681357U);
     if (not largeStringMessage)
     {
-        return 22;
+        FAIL() << "legacy exit code " << 22;
     }
     const std::string largeText(5000U, 'x');
-    largeStringMessage->id.set(9U);
-    largeStringMessage->label.set(fastdiam::UTF8String {largeText});
-    largeStringMessage->address.set(fastdiam::Address {fastdiam::AddressFamily::Ipv4, addressBytes});
-    largeStringMessage->time.set(fastdiam::Time {7U});
+    ASSERT_TRUE(largeStringMessage->id.set(9U));
+    ASSERT_TRUE(largeStringMessage->label.set(fastdiam::UTF8String {largeText}));
+    ASSERT_TRUE(largeStringMessage->address.set(fastdiam::Address {fastdiam::AddressFamily::Ipv4, addressBytes}));
+    ASSERT_TRUE(largeStringMessage->time.set(fastdiam::Time {7U}));
     const auto             largeSize = fastdiam::encodedSize(*largeStringMessage);
     std::vector<std::byte> largeWire(largeSize);
     if (fastdiam::encode(*largeStringMessage, largeWire) != largeSize)
     {
-        return 23;
+        FAIL() << "legacy exit code " << 23;
     }
     auto largeDecoded = fastdiam::decodeTypedMessage<TestMessage>(largeWire);
     if (not largeDecoded.hasValue())
     {
-        return 24;
+        FAIL() << "legacy exit code " << 24;
     }
     if (largeDecoded.value()->label.get().view() != std::string_view(largeText))
     {
-        return 25;
+        FAIL() << "legacy exit code " << 25;
     }
 
-    auto requiredGrouped = fastdiam::makeMessage<RequiredGroupedMessage>(0x11223344U, 0x55667788U);
+    auto requiredGrouped = RequiredGroupedMessage::create(0x11223344U, 0x55667788U);
     if (not requiredGrouped)
     {
-        return 26;
+        FAIL() << "legacy exit code " << 26;
     }
     const auto             requiredGroupedSize = fastdiam::encodedSize(*requiredGrouped);
     std::vector<std::byte> requiredGroupedWire(requiredGroupedSize);
     if (fastdiam::encode(*requiredGrouped, requiredGroupedWire) != requiredGroupedSize)
     {
-        return 27;
+        FAIL() << "legacy exit code " << 27;
     }
     auto requiredGroupedDecoded = fastdiam::decodeTypedMessage<RequiredGroupedMessage>(requiredGroupedWire);
     if (not requiredGroupedDecoded.hasValue())
     {
-        return 28;
+        FAIL() << "legacy exit code " << 28;
     }
     if (requiredGroupedDecoded.value()->group->leaf->value.get() != 0U)
     {
-        return 29;
+        FAIL() << "legacy exit code " << 29;
     }
 
     std::vector<std::byte> missingRequiredGroupWire(requiredGroupedWire.begin(), requiredGroupedWire.begin() + 20);
@@ -290,40 +299,150 @@ int main()
     auto missingRequiredGroup = fastdiam::decodeTypedMessage<RequiredGroupedMessage>(missingRequiredGroupWire);
     if (missingRequiredGroup.hasValue())
     {
-        return 35;
+        FAIL() << "legacy exit code " << 35;
     }
     auto* missingRequiredGroupError = missingRequiredGroup.error()->as<fastdiam::MissingRequiredAvpError>();
     if (missingRequiredGroupError == nullptr or missingRequiredGroupError->missing().code() != 59U)
     {
-        return 36;
+        FAIL() << "legacy exit code " << 36;
     }
 
-    auto optionalGrouped = fastdiam::makeMessage<OptionalGroupedMessage>(0x31415926U, 0x27182818U);
+    auto optionalGrouped = OptionalGroupedMessage::create(0x31415926U, 0x27182818U);
     if (not optionalGrouped or optionalGrouped->group.exists())
     {
-        return 30;
+        FAIL() << "legacy exit code " << 30;
     }
     auto* optionalGroupData = optionalGrouped->group.operator->();
     if (optionalGroupData == nullptr)
     {
-        return 31;
+        FAIL() << "legacy exit code " << 31;
     }
     const auto& constOptionalGroup = optionalGrouped->group;
     if (constOptionalGroup.operator->() == nullptr or constOptionalGroup->leaf.operator->() == nullptr)
     {
-        return 32;
+        FAIL() << "legacy exit code " << 32;
     }
     const auto             optionalGroupedSize = fastdiam::encodedSize(*optionalGrouped);
     std::vector<std::byte> optionalGroupedWire(optionalGroupedSize);
     if (fastdiam::encode(*optionalGrouped, optionalGroupedWire) != optionalGroupedSize)
     {
-        return 33;
+        FAIL() << "legacy exit code " << 33;
     }
     if (not fastdiam::decodeTypedMessage<OptionalGroupedMessage>(optionalGroupedWire).hasValue())
     {
-        return 34;
+        FAIL() << "legacy exit code " << 34;
     }
-    return 0;
+
+    RequiredGroupedMessageData partiallyMaterialized {};
+    if (fastdiam::details::bindArenaToData(partiallyMaterialized, nullptr) or
+        partiallyMaterialized.group.operator->() != nullptr or
+        fastdiam::details::requiredGroupedFieldsMaterialized(partiallyMaterialized))
+    {
+        FAIL() << "legacy exit code " << 37;
+    }
+    const auto materializationArena = yautils::allocators::Arena::create();
+    if (not materializationArena or
+        not fastdiam::details::bindArenaToData(partiallyMaterialized, materializationArena.get()) or
+        not fastdiam::details::requiredGroupedFieldsMaterialized(partiallyMaterialized) or
+        partiallyMaterialized.group.operator->() == nullptr or
+        partiallyMaterialized.group->leaf.operator->() == nullptr)
+    {
+        FAIL() << "legacy exit code " << 38;
+    }
+
+    auto optionalScalar = OptionalScalarMessage::create(11U, 12U);
+    if (not optionalScalar or optionalScalar->number.exists())
+    {
+        FAIL() << "legacy exit code " << 39;
+    }
+    auto* scalarValue = optionalScalar->number.value();
+    if (scalarValue == nullptr or optionalScalar->number.exists())
+    {
+        FAIL() << "legacy exit code " << 40;
+    }
+    const auto& constScalar = optionalScalar->number;
+    if (constScalar.value() != scalarValue or constScalar.operator->() != scalarValue or constScalar.exists())
+    {
+        FAIL() << "legacy exit code " << 41;
+    }
+    auto* scalarNew = optionalScalar->number.valueOrNew();
+    if (scalarNew != scalarValue or not optionalScalar->number.exists())
+    {
+        FAIL() << "legacy exit code " << 42;
+    }
+
+    auto scalarSet = OptionalScalarMessage::create(13U, 14U);
+    if (not scalarSet or scalarSet->number.exists())
+    {
+        FAIL() << "legacy exit code " << 43;
+    }
+    ASSERT_TRUE(scalarSet->number.set(7U));
+    if (not scalarSet->number.exists() or *scalarSet->number.value() != 7U)
+    {
+        FAIL() << "legacy exit code " << 44;
+    }
+
+    auto scalarValueWrite = OptionalScalarMessage::create(15U, 16U);
+    if (not scalarValueWrite or scalarValueWrite->number.exists())
+    {
+        FAIL() << "legacy exit code " << 45;
+    }
+    *scalarValueWrite->number.value() = 8U;
+    if (scalarValueWrite->number.exists() or *scalarValueWrite->number.value() != 8U)
+    {
+        FAIL() << "legacy exit code " << 46;
+    }
+
+    auto groupedRead = OptionalGroupedMessage::create(17U, 18U);
+    if (not groupedRead or groupedRead->group.exists() or groupedRead->group.value() != nullptr)
+    {
+        FAIL() << "legacy exit code " << 47;
+    }
+    const auto& groupedConst = groupedRead->group;
+    if (groupedConst.operator->() != nullptr or groupedConst.exists())
+    {
+        FAIL() << "legacy exit code " << 48;
+    }
+    auto* groupedValue = groupedRead->group.valueOrNew();
+    if (groupedValue == nullptr or not groupedRead->group.exists() or groupedRead->group.value() != groupedValue)
+    {
+        FAIL() << "legacy exit code " << 49;
+    }
+
+    auto groupedOperator = OptionalGroupedMessage::create(19U, 20U);
+    if (not groupedOperator or groupedOperator->group.exists())
+    {
+        FAIL() << "legacy exit code " << 50;
+    }
+    if (groupedOperator->group.operator->() == nullptr or not groupedOperator->group.exists())
+    {
+        FAIL() << "legacy exit code " << 51;
+    }
+    auto scalarOperator = OptionalScalarMessage::create(21U, 22U);
+    if (not scalarOperator or scalarOperator->number.exists())
+    {
+        FAIL() << "legacy exit code " << 53;
+    }
+    if (scalarOperator->number.operator->() == nullptr or not scalarOperator->number.exists())
+    {
+        FAIL() << "legacy exit code " << 54;
+    }
+    auto scalarDeref = OptionalScalarMessage::create(23U, 24U);
+    if (not scalarDeref or scalarDeref->number.exists())
+    {
+        FAIL() << "legacy exit code " << 55;
+    }
+    *scalarDeref->number = 13U;
+    if (not scalarDeref->number.exists() or scalarDeref->number.value() == nullptr or
+        *scalarDeref->number.value() != 13U)
+    {
+        FAIL() << "legacy exit code " << 56;
+    }
+    if (requiredGrouped->group.value() == nullptr or
+        requiredGrouped->group.value() != requiredGrouped->group.operator->())
+    {
+        FAIL() << "legacy exit code " << 52;
+    }
 }
 
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
