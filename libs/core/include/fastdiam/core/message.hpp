@@ -44,7 +44,7 @@ struct MessageInfo<Message<DataT, applicationIdValue, commandCodeValue, kindValu
 
     [[nodiscard]] static constexpr bool matches(const DiamHeader& header) noexcept
     {
-        return header.applicationId == applicationId and header.commandCode == commandCode and
+        return header.applicationId() == applicationId and header.commandCode() == commandCode and
                header.hasFlag(CommandFlag::Request) == isRequest and header.hasFlag(CommandFlag::Error) == isError;
     }
 };
@@ -141,14 +141,7 @@ requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInf
         flags |= static_cast<std::uint8_t>(CommandFlag::Retransmitted);
     }
 
-    const DiamHeader header {
-        .version       = diameterVersion,
-        .commandFlags  = flags,
-        .commandCode   = Info::commandCode,
-        .applicationId = Info::applicationId,
-        .hopByHopId    = hopByHopId,
-        .endToEndId    = endToEndId,
-    };
+    const DiamHeader header {diameterVersion, flags, Info::commandCode, Info::applicationId, hopByHopId, endToEndId};
 
     auto arena = yautils::allocators::makeArena();
     if (not arena)

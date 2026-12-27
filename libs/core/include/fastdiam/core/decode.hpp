@@ -36,16 +36,14 @@ namespace details
     }
 
     const auto       messageLength = details::loadBigEndian(message.subspan(1, 3));
-    const DiamHeader header {
-        .version       = std::to_integer<std::uint8_t>(message.front()),
-        .commandFlags  = std::to_integer<std::uint8_t>(message.subspan(4, 1).front()),
-        .commandCode   = details::loadBigEndian(message.subspan(5, 3)),
-        .applicationId = details::loadBigEndian(message.subspan(8, 4)),
-        .hopByHopId    = details::loadBigEndian(message.subspan(12, 4)),
-        .endToEndId    = details::loadBigEndian(message.subspan(16, 4)),
-    };
+    const DiamHeader header {std::to_integer<std::uint8_t>(message.front()),
+                             std::to_integer<std::uint8_t>(message.subspan(4, 1).front()),
+                             details::loadBigEndian(message.subspan(5, 3)),
+                             details::loadBigEndian(message.subspan(8, 4)),
+                             details::loadBigEndian(message.subspan(12, 4)),
+                             details::loadBigEndian(message.subspan(16, 4))};
 
-    if (header.version != diameterVersion)
+    if (header.version() != diameterVersion)
     {
         return yautils::Expected<DiamHeader, ErrorPtr>(
             yautils::makeUnexpected(details::makeDecodeError<UnsupportedVersionError>(header)));

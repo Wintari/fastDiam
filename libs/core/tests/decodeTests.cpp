@@ -52,9 +52,6 @@ std::vector<std::byte> makeMessage(std::size_t size, std::uint8_t flags = 0x80U,
 static_assert(std::derived_from<fastdiam::UnsupportedVersionError, fastdiam::Error>);
 static_assert(std::derived_from<fastdiam::InvalidMessageLengthError, fastdiam::Error>);
 static_assert(std::derived_from<fastdiam::InvalidHeaderFlagsError, fastdiam::Error>);
-static_assert(std::is_const_v<decltype(fastdiam::DiamHeader::version)>);
-static_assert(std::is_const_v<decltype(fastdiam::DiamHeader::commandFlags)>);
-static_assert(std::is_const_v<decltype(fastdiam::DiamHeader::applicationId)>);
 
 int main()
 {
@@ -65,9 +62,9 @@ int main()
         return 1;
     }
     const auto& header = result.value();
-    if (header.version != 1 or header.commandFlags != 0x80U or header.commandCode != commandCodeValue or
-        header.applicationId != applicationIdValue or header.hopByHopId != hopByHopValue or
-        header.endToEndId != endToEndValue)
+    if (header.version() != 1 or header.commandFlags() != 0x80U or header.commandCode() != commandCodeValue or
+        header.applicationId() != applicationIdValue or header.hopByHopId() != hopByHopValue or
+        header.endToEndId() != endToEndValue)
     {
         return 2;
     }
@@ -81,7 +78,7 @@ int main()
     const auto& versionError = versionResult.error();
     if (versionError->errorCode != fastdiam::ErrorCode::UnsupportedVersion or
         versionError->as<fastdiam::UnsupportedVersionError>() == nullptr or
-        versionError->as<fastdiam::InvalidMessageLengthError>() != nullptr or versionError->version != 2)
+        versionError->as<fastdiam::InvalidMessageLengthError>() != nullptr or versionError->version() != 2)
     {
         return 4;
     }
@@ -120,7 +117,7 @@ int main()
     }
 
     auto reservedBits = fastdiam::decodeDiamHeader(makeMessage(20, 0x8FU));
-    if (not reservedBits.hasValue() or reservedBits.value().commandFlags != 0x8FU)
+    if (not reservedBits.hasValue() or reservedBits.value().commandFlags() != 0x8FU)
     {
         return 10;
     }

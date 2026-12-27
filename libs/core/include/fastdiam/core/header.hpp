@@ -17,22 +17,47 @@ enum class CommandFlag : std::uint8_t
     Retransmitted = 0x10,
 };
 
-// NOLINTBEGIN(cppcoreguidelines-avoid-const-or-ref-data-members): header fields are immutable after decode/make.
-struct DiamHeader
+class DiamHeader
 {
-    const std::uint8_t  version;
-    const std::uint8_t  commandFlags;
-    const std::uint32_t commandCode;
-    const std::uint32_t applicationId;
-    const std::uint32_t hopByHopId;
-    const std::uint32_t endToEndId;
+public:
+    constexpr DiamHeader() noexcept = default;
+
+    constexpr DiamHeader(std::uint8_t  versionValue,
+                         std::uint8_t  commandFlagsValue,
+                         std::uint32_t commandCodeValue,
+                         std::uint32_t applicationIdValue,
+                         std::uint32_t hopByHopIdValue,
+                         std::uint32_t endToEndIdValue) noexcept
+        : versionValue(versionValue)
+        , commandFlagsValue(commandFlagsValue)
+        , commandCodeValue(commandCodeValue)
+        , applicationIdValue(applicationIdValue)
+        , hopByHopIdValue(hopByHopIdValue)
+        , endToEndIdValue(endToEndIdValue)
+    {
+    }
+
+    [[nodiscard]] constexpr std::uint8_t  version() const noexcept { return versionValue; }
+    [[nodiscard]] constexpr std::uint8_t  commandFlags() const noexcept { return commandFlagsValue; }
+    [[nodiscard]] constexpr std::uint32_t commandCode() const noexcept { return commandCodeValue; }
+    [[nodiscard]] constexpr std::uint32_t applicationId() const noexcept { return applicationIdValue; }
+    [[nodiscard]] constexpr std::uint32_t hopByHopId() const noexcept { return hopByHopIdValue; }
+    [[nodiscard]] constexpr std::uint32_t endToEndId() const noexcept { return endToEndIdValue; }
 
     [[nodiscard]] constexpr bool hasFlag(CommandFlag flag) const noexcept
     {
-        return (commandFlags & static_cast<std::uint8_t>(flag)) != 0;
+        return (commandFlagsValue & static_cast<std::uint8_t>(flag)) != 0;
     }
+
+private:
+    std::uint8_t  versionValue       = 0;
+    std::uint8_t  commandFlagsValue  = 0;
+    std::uint32_t commandCodeValue   = 0;
+    std::uint32_t applicationIdValue = 0;
+    std::uint32_t hopByHopIdValue    = 0;
+    std::uint32_t endToEndIdValue    = 0;
 };
-// NOLINTEND(cppcoreguidelines-avoid-const-or-ref-data-members)
+
 }  // namespace fastdiam
 
 #endif

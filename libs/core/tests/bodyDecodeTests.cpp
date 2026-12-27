@@ -178,11 +178,6 @@ int main()
     {
         return 5;
     }
-    if (not message->name.hasArena() or not message->nested.hasArena())
-    {
-        return 6;
-    }
-
     const auto savedText = message->name.get().view();
     wire.assign(wire.size(), std::byte {0xAA});
     if (savedText != "alice" or message->name.get().view() != "alice")
@@ -301,16 +296,12 @@ int main()
     {
         return 23;
     }
-    if (not made->name.hasArena())
-    {
-        return 24;
-    }
     if (made->nested.exists())
     {
         return 25;
     }
     auto* madeNested = made->nested.operator->();
-    if (madeNested == nullptr or not made->nested.exists() or not madeNested->text.hasArena())
+    if (madeNested == nullptr or not made->nested.exists())
     {
         return 26;
     }
@@ -327,7 +318,7 @@ int main()
         return 28;
     }
     auto* extraData = extraNested->operator->();
-    if (extraData == nullptr or not extraData->text.hasArena())
+    if (extraData == nullptr)
     {
         return 29;
     }

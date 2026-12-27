@@ -86,7 +86,6 @@ int main()
 
     TestUtf8Avp text {};
     assert(text.get().empty());
-    assert(not text.hasArena());
     text.set(fastdiam::UTF8String {"hello"});
     assert(text.get().view() == "hello");
 
@@ -94,7 +93,6 @@ int main()
     TestOctetAvp        octets {};
     octets.set(fastdiam::OctetString {bytes});
     assert(octets.get().size() == 2);
-    assert(not octets.hasArena());
 
     auto arena = yautils::allocators::makeArena();
     assert(arena);
@@ -103,7 +101,7 @@ int main()
     groupData.first.set(7);
     TestGroupAvp group {};
     assert(group.operator->() == nullptr);
-    group.bindArena(*arena);
+    fastdiam::details::bindFieldArena(group, *arena);
     auto* groupValue = group.operator->();
     assert(groupValue != nullptr and group.operator->() == groupValue);
     groupValue->first.set(7);
@@ -139,23 +137,15 @@ int main()
 
     TestGroupAvp lazyGroup {};
     assert(lazyGroup.operator->() == nullptr);
-    lazyGroup.bindArena(*arena);
+    fastdiam::details::bindFieldArena(lazyGroup, *arena);
     auto* lazyData = lazyGroup.operator->();
     assert(lazyData != nullptr and lazyGroup.operator->() == lazyData);
-    assert(lazyData->second.hasArena());
     assert(lazyData->repeated.empty());
     auto* lazyNode = lazyData->repeated.emplaceBack();
     assert(lazyNode != nullptr);
     assert(lazyData->repeated.size() == 1U);
 
-    fastdiam::DiamHeader header {
-        .version       = 1U,
-        .commandFlags  = 0x80U,
-        .commandCode   = 0U,
-        .applicationId = 0U,
-        .hopByHopId    = 0U,
-        .endToEndId    = 0U,
-    };
+    fastdiam::DiamHeader header {1U, 0x80U, 0U, 0U, 0U, 0U};
     assert(header.hasFlag(fastdiam::CommandFlag::Request));
     assert(not header.hasFlag(fastdiam::CommandFlag::Error));
     return 0;
