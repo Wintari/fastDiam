@@ -95,7 +95,7 @@ int main()
         return 6;
     }
     auto* shortError = shortResult.error()->as<fastdiam::InvalidAvpLengthError>();
-    if (shortError == nullptr or shortError->avp.availableBytes != 7)
+    if (shortError == nullptr or shortError->avp().availableBytes != 7)
     {
         return 7;
     }
@@ -104,7 +104,7 @@ int main()
     store24(std::span(invalidLength).subspan(5, 3), 7U);
     const auto badLengthResult = fastdiam::decodeAvp(header, invalidLength);
     if (badLengthResult.hasValue() or badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>() == nullptr or
-        badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp.declaredLength != 7)
+        badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp().declaredLength != 7)
     {
         return 8;
     }
@@ -113,8 +113,8 @@ int main()
     store24(std::span(tooLarge).subspan(5, 3), 17U);
     const auto tooLargeResult = fastdiam::decodeAvp(header, tooLarge);
     if (tooLargeResult.hasValue() or tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>() == nullptr or
-        tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp.declaredLength != 17 or
-        tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp.availableBytes != 12)
+        tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp().declaredLength != 17 or
+        tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp().availableBytes != 12)
     {
         return 9;
     }
