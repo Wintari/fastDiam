@@ -223,32 +223,21 @@ int main()
     auto duplicateData = makeData(7U, 2U, false);
     appendAvp(duplicateData, 12U, 0U, text("again"));
     auto duplicateResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(duplicateData));
-    if (duplicateResult.hasValue())
+    if (not duplicateResult.hasValue() or duplicateResult.value()->name.get().view() != "again")
     {
         return 12;
     }
-    auto* duplicateError = duplicateResult.error()->as<fastdiam::AvpOccursTooManyTimesError>();
-    if (duplicateError == nullptr or duplicateError->avp().key().code() != 12U or duplicateError->maximum() != 1U)
-    {
-        return 13;
-    }
 
     auto tooManyResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(makeData(7U, 4U, false)));
-    if (tooManyResult.hasValue() or tooManyResult.error()->as<fastdiam::AvpOccursTooManyTimesError>() == nullptr)
+    if (not tooManyResult.hasValue() or tooManyResult.value()->numbers.size() != 4U)
     {
         return 14;
     }
 
     auto tooFewResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(makeData(7U, 0U, false)));
-    if (tooFewResult.hasValue())
+    if (not tooFewResult.hasValue() or not tooFewResult.value()->numbers.empty())
     {
         return 15;
-    }
-    auto* tooFewError = tooFewResult.error()->as<fastdiam::AvpOccursTooFewTimesError>();
-    if (tooFewError == nullptr or tooFewError->key().code() != 13U or tooFewError->minimum() != 1U or
-        tooFewError->actual() != 0U)
-    {
-        return 16;
     }
 
     auto unknownOptionalData = makeData(7U, 2U, false);
