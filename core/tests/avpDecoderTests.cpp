@@ -1,5 +1,5 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test helpers build wire bytes.
-#include <fastdiam/core/bodyDecode.hpp>
+#include <fastdiam/core/decode.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -21,7 +21,7 @@ struct NestedData
     fastdiam::Optional<fastdiam::Avp<22, 0, fastdiam::UTF8String>> text;
 };
 
-struct BodyData
+struct TestData
 {
     fastdiam::Required<fastdiam::Avp<11, 0, fastdiam::Unsigned32>>       id;
     fastdiam::Optional<fastdiam::Avp<12, 0, fastdiam::UTF8String>>       name;
@@ -30,11 +30,16 @@ struct BodyData
     fastdiam::Repeated<fastdiam::Avp<15, 0, NestedData>, 0, 2>           nestedList;
 };
 
-using TestMessage  = fastdiam::Message<BodyData, applicationIdValue, commandCodeValue, fastdiam::MessageKind::Request>;
-using WrongMessage = fastdiam::Message<BodyData, applicationIdValue, commandCodeValue, fastdiam::MessageKind::Answer>;
+using TestMessage  = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageKind::Request>;
+using WrongMessage = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageKind::Answer>;
 
 static_assert(fastdiam::GroupedValue<NestedData>);
-static_assert(fastdiam::GroupedValue<BodyData>);
+static_assert(fastdiam::GroupedValue<TestData>);
+static_assert(fastdiam::AvpSchema<NestedData>::fieldCount == 2);
+static_assert(fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(21U, 0U)) != nullptr);
+static_assert(*fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(21U, 0U)) == 0);
+static_assert(*fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(22U, 0U)) == 1);
+static_assert(fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(23U, 0U)) == nullptr);
 
 void store24(std::span<std::byte> bytes, std::uint32_t value) noexcept
 {
@@ -88,7 +93,7 @@ std::vector<std::byte> makeNested(std::uint32_t value, std::string_view textValu
     return result;
 }
 
-std::vector<std::byte> makeBody(std::uint32_t idValue = 7U, std::size_t numberCount = 2U, bool withNested = true)
+std::vector<std::byte> makeData(std::uint32_t idValue = 7U, std::size_t numberCount = 2U, bool withNested = true)
 {
     std::vector<std::byte> result;
     appendAvp(result, 11U, 0U, u32(idValue));
@@ -106,9 +111,9 @@ std::vector<std::byte> makeBody(std::uint32_t idValue = 7U, std::size_t numberCo
     return result;
 }
 
-std::vector<std::byte> makeWire(const std::vector<std::byte>& body, std::uint8_t flags = 0x80U)
+std::vector<std::byte> makeWire(const std::vector<std::byte>& data, std::uint8_t flags = 0x80U)
 {
-    const auto             total = static_cast<std::uint32_t>(20U + body.size());
+    const auto             total = static_cast<std::uint32_t>(20U + data.size());
     std::vector<std::byte> result(total, std::byte {});
     result[0] = std::byte {1};
     store24(std::span(result).subspan(1, 3), total);
@@ -117,14 +122,14 @@ std::vector<std::byte> makeWire(const std::vector<std::byte>& body, std::uint8_t
     store32(std::span(result).subspan(8, 4), applicationIdValue);
     store32(std::span(result).subspan(12, 4), hopByHopValue);
     store32(std::span(result).subspan(16, 4), endToEndValue);
-    std::ranges::copy(body, result.begin() + 20);
+    std::ranges::copy(data, result.begin() + 20);
     return result;
 }
 }  // namespace
 
 int main()
 {
-    auto wire   = makeWire(makeBody());
+    auto wire   = makeWire(makeData());
     auto result = fastdiam::decodeTypedMessage<TestMessage>(wire);
     if (not result.hasValue())
     {
@@ -185,26 +190,26 @@ int main()
         return 7;
     }
 
-    std::vector<std::byte> reorderedBody;
-    appendAvp(reorderedBody, 13U, 0U, u32(5U));
-    appendAvp(reorderedBody, 11U, 0U, u32(7U));
-    appendAvp(reorderedBody, 12U, 0U, text("ordered"));
-    auto reorderedResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(reorderedBody));
+    std::vector<std::byte> reorderedData;
+    appendAvp(reorderedData, 13U, 0U, u32(5U));
+    appendAvp(reorderedData, 11U, 0U, u32(7U));
+    appendAvp(reorderedData, 12U, 0U, text("ordered"));
+    auto reorderedResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(reorderedData));
     if (not reorderedResult.hasValue() or reorderedResult.value()->id.get() != 7U or
         reorderedResult.value()->name.get().view() != "ordered" or reorderedResult.value()->numbers.size() != 1U)
     {
         return 8;
     }
 
-    auto wrongMessage = fastdiam::decodeTypedMessage<WrongMessage>(makeWire(makeBody()));
+    auto wrongMessage = fastdiam::decodeTypedMessage<WrongMessage>(makeWire(makeData()));
     if (wrongMessage.hasValue() or wrongMessage.error()->as<fastdiam::UnknownMessageTypeError>() == nullptr)
     {
         return 9;
     }
 
-    auto missingBody = makeBody(7U, 2U, false);
-    missingBody.erase(missingBody.begin(), missingBody.begin() + 12);
-    auto missingResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(missingBody));
+    auto missingData = makeData(7U, 2U, false);
+    missingData.erase(missingData.begin(), missingData.begin() + 12);
+    auto missingResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(missingData));
     if (missingResult.hasValue())
     {
         return 10;
@@ -215,9 +220,9 @@ int main()
         return 11;
     }
 
-    auto duplicateBody = makeBody(7U, 2U, false);
-    appendAvp(duplicateBody, 12U, 0U, text("again"));
-    auto duplicateResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(duplicateBody));
+    auto duplicateData = makeData(7U, 2U, false);
+    appendAvp(duplicateData, 12U, 0U, text("again"));
+    auto duplicateResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(duplicateData));
     if (duplicateResult.hasValue())
     {
         return 12;
@@ -228,13 +233,13 @@ int main()
         return 13;
     }
 
-    auto tooManyResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(makeBody(7U, 4U, false)));
+    auto tooManyResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(makeData(7U, 4U, false)));
     if (tooManyResult.hasValue() or tooManyResult.error()->as<fastdiam::AvpOccursTooManyTimesError>() == nullptr)
     {
         return 14;
     }
 
-    auto tooFewResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(makeBody(7U, 0U, false)));
+    auto tooFewResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(makeData(7U, 0U, false)));
     if (tooFewResult.hasValue())
     {
         return 15;
@@ -246,16 +251,16 @@ int main()
         return 16;
     }
 
-    auto unknownOptionalBody = makeBody(7U, 2U, false);
-    appendAvp(unknownOptionalBody, 200U, 0U, u32(1U));
-    if (not fastdiam::decodeTypedMessage<TestMessage>(makeWire(unknownOptionalBody)).hasValue())
+    auto unknownOptionalData = makeData(7U, 2U, false);
+    appendAvp(unknownOptionalData, 200U, 0U, u32(1U));
+    if (not fastdiam::decodeTypedMessage<TestMessage>(makeWire(unknownOptionalData)).hasValue())
     {
         return 17;
     }
 
-    auto unknownMandatoryBody = makeBody(7U, 2U, false);
-    appendAvp(unknownMandatoryBody, 200U, 0x40U, u32(1U));
-    auto unknownResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(unknownMandatoryBody));
+    auto unknownMandatoryData = makeData(7U, 2U, false);
+    appendAvp(unknownMandatoryData, 200U, 0x40U, u32(1U));
+    auto unknownResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(unknownMandatoryData));
     if (unknownResult.hasValue())
     {
         return 18;
@@ -266,11 +271,11 @@ int main()
         return 19;
     }
 
-    std::vector<std::byte> shortIdBody;
-    appendAvp(shortIdBody, 11U, 0U, std::vector<std::byte> {std::byte {0}, std::byte {1}});
-    appendAvp(shortIdBody, 12U, 0U, text("alice"));
-    appendAvp(shortIdBody, 13U, 0U, u32(5U));
-    auto shortIdResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(shortIdBody));
+    std::vector<std::byte> shortIdData;
+    appendAvp(shortIdData, 11U, 0U, std::vector<std::byte> {std::byte {0}, std::byte {1}});
+    appendAvp(shortIdData, 12U, 0U, text("alice"));
+    appendAvp(shortIdData, 13U, 0U, u32(5U));
+    auto shortIdResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(shortIdData));
     if (shortIdResult.hasValue() or shortIdResult.error()->as<fastdiam::InvalidAvpValueError>() == nullptr)
     {
         return 20;
@@ -278,9 +283,9 @@ int main()
 
     std::vector<std::byte> badNested;
     appendAvp(badNested, 22U, 0U, text("inner"));
-    auto nestedBody = makeBody(7U, 1U, false);
-    appendAvp(nestedBody, 14U, 0U, badNested);
-    auto nestedResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(nestedBody));
+    auto nestedData = makeData(7U, 1U, false);
+    appendAvp(nestedData, 14U, 0U, badNested);
+    auto nestedResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(nestedData));
     if (nestedResult.hasValue())
     {
         return 21;

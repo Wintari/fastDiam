@@ -20,7 +20,7 @@ set(BUILD_TESTING ${FASTDIAM_BUILD_TESTING} CACHE BOOL "Build fastDiam tests" FO
 add_library(fastdiamCore INTERFACE)
 add_library(fastdiam::core ALIAS fastdiamCore)
 target_compile_features(fastdiamCore INTERFACE cxx_std_20)
-target_link_libraries(fastdiamCore INTERFACE yautils::allocators yautils::intrusiveContainers yautils::expected yautils::reflect)
+target_link_libraries(fastdiamCore INTERFACE yautils::allocators yautils::intrusiveContainers yautils::expected yautils::reflect yautils::staticHash)
 target_include_directories(fastdiamCore INTERFACE
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/core/include>")
 

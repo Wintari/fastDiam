@@ -29,7 +29,7 @@
 
 ## Checks
 
-`cpp_utils` подтягивается на configure через `FetchContent` с закреплённым commit (`fastdiam::core` линкует `yautils::reflect` и `yautils::allocators`). Для офлайн-сборки можно передать путь к локальному checkout: `-DFETCHCONTENT_SOURCE_DIR_CPP_UTILS=<path>`.
+`cpp_utils` подтягивается на configure через `FetchContent` с закреплённым commit (`fastdiam::core` линкует `yautils::allocators`, `yautils::expected`, `yautils::reflect` и `yautils::staticHash`). Для офлайн-сборки можно передать путь к локальному checkout: `-DFETCHCONTENT_SOURCE_DIR_CPP_UTILS=<path>`.
 
 ```powershell
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
