@@ -123,8 +123,8 @@ class Address
 public:
     constexpr Address() noexcept = default;
     constexpr Address(AddressFamily familyValue, std::span<const std::byte> bytesValue) noexcept
-        : familyValue(familyValue)
-        , bytesValue(bytesValue)
+        : bytesValue(bytesValue)
+        , familyValue(familyValue)
     {
     }
 
@@ -132,8 +132,8 @@ public:
     [[nodiscard]] constexpr std::span<const std::byte> bytes() const noexcept { return bytesValue; }
 
 private:
-    AddressFamily              familyValue {};
     std::span<const std::byte> bytesValue;
+    AddressFamily              familyValue {};
 };
 
 class Time
