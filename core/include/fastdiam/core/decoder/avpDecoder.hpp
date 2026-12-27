@@ -39,15 +39,6 @@ namespace details
     };
 }
 
-[[nodiscard]] inline std::uint64_t loadBigEndian64(std::span<const std::byte> bytes) noexcept
-{
-    return std::accumulate(bytes.begin(),
-                           bytes.end(),
-                           std::uint64_t {},
-                           [](std::uint64_t value, std::byte byte)
-                           { return (value << 8U) | std::to_integer<std::uint64_t>(byte); });
-}
-
 [[nodiscard]] inline std::optional<std::span<const std::byte>> copyToArena(yautils::allocators::Arena* arena,
                                                                            std::span<const std::byte>  bytes) noexcept
 {
@@ -111,7 +102,7 @@ struct AvpValueDecoder<Unsigned64>
         {
             return invalidAvpValue<Unsigned64>(header, avp, arena);
         }
-        return loadBigEndian64(avp.value());
+        return loadBigEndian<std::uint64_t>(avp.value());
     }
 };
 
@@ -141,7 +132,7 @@ struct AvpValueDecoder<Integer64>
         {
             return invalidAvpValue<Integer64>(header, avp, arena);
         }
-        return std::bit_cast<Integer64>(loadBigEndian64(avp.value()));
+        return std::bit_cast<Integer64>(loadBigEndian<std::uint64_t>(avp.value()));
     }
 };
 
@@ -171,7 +162,7 @@ struct AvpValueDecoder<Float64>
         {
             return invalidAvpValue<Float64>(header, avp, arena);
         }
-        return std::bit_cast<Float64>(loadBigEndian64(avp.value()));
+        return std::bit_cast<Float64>(loadBigEndian<std::uint64_t>(avp.value()));
     }
 };
 
