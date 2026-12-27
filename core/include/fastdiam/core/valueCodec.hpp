@@ -12,9 +12,9 @@
 #include <string_view>
 #include <type_traits>
 
-#include <yautils/allocators/arena.hpp>
 #include <yautils/expected.hpp>
 
+#include <fastdiam/core/arena.hpp>
 #include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/avpView.hpp>
 #include <fastdiam/core/error.hpp>
@@ -47,14 +47,14 @@ inline constexpr bool alwaysFalse = false;
                            { return (value << 8U) | std::to_integer<std::uint64_t>(byte); });
 }
 
-[[nodiscard]] inline std::optional<std::span<const std::byte>> copyToArena(yautils::allocators::Arena& arena,
-                                                                           std::span<const std::byte>  bytes) noexcept
+[[nodiscard]] inline std::optional<std::span<const std::byte>> copyToArena(const ArenaPtr&            arena,
+                                                                           std::span<const std::byte> bytes) noexcept
 {
     if (bytes.empty())
     {
         return std::span<const std::byte> {};
     }
-    auto* target = arena.allocate(bytes.size(), alignof(std::byte));
+    auto* target = arena->allocate(bytes.size(), alignof(std::byte));
     if (target == nullptr)
     {
         return std::nullopt;
@@ -65,20 +65,20 @@ inline constexpr bool alwaysFalse = false;
 }  // namespace details
 
 template <class ValueT>
-[[nodiscard]] inline yautils::Expected<ValueT, ErrorPtr> decodeAvpValue(const DiamHeader&           header,
-                                                                        const AvpView&              avp,
-                                                                        yautils::allocators::Arena& arena)
+[[nodiscard]] inline yautils::Expected<ValueT, ErrorPtr> decodeAvpValue(const DiamHeader& header,
+                                                                        const AvpView&    avp,
+                                                                        const ArenaPtr&   arena)
 {
-    auto invalidValue = [&header, &avp]() -> yautils::Expected<ValueT, ErrorPtr>
+    auto invalidValue = [&header, &avp, &arena]() -> yautils::Expected<ValueT, ErrorPtr>
     {
         return yautils::Expected<ValueT, ErrorPtr>(yautils::makeUnexpected(
-            details::makeDecodeError<InvalidAvpValueError>(header, details::avpContextFromView(avp))));
+            details::makeDecodeError<InvalidAvpValueError>(arena, header, details::avpContextFromView(avp))));
     };
 
-    auto outOfMemory = [&header, &avp]() -> yautils::Expected<ValueT, ErrorPtr>
+    auto outOfMemory = [&header, &avp, &arena]() -> yautils::Expected<ValueT, ErrorPtr>
     {
         return yautils::Expected<ValueT, ErrorPtr>(
-            yautils::makeUnexpected(details::makeDecodeError<OutOfMemoryError>(header, avp.value.size())));
+            yautils::makeUnexpected(details::makeDecodeError<OutOfMemoryError>(arena, header, avp.value.size())));
     };
 
     if constexpr (std::is_same_v<ValueT, Unsigned32>)

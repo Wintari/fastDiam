@@ -87,15 +87,15 @@ int main()
         return 1;
     }
 
-    const auto parse = [&header](const std::vector<std::byte>& wire)
+    const auto parse = [&header, &arena](const std::vector<std::byte>& wire)
     {
-        return fastdiam::decodeAvp(header, wire);
+        return fastdiam::decodeAvp(header, wire, arena);
     };
 
     {
         const auto wire  = makeAvp(asBytes64(0x0102030405060708ULL));
         const auto avp   = parse(wire);
-        const auto value = fastdiam::decodeAvpValue<fastdiam::Unsigned64>(header, avp.value(), *arena);
+        const auto value = fastdiam::decodeAvpValue<fastdiam::Unsigned64>(header, avp.value(), arena);
         if (not value.hasValue() or value.value() != 0x0102030405060708ULL)
         {
             return 20;
@@ -105,7 +105,7 @@ int main()
     {
         const auto wire  = makeAvp(asBytes64(std::bit_cast<std::uint64_t>(-2LL)));
         const auto avp   = parse(wire);
-        const auto value = fastdiam::decodeAvpValue<fastdiam::Integer64>(header, avp.value(), *arena);
+        const auto value = fastdiam::decodeAvpValue<fastdiam::Integer64>(header, avp.value(), arena);
         if (not value.hasValue() or value.value() != -2)
         {
             return 21;
@@ -115,7 +115,7 @@ int main()
     {
         const auto wire  = makeAvp(asBytes64(std::bit_cast<std::uint64_t>(2.5)));
         const auto avp   = parse(wire);
-        const auto value = fastdiam::decodeAvpValue<fastdiam::Float64>(header, avp.value(), *arena);
+        const auto value = fastdiam::decodeAvpValue<fastdiam::Float64>(header, avp.value(), arena);
         if (not value.hasValue() or value.value() != 2.5)
         {
             return 22;
@@ -125,7 +125,7 @@ int main()
     {
         const auto wire  = makeAvp(asBytes32(0x01020304U));
         const auto avp   = parse(wire);
-        const auto value = fastdiam::decodeAvpValue<fastdiam::Unsigned32>(header, avp.value(), *arena);
+        const auto value = fastdiam::decodeAvpValue<fastdiam::Unsigned32>(header, avp.value(), arena);
         if (not value.hasValue() or value.value() != 0x01020304U)
         {
             return 2;
@@ -135,7 +135,7 @@ int main()
     {
         const auto wire  = makeAvp(asBytes32(std::bit_cast<std::uint32_t>(-2)));
         const auto avp   = parse(wire);
-        const auto value = fastdiam::decodeAvpValue<fastdiam::Integer32>(header, avp.value(), *arena);
+        const auto value = fastdiam::decodeAvpValue<fastdiam::Integer32>(header, avp.value(), arena);
         if (not value.hasValue() or value.value() != -2)
         {
             return 3;
@@ -145,7 +145,7 @@ int main()
     {
         const auto wire  = makeAvp(asBytes32(std::bit_cast<std::uint32_t>(1.5F)));
         const auto avp   = parse(wire);
-        const auto value = fastdiam::decodeAvpValue<fastdiam::Float32>(header, avp.value(), *arena);
+        const auto value = fastdiam::decodeAvpValue<fastdiam::Float32>(header, avp.value(), arena);
         if (not value.hasValue() or value.value() != 1.5F)
         {
             return 4;
@@ -156,7 +156,7 @@ int main()
         auto       source = asBytes("hello");
         const auto wire   = makeAvp(source);
         const auto avp    = parse(wire);
-        const auto text   = fastdiam::decodeAvpValue<fastdiam::UTF8String>(header, avp.value(), *arena);
+        const auto text   = fastdiam::decodeAvpValue<fastdiam::UTF8String>(header, avp.value(), arena);
         source[0]         = std::byte {'X'};
         if (not text.hasValue() or text.value().view() != "hello")
         {
@@ -166,7 +166,7 @@ int main()
     {
         const auto wire = makeAvp(asBytes32(7U));
         const auto avp  = parse(wire);
-        const auto text = fastdiam::decodeAvpValue<fastdiam::DiameterIdentity>(header, avp.value(), *arena);
+        const auto text = fastdiam::decodeAvpValue<fastdiam::DiameterIdentity>(header, avp.value(), arena);
         if (not text.hasValue() or text.value().view().size() != 4)
         {
             return 6;
@@ -177,7 +177,7 @@ int main()
         const std::vector<std::byte> octets {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}};
         const auto                   wire = makeAvp(octets);
         const auto                   avp  = parse(wire);
-        const auto value = fastdiam::decodeAvpValue<fastdiam::OctetString>(header, avp.value(), *arena);
+        const auto value                  = fastdiam::decodeAvpValue<fastdiam::OctetString>(header, avp.value(), arena);
         if (not value.hasValue() or value.value().view().size() != 4)
         {
             return 7;
@@ -195,7 +195,7 @@ int main()
         };
         const auto wire  = makeAvp(bytes);
         const auto avp   = parse(wire);
-        const auto value = fastdiam::decodeAvpValue<fastdiam::Address>(header, avp.value(), *arena);
+        const auto value = fastdiam::decodeAvpValue<fastdiam::Address>(header, avp.value(), arena);
         if (not value.hasValue() or value.value().family != fastdiam::AddressFamily::Ipv4 or
             value.value().bytes.size() != 4)
         {
@@ -206,7 +206,7 @@ int main()
     {
         const auto wire  = makeAvp(asBytes32(123U));
         const auto avp   = parse(wire);
-        const auto value = fastdiam::decodeAvpValue<fastdiam::Time>(header, avp.value(), *arena);
+        const auto value = fastdiam::decodeAvpValue<fastdiam::Time>(header, avp.value(), arena);
         if (not value.hasValue() or value.value().secondsSince1900 != 123U)
         {
             return 9;
@@ -216,7 +216,7 @@ int main()
     {
         const auto wire  = makeAvp(asBytes32(999U));
         const auto avp   = parse(wire);
-        const auto value = fastdiam::decodeAvpValue<TestEnum>(header, avp.value(), *arena);
+        const auto value = fastdiam::decodeAvpValue<TestEnum>(header, avp.value(), arena);
         if (not value.hasValue() or static_cast<std::uint32_t>(value.value()) != 999U)
         {
             return 10;
@@ -226,7 +226,7 @@ int main()
     {
         const auto wire  = makeAvp(asBytes32(1U));
         const auto avp   = parse(wire);
-        const auto value = fastdiam::decodeAvpValue<fastdiam::Unsigned64>(header, avp.value(), *arena);
+        const auto value = fastdiam::decodeAvpValue<fastdiam::Unsigned64>(header, avp.value(), arena);
         if (value.hasValue() or value.error()->as<fastdiam::InvalidAvpValueError>() == nullptr)
         {
             return 11;
