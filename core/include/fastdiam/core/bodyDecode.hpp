@@ -113,7 +113,7 @@ template <class BodyT>
             return avpResult.error();
         }
         const auto& avp   = avpResult.value();
-        const auto  index = findBodyFieldIndex<BodyT>(avp.code, avp.vendor);
+        const auto  index = findBodyFieldIndex<BodyT>(avp.code(), avp.vendor());
         if (index == fieldCount)
         {
             if (avp.hasFlag(AvpFlag::Mandatory))
@@ -126,7 +126,7 @@ template <class BodyT>
             ++counts[index];
             lastContexts[index] = avpContextFromView(avp);
         }
-        offset += avp.paddedLength;
+        offset += avp.paddedLength();
     }
     return {};
 }
@@ -148,7 +148,7 @@ template <class BodyT, std::size_t index = 0>
         using FieldT  = yautils::FieldType<index, BodyT>;
         using Traits  = BodyFieldTraits<FieldT>;
         using AvpType = Traits::AvpType;
-        constexpr AvpKey key {.code = AvpType::code, .vendor = AvpType::vendor};
+        constexpr AvpKey key {AvpType::code, AvpType::vendor};
         if (counts[index] > Traits::maxCount)
         {
             return makeDecodeError<AvpOccursTooManyTimesError>(arena, header, lastContexts[index], Traits::maxCount);
@@ -180,8 +180,8 @@ template <class AvpT>
         {
             return makeDecodeError<OutOfMemoryError>(arena, header, sizeof(ValueType));
         }
-        const auto valueOffset = view.offset + view.length - view.value.size();
-        auto       error       = decodeBodyFields(*data, header, view.value, valueOffset, arena);
+        const auto valueOffset = view.offset() + view.length() - view.value().size();
+        auto       error       = decodeBodyFields(*data, header, view.value(), valueOffset, arena);
         if (error)
         {
             return error;
@@ -263,7 +263,7 @@ template <class BodyT>
             return avpResult.error();
         }
         const auto& avp        = avpResult.value();
-        const auto  fieldIndex = findBodyFieldIndex<BodyT>(avp.code, avp.vendor);
+        const auto  fieldIndex = findBodyFieldIndex<BodyT>(avp.code(), avp.vendor());
         if (fieldIndex != fieldCount)
         {
             auto error = assignBodyFieldOccurrence(body, fieldIndex, header, avp, arena);
@@ -272,7 +272,7 @@ template <class BodyT>
                 return error;
             }
         }
-        offset += avp.paddedLength;
+        offset += avp.paddedLength();
     }
     return {};
 }
