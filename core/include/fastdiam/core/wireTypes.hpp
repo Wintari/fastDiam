@@ -8,54 +8,82 @@
 
 namespace fastdiam
 {
-struct UTF8String
+struct StringValueTag
 {
-    std::string_view value;
+};
+
+struct OctetStringValueTag
+{
+};
+
+struct UTF8String : StringValueTag
+{
+    constexpr UTF8String() noexcept = default;
+    constexpr explicit UTF8String(std::string_view valueValue) noexcept : value(valueValue) {}
 
     [[nodiscard]] constexpr std::string_view view() const noexcept { return value; }
     [[nodiscard]] constexpr bool             empty() const noexcept { return value.empty(); }
     [[nodiscard]] constexpr std::size_t      size() const noexcept { return value.size(); }
     constexpr                                operator std::string_view() const noexcept { return value; }
+
+private:
+    std::string_view value;
 };
 
-struct DiameterIdentity
+struct DiameterIdentity : StringValueTag
 {
-    std::string_view value;
+    constexpr DiameterIdentity() noexcept = default;
+    constexpr explicit DiameterIdentity(std::string_view valueValue) noexcept : value(valueValue) {}
 
     [[nodiscard]] constexpr std::string_view view() const noexcept { return value; }
     [[nodiscard]] constexpr bool             empty() const noexcept { return value.empty(); }
     [[nodiscard]] constexpr std::size_t      size() const noexcept { return value.size(); }
     constexpr                                operator std::string_view() const noexcept { return value; }
+
+private:
+    std::string_view value;
 };
 
-struct DiameterURI
+struct DiameterURI : StringValueTag
 {
-    std::string_view value;
+    constexpr DiameterURI() noexcept = default;
+    constexpr explicit DiameterURI(std::string_view valueValue) noexcept : value(valueValue) {}
 
     [[nodiscard]] constexpr std::string_view view() const noexcept { return value; }
     [[nodiscard]] constexpr bool             empty() const noexcept { return value.empty(); }
     [[nodiscard]] constexpr std::size_t      size() const noexcept { return value.size(); }
     constexpr                                operator std::string_view() const noexcept { return value; }
+
+private:
+    std::string_view value;
 };
 
-struct IPFilterRule
+struct IPFilterRule : StringValueTag
 {
-    std::string_view value;
+    constexpr IPFilterRule() noexcept = default;
+    constexpr explicit IPFilterRule(std::string_view valueValue) noexcept : value(valueValue) {}
 
     [[nodiscard]] constexpr std::string_view view() const noexcept { return value; }
     [[nodiscard]] constexpr bool             empty() const noexcept { return value.empty(); }
     [[nodiscard]] constexpr std::size_t      size() const noexcept { return value.size(); }
     constexpr                                operator std::string_view() const noexcept { return value; }
+
+private:
+    std::string_view value;
 };
 
-struct OctetString
+struct OctetString : OctetStringValueTag
 {
-    std::span<const std::byte> value;
+    constexpr OctetString() noexcept = default;
+    constexpr explicit OctetString(std::span<const std::byte> valueValue) noexcept : value(valueValue) {}
 
     [[nodiscard]] constexpr std::span<const std::byte> view() const noexcept { return value; }
     [[nodiscard]] constexpr bool                       empty() const noexcept { return value.empty(); }
     [[nodiscard]] constexpr std::size_t                size() const noexcept { return value.size(); }
     constexpr operator std::span<const std::byte>() const noexcept { return value; }
+
+private:
+    std::span<const std::byte> value;
 };
 
 using Integer32  = std::int32_t;
@@ -74,13 +102,32 @@ enum class AddressFamily : std::uint16_t  // NOLINT(performance-enum-size): wire
 
 struct Address
 {
-    AddressFamily              family {};
-    std::span<const std::byte> bytes;
+    constexpr Address() noexcept = default;
+    constexpr Address(AddressFamily familyValue, std::span<const std::byte> bytesValue) noexcept
+        : familyValue(familyValue)
+        , bytesValue(bytesValue)
+    {
+    }
+
+    [[nodiscard]] constexpr AddressFamily              family() const noexcept { return familyValue; }
+    [[nodiscard]] constexpr std::span<const std::byte> bytes() const noexcept { return bytesValue; }
+
+private:
+    AddressFamily              familyValue {};
+    std::span<const std::byte> bytesValue;
 };
 
 struct Time
 {
-    std::uint32_t secondsSince1900 {};
+    constexpr Time() noexcept = default;
+    constexpr explicit Time(std::uint32_t secondsSince1900Value) noexcept : secondsSince1900Value(secondsSince1900Value)
+    {
+    }
+
+    [[nodiscard]] constexpr std::uint32_t secondsSince1900() const noexcept { return secondsSince1900Value; }
+
+private:
+    std::uint32_t secondsSince1900Value {};
 };
 }  // namespace fastdiam
 

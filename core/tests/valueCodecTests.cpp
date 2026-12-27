@@ -196,8 +196,8 @@ int main()
         const auto wire  = makeAvp(bytes);
         const auto avp   = parse(wire);
         const auto value = fastdiam::decodeAvpValue<fastdiam::Address>(header, avp.value(), arena);
-        if (not value.hasValue() or value.value().family != fastdiam::AddressFamily::Ipv4 or
-            value.value().bytes.size() != 4)
+        if (not value.hasValue() or value.value().family() != fastdiam::AddressFamily::Ipv4 or
+            value.value().bytes().size() != 4)
         {
             return 8;
         }
@@ -207,7 +207,7 @@ int main()
         const auto wire  = makeAvp(asBytes32(123U));
         const auto avp   = parse(wire);
         const auto value = fastdiam::decodeAvpValue<fastdiam::Time>(header, avp.value(), arena);
-        if (not value.hasValue() or value.value().secondsSince1900 != 123U)
+        if (not value.hasValue() or value.value().secondsSince1900() != 123U)
         {
             return 9;
         }
