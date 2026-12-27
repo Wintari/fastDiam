@@ -20,6 +20,7 @@ enum class AvpFlag : std::uint8_t
 {
     Vendor    = 0x80U,
     Mandatory = 0x40U,
+    Protected = 0x20U,
 };
 
 class AvpFrameMeta
@@ -98,6 +99,20 @@ template <std::unsigned_integral UIntT>
         value = swapBytes(value);
     }
     return value;
+}
+
+template <std::unsigned_integral UIntT>
+constexpr void storeBigEndian(std::span<std::byte> bytes, UIntT value) noexcept
+{
+    assert(bytes.size() <= sizeof(UIntT));
+    if constexpr (std::endian::native == std::endian::little)
+    {
+        value = swapBytes(value);
+    }
+    const auto storage = std::bit_cast<std::array<std::byte, sizeof(UIntT)>>(value);
+    std::ranges::copy(storage.begin() + static_cast<std::ptrdiff_t>(sizeof(UIntT) - bytes.size()),
+                      storage.end(),
+                      bytes.begin());
 }
 
 [[nodiscard]] constexpr std::size_t avpPaddedLength(std::size_t length) noexcept
