@@ -413,7 +413,7 @@ public:
 namespace details
 {
 template <class ErrorT, class... ArgumentsT>
-[[nodiscard]] ErrorPtr makeDecodeError(yautils::allocators::Arena* arena, ArgumentsT&&... arguments)
+[[nodiscard, gnu::noinline]] ErrorPtr makeDecodeError(yautils::allocators::Arena* arena, ArgumentsT&&... arguments)
 {
     if (not arena)
     {
