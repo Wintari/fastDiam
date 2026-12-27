@@ -416,15 +416,14 @@ struct AvpDecoder
             {
                 return avpResult.error();
             }
-            const auto& avp     = avpResult.value();
-            const auto  context = avpContextFromView(avp);
-            const auto  key     = avpKey(avp.code(), avp.vendor());
+            const auto& avp = avpResult.value();
+            const auto  key = avpKey(avp.code(), avp.vendor());
             if (const auto* indexPtr = Schema::table.find(key))
             {
                 const auto& info = Schema::fields[*indexPtr];
                 if ((avp.flags() & info.flagsMask) != (info.flags & info.flagsMask))
                 {
-                    return makeDecodeError<InvalidAvpFlagsError>(arena, header, context);
+                    return makeDecodeError<InvalidAvpFlagsError>(arena, header, avpContextFromView(avp));
                 }
                 auto error = handlers[*indexPtr](data, header, avp, arena, seenMask);
                 if (error)
@@ -434,7 +433,7 @@ struct AvpDecoder
             }
             else if (avp.hasFlag(AvpFlag::Mandatory))
             {
-                return makeDecodeError<UnknownMandatoryAvpError>(arena, header, context);
+                return makeDecodeError<UnknownMandatoryAvpError>(arena, header, avpContextFromView(avp));
             }
             offset += avp.paddedLength();
         }

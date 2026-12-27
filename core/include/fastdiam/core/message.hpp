@@ -49,7 +49,22 @@ struct MessageInfo<Message<DataT, applicationIdValue, commandCodeValue, kindValu
     }
 };
 
-class BaseMessage : public DiamHeader, public yautils::intrusive::RefCounted<BaseMessage>
+class BaseMessage;
+
+// Message lives in its Arena. RefCounted::release moves this deleter to a local before
+// invoking it, so the arena outlives the Message destructor and frees the block afterwards.
+class MessageDeleter
+{
+public:
+    explicit MessageDeleter(ArenaPtr arenaValue) noexcept : arena(std::move(arenaValue)) {}
+
+    void operator()(BaseMessage* message) noexcept;
+
+private:
+    ArenaPtr arena;
+};
+
+class BaseMessage : public DiamHeader, public yautils::intrusive::RefCounted<BaseMessage, MessageDeleter>
 {
 public:
     BaseMessage(const BaseMessage&)            = delete;
@@ -84,15 +99,15 @@ public:
 protected:
     BaseMessage(const DiamHeader& headerValue, ArenaPtr arenaValue) noexcept
         : DiamHeader(headerValue)
-        , arenaValue(std::move(arenaValue))
+        , yautils::intrusive::RefCounted<BaseMessage, MessageDeleter>(MessageDeleter {std::move(arenaValue)})
     {
     }
-
-    [[nodiscard]] const ArenaPtr& arena() const noexcept { return arenaValue; }
-
-private:
-    ArenaPtr arenaValue;
 };
+
+inline void MessageDeleter::operator()(BaseMessage* message) noexcept
+{
+    message->~BaseMessage();
+}
 
 using BaseMessagePtr = yautils::intrusive::Ptr<BaseMessage>;
 
@@ -102,13 +117,13 @@ class Message final : public BaseMessage, public DataT
 public:
     using DataType = DataT;
 
-    Message(const DiamHeader& headerValue, ArenaPtr arenaValue) noexcept
-        : BaseMessage(headerValue, std::move(arenaValue))
+    Message(const DiamHeader& headerValue, const ArenaPtr& arenaValue) noexcept
+        : BaseMessage(headerValue, arenaValue)
         , DataT()
     {
         assert(MessageInfo<Message>::matches(headerValue));
-        assert(this->arena());
-        details::bindArenaToData(static_cast<DataT&>(*this), this->arena().get());
+        assert(arenaValue);
+        details::bindArenaToData(static_cast<DataT&>(*this), arenaValue.get());
     }
 };
 
@@ -151,7 +166,13 @@ requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInf
     {
         return {};
     }
-    return yautils::intrusive::make<TypedMessageT>(header, std::move(arena));
+
+    auto* created = arena->create<TypedMessageT>(header, arena);
+    if (created == nullptr)
+    {
+        return {};
+    }
+    return MessagePtr<TypedMessageT>(created);
 }
 }  // namespace fastdiam
 

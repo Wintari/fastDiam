@@ -72,12 +72,13 @@ template <class TypedMessageT>
             yautils::makeUnexpected(makeDecodeError<UnknownMessageTypeError>(arena.get(), header)));
     }
 
-    auto messageResult = yautils::intrusive::make<TypedMessageT>(header, arena);
-    if (not messageResult)
+    auto* created = arena->create<TypedMessageT>(header, arena);
+    if (created == nullptr)
     {
         return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(
             yautils::makeUnexpected(makeDecodeError<OutOfMemoryError>(arena.get(), header, sizeof(TypedMessageT))));
     }
+    MessagePtr<TypedMessageT> messageResult(created);
 
     auto error = decodeAvpFields(static_cast<MessageInfo<TypedMessageT>::DataType&>(*messageResult),
                                  header,
