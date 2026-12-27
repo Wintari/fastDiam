@@ -72,66 +72,69 @@ static_assert(fastdiam::diameterVersion == 1);
 int main()
 {
     TestRequired required {};
-    required.value = 10;
-    assert(required.value == 10);
+    required.set(10);
+    assert(required.get() == 10);
 
     TestOptional optional {};
     assert(not optional.exists());
     assert(not static_cast<bool>(optional));
-    optional.value   = 20;
-    optional.present = true;
+    optional.set(20);
+    optional.markPresent();
     assert(optional.exists());
     assert(static_cast<bool>(optional));
     assert(*optional == 20);
 
     TestUtf8Avp text {};
-    assert(text.value.empty());
-    assert(text.arena == nullptr);
-    text.value = fastdiam::UTF8String {"hello"};
-    assert(text.value.view() == "hello");
+    assert(text.get().empty());
+    assert(not text.hasArena());
+    text.set(fastdiam::UTF8String {"hello"});
+    assert(text.get().view() == "hello");
 
     constexpr std::byte bytes[] {std::byte {1}, std::byte {2}};
     TestOctetAvp        octets {};
-    octets.value = fastdiam::OctetString {bytes};
-    assert(octets.value.size() == 2);
-    assert(octets.arena == nullptr);
-
-    TestGroupData groupData {};
-    groupData.first.value = 7;
-    TestGroupAvp group {};
-    assert(group.value == nullptr);
-    group.value = &groupData;
-    assert(group.operator->() == &groupData);
-    assert((*group).first.value == 7);
+    octets.set(fastdiam::OctetString {bytes});
+    assert(octets.get().size() == 2);
+    assert(not octets.hasArena());
 
     auto arena = yautils::allocators::makeArena();
     assert(arena);
+
+    TestGroupData groupData {};
+    groupData.first.set(7);
+    TestGroupAvp group {};
+    assert(group.operator->() == nullptr);
+    group.bindArena(*arena);
+    auto* groupValue = group.operator->();
+    assert(groupValue != nullptr and group.operator->() == groupValue);
+    groupValue->first.set(7);
+    assert(groupValue->first.get() == 7);
+
     TestRepeated repeated {*arena};
     assert(repeated.empty());
     auto* first  = repeated.emplaceBack();
     auto* second = repeated.emplaceBack();
     assert(first != nullptr and second != nullptr);
-    first->value  = 11;
-    second->value = 22;
+    first->set(11);
+    second->set(22);
     assert(repeated.size() == 2);
     assert(repeated.front() == first);
-    assert(repeated.begin()->value == 11);
+    assert(repeated.begin()->get() == 11);
     const auto repeatedSum = std::accumulate(repeated.begin(),
                                              repeated.end(),
                                              std::uint32_t {},
-                                             [](std::uint32_t sum, const auto& item) { return sum + item.value; });
+                                             [](std::uint32_t sum, const auto& item) { return sum + item.get(); });
     assert(repeatedSum == 33);
 
     groupData.repeated = std::move(repeated);
     assert(groupData.repeated.size() == 2);
 
     const TestRepeated& constRepeated = groupData.repeated;
-    assert(constRepeated.front() != nullptr and constRepeated.front()->value == 11U);
-    assert(constRepeated.begin()->value == 11U);
+    assert(constRepeated.front() != nullptr and constRepeated.front()->get() == 11U);
+    assert(constRepeated.begin()->get() == 11U);
     const auto constRepeatedSum = std::accumulate(constRepeated.begin(),
                                                   constRepeated.end(),
                                                   std::uint32_t {},
-                                                  [](std::uint32_t sum, const auto& item) { return sum + item.value; });
+                                                  [](std::uint32_t sum, const auto& item) { return sum + item.get(); });
     assert(constRepeatedSum == 33U);
 
     TestGroupAvp lazyGroup {};
@@ -139,7 +142,7 @@ int main()
     lazyGroup.bindArena(*arena);
     auto* lazyData = lazyGroup.operator->();
     assert(lazyData != nullptr and lazyGroup.operator->() == lazyData);
-    assert(lazyData->second.arena == arena.get());
+    assert(lazyData->second.hasArena());
     assert(lazyData->repeated.empty());
     auto* lazyNode = lazyData->repeated.emplaceBack();
     assert(lazyNode != nullptr);

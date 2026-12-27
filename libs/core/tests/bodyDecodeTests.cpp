@@ -131,7 +131,7 @@ int main()
         return 1;
     }
     const auto& message = result.value();
-    if (message->id.value != 7U or not message->name.exists() or message->name.value.view() != "alice")
+    if (message->id.get() != 7U or not message->name.exists() or message->name.get().view() != "alice")
     {
         return 2;
     }
@@ -140,12 +140,12 @@ int main()
         return 3;
     }
     auto numberIt = message->numbers.begin();
-    if (numberIt == message->numbers.end() or numberIt->value != 5U)
+    if (numberIt == message->numbers.end() or numberIt->get() != 5U)
     {
         return 3;
     }
     ++numberIt;
-    if (numberIt == message->numbers.end() or numberIt->value != 6U)
+    if (numberIt == message->numbers.end() or numberIt->get() != 6U)
     {
         return 3;
     }
@@ -154,8 +154,8 @@ int main()
     {
         return 3;
     }
-    if (not message->nested.exists() or message->nested->value.value != 42U or
-        message->nested->text.value.view() != "inner")
+    if (not message->nested.exists() or message->nested->value.get() != 42U or
+        message->nested->text.get().view() != "inner")
     {
         return 4;
     }
@@ -164,12 +164,12 @@ int main()
         return 5;
     }
     auto nestedIt = message->nestedList.begin();
-    if (nestedIt == message->nestedList.end() or (*nestedIt)->value.value != 43U or (*nestedIt)->text.exists())
+    if (nestedIt == message->nestedList.end() or (*nestedIt)->value.get() != 43U or (*nestedIt)->text.exists())
     {
         return 5;
     }
     ++nestedIt;
-    if (nestedIt == message->nestedList.end() or (*nestedIt)->text.value.view() != "two")
+    if (nestedIt == message->nestedList.end() or (*nestedIt)->text.get().view() != "two")
     {
         return 5;
     }
@@ -178,14 +178,14 @@ int main()
     {
         return 5;
     }
-    if (message->name.arena != message->arena.get() or message->nested.arena != message->arena.get())
+    if (not message->name.hasArena() or not message->nested.hasArena())
     {
         return 6;
     }
 
-    const auto savedText = message->name.value.view();
+    const auto savedText = message->name.get().view();
     wire.assign(wire.size(), std::byte {0xAA});
-    if (savedText != "alice" or message->name.value.view() != "alice")
+    if (savedText != "alice" or message->name.get().view() != "alice")
     {
         return 7;
     }
@@ -195,8 +195,8 @@ int main()
     appendAvp(reorderedBody, 11U, 0U, u32(7U));
     appendAvp(reorderedBody, 12U, 0U, text("ordered"));
     auto reorderedResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(reorderedBody));
-    if (not reorderedResult.hasValue() or reorderedResult.value()->id.value != 7U or
-        reorderedResult.value()->name.value.view() != "ordered" or reorderedResult.value()->numbers.size() != 1U)
+    if (not reorderedResult.hasValue() or reorderedResult.value()->id.get() != 7U or
+        reorderedResult.value()->name.get().view() != "ordered" or reorderedResult.value()->numbers.size() != 1U)
     {
         return 8;
     }
@@ -301,7 +301,7 @@ int main()
     {
         return 23;
     }
-    if (made->name.arena != made->arena.get())
+    if (not made->name.hasArena())
     {
         return 24;
     }
@@ -310,24 +310,24 @@ int main()
         return 25;
     }
     auto* madeNested = made->nested.operator->();
-    if (madeNested == nullptr or not made->nested.exists() or madeNested->text.arena != made->arena.get())
+    if (madeNested == nullptr or not made->nested.exists() or not madeNested->text.hasArena())
     {
         return 26;
     }
-    madeNested->value.value = 42U;
-    auto* extra             = made->numbers.emplaceBack();
+    madeNested->value.set(42U);
+    auto* extra = made->numbers.emplaceBack();
     if (extra == nullptr or made->numbers.size() != 1U)
     {
         return 27;
     }
-    extra->value      = 5U;
+    extra->set(5U);
     auto* extraNested = made->nestedList.emplaceBack();
     if (extraNested == nullptr)
     {
         return 28;
     }
     auto* extraData = extraNested->operator->();
-    if (extraData == nullptr or extraData->text.arena != made->arena.get())
+    if (extraData == nullptr or not extraData->text.hasArena())
     {
         return 29;
     }

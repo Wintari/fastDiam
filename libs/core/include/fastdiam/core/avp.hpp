@@ -32,6 +32,11 @@ struct Avp : DiameterTypeTag
     static constexpr std::uint32_t code   = codeValue;
     static constexpr std::uint32_t vendor = vendorValue;
 
+    [[nodiscard]] constexpr ValueType&       get() noexcept { return value; }
+    [[nodiscard]] constexpr const ValueType& get() const noexcept { return value; }
+    constexpr void                           set(const ValueType& newValue) noexcept { value = newValue; }
+
+private:
     ValueT value {};
 };
 
@@ -51,10 +56,16 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
     static constexpr std::uint32_t code   = codeValue;
     static constexpr std::uint32_t vendor = vendorValue;
 
-    ValueType                   value {};  // NOLINT(readability-redundant-member-init)
-    yautils::allocators::Arena* arena = nullptr;
+    [[nodiscard]] ValueType&       get() noexcept { return value; }
+    [[nodiscard]] const ValueType& get() const noexcept { return value; }
+    void                           set(const ValueType& newValue) noexcept { value = newValue; }
+    [[nodiscard]] bool             hasArena() const noexcept { return arena != nullptr; }
 
     void bindArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
+
+private:
+    ValueType                   value {};  // NOLINT(readability-redundant-member-init)
+    yautils::allocators::Arena* arena = nullptr;
 };
 
 template <std::uint32_t codeValue, std::uint32_t vendorValue, OctetStringValue ValueT>
@@ -65,10 +76,16 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
     static constexpr std::uint32_t code   = codeValue;
     static constexpr std::uint32_t vendor = vendorValue;
 
-    ValueType                   value;
-    yautils::allocators::Arena* arena = nullptr;
+    [[nodiscard]] ValueType&       get() noexcept { return value; }
+    [[nodiscard]] const ValueType& get() const noexcept { return value; }
+    void                           set(const ValueType& newValue) noexcept { value = newValue; }
+    [[nodiscard]] bool             hasArena() const noexcept { return arena != nullptr; }
 
     void bindArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
+
+private:
+    ValueType                   value;
+    yautils::allocators::Arena* arena = nullptr;
 };
 
 template <std::uint32_t codeValue, std::uint32_t vendorValue, class EnumT>
@@ -84,10 +101,13 @@ struct Avp<codeValue, vendorValue, EnumT> : DiameterTypeTag
     static constexpr std::uint32_t code   = codeValue;
     static constexpr std::uint32_t vendor = vendorValue;
 
-    UnderlyingType value {};
-
     [[nodiscard]] constexpr ValueType get() const noexcept { return static_cast<ValueType>(value); }
     constexpr void set(ValueType newValue) noexcept { value = static_cast<UnderlyingType>(newValue); }
+    [[nodiscard]] constexpr UnderlyingType&       underlyingValue() noexcept { return value; }
+    [[nodiscard]] constexpr const UnderlyingType& underlyingValue() const noexcept { return value; }
+
+private:
+    UnderlyingType value {};
 };
 
 template <class FieldT>
@@ -132,8 +152,7 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
     static constexpr std::uint32_t code   = codeValue;
     static constexpr std::uint32_t vendor = vendorValue;
 
-    ValueType*                  value = nullptr;
-    yautils::allocators::Arena* arena = nullptr;
+    [[nodiscard]] bool hasArena() const noexcept { return arena != nullptr; }
 
     void bindArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
 
@@ -153,6 +172,10 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
     [[nodiscard]] const ValueType* operator->() const noexcept { return value; }
     [[nodiscard]] ValueType&       operator*() noexcept { return *operator->(); }
     [[nodiscard]] const ValueType& operator*() const noexcept { return *value; }
+
+private:
+    ValueType*                  value = nullptr;
+    yautils::allocators::Arena* arena = nullptr;
 };
 
 template <class AvpT>
@@ -172,11 +195,14 @@ struct Optional : AvpT
 
     static constexpr bool isRequired = false;
 
-    bool present = false;
-
     [[nodiscard]] bool exists() const noexcept { return present; }
     explicit           operator bool() const noexcept { return present; }
+    void               markPresent() noexcept { present = true; }
 
+private:
+    bool present = false;
+
+public:
     [[nodiscard]] decltype(auto) operator->() noexcept
     {
         if constexpr (GroupedValue<ValueType>)
@@ -188,9 +214,13 @@ struct Optional : AvpT
             }
             return result;
         }
+        else if constexpr (std::is_enum_v<ValueType>)
+        {
+            return &this->underlyingValue();
+        }
         else
         {
-            return &this->value;
+            return &this->get();
         }
     }
 
@@ -200,9 +230,13 @@ struct Optional : AvpT
         {
             return static_cast<const AvpType&>(*this).operator->();
         }
+        else if constexpr (std::is_enum_v<ValueType>)
+        {
+            return &this->underlyingValue();
+        }
         else
         {
-            return &this->value;
+            return &this->get();
         }
     }
 
@@ -212,10 +246,13 @@ struct Optional : AvpT
         {
             return *operator->();
         }
+        else if constexpr (std::is_enum_v<ValueType>)
+        {
+            return this->underlyingValue();
+        }
         else
         {
-            // NOLINTNEXTLINE(readability-redundant-parentheses): parentheses preserve the reference for decltype(auto).
-            return (this->value);
+            return this->get();
         }
     }
 

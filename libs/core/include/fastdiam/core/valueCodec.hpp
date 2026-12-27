@@ -65,20 +65,19 @@ inline constexpr bool alwaysFalse = false;
 }  // namespace details
 
 template <class ValueT>
-[[nodiscard]] inline yautils::Expected<ValueT, yautils::intrusive::Ptr<Error>> decodeAvpValue(
-    const DiamHeader&           header,
-    const AvpView&              avp,
-    yautils::allocators::Arena& arena)
+[[nodiscard]] inline yautils::Expected<ValueT, ErrorPtr> decodeAvpValue(const DiamHeader&           header,
+                                                                        const AvpView&              avp,
+                                                                        yautils::allocators::Arena& arena)
 {
-    auto invalidValue = [&header, &avp]() -> yautils::Expected<ValueT, yautils::intrusive::Ptr<Error>>
+    auto invalidValue = [&header, &avp]() -> yautils::Expected<ValueT, ErrorPtr>
     {
-        return yautils::Expected<ValueT, yautils::intrusive::Ptr<Error>>(yautils::makeUnexpected(
+        return yautils::Expected<ValueT, ErrorPtr>(yautils::makeUnexpected(
             details::makeDecodeError<InvalidAvpValueError>(header, details::avpContextFromView(avp))));
     };
 
-    auto outOfMemory = [&header, &avp]() -> yautils::Expected<ValueT, yautils::intrusive::Ptr<Error>>
+    auto outOfMemory = [&header, &avp]() -> yautils::Expected<ValueT, ErrorPtr>
     {
-        return yautils::Expected<ValueT, yautils::intrusive::Ptr<Error>>(
+        return yautils::Expected<ValueT, ErrorPtr>(
             yautils::makeUnexpected(details::makeDecodeError<OutOfMemoryError>(header, avp.value.size())));
     };
 

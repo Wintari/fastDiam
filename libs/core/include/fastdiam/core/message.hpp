@@ -15,6 +15,9 @@
 
 namespace fastdiam
 {
+template <class MessageT>
+using MessagePtr = yautils::intrusive::Ptr<MessageT>;
+
 enum class MessageKind : std::uint8_t
 {
     Request,
@@ -88,6 +91,8 @@ protected:
     }
 };
 
+using BaseMessagePtr = yautils::intrusive::Ptr<BaseMessage>;
+
 template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageKind kindValue>
 class Message final : public BaseMessage, public DataT
 {
@@ -106,10 +111,10 @@ public:
 
 template <class TypedMessageT>
 requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; }
-[[nodiscard]] yautils::intrusive::Ptr<TypedMessageT> makeMessage(std::uint32_t hopByHopId,
-                                                                 std::uint32_t endToEndId,
-                                                                 bool          proxiable     = false,
-                                                                 bool          retransmitted = false) noexcept
+[[nodiscard]] MessagePtr<TypedMessageT> makeMessage(std::uint32_t hopByHopId,
+                                                    std::uint32_t endToEndId,
+                                                    bool          proxiable     = false,
+                                                    bool          retransmitted = false) noexcept
 {
     using Info = MessageInfo<TypedMessageT>;
 
