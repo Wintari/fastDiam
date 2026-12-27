@@ -25,3 +25,7 @@ add_test(NAME fastdiamCoreMessageTests COMMAND fastdiamCoreMessageTests)
 add_executable(fastdiamCoreAvpDecoderTests avpDecoderTests.cpp)
 target_link_libraries(fastdiamCoreAvpDecoderTests PRIVATE fastdiam::core)
 add_test(NAME fastdiamCoreAvpDecoderTests COMMAND fastdiamCoreAvpDecoderTests)
+
+add_executable(fastdiamCoreEncodeTests encodeTests.cpp)
+target_link_libraries(fastdiamCoreEncodeTests PRIVATE fastdiam::core)
+add_test(NAME fastdiamCoreEncodeTests COMMAND fastdiamCoreEncodeTests)

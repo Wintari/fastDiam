@@ -1,0 +1,167 @@
+// NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test checks raw wire offsets after its own size assertions.
+#include <fastdiam/core/decode.hpp>
+#include <fastdiam/core/encode.hpp>
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+namespace
+{
+constexpr std::uint32_t applicationIdValue = 16777251U;
+constexpr std::uint32_t commandCodeValue   = 316U;
+
+struct NestedData
+{
+    fastdiam::Required<fastdiam::Avp<21, 0, fastdiam::Unsigned32>> value;
+    fastdiam::Optional<fastdiam::Avp<22, 0, fastdiam::UTF8String>> text;
+};
+
+struct TestData
+{
+    fastdiam::Required<fastdiam::Avp<11, 0, fastdiam::Unsigned32>>       id;
+    fastdiam::Optional<fastdiam::Avp<12, 0, fastdiam::UTF8String>>       name;
+    fastdiam::Required<fastdiam::Avp<13, 0, fastdiam::UTF8String>>       label;
+    fastdiam::Repeated<fastdiam::Avp<14, 0, fastdiam::Unsigned32>, 0, 3> numbers;
+    fastdiam::Optional<fastdiam::Avp<15, 0, NestedData>>                 nested;
+    fastdiam::Required<fastdiam::Avp<16, 0, fastdiam::Address>>          address;
+    fastdiam::Required<fastdiam::Avp<17, 0, fastdiam::Time>>             time;
+};
+
+struct OtherData
+{
+    fastdiam::Required<fastdiam::Avp<31, 0, fastdiam::Unsigned32>> value;
+};
+
+struct FlaggedData
+{
+    fastdiam::Required<fastdiam::Avp<41, 0, fastdiam::Unsigned32>> value;
+};
+}  // namespace
+
+namespace fastdiam::details
+{
+template <>
+struct AvpFieldFlagTable<FlaggedData>
+{
+    static constexpr std::array<std::uint8_t, 1> flags {0x40U};
+    static constexpr std::array<std::uint8_t, 1> masks {0x40U};
+};
+}  // namespace fastdiam::details
+
+using TestMessage  = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageKind::Request>;
+using OtherMessage = fastdiam::Message<OtherData, applicationIdValue, 317U, fastdiam::MessageKind::Answer>;
+using FlaggedMessage = fastdiam::Message<FlaggedData, applicationIdValue, 318U, fastdiam::MessageKind::Request>;
+using TestRegistry   = fastdiam::MessageRegistry<TestMessage, OtherMessage>;
+
+static_assert(fastdiam::AvpSchema<TestData>::fields[0].flags == 0);
+static_assert(fastdiam::AvpSchema<FlaggedData>::fields[0].flags == 0x40U);
+
+constexpr std::byte addressBytes[] {std::byte {0x7F}, std::byte {0x00}, std::byte {0x00}, std::byte {0x01}};
+
+void store24(std::span<std::byte> bytes, std::uint32_t value) noexcept
+{
+    bytes[0] = static_cast<std::byte>((value >> 16U) & 0xFFU);
+    bytes[1] = static_cast<std::byte>((value >> 8U) & 0xFFU);
+    bytes[2] = static_cast<std::byte>(value & 0xFFU);
+}
+
+std::uint32_t load24(std::span<const std::byte> bytes) noexcept
+{
+    return (std::to_integer<std::uint32_t>(bytes[0]) << 16U) | (std::to_integer<std::uint32_t>(bytes[1]) << 8U) |
+           std::to_integer<std::uint32_t>(bytes[2]);
+}
+
+int main()
+{
+    auto message = fastdiam::makeMessage<TestMessage>(0x11223344U, 0x55667788U);
+    if (not message)
+    {
+        return 1;
+    }
+    message->id.set(7U);
+    message->label.set(fastdiam::UTF8String {"hello"});
+    auto* first  = message->numbers.emplaceBack();
+    auto* second = message->numbers.emplaceBack();
+    if (first == nullptr or second == nullptr)
+    {
+        return 2;
+    }
+    first->set(1U);
+    second->set(2U);
+    auto* nested = message->nested.operator->();
+    if (nested == nullptr)
+    {
+        return 3;
+    }
+    nested->value.set(42U);
+    message->address.set(fastdiam::Address {fastdiam::AddressFamily::Ipv4, addressBytes});
+    message->time.set(fastdiam::Time {1234U});
+
+    const auto             total = fastdiam::encodedSize(*message);
+    std::vector<std::byte> wire(total, std::byte {});
+    if (fastdiam::encode(*message, wire) != total)
+    {
+        return 4;
+    }
+    if (std::to_integer<std::uint8_t>(wire[0]) != 1U or load24(std::span(wire).subspan(1, 3)) != total or
+        load24(std::span(wire).subspan(5, 3)) != commandCodeValue)
+    {
+        return 5;
+    }
+
+    auto decoded = fastdiam::decodeTypedMessage<TestMessage>(wire);
+    if (not decoded.hasValue())
+    {
+        return 6;
+    }
+    const auto& result = decoded.value();
+    if (result->id.get() != 7U or result->label.get().view() != "hello" or result->name.exists() or
+        result->numbers.size() != 2U or result->numbers.front()->get() != 1U or not result->nested.exists() or
+        result->nested->value.get() != 42U or result->address.get().family() != fastdiam::AddressFamily::Ipv4 or
+        result->address.get().bytes().size() != 4U or result->time.get().secondsSince1900() != 1234U)
+    {
+        return 7;
+    }
+    if (fastdiam::encodedSize(*result) != total)
+    {
+        return 8;
+    }
+
+    auto routed = fastdiam::decode<TestRegistry>(wire);
+    if (not routed.hasValue() or routed.value()->as<TestMessage>() == nullptr or
+        routed.value()->as<OtherMessage>() != nullptr)
+    {
+        return 9;
+    }
+
+    auto unknownWire = wire;
+    store24(std::span(unknownWire).subspan(5, 3), 317U);
+    auto unknown = fastdiam::decode<TestRegistry>(unknownWire);
+    if (unknown.hasValue() or unknown.error()->as<fastdiam::UnknownMessageTypeError>() == nullptr)
+    {
+        return 10;
+    }
+
+    auto flagged = fastdiam::makeMessage<FlaggedMessage>(1U, 2U);
+    if (not flagged)
+    {
+        return 11;
+    }
+    flagged->value.set(5U);
+    std::vector<std::byte> flaggedWire(fastdiam::encodedSize(*flagged));
+    const auto             flaggedWritten = fastdiam::encode(*flagged, flaggedWire);
+    if (flaggedWritten != flaggedWire.size())
+    {
+        return 13;
+    }
+    if (std::to_integer<std::uint8_t>(flaggedWire[24]) != 0x40U)
+    {
+        return 12;
+    }
+    return 0;
+}
+
+// NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
