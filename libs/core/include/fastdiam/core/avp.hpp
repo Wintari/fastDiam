@@ -36,20 +36,20 @@ consteval bool fieldsAreDiameter(std::index_sequence<indices...>) noexcept
 }
 
 template <class FieldT>
-void bindFieldArena(FieldT& field, yautils::allocators::Arena& arenaValue) noexcept
+void bindArenaToField(FieldT& field, yautils::allocators::Arena& arenaValue) noexcept
 {
-    if constexpr (requires { field.bindArena(arenaValue); })
+    if constexpr (requires { field.attachArena(arenaValue); })
     {
-        field.bindArena(arenaValue);
+        field.attachArena(arenaValue);
     }
 }
 
 template <class BodyT>
-void bindArena(BodyT& body, yautils::allocators::Arena& arenaValue) noexcept
+void bindArenaToData(BodyT& body, yautils::allocators::Arena& arenaValue) noexcept
 {
     if constexpr (std::is_aggregate_v<BodyT>)
     {
-        yautils::forEachField(body, [&arenaValue](auto&... fields) { (bindFieldArena(fields, arenaValue), ...); });
+        yautils::forEachField(body, [&arenaValue](auto&... fields) { (bindArenaToField(fields, arenaValue), ...); });
     }
 }
 }  // namespace details
@@ -92,9 +92,9 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
 
 private:
     template <class FieldT>
-    friend void details::bindFieldArena(FieldT& field, yautils::allocators::Arena& arenaValue) noexcept;
+    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena& arenaValue) noexcept;
 
-    void bindArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
+    void attachArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
 
     ValueType                   value {};  // NOLINT(readability-redundant-member-init)
     yautils::allocators::Arena* arena = nullptr;
@@ -114,9 +114,9 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
 
 private:
     template <class FieldT>
-    friend void details::bindFieldArena(FieldT& field, yautils::allocators::Arena& arenaValue) noexcept;
+    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena& arenaValue) noexcept;
 
-    void bindArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
+    void attachArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
 
     ValueType                   value;
     yautils::allocators::Arena* arena = nullptr;
@@ -165,7 +165,7 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
             value = arena->create<ValueType>();
             if (value != nullptr)
             {
-                details::bindArena(*value, *arena);
+                details::bindArenaToData(*value, *arena);
             }
         }
         return value;
@@ -177,9 +177,9 @@ struct Avp<codeValue, vendorValue, ValueT> : DiameterTypeTag
 
 private:
     template <class FieldT>
-    friend void details::bindFieldArena(FieldT& field, yautils::allocators::Arena& arenaValue) noexcept;
+    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena& arenaValue) noexcept;
 
-    void bindArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
+    void attachArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
 
     ValueType*                  value = nullptr;
     yautils::allocators::Arena* arena = nullptr;
@@ -389,16 +389,16 @@ public:
         {
             return nullptr;
         }
-        details::bindFieldArena(*node, *arena);
+        details::bindArenaToField(*node, *arena);
         values.pushBack(node);
         return node;
     }
 
 private:
     template <class FieldT>
-    friend void details::bindFieldArena(FieldT& field, yautils::allocators::Arena& arenaValue) noexcept;
+    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena& arenaValue) noexcept;
 
-    void bindArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
+    void attachArena(yautils::allocators::Arena& arenaValue) noexcept { arena = &arenaValue; }
 
     NodeList                    values {};
     yautils::allocators::Arena* arena = nullptr;

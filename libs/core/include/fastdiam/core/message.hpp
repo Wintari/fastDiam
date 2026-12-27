@@ -106,7 +106,7 @@ public:
     {
         assert(MessageInfo<Message>::matches(headerValue));
         assert(this->arena);
-        details::bindArena(static_cast<DataT&>(*this), *this->arena);
+        details::bindArenaToData(static_cast<DataT&>(*this), *this->arena);
     }
 };
 

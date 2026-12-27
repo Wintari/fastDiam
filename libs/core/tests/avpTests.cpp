@@ -101,7 +101,7 @@ int main()
     groupData.first.set(7);
     TestGroupAvp group {};
     assert(group.operator->() == nullptr);
-    fastdiam::details::bindFieldArena(group, *arena);
+    fastdiam::details::bindArenaToField(group, *arena);
     auto* groupValue = group.operator->();
     assert(groupValue != nullptr and group.operator->() == groupValue);
     groupValue->first.set(7);
@@ -137,7 +137,7 @@ int main()
 
     TestGroupAvp lazyGroup {};
     assert(lazyGroup.operator->() == nullptr);
-    fastdiam::details::bindFieldArena(lazyGroup, *arena);
+    fastdiam::details::bindArenaToField(lazyGroup, *arena);
     auto* lazyData = lazyGroup.operator->();
     assert(lazyData != nullptr and lazyGroup.operator->() == lazyData);
     assert(lazyData->repeated.empty());
