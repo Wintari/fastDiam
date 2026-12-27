@@ -97,8 +97,6 @@ protected:
     }
 };
 
-using DecodeError = yautils::intrusive::Ptr<Error>;
-
 class UnsupportedVersionError final : public Error
 {
 public:
@@ -301,14 +299,14 @@ public:
 namespace details
 {
 template <class ErrorT, class... ArgumentsT>
-[[nodiscard]] DecodeError makeDecodeError(ArgumentsT&&... arguments)
+[[nodiscard]] yautils::intrusive::Ptr<Error> makeDecodeError(ArgumentsT&&... arguments)
 {
     auto error = yautils::intrusive::make<ErrorT>(std::forward<ArgumentsT>(arguments)...);
     if (not error)
     {
         std::terminate();
     }
-    return DecodeError(std::move(error));
+    return yautils::intrusive::Ptr<Error>(std::move(error));
 }
 }  // namespace details
 }  // namespace fastdiam

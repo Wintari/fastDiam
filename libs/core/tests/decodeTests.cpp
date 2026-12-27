@@ -49,7 +49,6 @@ std::vector<std::byte> makeMessage(std::size_t size, std::uint8_t flags = 0x80U,
 }
 }  // namespace
 
-static_assert(std::same_as<fastdiam::DecodeError, yautils::intrusive::Ptr<fastdiam::Error>>);
 static_assert(std::derived_from<fastdiam::UnsupportedVersionError, fastdiam::Error>);
 static_assert(std::derived_from<fastdiam::InvalidMessageLengthError, fastdiam::Error>);
 static_assert(std::derived_from<fastdiam::InvalidHeaderFlagsError, fastdiam::Error>);

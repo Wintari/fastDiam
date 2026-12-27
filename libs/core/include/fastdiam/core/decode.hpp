@@ -27,7 +27,8 @@ namespace details
 }
 }  // namespace details
 
-[[nodiscard]] inline yautils::Expected<DiamHeader, DecodeError> decodeDiamHeader(std::span<const std::byte> message)
+[[nodiscard]] inline yautils::Expected<DiamHeader, yautils::intrusive::Ptr<Error>> decodeDiamHeader(
+    std::span<const std::byte> message)
 {
     assert(message.size() >= diamHeaderSize);
     if (message.size() < diamHeaderSize)
@@ -47,13 +48,13 @@ namespace details
 
     if (header.version != diameterVersion)
     {
-        return yautils::Expected<DiamHeader, DecodeError>(
+        return yautils::Expected<DiamHeader, yautils::intrusive::Ptr<Error>>(
             yautils::makeUnexpected(details::makeDecodeError<UnsupportedVersionError>(header)));
     }
 
     if (messageLength != message.size() or messageLength % 4U != 0U)
     {
-        return yautils::Expected<DiamHeader, DecodeError>(yautils::makeUnexpected(
+        return yautils::Expected<DiamHeader, yautils::intrusive::Ptr<Error>>(yautils::makeUnexpected(
             details::makeDecodeError<InvalidMessageLengthError>(header, messageLength, message.size())));
     }
 
@@ -61,7 +62,7 @@ namespace details
     if ((isRequest and header.hasFlag(CommandFlag::Error)) or
         (not isRequest and header.hasFlag(CommandFlag::Retransmitted)))
     {
-        return yautils::Expected<DiamHeader, DecodeError>(
+        return yautils::Expected<DiamHeader, yautils::intrusive::Ptr<Error>>(
             yautils::makeUnexpected(details::makeDecodeError<InvalidHeaderFlagsError>(header)));
     }
 

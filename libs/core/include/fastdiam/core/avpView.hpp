@@ -42,13 +42,15 @@ namespace details
 }
 }  // namespace details
 
-[[nodiscard]] inline yautils::Expected<AvpView, DecodeError> decodeAvp(const DiamHeader&          header,
-                                                                       std::span<const std::byte> bytes,
-                                                                       std::size_t                offset = 0)
+[[nodiscard]] inline yautils::Expected<AvpView, yautils::intrusive::Ptr<Error>> decodeAvp(
+    const DiamHeader&          header,
+    std::span<const std::byte> bytes,
+    std::size_t                offset = 0)
 {
-    auto invalidLength = [&header](AvpContext contextValue) -> yautils::Expected<AvpView, DecodeError>
+    auto invalidLength =
+        [&header](AvpContext contextValue) -> yautils::Expected<AvpView, yautils::intrusive::Ptr<Error>>
     {
-        return yautils::Expected<AvpView, DecodeError>(
+        return yautils::Expected<AvpView, yautils::intrusive::Ptr<Error>>(
             yautils::makeUnexpected(details::makeDecodeError<InvalidAvpLengthError>(header, contextValue)));
     };
 
