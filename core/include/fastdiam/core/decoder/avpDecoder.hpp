@@ -407,9 +407,8 @@ struct AvpDecoder
                                          std::size_t                 dataOffset,
                                          yautils::allocators::Arena* arena) noexcept
     {
-        std::array<std::size_t, fieldCount> counts {};
-        typename Schema::Mask               seenMask;
-        std::size_t                         offset = 0;
+        std::array<bool, fieldCount> seen {};
+        std::size_t                  offset = 0;
         while (offset < bytes.size())
         {
             auto avpResult = decodeAvp(header, bytes.subspan(offset), arena, dataOffset + offset);
@@ -422,19 +421,9 @@ struct AvpDecoder
             const auto  key     = avpKey(avp.code(), avp.vendor());
             if (const auto* indexPtr = Schema::table.find(key))
             {
-                const auto  index = *indexPtr;
-                const auto& info  = Schema::fields[index];
-                if (seenMask.test(index) and Schema::singleMask.test(index))
-                {
-                    return makeDecodeError<AvpOccursTooManyTimesError>(arena, header, context, info.maxCount);
-                }
-                ++counts[index];
-                if (counts[index] > info.maxCount)
-                {
-                    return makeDecodeError<AvpOccursTooManyTimesError>(arena, header, context, info.maxCount);
-                }
-                seenMask.set(index);
-                auto error = handlers[index](data, header, avp, arena);
+                const auto index = *indexPtr;
+                seen[index]      = true;
+                auto error       = handlers[index](data, header, avp, arena);
                 if (error)
                 {
                     return error;
@@ -447,31 +436,13 @@ struct AvpDecoder
             offset += avp.paddedLength();
         }
 
-        const auto missing = Schema::requiredMask & ~seenMask;
-        if (missing.any())
-        {
-            for (std::size_t index = 0; index < fieldCount; ++index)
-            {
-                if (not missing.test(index))
-                {
-                    continue;
-                }
-                const auto& info = Schema::fields[index];
-                const auto  key  = AvpKey {keyCode(info.key), keyVendor(info.key)};
-                if (info.shape == FieldShape::Required)
-                {
-                    return makeDecodeError<MissingRequiredAvpError>(arena, header, key);
-                }
-                return makeDecodeError<AvpOccursTooFewTimesError>(arena, header, key, info.minCount, counts[index]);
-            }
-        }
         for (std::size_t index = 0; index < fieldCount; ++index)
         {
             const auto& info = Schema::fields[index];
-            if (counts[index] < info.minCount)
+            if (info.kind == AvpFieldKind::Required and not seen[index])
             {
                 const auto key = AvpKey {keyCode(info.key), keyVendor(info.key)};
-                return makeDecodeError<AvpOccursTooFewTimesError>(arena, header, key, info.minCount, counts[index]);
+                return makeDecodeError<MissingRequiredAvpError>(arena, header, key);
             }
         }
         return {};
