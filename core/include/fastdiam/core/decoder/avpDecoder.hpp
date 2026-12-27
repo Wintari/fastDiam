@@ -412,7 +412,7 @@ struct AvpDecoder
         while (offset < bytes.size())
         {
             auto avpResult = decodeAvpFrameMeta(header, bytes.subspan(offset), arena, dataOffset + offset);
-            if (not avpResult.hasValue())
+            if (not avpResult.hasValue()) [[unlikely]]
             {
                 return avpResult.error();
             }
@@ -421,17 +421,17 @@ struct AvpDecoder
             if (const auto* indexPtr = Schema::table.find(key))
             {
                 const auto& info = Schema::fields[*indexPtr];
-                if ((avp.flags() & info.flagsMask) != (info.flags & info.flagsMask))
+                if ((avp.flags() & info.flagsMask) != (info.flags & info.flagsMask)) [[unlikely]]
                 {
                     return makeDecodeError<InvalidAvpFlagsError>(arena, header, avpContextFromView(avp));
                 }
                 auto error = handlers[*indexPtr](data, header, avp, arena, seenMask);
-                if (error)
+                if (error) [[unlikely]]
                 {
                     return error;
                 }
             }
-            else if (avp.hasFlag(AvpFlag::Mandatory))
+            else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
             {
                 return makeDecodeError<UnknownMandatoryAvpError>(arena, header, avpContextFromView(avp));
             }
@@ -439,7 +439,7 @@ struct AvpDecoder
         }
 
         const auto missing = Schema::requiredMask & ~seenMask;
-        if (missing.any())
+        if (missing.any()) [[unlikely]]
         {
             for (std::size_t index = 0; index < fieldCount; ++index)
             {
