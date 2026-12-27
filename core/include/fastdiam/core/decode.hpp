@@ -9,6 +9,7 @@
 #include <span>
 #include <utility>
 
+#include <yautils/allocators/blockSource.hpp>
 #include <yautils/expected.hpp>
 
 #include <fastdiam/core/decoder/avpDecoder.hpp>
@@ -111,6 +112,28 @@ requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInf
     return details::decodeTypedMessageAfterHeader<TypedMessageT>(headerResult.value(), message, arena);
 }
 
+template <class TypedMessageT, class SourceT>
+requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; } and
+         yautils::allocators::BlockSource<SourceT>
+[[nodiscard]] yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr> decodeTypedMessage(
+    std::span<const std::byte> message,
+    SourceT&                   source) noexcept
+{
+    auto arena = yautils::allocators::makeArena(source);
+    if (not arena)
+    {
+        std::terminate();
+    }
+
+    auto headerResult = decodeDiamHeader(message, arena.get());
+    if (not headerResult.hasValue())
+    {
+        return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(headerResult.error()));
+    }
+
+    return details::decodeTypedMessageAfterHeader<TypedMessageT>(headerResult.value(), message, arena);
+}
+
 namespace details
 {
 [[nodiscard]] constexpr std::uint64_t messageRouteKey(std::uint32_t applicationId,
@@ -182,6 +205,30 @@ struct MessageRegistry
     static constexpr auto table = yautils::staticHash::makeMap<entries>();
 };
 
+namespace details
+{
+template <class Registry>
+[[nodiscard]] yautils::Expected<BaseMessagePtr, ErrorPtr> decodeWithArena(std::span<const std::byte> message,
+                                                                          const ArenaPtr&            arena) noexcept
+{
+    auto headerResult = decodeDiamHeader(message, arena.get());
+    if (not headerResult.hasValue())
+    {
+        return yautils::Expected<BaseMessagePtr, ErrorPtr>(yautils::makeUnexpected(headerResult.error()));
+    }
+
+    const auto& header = headerResult.value();
+    const auto  key    = messageRouteKey(header.applicationId(), header.commandCode(), messageTypeFromHeader(header));
+    const auto* route  = Registry::table.find(key);
+    if (route == nullptr)
+    {
+        return yautils::Expected<BaseMessagePtr, ErrorPtr>(
+            yautils::makeUnexpected(makeDecodeError<UnknownMessageTypeError>(arena.get(), header)));
+    }
+    return route->decode(header, message, arena);
+}
+}  // namespace details
+
 template <class Registry>
 [[nodiscard]] inline yautils::Expected<BaseMessagePtr, ErrorPtr> decode(std::span<const std::byte> message) noexcept
 {
@@ -190,23 +237,20 @@ template <class Registry>
     {
         std::terminate();
     }
+    return details::decodeWithArena<Registry>(message, arena);
+}
 
-    auto headerResult = decodeDiamHeader(message, arena.get());
-    if (not headerResult.hasValue())
+template <class Registry, class SourceT>
+requires yautils::allocators::BlockSource<SourceT>
+[[nodiscard]] inline yautils::Expected<BaseMessagePtr, ErrorPtr> decode(std::span<const std::byte> message,
+                                                                        SourceT&                   source) noexcept
+{
+    auto arena = yautils::allocators::makeArena(source);
+    if (not arena)
     {
-        return yautils::Expected<BaseMessagePtr, ErrorPtr>(yautils::makeUnexpected(headerResult.error()));
+        std::terminate();
     }
-
-    const auto& header = headerResult.value();
-    const auto  key =
-        details::messageRouteKey(header.applicationId(), header.commandCode(), details::messageTypeFromHeader(header));
-    const auto* route = Registry::table.find(key);
-    if (route == nullptr)
-    {
-        return yautils::Expected<BaseMessagePtr, ErrorPtr>(
-            yautils::makeUnexpected(details::makeDecodeError<UnknownMessageTypeError>(arena.get(), header)));
-    }
-    return route->decode(header, message, arena);
+    return details::decodeWithArena<Registry>(message, arena);
 }
 }  // namespace fastdiam
 

@@ -1,6 +1,7 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test checks raw wire offsets after its own size assertions.
 #include <fastdiam/core/decode.hpp>
 #include <fastdiam/core/encode.hpp>
+#include <yautils/allocators/blockAllocator.hpp>
 
 #include <array>
 #include <cstddef>
@@ -149,6 +150,13 @@ int main()
         routed.value()->as<OtherMessage>() != nullptr)
     {
         return 9;
+    }
+
+    yautils::allocators::BlockAllocator<4096, 4096, 1024> blockPool;
+    auto                                                  blockRouted = fastdiam::decode<TestRegistry>(wire, blockPool);
+    if (not blockRouted.hasValue() or blockRouted.value()->as<TestMessage>() == nullptr)
+    {
+        return 23;
     }
 
     auto unknownWire = wire;
