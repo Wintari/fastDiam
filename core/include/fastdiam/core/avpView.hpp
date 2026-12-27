@@ -21,18 +21,45 @@ enum class AvpFlag : std::uint8_t
 
 struct AvpView
 {
-    std::uint32_t              code         = 0;
-    std::uint32_t              vendor       = 0;
-    std::uint8_t               flags        = 0;
-    std::uint32_t              length       = 0;
-    std::size_t                paddedLength = 0;
-    std::span<const std::byte> value;
-    std::size_t                offset = 0;
+    constexpr AvpView() noexcept = default;
+    constexpr AvpView(std::uint32_t              codeValue,
+                      std::uint32_t              vendorValue,
+                      std::uint8_t               flagsValue,
+                      std::uint32_t              lengthValue,
+                      std::size_t                paddedLengthValue,
+                      std::span<const std::byte> valueValue,
+                      std::size_t                offsetValue) noexcept
+        : codeValue(codeValue)
+        , vendorValue(vendorValue)
+        , flagsValue(flagsValue)
+        , lengthValue(lengthValue)
+        , paddedLengthValue(paddedLengthValue)
+        , valueValue(valueValue)
+        , offsetValue(offsetValue)
+    {
+    }
+
+    [[nodiscard]] constexpr std::uint32_t              code() const noexcept { return codeValue; }
+    [[nodiscard]] constexpr std::uint32_t              vendor() const noexcept { return vendorValue; }
+    [[nodiscard]] constexpr std::uint8_t               flags() const noexcept { return flagsValue; }
+    [[nodiscard]] constexpr std::uint32_t              length() const noexcept { return lengthValue; }
+    [[nodiscard]] constexpr std::size_t                paddedLength() const noexcept { return paddedLengthValue; }
+    [[nodiscard]] constexpr std::span<const std::byte> value() const noexcept { return valueValue; }
+    [[nodiscard]] constexpr std::size_t                offset() const noexcept { return offsetValue; }
 
     [[nodiscard]] constexpr bool hasFlag(AvpFlag flag) const noexcept
     {
-        return (flags & static_cast<std::uint8_t>(flag)) != 0;
+        return (flagsValue & static_cast<std::uint8_t>(flag)) != 0;
     }
+
+private:
+    std::uint32_t              codeValue         = 0;
+    std::uint32_t              vendorValue       = 0;
+    std::uint8_t               flagsValue        = 0;
+    std::uint32_t              lengthValue       = 0;
+    std::size_t                paddedLengthValue = 0;
+    std::span<const std::byte> valueValue;
+    std::size_t                offsetValue = 0;
 };
 
 namespace details
@@ -48,54 +75,53 @@ namespace details
                                                                     const ArenaPtr&            arena,
                                                                     std::size_t                offset = 0)
 {
-    auto invalidLength = [&header, &arena](AvpContext contextValue) -> yautils::Expected<AvpView, ErrorPtr>
+    auto invalidLength = [&header, &arena, &bytes, offset](AvpKey key, std::uint8_t flags, std::uint32_t declaredLength)
     {
-        return yautils::Expected<AvpView, ErrorPtr>(
-            yautils::makeUnexpected(details::makeDecodeError<InvalidAvpLengthError>(arena, header, contextValue)));
+        return yautils::Expected<AvpView, ErrorPtr>(yautils::makeUnexpected(
+            details::makeDecodeError<InvalidAvpLengthError>(arena,
+                                                            header,
+                                                            AvpContext {key,
+                                                                        flags,
+                                                                        declaredLength,
+                                                                        static_cast<std::uint32_t>(offset),
+                                                                        static_cast<std::uint32_t>(bytes.size())})));
     };
 
-    AvpContext context {};
-    context.offset         = static_cast<std::uint32_t>(offset);
-    context.availableBytes = static_cast<std::uint32_t>(bytes.size());
     if (bytes.size() < 8)
     {
-        return invalidLength(context);
+        return invalidLength(AvpKey {}, 0, 0);
     }
 
-    const auto code        = details::loadBigEndian(bytes.first(4));
-    const auto flags       = std::to_integer<std::uint8_t>(bytes.subspan(4, 1).front());
-    const auto avpLength   = details::loadBigEndian(bytes.subspan(5, 3));
-    context.key.code       = code;
-    context.flags          = flags;
-    context.declaredLength = avpLength;
-
+    const auto code       = details::loadBigEndian(bytes.first(4));
+    const auto flags      = std::to_integer<std::uint8_t>(bytes.subspan(4, 1).front());
+    const auto avpLength  = details::loadBigEndian(bytes.subspan(5, 3));
+    const auto key        = AvpKey {code, 0};
     const bool hasVendor  = (flags & static_cast<std::uint8_t>(AvpFlag::Vendor)) != 0;
     const auto headerSize = hasVendor ? 12U : 8U;
     if (avpLength < headerSize or avpLength > bytes.size())
     {
-        return invalidLength(context);
+        return invalidLength(key, flags, avpLength);
     }
 
     const auto paddedLength = details::avpPaddedLength(avpLength);
     if (paddedLength > bytes.size())
     {
-        return invalidLength(context);
+        return invalidLength(key, flags, avpLength);
     }
 
+    std::uint32_t vendor = 0;
     if (hasVendor)
     {
-        context.key.vendor = details::loadBigEndian(bytes.subspan(8, 4));
+        vendor = details::loadBigEndian(bytes.subspan(8, 4));
     }
 
-    return AvpView {
-        .code         = code,
-        .vendor       = context.key.vendor,
-        .flags        = flags,
-        .length       = avpLength,
-        .paddedLength = paddedLength,
-        .value        = bytes.subspan(headerSize, avpLength - headerSize),
-        .offset       = offset,
-    };
+    return AvpView {code,
+                    vendor,
+                    flags,
+                    avpLength,
+                    paddedLength,
+                    bytes.subspan(headerSize, avpLength - headerSize),
+                    offset};
 }
 }  // namespace fastdiam
 

@@ -210,7 +210,7 @@ int main()
         return 10;
     }
     auto* missingError = missingResult.error()->as<fastdiam::MissingRequiredAvpError>();
-    if (missingError == nullptr or missingError->missing().code != 11U or missingError->missing().vendor != 0U)
+    if (missingError == nullptr or missingError->missing().code() != 11U or missingError->missing().vendor() != 0U)
     {
         return 11;
     }
@@ -223,7 +223,7 @@ int main()
         return 12;
     }
     auto* duplicateError = duplicateResult.error()->as<fastdiam::AvpOccursTooManyTimesError>();
-    if (duplicateError == nullptr or duplicateError->avp().key.code != 12U or duplicateError->maximum() != 1U)
+    if (duplicateError == nullptr or duplicateError->avp().key().code() != 12U or duplicateError->maximum() != 1U)
     {
         return 13;
     }
@@ -240,7 +240,7 @@ int main()
         return 15;
     }
     auto* tooFewError = tooFewResult.error()->as<fastdiam::AvpOccursTooFewTimesError>();
-    if (tooFewError == nullptr or tooFewError->key().code != 13U or tooFewError->minimum() != 1U or
+    if (tooFewError == nullptr or tooFewError->key().code() != 13U or tooFewError->minimum() != 1U or
         tooFewError->actual() != 0U)
     {
         return 16;
@@ -261,7 +261,7 @@ int main()
         return 18;
     }
     auto* unknownError = unknownResult.error()->as<fastdiam::UnknownMandatoryAvpError>();
-    if (unknownError == nullptr or unknownError->avp().key.code != 200U)
+    if (unknownError == nullptr or unknownError->avp().key().code() != 200U)
     {
         return 19;
     }
@@ -286,7 +286,7 @@ int main()
         return 21;
     }
     auto* nestedError = nestedResult.error()->as<fastdiam::MissingRequiredAvpError>();
-    if (nestedError == nullptr or nestedError->missing().code != 21U)
+    if (nestedError == nullptr or nestedError->missing().code() != 21U)
     {
         return 22;
     }
