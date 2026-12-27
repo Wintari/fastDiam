@@ -18,8 +18,8 @@
 #include <yautils/expected.hpp>
 
 #include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/decoder/avpFrameMeta.hpp>
 #include <fastdiam/core/decoder/avpSchema.hpp>
-#include <fastdiam/core/decoder/avpView.hpp>
 #include <fastdiam/core/error.hpp>
 #include <fastdiam/core/message.hpp>
 #include <fastdiam/core/wireTypes.hpp>
@@ -28,7 +28,7 @@ namespace fastdiam
 {
 namespace details
 {
-[[nodiscard]] inline AvpContext avpContextFromView(const AvpView& avp) noexcept
+[[nodiscard]] inline AvpContext avpContextFromView(const AvpFrameMeta& avp) noexcept
 {
     return AvpContext {
         AvpKey {avp.code(), avp.vendor()},
@@ -57,7 +57,7 @@ namespace details
 
 template <class ValueT>
 [[nodiscard]] yautils::Expected<ValueT, ErrorPtr> invalidAvpValue(const DiamHeader&           header,
-                                                                  const AvpView&              avp,
+                                                                  const AvpFrameMeta&         avp,
                                                                   yautils::allocators::Arena* arena) noexcept
 {
     return yautils::Expected<ValueT, ErrorPtr>(
@@ -66,7 +66,7 @@ template <class ValueT>
 
 template <class ValueT>
 [[nodiscard]] yautils::Expected<ValueT, ErrorPtr> avpValueOutOfMemory(const DiamHeader&           header,
-                                                                      const AvpView&              avp,
+                                                                      const AvpFrameMeta&         avp,
                                                                       yautils::allocators::Arena* arena) noexcept
 {
     return yautils::Expected<ValueT, ErrorPtr>(
@@ -80,7 +80,7 @@ template <>
 struct AvpValueDecoder<Unsigned32>
 {
     [[nodiscard]] static yautils::Expected<Unsigned32, ErrorPtr> decode(const DiamHeader&           header,
-                                                                        const AvpView&              avp,
+                                                                        const AvpFrameMeta&         avp,
                                                                         yautils::allocators::Arena* arena) noexcept
     {
         if (avp.value().size() != 4)
@@ -95,7 +95,7 @@ template <>
 struct AvpValueDecoder<Unsigned64>
 {
     [[nodiscard]] static yautils::Expected<Unsigned64, ErrorPtr> decode(const DiamHeader&           header,
-                                                                        const AvpView&              avp,
+                                                                        const AvpFrameMeta&         avp,
                                                                         yautils::allocators::Arena* arena) noexcept
     {
         if (avp.value().size() != 8)
@@ -110,7 +110,7 @@ template <>
 struct AvpValueDecoder<Integer32>
 {
     [[nodiscard]] static yautils::Expected<Integer32, ErrorPtr> decode(const DiamHeader&           header,
-                                                                       const AvpView&              avp,
+                                                                       const AvpFrameMeta&         avp,
                                                                        yautils::allocators::Arena* arena) noexcept
     {
         if (avp.value().size() != 4)
@@ -125,7 +125,7 @@ template <>
 struct AvpValueDecoder<Integer64>
 {
     [[nodiscard]] static yautils::Expected<Integer64, ErrorPtr> decode(const DiamHeader&           header,
-                                                                       const AvpView&              avp,
+                                                                       const AvpFrameMeta&         avp,
                                                                        yautils::allocators::Arena* arena) noexcept
     {
         if (avp.value().size() != 8)
@@ -140,7 +140,7 @@ template <>
 struct AvpValueDecoder<Float32>
 {
     [[nodiscard]] static yautils::Expected<Float32, ErrorPtr> decode(const DiamHeader&           header,
-                                                                     const AvpView&              avp,
+                                                                     const AvpFrameMeta&         avp,
                                                                      yautils::allocators::Arena* arena) noexcept
     {
         if (avp.value().size() != 4)
@@ -155,7 +155,7 @@ template <>
 struct AvpValueDecoder<Float64>
 {
     [[nodiscard]] static yautils::Expected<Float64, ErrorPtr> decode(const DiamHeader&           header,
-                                                                     const AvpView&              avp,
+                                                                     const AvpFrameMeta&         avp,
                                                                      yautils::allocators::Arena* arena) noexcept
     {
         if (avp.value().size() != 8)
@@ -170,7 +170,7 @@ template <StringValue ValueT>
 struct AvpValueDecoder<ValueT>
 {
     [[nodiscard]] static yautils::Expected<ValueT, ErrorPtr> decode(const DiamHeader&           header,
-                                                                    const AvpView&              avp,
+                                                                    const AvpFrameMeta&         avp,
                                                                     yautils::allocators::Arena* arena) noexcept
     {
         const auto copied = copyToArena(arena, avp.value());
@@ -190,7 +190,7 @@ template <OctetStringValue ValueT>
 struct AvpValueDecoder<ValueT>
 {
     [[nodiscard]] static yautils::Expected<ValueT, ErrorPtr> decode(const DiamHeader&           header,
-                                                                    const AvpView&              avp,
+                                                                    const AvpFrameMeta&         avp,
                                                                     yautils::allocators::Arena* arena) noexcept
     {
         const auto copied = copyToArena(arena, avp.value());
@@ -206,7 +206,7 @@ template <>
 struct AvpValueDecoder<Address>
 {
     [[nodiscard]] static yautils::Expected<Address, ErrorPtr> decode(const DiamHeader&           header,
-                                                                     const AvpView&              avp,
+                                                                     const AvpFrameMeta&         avp,
                                                                      yautils::allocators::Arena* arena) noexcept
     {
         if (avp.value().size() < 2)
@@ -231,7 +231,7 @@ template <>
 struct AvpValueDecoder<Time>
 {
     [[nodiscard]] static yautils::Expected<Time, ErrorPtr> decode(const DiamHeader&           header,
-                                                                  const AvpView&              avp,
+                                                                  const AvpFrameMeta&         avp,
                                                                   yautils::allocators::Arena* arena) noexcept
     {
         if (avp.value().size() != 4)
@@ -247,7 +247,7 @@ requires std::is_enum_v<ValueT>
 struct AvpValueDecoder<ValueT>
 {
     [[nodiscard]] static yautils::Expected<ValueT, ErrorPtr> decode(const DiamHeader&           header,
-                                                                    const AvpView&              avp,
+                                                                    const AvpFrameMeta&         avp,
                                                                     yautils::allocators::Arena* arena) noexcept
     {
         using UnderlyingType = std::underlying_type_t<ValueT>;
@@ -279,7 +279,7 @@ struct AvpTargetDecoder
 {
     [[nodiscard]] static ErrorPtr decode(AvpT&                       target,
                                          const DiamHeader&           header,
-                                         const AvpView&              view,
+                                         const AvpFrameMeta&         view,
                                          yautils::allocators::Arena* arena) noexcept
     {
         auto decoded = decodeAvpValue<typename AvpT::ValueType>(header, view, arena);
@@ -298,7 +298,7 @@ struct AvpTargetDecoder<AvpT>
 {
     [[nodiscard]] static ErrorPtr decode(AvpT&                       target,
                                          const DiamHeader&           header,
-                                         const AvpView&              view,
+                                         const AvpFrameMeta&         view,
                                          yautils::allocators::Arena* arena) noexcept
     {
         using ValueType = AvpT::ValueType;
@@ -321,7 +321,7 @@ struct FieldDecoder<Required<AvpT>>
 {
     [[nodiscard]] static ErrorPtr decode(Required<AvpT>&             field,
                                          const DiamHeader&           header,
-                                         const AvpView&              view,
+                                         const AvpFrameMeta&         view,
                                          yautils::allocators::Arena* arena) noexcept
     {
         return AvpTargetDecoder<AvpT>::decode(static_cast<AvpT&>(field), header, view, arena);
@@ -333,7 +333,7 @@ struct FieldDecoder<Optional<AvpT>>
 {
     [[nodiscard]] static ErrorPtr decode(Optional<AvpT>&             field,
                                          const DiamHeader&           header,
-                                         const AvpView&              view,
+                                         const AvpFrameMeta&         view,
                                          yautils::allocators::Arena* arena) noexcept
     {
         auto error = AvpTargetDecoder<AvpT>::decode(static_cast<AvpT&>(field), header, view, arena);
@@ -351,7 +351,7 @@ struct FieldDecoder<Repeated<AvpT, minValue, maxValue>>
 {
     [[nodiscard]] static ErrorPtr decode(Repeated<AvpT, minValue, maxValue>& field,
                                          const DiamHeader&                   header,
-                                         const AvpView&                      view,
+                                         const AvpFrameMeta&                 view,
                                          yautils::allocators::Arena*         arena) noexcept
     {
         auto* slot = field.emplaceBack();
@@ -366,14 +366,14 @@ struct FieldDecoder<Repeated<AvpT, minValue, maxValue>>
 template <class DataT>
 using AvpFieldHandler = ErrorPtr (*)(DataT&,
                                      const DiamHeader&,
-                                     const AvpView&,
+                                     const AvpFrameMeta&,
                                      yautils::allocators::Arena*,
                                      typename AvpSchema<DataT>::Mask&) noexcept;
 
 template <class DataT, std::size_t index>
 [[nodiscard]] ErrorPtr decodeAvpField(DataT&                           data,
                                       const DiamHeader&                header,
-                                      const AvpView&                   view,
+                                      const AvpFrameMeta&              view,
                                       yautils::allocators::Arena*      arena,
                                       typename AvpSchema<DataT>::Mask& seen) noexcept
 {
@@ -411,7 +411,7 @@ struct AvpDecoder
         std::size_t           offset = 0;
         while (offset < bytes.size())
         {
-            auto avpResult = parseAvpView(header, bytes.subspan(offset), arena, dataOffset + offset);
+            auto avpResult = decodeAvpFrameMeta(header, bytes.subspan(offset), arena, dataOffset + offset);
             if (not avpResult.hasValue())
             {
                 return avpResult.error();
@@ -467,7 +467,7 @@ template <class DataT>
 
 template <class ValueT>
 [[nodiscard]] inline yautils::Expected<ValueT, ErrorPtr> decodeAvpValue(const DiamHeader&           header,
-                                                                        const AvpView&              avp,
+                                                                        const AvpFrameMeta&         avp,
                                                                         yautils::allocators::Arena* arena) noexcept
 {
     return details::AvpValueDecoder<ValueT>::decode(header, avp, arena);
