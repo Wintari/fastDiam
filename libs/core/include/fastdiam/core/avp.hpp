@@ -9,6 +9,8 @@
 #include <type_traits>
 #include <utility>
 
+#include <yautils/allocators/arena.hpp>
+#include <yautils/intrusiveContainers/list.hpp>
 #include <yautils/reflect.hpp>
 
 namespace yautils::allocators
@@ -191,36 +193,116 @@ struct Optional : AvpT
 };
 
 template <class AvpT, std::size_t minValue, std::size_t maxValue>
-struct Repeated : DiameterTypeTag
+class Repeated : public DiameterTypeTag
 {
     static_assert(minValue <= maxValue, "Repeated min must not exceed max");
 
+    class Node final : public AvpT, public yautils::intrusive::Link<Node>
+    {
+    };
+
+    using NodeList = yautils::intrusive::List<Node>;
+
+public:
     using ValueType = AvpT::ValueType;
     using AvpType   = AvpT;
 
     static constexpr std::size_t minCount = minValue;
     static constexpr std::size_t maxCount = maxValue;
 
-    std::span<AvpT>             value;
-    yautils::allocators::Arena* arena = nullptr;
-
-    [[nodiscard]] constexpr std::size_t size() const noexcept { return value.size(); }
-    [[nodiscard]] constexpr bool        empty() const noexcept { return value.empty(); }
-
-    [[nodiscard]] constexpr AvpT& operator[](std::size_t index) noexcept
+    class Iterator final
     {
-        return value[index];  // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+    public:
+        Iterator() noexcept = default;
+
+        [[nodiscard]] AvpT& operator*() const noexcept { return *current; }
+        [[nodiscard]] AvpT* operator->() const noexcept { return current; }
+
+        Iterator& operator++() noexcept
+        {
+            if (current != nullptr)
+            {
+                current = list->nextOf(current);
+            }
+            return *this;
+        }
+
+        [[nodiscard]] friend bool operator==(const Iterator& left, const Iterator& right) noexcept
+        {
+            return left.current == right.current;
+        }
+
+    private:
+        Iterator(Node* currentValue, NodeList* listValue) noexcept : current(currentValue), list(listValue) {}
+
+        Node*     current = nullptr;
+        NodeList* list    = nullptr;
+
+        friend class Repeated;
+    };
+
+    class ConstIterator final
+    {
+    public:
+        ConstIterator() noexcept = default;
+
+        [[nodiscard]] const AvpT& operator*() const noexcept { return *current; }
+        [[nodiscard]] const AvpT* operator->() const noexcept { return current; }
+
+        ConstIterator& operator++() noexcept
+        {
+            if (current != nullptr)
+            {
+                current = list->nextOf(current);
+            }
+            return *this;
+        }
+
+        [[nodiscard]] friend bool operator==(const ConstIterator& left, const ConstIterator& right) noexcept
+        {
+            return left.current == right.current;
+        }
+
+    private:
+        ConstIterator(const Node* currentValue, const NodeList* listValue) noexcept
+            : current(currentValue)
+            , list(listValue)
+        {
+        }
+
+        const Node*     current = nullptr;
+        const NodeList* list    = nullptr;
+
+        friend class Repeated;
+    };
+
+    [[nodiscard]] std::size_t size() const noexcept { return values.size(); }
+    [[nodiscard]] bool        empty() const noexcept { return values.empty(); }
+
+    [[nodiscard]] AvpT*       front() noexcept { return values.front(); }
+    [[nodiscard]] const AvpT* front() const noexcept { return values.front(); }
+
+    [[nodiscard]] Iterator begin() noexcept { return Iterator {values.front(), &values}; }
+    // cppcheck-suppress functionStatic
+    [[nodiscard]] Iterator end() noexcept { return {}; }
+
+    [[nodiscard]] ConstIterator begin() const noexcept { return ConstIterator {values.front(), &values}; }
+    // cppcheck-suppress functionStatic
+    [[nodiscard]] ConstIterator end() const noexcept { return {}; }
+
+    [[nodiscard]] AvpT* emplaceBack(yautils::allocators::Arena& arena) noexcept
+    {
+        auto* node = arena.create<Node>();
+        if (node == nullptr)
+        {
+            return nullptr;
+        }
+        values.pushBack(node);
+        return node;
     }
 
-    [[nodiscard]] constexpr const AvpT& operator[](std::size_t index) const noexcept
-    {
-        return value[index];  // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-    }
-
-    [[nodiscard]] constexpr auto begin() noexcept { return value.begin(); }
-    [[nodiscard]] constexpr auto end() noexcept { return value.end(); }
-    [[nodiscard]] constexpr auto begin() const noexcept { return value.begin(); }
-    [[nodiscard]] constexpr auto end() const noexcept { return value.end(); }
+private:
+    NodeList values {};
 };
 }  // namespace fastdiam
 

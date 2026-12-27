@@ -164,41 +164,6 @@ template <class BodyT, std::size_t index = 0>
     }
 }
 
-template <class BodyT, std::size_t index = 0>
-[[nodiscard]] DecodeError allocateRepeatedBodyFields(
-    BodyT&                                                        body,
-    const DiamHeader&                                             header,
-    const std::array<std::size_t, yautils::fieldsCount<BodyT>()>& counts,
-    yautils::allocators::Arena&                                   arena) noexcept
-{
-    constexpr auto fieldCount = yautils::fieldsCount<BodyT>();
-    if constexpr (index == fieldCount)
-    {
-        return {};
-    }
-    else
-    {
-        using FieldT = yautils::FieldType<index, BodyT>;
-        using Traits = BodyFieldTraits<FieldT>;
-        if constexpr (Traits::shape == FieldShape::Repeated)
-        {
-            using AvpType = Traits::AvpType;
-            auto& field   = yautils::getField<index>(body);
-            if (counts[index] != 0)
-            {
-                auto* elements = arena.createArray<AvpType>(counts[index]);
-                if (elements == nullptr)
-                {
-                    return makeDecodeError<OutOfMemoryError>(header, counts[index] * sizeof(AvpType));
-                }
-                field.value = std::span<AvpType> {elements, counts[index]};
-            }
-            field.arena = &arena;
-        }
-        return allocateRepeatedBodyFields<BodyT, index + 1>(body, header, counts, arena);
-    }
-}
-
 template <class AvpT>
 [[nodiscard]] DecodeError decodeBodyValue(const DiamHeader&           header,
                                           const AvpView&              view,
@@ -250,7 +215,6 @@ template <class BodyT, std::size_t index = 0>
                                                     std::size_t                 fieldIndex,
                                                     const DiamHeader&           header,
                                                     const AvpView&              view,
-                                                    std::size_t                 occurrenceIndex,
                                                     yautils::allocators::Arena& arena) noexcept
 {
     constexpr auto fieldCount = yautils::fieldsCount<BodyT>();
@@ -265,7 +229,13 @@ template <class BodyT, std::size_t index = 0>
         auto& field  = yautils::getField<index>(body);
         if constexpr (Traits::shape == FieldShape::Repeated)
         {
-            return decodeBodyValue(header, view, arena, field.value[occurrenceIndex]);
+            using AvpType = Traits::AvpType;
+            auto* slot    = field.emplaceBack(arena);
+            if (slot == nullptr)
+            {
+                return makeDecodeError<OutOfMemoryError>(header, sizeof(AvpType));
+            }
+            return decodeBodyValue(header, view, arena, *slot);
         }
         else
         {
@@ -283,7 +253,7 @@ template <class BodyT, std::size_t index = 0>
     }
     else
     {
-        return assignBodyFieldOccurrence<BodyT, index + 1>(body, fieldIndex, header, view, occurrenceIndex, arena);
+        return assignBodyFieldOccurrence<BodyT, index + 1>(body, fieldIndex, header, view, arena);
     }
 }
 
@@ -294,9 +264,8 @@ template <class BodyT>
                                          std::size_t                 bodyOffset,
                                          yautils::allocators::Arena& arena) noexcept
 {
-    constexpr auto                      fieldCount = yautils::fieldsCount<BodyT>();
-    std::array<std::size_t, fieldCount> occurrences {};
-    std::size_t                         offset = 0;
+    constexpr auto fieldCount = yautils::fieldsCount<BodyT>();
+    std::size_t    offset     = 0;
     while (offset < bodyBytes.size())
     {
         auto avpResult = decodeAvp(header, bodyBytes.subspan(offset), bodyOffset + offset);
@@ -308,12 +277,11 @@ template <class BodyT>
         const auto  fieldIndex = findBodyFieldIndex<BodyT>(avp.code, avp.vendor);
         if (fieldIndex != fieldCount)
         {
-            auto error = assignBodyFieldOccurrence(body, fieldIndex, header, avp, occurrences[fieldIndex], arena);
+            auto error = assignBodyFieldOccurrence(body, fieldIndex, header, avp, arena);
             if (error)
             {
                 return error;
             }
-            ++occurrences[fieldIndex];
         }
         offset += avp.paddedLength;
     }
@@ -338,11 +306,6 @@ template <class BodyT>
         return error;
     }
     error = validateBodyFieldCounts<BodyT>(header, counts, lastContexts);
-    if (error)
-    {
-        return error;
-    }
-    error = allocateRepeatedBodyFields<BodyT>(body, header, counts, arena);
     if (error)
     {
         return error;
