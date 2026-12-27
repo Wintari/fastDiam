@@ -33,16 +33,15 @@ template <class TypedMessageT>
     if (not MessageInfo<TypedMessageT>::matches(header))
     {
         return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(
-            yautils::makeUnexpected(makeDecodeError<UnknownMessageTypeError>(arena.get(), header)));
+            yautils::makeUnexpected(UnknownMessageTypeError::create(header, ArenaPtr(arena.get()))));
     }
 
-    auto* created = arena->create<TypedMessageT>(header, arena);
-    if (created == nullptr)
+    auto messageResult = TypedMessageT::create(header, arena);
+    if (not messageResult)
     {
         return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(
-            yautils::makeUnexpected(makeDecodeError<OutOfMemoryError>(arena.get(), header, sizeof(TypedMessageT))));
+            yautils::makeUnexpected(OutOfMemoryError::create(header, sizeof(TypedMessageT), ArenaPtr(arena.get()))));
     }
-    MessagePtr<TypedMessageT> messageResult(created);
 
     auto error = decodeAvpFields(static_cast<MessageInfo<TypedMessageT>::DataType&>(*messageResult),
                                  header,
@@ -114,7 +113,7 @@ template <class Registry>
     if (route == nullptr)
     {
         return yautils::Expected<BaseMessagePtr, ErrorPtr>(
-            yautils::makeUnexpected(makeDecodeError<UnknownMessageTypeError>(arena.get(), header)));
+            yautils::makeUnexpected(UnknownMessageTypeError::create(header, ArenaPtr(arena.get()))));
     }
     return route->decode(header, message, arena);
 }
@@ -141,13 +140,13 @@ template <class Registry>
     if (header.version() != diameterVersion)
     {
         return yautils::Expected<DiamHeader, ErrorPtr>(
-            yautils::makeUnexpected(details::makeDecodeError<UnsupportedVersionError>(arena, header)));
+            yautils::makeUnexpected(UnsupportedVersionError::create(header, ArenaPtr(arena))));
     }
 
     if (messageLength != message.size() or messageLength % 4U != 0U)
     {
         return yautils::Expected<DiamHeader, ErrorPtr>(yautils::makeUnexpected(
-            details::makeDecodeError<InvalidMessageLengthError>(arena, header, messageLength, message.size())));
+            InvalidMessageLengthError::create(header, messageLength, message.size(), ArenaPtr(arena))));
     }
 
     const bool isRequest = header.hasFlag(CommandFlag::Request);
@@ -155,7 +154,7 @@ template <class Registry>
         (not isRequest and header.hasFlag(CommandFlag::Retransmitted)))
     {
         return yautils::Expected<DiamHeader, ErrorPtr>(
-            yautils::makeUnexpected(details::makeDecodeError<InvalidHeaderFlagsError>(arena, header)));
+            yautils::makeUnexpected(InvalidHeaderFlagsError::create(header, ArenaPtr(arena))));
     }
 
     return header;
@@ -166,7 +165,7 @@ requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInf
 [[nodiscard]] yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr> decodeTypedMessage(
     std::span<const std::byte> message) noexcept
 {
-    auto arena = yautils::allocators::makeArena();
+    auto arena = yautils::allocators::Arena::create();
     if (not arena)
     {
         std::terminate();
@@ -188,7 +187,7 @@ requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInf
     std::span<const std::byte> message,
     SourceT&                   source) noexcept
 {
-    auto arena = yautils::allocators::makeArena(source);
+    auto arena = yautils::allocators::Arena::create(source);
     if (not arena)
     {
         std::terminate();
@@ -232,7 +231,7 @@ struct MessageRegistry
 template <class Registry>
 [[nodiscard]] inline yautils::Expected<BaseMessagePtr, ErrorPtr> decode(std::span<const std::byte> message) noexcept
 {
-    auto arena = yautils::allocators::makeArena();
+    auto arena = yautils::allocators::Arena::create();
     if (not arena)
     {
         std::terminate();
@@ -245,7 +244,7 @@ requires yautils::allocators::BlockSource<SourceT>
 [[nodiscard]] inline yautils::Expected<BaseMessagePtr, ErrorPtr> decode(std::span<const std::byte> message,
                                                                         SourceT&                   source) noexcept
 {
-    auto arena = yautils::allocators::makeArena(source);
+    auto arena = yautils::allocators::Arena::create(source);
     if (not arena)
     {
         std::terminate();

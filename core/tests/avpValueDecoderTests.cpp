@@ -1,5 +1,6 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test helper writes wire bytes.
 #include <fastdiam/core/decoder/avpDecoder.hpp>
+#include <gtest/gtest.h>
 
 #include <algorithm>
 #include <bit>
@@ -78,13 +79,13 @@ using TestEnumAvp = fastdiam::Avp<123, 0, TestEnum, fastdiam::AvpFlag::None, fas
 static_assert(std::is_same_v<TestEnumAvp::UnderlyingType, std::uint32_t>);
 }  // namespace
 
-int main()
+TEST(AvpValueDecoderTests, All)
 {
     const fastdiam::DiamHeader header {};
-    const auto                 arena = yautils::allocators::makeArena();
+    const auto                 arena = yautils::allocators::Arena::create();
     if (not arena)
     {
-        return 1;
+        FAIL() << "legacy exit code " << 1;
     }
 
     const auto parse = [&header, &arena](const std::vector<std::byte>& wire)
@@ -98,7 +99,7 @@ int main()
         const auto value = fastdiam::decodeAvpValue<fastdiam::Unsigned64>(header, avp.value(), arena.get());
         if (not value.hasValue() or value.value() != 0x0102030405060708ULL)
         {
-            return 20;
+            FAIL() << "legacy exit code " << 20;
         }
     }
 
@@ -108,7 +109,7 @@ int main()
         const auto value = fastdiam::decodeAvpValue<fastdiam::Integer64>(header, avp.value(), arena.get());
         if (not value.hasValue() or value.value() != -2)
         {
-            return 21;
+            FAIL() << "legacy exit code " << 21;
         }
     }
 
@@ -118,7 +119,7 @@ int main()
         const auto value = fastdiam::decodeAvpValue<fastdiam::Float64>(header, avp.value(), arena.get());
         if (not value.hasValue() or value.value() != 2.5)
         {
-            return 22;
+            FAIL() << "legacy exit code " << 22;
         }
     }
 
@@ -128,7 +129,7 @@ int main()
         const auto value = fastdiam::decodeAvpValue<fastdiam::Unsigned32>(header, avp.value(), arena.get());
         if (not value.hasValue() or value.value() != 0x01020304U)
         {
-            return 2;
+            FAIL() << "legacy exit code " << 2;
         }
     }
 
@@ -138,7 +139,7 @@ int main()
         const auto value = fastdiam::decodeAvpValue<fastdiam::Integer32>(header, avp.value(), arena.get());
         if (not value.hasValue() or value.value() != -2)
         {
-            return 3;
+            FAIL() << "legacy exit code " << 3;
         }
     }
 
@@ -148,19 +149,18 @@ int main()
         const auto value = fastdiam::decodeAvpValue<fastdiam::Float32>(header, avp.value(), arena.get());
         if (not value.hasValue() or value.value() != 1.5F)
         {
-            return 4;
+            FAIL() << "legacy exit code " << 4;
         }
     }
 
     {
-        auto       source = asBytes("hello");
-        const auto wire   = makeAvp(source);
-        const auto avp    = parse(wire);
-        const auto text   = fastdiam::decodeAvpValue<fastdiam::UTF8String>(header, avp.value(), arena.get());
-        source[0]         = std::byte {'X'};
+        auto       wire = makeAvp(asBytes("hello"));
+        const auto avp  = parse(wire);
+        const auto text = fastdiam::decodeAvpValue<fastdiam::UTF8String>(header, avp.value(), arena.get());
+        wire[8]         = std::byte {'X'};
         if (not text.hasValue() or text.value().view() != "hello")
         {
-            return 5;
+            FAIL() << "legacy exit code " << 5;
         }
     }
     {
@@ -169,7 +169,7 @@ int main()
         const auto text = fastdiam::decodeAvpValue<fastdiam::DiameterIdentity>(header, avp.value(), arena.get());
         if (not text.hasValue() or text.value().view().size() != 4)
         {
-            return 6;
+            FAIL() << "legacy exit code " << 6;
         }
     }
 
@@ -180,7 +180,7 @@ int main()
         const auto value = fastdiam::decodeAvpValue<fastdiam::OctetString>(header, avp.value(), arena.get());
         if (not value.hasValue() or value.value().view().size() != 4)
         {
-            return 7;
+            FAIL() << "legacy exit code " << 7;
         }
     }
 
@@ -199,7 +199,7 @@ int main()
         if (not value.hasValue() or value.value().family() != fastdiam::AddressFamily::Ipv4 or
             value.value().bytes().size() != 4)
         {
-            return 8;
+            FAIL() << "legacy exit code " << 8;
         }
     }
 
@@ -209,7 +209,7 @@ int main()
         const auto value = fastdiam::decodeAvpValue<fastdiam::Time>(header, avp.value(), arena.get());
         if (not value.hasValue() or value.value().secondsSince1900() != 123U)
         {
-            return 9;
+            FAIL() << "legacy exit code " << 9;
         }
     }
 
@@ -219,7 +219,7 @@ int main()
         const auto value = fastdiam::decodeAvpValue<TestEnum>(header, avp.value(), arena.get());
         if (not value.hasValue() or static_cast<std::uint32_t>(value.value()) != 999U)
         {
-            return 10;
+            FAIL() << "legacy exit code " << 10;
         }
     }
 
@@ -229,19 +229,17 @@ int main()
         const auto value = fastdiam::decodeAvpValue<fastdiam::Unsigned64>(header, avp.value(), arena.get());
         if (value.hasValue() or value.error()->as<fastdiam::InvalidAvpValueError>() == nullptr)
         {
-            return 11;
+            FAIL() << "legacy exit code " << 11;
         }
     }
 
     TestEnumAvp enumAvp {};
     // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): unknown values must survive
     const auto unknownValue = static_cast<TestEnum>(999U);
-    enumAvp.set(unknownValue);
+    ASSERT_TRUE(enumAvp.set(unknownValue));
     if (static_cast<std::uint32_t>(enumAvp.get()) != 999U)
     {
-        return 23;
+        FAIL() << "legacy exit code " << 23;
     }
-
-    return 0;
 }
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)

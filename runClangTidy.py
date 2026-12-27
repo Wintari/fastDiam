@@ -38,13 +38,23 @@ def main() -> int:
     sources = [
         entry["file"]
         for entry in entries
-        if "compileFail" not in Path(entry["file"]).parts and "installConsumer" not in Path(entry["file"]).parts
+        if "compileFail" not in Path(entry["file"]).parts
+        and "installConsumer" not in Path(entry["file"]).parts
+        and "_deps" not in Path(entry["file"]).parts
     ]
     if not sources:
         print("runClangTidy: no translation units found in compile_commands.json.", file=sys.stderr)
         return 2
 
-    command = [tidy, "-p", str(build_dir), *sources, "--warnings-as-errors=*"]
+    command = [
+        tidy,
+        "-p",
+        str(build_dir),
+        *sources,
+        "--warnings-as-errors=*",
+        "--header-filter=.*",
+        "--exclude-header-filter=.*(_deps|googletest).*",
+    ]
     print(f"Running clang-tidy on {len(sources)} translation units", flush=True)
     return subprocess.run(command, cwd=HERE).returncode
 

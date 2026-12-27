@@ -1,6 +1,7 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test helper builds wire bytes.
 #include <fastdiam/core/decoder/avpFrameMeta.hpp>
 #include <fastdiam/core/error.hpp>
+#include <gtest/gtest.h>
 
 #include <algorithm>
 #include <cstddef>
@@ -47,12 +48,12 @@ std::vector<std::byte> makeAvp(std::uint32_t              code,
 }
 }  // namespace
 
-int main()
+TEST(AvpFrameMetaTests, All)
 {
-    const auto arena = yautils::allocators::makeArena();
+    const auto arena = yautils::allocators::Arena::create();
     if (not arena)
     {
-        return 10;
+        FAIL() << "legacy exit code " << 10;
     }
     const auto decode =
         [&arena](const fastdiam::DiamHeader& header, std::span<const std::byte> bytes, std::size_t offset = 0)
@@ -66,7 +67,7 @@ int main()
     const auto                   parsedNoVendor = decode(header, noVendor);
     if (not parsedNoVendor.hasValue())
     {
-        return 1;
+        FAIL() << "legacy exit code " << 1;
     }
     const auto& avp = parsedNoVendor.value();
     if (avp.code() != 0x0010U or avp.vendor() != 0 or avp.flags() != 0x40U or avp.length() != 12 or
@@ -74,7 +75,7 @@ int main()
         avp.hasFlag(fastdiam::AvpFlag::Vendor) or
         not std::equal(avp.value().begin(), avp.value().end(), value4.begin()))
     {
-        return 2;
+        FAIL() << "legacy exit code " << 2;
     }
 
     const std::vector<std::byte> value5 {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}, std::byte {5}};
@@ -82,7 +83,7 @@ int main()
     const auto                   parsedWithVendor = decode(header, withVendor, 25);
     if (not parsedWithVendor.hasValue())
     {
-        return 3;
+        FAIL() << "legacy exit code " << 3;
     }
     const auto& vendorAvp = parsedWithVendor.value();
     if (vendorAvp.code() != 0x123456U or vendorAvp.vendor() != 10415U or vendorAvp.length() != 17 or
@@ -90,25 +91,25 @@ int main()
         not vendorAvp.hasFlag(fastdiam::AvpFlag::Vendor) or
         not std::equal(vendorAvp.value().begin(), vendorAvp.value().end(), value5.begin()))
     {
-        return 4;
+        FAIL() << "legacy exit code " << 4;
     }
 
     const auto reservedBits = decode(header, makeAvp(1U, 0x4FU, 0, value4));
     if (not reservedBits.hasValue() or reservedBits.value().flags() != 0x4FU)
     {
-        return 5;
+        FAIL() << "legacy exit code " << 5;
     }
 
     const std::vector<std::byte> tooShort(7, std::byte {});
     const auto                   shortResult = decode(header, tooShort);
     if (shortResult.hasValue())
     {
-        return 6;
+        FAIL() << "legacy exit code " << 6;
     }
     auto* shortError = shortResult.error()->as<fastdiam::InvalidAvpLengthError>();
     if (shortError == nullptr or shortError->avp().availableBytes() != 7)
     {
-        return 7;
+        FAIL() << "legacy exit code " << 7;
     }
 
     auto invalidLength = makeAvp(1U, 0x40U, 0, value4);
@@ -117,7 +118,7 @@ int main()
     if (badLengthResult.hasValue() or badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>() == nullptr or
         badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp().declaredLength() != 7)
     {
-        return 8;
+        FAIL() << "legacy exit code " << 8;
     }
 
     auto tooLarge = makeAvp(1U, 0x40U, 0, value4);
@@ -127,7 +128,7 @@ int main()
         tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp().declaredLength() != 17 or
         tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp().availableBytes() != 12)
     {
-        return 9;
+        FAIL() << "legacy exit code " << 9;
     }
 
     auto invalidVendorLength = makeAvp(0x123456U, 0xC0U, 10415U, value5);
@@ -135,15 +136,13 @@ int main()
     const auto vendorLengthResult = decode(header, invalidVendorLength);
     if (vendorLengthResult.hasValue())
     {
-        return 11;
+        FAIL() << "legacy exit code " << 11;
     }
     auto* vendorLengthError = vendorLengthResult.error()->as<fastdiam::InvalidAvpLengthError>();
     if (vendorLengthError == nullptr or vendorLengthError->avp().key().code() != 0x123456U or
         vendorLengthError->avp().key().vendor() != 10415U or vendorLengthError->avp().declaredLength() != 11U)
     {
-        return 12;
+        FAIL() << "legacy exit code " << 12;
     }
-
-    return 0;
 }
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)

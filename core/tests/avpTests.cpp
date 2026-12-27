@@ -1,6 +1,7 @@
 #include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/header.hpp>
 #include <fastdiam/core/wireTypes.hpp>
+#include <gtest/gtest.h>
 
 #include <yautils/allocators/arena.hpp>
 
@@ -32,6 +33,9 @@ enum class TestEnum : std::uint32_t  // NOLINT(performance-enum-size): matches t
 using TestEnumAvp      = fastdiam::Avp<1235, 0, TestEnum, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>;
 using TestEnumOptional = fastdiam::Optional<TestEnumAvp>;
 
+template <class OptionalT>
+concept HasGetAccessor = requires(OptionalT& optional) { optional.get(); };
+
 struct TestGroupData
 {
     fastdiam::Required<fastdiam::Avp<1, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
@@ -50,6 +54,15 @@ static_assert(std::is_same_v<TestRequired::AvpType, TestAvp>);
 static_assert(std::is_same_v<TestOptional::AvpType, TestAvp>);
 static_assert(TestRequired::isRequired);
 static_assert(not TestOptional::isRequired);
+static_assert(not TestRequired::isRepeated);
+static_assert(not TestOptional::isRepeated);
+static_assert(TestRepeated::isRepeated);
+static_assert(not HasGetAccessor<TestOptional>);
+static_assert(not HasGetAccessor<TestEnumOptional>);
+static_assert(requires(TestOptional& optional) {
+                  optional.value();
+                  optional.valueOrNew();
+              });
 static_assert(sizeof(TestRequired) == sizeof(TestAvp));
 static_assert(std::is_same_v<decltype(std::declval<TestEnumAvp&>().get()), TestEnum&>);
 static_assert(std::is_same_v<decltype(std::declval<const TestEnumAvp&>().get()), const TestEnum&>);
@@ -92,97 +105,113 @@ static_assert(not fastdiam::OctetStringValue<fastdiam::UTF8String>);
 static_assert(fastdiam::diamHeaderSize == 20);
 static_assert(fastdiam::diameterVersion == 1);
 
-int main()
+TEST(AvpTests, All)
 {
+    auto arena = yautils::allocators::Arena::create();
+    ASSERT_TRUE(arena);
+
     TestRequired required {};
-    required.set(10);
-    assert(required.get() == 10);
+    ASSERT_TRUE(required.set(10));
+    ASSERT_TRUE(required.get() == 10);
 
     TestOptional optional {};
-    assert(not optional.exists());
-    assert(not static_cast<bool>(optional));
-    optional.set(20);
-    fastdiam::details::markOptionalPresent(optional);
-    assert(optional.exists());
-    assert(static_cast<bool>(optional));
-    assert(*optional == 20);
+    ASSERT_TRUE(not optional.exists());
+    ASSERT_TRUE(not static_cast<bool>(optional));
+    ASSERT_TRUE(optional.set(20));
+    ASSERT_TRUE(optional.exists());
+    ASSERT_TRUE(static_cast<bool>(optional));
+    ASSERT_TRUE(*optional == 20);
     const TestOptional& constOptional = optional;
-    assert(*constOptional == 20);
+    ASSERT_TRUE(*constOptional == 20);
 
     TestEnumOptional enumOptional {};
-    enumOptional.set(TestEnum::Two);
-    fastdiam::details::markOptionalPresent(enumOptional);
-    assert(enumOptional.exists());
-    assert(*enumOptional == TestEnum::Two);
-    assert(enumOptional.operator->() != nullptr);
-    assert(*enumOptional.operator->() == TestEnum::Two);
+    ASSERT_TRUE(enumOptional.set(TestEnum::Two));
+    ASSERT_TRUE(enumOptional.exists());
+    ASSERT_TRUE(*enumOptional == TestEnum::Two);
+    ASSERT_TRUE(enumOptional.operator->() != nullptr);
+    ASSERT_TRUE(*enumOptional.operator->() == TestEnum::Two);
     const TestEnumOptional& constEnumOptional = enumOptional;
-    assert(*constEnumOptional == TestEnum::Two);
-    assert(*constEnumOptional.operator->() == TestEnum::Two);
+    ASSERT_TRUE(*constEnumOptional == TestEnum::Two);
+    ASSERT_TRUE(*constEnumOptional.operator->() == TestEnum::Two);
+
+    TestUtf8Avp unboundText {};
+    ASSERT_FALSE(unboundText.set(fastdiam::UTF8String {"x"}));
+    ASSERT_TRUE(unboundText.get().empty());
+
+    fastdiam::Optional<TestUtf8Avp> unboundOptional {};
+    ASSERT_FALSE(unboundOptional.set(fastdiam::UTF8String {"x"}));
+    ASSERT_FALSE(unboundOptional.exists());
 
     TestUtf8Avp text {};
-    assert(text.get().empty());
-    text.set(fastdiam::UTF8String {"hello"});
-    assert(text.get().view() == "hello");
+    ASSERT_TRUE(text.get().empty());
+    fastdiam::details::bindArenaToField(text, arena.get());
+    char textSource[] = "hello";
+    ASSERT_TRUE(text.set(fastdiam::UTF8String {
+        std::string_view {textSource, 5}
+    }));
+    textSource[0] = 'X';
+    ASSERT_TRUE(textSource[0] == 'X');
+    ASSERT_TRUE(text.get().view() == "hello");
+    ASSERT_TRUE(text.set(fastdiam::UTF8String {}));
+    ASSERT_TRUE(text.get().empty());
 
-    constexpr std::byte bytes[] {std::byte {1}, std::byte {2}};
-    TestOctetAvp        octets {};
-    octets.set(fastdiam::OctetString {bytes});
-    assert(octets.get().size() == 2);
-
-    auto arena = yautils::allocators::makeArena();
-    assert(arena);
-
+    std::byte    bytes[] {std::byte {1}, std::byte {2}};
+    TestOctetAvp octets {};
+    fastdiam::details::bindArenaToField(octets, arena.get());
+    ASSERT_TRUE(octets.set(fastdiam::OctetString {bytes}));
+    bytes[0] = std::byte {9};
+    ASSERT_TRUE(bytes[0] == std::byte {9});
+    ASSERT_TRUE(octets.get().size() == 2);
+    ASSERT_TRUE(octets.get().view().front() == std::byte {1});
     TestGroupData groupData {};
-    groupData.first.set(7);
+    ASSERT_TRUE(groupData.first.set(7));
     TestGroupAvp group {};
-    assert(group.operator->() == nullptr);
+    ASSERT_TRUE(group.operator->() == nullptr);
     fastdiam::details::bindArenaToField(group, arena.get());
     auto* groupValue = group.operator->();
-    assert(groupValue != nullptr and group.operator->() == groupValue);
-    groupValue->first.set(7);
-    assert(groupValue->first.get() == 7);
+    ASSERT_TRUE(groupValue != nullptr and group.operator->() == groupValue);
+    ASSERT_TRUE(groupValue->first.set(7));
+    ASSERT_TRUE(groupValue->first.get() == 7);
 
     TestRepeated repeated {arena.get()};
-    assert(repeated.empty());
+    ASSERT_TRUE(repeated.empty());
     auto* first  = repeated.emplaceBack();
     auto* second = repeated.emplaceBack();
-    assert(first != nullptr and second != nullptr);
-    first->set(11);
-    second->set(22);
-    assert(repeated.size() == 2);
-    assert(repeated.front() == first);
-    assert(repeated.begin()->get() == 11);
+    ASSERT_TRUE(first != nullptr and second != nullptr);
+    ASSERT_TRUE(first->set(11));
+    ASSERT_TRUE(second->set(22));
+    ASSERT_TRUE(repeated.size() == 2);
+    ASSERT_TRUE(repeated.front() == first);
+    ASSERT_TRUE(repeated.begin()->get() == 11);
     const auto repeatedSum = std::accumulate(repeated.begin(),
                                              repeated.end(),
                                              std::uint32_t {},
                                              [](std::uint32_t sum, const auto& item) { return sum + item.get(); });
-    assert(repeatedSum == 33);
+    ASSERT_TRUE(repeatedSum == 33);
 
     groupData.repeated = std::move(repeated);
-    assert(groupData.repeated.size() == 2);
+    ASSERT_TRUE(groupData.repeated.size() == 2);
 
     const TestRepeated& constRepeated = groupData.repeated;
-    assert(constRepeated.front() != nullptr and constRepeated.front()->get() == 11U);
-    assert(constRepeated.begin()->get() == 11U);
+    ASSERT_TRUE(constRepeated.front() != nullptr and constRepeated.front()->get() == 11U);
+    ASSERT_TRUE(constRepeated.begin()->get() == 11U);
     const auto constRepeatedSum = std::accumulate(constRepeated.begin(),
                                                   constRepeated.end(),
                                                   std::uint32_t {},
                                                   [](std::uint32_t sum, const auto& item) { return sum + item.get(); });
-    assert(constRepeatedSum == 33U);
+    ASSERT_TRUE(constRepeatedSum == 33U);
 
     TestGroupAvp lazyGroup {};
-    assert(lazyGroup.operator->() == nullptr);
+    ASSERT_TRUE(lazyGroup.operator->() == nullptr);
     fastdiam::details::bindArenaToField(lazyGroup, arena.get());
     auto* lazyData = lazyGroup.operator->();
-    assert(lazyData != nullptr and lazyGroup.operator->() == lazyData);
-    assert(lazyData->repeated.empty());
+    ASSERT_TRUE(lazyData != nullptr and lazyGroup.operator->() == lazyData);
+    ASSERT_TRUE(lazyData->repeated.empty());
     auto* lazyNode = lazyData->repeated.emplaceBack();
-    assert(lazyNode != nullptr);
-    assert(lazyData->repeated.size() == 1U);
+    ASSERT_TRUE(lazyNode != nullptr);
+    ASSERT_TRUE(lazyData->repeated.size() == 1U);
 
     fastdiam::DiamHeader header {1U, 0x80U, 0U, 0U, 0U, 0U};
-    assert(header.hasFlag(fastdiam::CommandFlag::Request));
-    assert(not header.hasFlag(fastdiam::CommandFlag::Error));
-    return 0;
+    ASSERT_TRUE(header.hasFlag(fastdiam::CommandFlag::Request));
+    ASSERT_TRUE(not header.hasFlag(fastdiam::CommandFlag::Error));
 }

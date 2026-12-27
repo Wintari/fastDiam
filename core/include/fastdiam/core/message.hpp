@@ -4,6 +4,7 @@
 #include <cassert>
 #include <concepts>
 #include <cstdint>
+#include <new>
 #include <utility>
 
 #include <yautils/intrusivePtr/ptr.hpp>
@@ -121,63 +122,88 @@ public:
 
     static_assert(commandCodeArg <= 0xFFFFFFU, "Diameter command code must fit in 24 bits");
 
+    [[nodiscard]] static MessagePtr<Message> create(const DiamHeader& headerValue, ArenaPtr arenaValue = {}) noexcept
+    {
+        if (not MessageInfo<Message>::matches(headerValue))
+        {
+            return {};
+        }
+        if (not arenaValue)
+        {
+            arenaValue = yautils::allocators::Arena::create();
+            if (not arenaValue)
+            {
+                return {};
+            }
+        }
+        auto* storage = arenaValue->allocate(sizeof(Message), alignof(Message));
+        if (storage == nullptr)
+        {
+            return {};
+        }
+        auto*               created = ::new(static_cast<void*>(storage)) Message(headerValue, arenaValue);
+        MessagePtr<Message> result(created);
+        if (not details::requiredGroupedFieldsMaterialized(static_cast<const DataT&>(*result)))
+        {
+            return {};
+        }
+        return result;
+    }
+
+    [[nodiscard]] static MessagePtr<Message> create(std::uint32_t hopByHopId,
+                                                    std::uint32_t endToEndId,
+                                                    bool          proxiable     = false,
+                                                    bool          retransmitted = false,
+                                                    ArenaPtr      arenaValue    = {}) noexcept
+    {
+        using Info = MessageInfo<Message>;
+
+        if (retransmitted and Info::kind != MessageType::Request)
+        {
+            return {};
+        }
+
+        std::uint8_t flags = 0;
+        if constexpr (Info::kind == MessageType::Request)
+        {
+            flags |= static_cast<std::uint8_t>(CommandFlag::Request);
+        }
+        if constexpr (Info::kind == MessageType::Error)
+        {
+            flags |= static_cast<std::uint8_t>(CommandFlag::Error);
+        }
+        if (proxiable)
+        {
+            flags |= static_cast<std::uint8_t>(CommandFlag::Proxiable);
+        }
+        if (retransmitted)
+        {
+            flags |= static_cast<std::uint8_t>(CommandFlag::Retransmitted);
+        }
+
+        const DiamHeader header {
+            diameterVersion,
+            flags,
+            Info::commandCode,
+            Info::applicationId,
+            hopByHopId,
+            endToEndId,
+        };
+
+        return Message::create(header, std::move(arenaValue));
+    }
+
+private:
     Message(const DiamHeader& headerValue, const ArenaPtr& arenaValue) noexcept
         : BaseMessage(headerValue, arenaValue)
         , DataT()
     {
         assert(MessageInfo<Message>::matches(headerValue));
         assert(arenaValue);
-        details::bindArenaToData(static_cast<DataT&>(*this), arenaValue.get());
+        static_cast<void>(details::bindArenaToData(static_cast<DataT&>(*this), arenaValue.get()));
     }
 };
 
-template <class TypedMessageT>
-requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; }
-[[nodiscard]] MessagePtr<TypedMessageT> makeMessage(std::uint32_t hopByHopId,
-                                                    std::uint32_t endToEndId,
-                                                    bool          proxiable     = false,
-                                                    bool          retransmitted = false) noexcept
-{
-    using Info = MessageInfo<TypedMessageT>;
-
-    if (retransmitted and Info::kind != MessageType::Request)
-    {
-        return {};
-    }
-
-    std::uint8_t flags = 0;
-    if constexpr (Info::kind == MessageType::Request)
-    {
-        flags |= static_cast<std::uint8_t>(CommandFlag::Request);
-    }
-    if constexpr (Info::kind == MessageType::Error)
-    {
-        flags |= static_cast<std::uint8_t>(CommandFlag::Error);
-    }
-    if (proxiable)
-    {
-        flags |= static_cast<std::uint8_t>(CommandFlag::Proxiable);
-    }
-    if (retransmitted)
-    {
-        flags |= static_cast<std::uint8_t>(CommandFlag::Retransmitted);
-    }
-
-    const DiamHeader header {diameterVersion, flags, Info::commandCode, Info::applicationId, hopByHopId, endToEndId};
-
-    auto arena = yautils::allocators::makeArena();
-    if (not arena)
-    {
-        return {};
-    }
-
-    auto* created = arena->create<TypedMessageT>(header, arena);
-    if (created == nullptr)
-    {
-        return {};
-    }
-    return MessagePtr<TypedMessageT>(created);
-}
 }  // namespace fastdiam
 
 #endif

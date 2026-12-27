@@ -122,14 +122,14 @@ private:
 {
     auto invalidLength = [&header, &arena, &bytes, offset](AvpKey key, std::uint8_t flags, std::uint32_t declaredLength)
     {
-        return yautils::Expected<AvpFrameMeta, ErrorPtr>(yautils::makeUnexpected(
-            details::makeDecodeError<InvalidAvpLengthError>(arena,
-                                                            header,
-                                                            AvpContext {key,
-                                                                        flags,
-                                                                        declaredLength,
-                                                                        static_cast<std::uint32_t>(offset),
-                                                                        static_cast<std::uint32_t>(bytes.size())})));
+        return yautils::Expected<AvpFrameMeta, ErrorPtr>(
+            yautils::makeUnexpected(InvalidAvpLengthError::create(header,
+                                                                  AvpContext {key,
+                                                                              flags,
+                                                                              declaredLength,
+                                                                              static_cast<std::uint32_t>(offset),
+                                                                              static_cast<std::uint32_t>(bytes.size())},
+                                                                  ArenaPtr(arena))));
     };
 
     if (bytes.size() < 8)
