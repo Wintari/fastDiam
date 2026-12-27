@@ -70,9 +70,6 @@ namespace details
 template <std::unsigned_integral UIntT>
 [[nodiscard]] constexpr UIntT swapBytes(UIntT value) noexcept
 {
-#ifdef __cpp_lib_byteswap
-    return std::byteswap(value);
-#else
     static_assert(sizeof(UIntT) == 2 or sizeof(UIntT) == 4 or sizeof(UIntT) == 8);
     if constexpr (sizeof(UIntT) == 2)
     {
@@ -86,7 +83,6 @@ template <std::unsigned_integral UIntT>
     {
         return static_cast<UIntT>(__builtin_bswap64(value));
     }
-#endif
 }
 
 template <std::unsigned_integral UIntT = std::uint32_t>
