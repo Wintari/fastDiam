@@ -48,6 +48,12 @@ constexpr auto ulaHex = "010000744000013C010000230102030405060708000001074000000
                         "D1000001154000000C0000000100000108400000136873732E6578616D706C650000000128400000136578616D706C"
                         "652E6F7267000000057EC0000010000028AF00000001";
 
+// Re-encoded by openDiameter 1.0.7-i after parsing our ULA; AVP order differs (Auth before Result).
+constexpr auto openDiameterUlaHex =
+    "010000744000013C010000230102030405060708000001074000000E736573732D310000000001154000000C000000010000"
+    "0108400000136873732E6578616D706C650000000128400000136578616D706C652E6F7267000000010C4000000C000007D1"
+    "0000057EC0000010000028AF00000001";
+
 constexpr std::array visitedPlmn {std::byte {0x00}, std::byte {0xF1}, std::byte {0x10}};
 constexpr std::array sgsnNumber {std::byte {0x00}, std::byte {0xF1}, std::byte {0x10}, std::byte {0x20}};
 
@@ -98,6 +104,20 @@ int main()
     if (fastdiam::encode(*ula, reencodedUla) != reencodedUla.size() or reencodedUla != ulaBytes)
     {
         return 7;
+    }
+
+    auto openDiameterUla       = fromHex(openDiameterUlaHex);
+    auto openDiameterUlaResult = fastdiam::decode<fastdiam::S6aRegistry>(openDiameterUla);
+    if (not openDiameterUlaResult.hasValue())
+    {
+        return 22;
+    }
+    auto* openDiameterDecoded = openDiameterUlaResult.value()->as<fastdiam::Ula>();
+    if (openDiameterDecoded == nullptr or not openDiameterDecoded->resultCode.exists() or
+        openDiameterDecoded->resultCode.get() != 2001U or not openDiameterDecoded->ulaFlags.exists() or
+        openDiameterDecoded->ulaFlags.get() != 1U)
+    {
+        return 23;
     }
 
     auto made = fastdiam::makeMessage<fastdiam::Ulr>(0x11223344U, 0x55667788U);
