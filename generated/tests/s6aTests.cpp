@@ -1,7 +1,8 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): the test inspects raw wire offsets after validating them.
 #include <fastdiam/core/decode.hpp>
 #include <fastdiam/core/encode.hpp>
-#include <fastdiam/generated/s6a.hpp>
+#include <fastdiam/messages/3gpp/ts29272/ula.hpp>
+#include <fastdiam/messages/3gpp/ts29272/ulr.hpp>
 
 #include <algorithm>
 #include <array>
@@ -13,6 +14,8 @@
 
 namespace
 {
+using S6aRegistry = fastdiam::MessageRegistry<fastdiam::Ula, fastdiam::Ulr>;
+
 std::vector<std::byte> fromHex(std::string_view hex)
 {
     auto digit = [](char value) -> std::uint8_t
@@ -62,7 +65,7 @@ constexpr std::array sgsnNumber {std::byte {0x00}, std::byte {0xF1}, std::byte {
 int main()
 {
     auto ulrBytes = fromHex(ulrHex);
-    auto decoded  = fastdiam::decode<fastdiam::S6aRegistry>(ulrBytes);
+    auto decoded  = fastdiam::decode<S6aRegistry>(ulrBytes);
     if (not decoded.hasValue())
     {
         return 1;
@@ -89,7 +92,7 @@ int main()
     }
 
     auto ulaBytes  = fromHex(ulaHex);
-    auto ulaResult = fastdiam::decode<fastdiam::S6aRegistry>(ulaBytes);
+    auto ulaResult = fastdiam::decode<S6aRegistry>(ulaBytes);
     if (not ulaResult.hasValue())
     {
         return 5;
@@ -107,7 +110,7 @@ int main()
     }
 
     auto openDiameterUla       = fromHex(openDiameterUlaHex);
-    auto openDiameterUlaResult = fastdiam::decode<fastdiam::S6aRegistry>(openDiameterUla);
+    auto openDiameterUlaResult = fastdiam::decode<S6aRegistry>(openDiameterUla);
     if (not openDiameterUlaResult.hasValue())
     {
         return 22;
@@ -163,7 +166,7 @@ int main()
     {
         return 16;
     }
-    auto madeResult = fastdiam::decode<fastdiam::S6aRegistry>(madeWire);
+    auto madeResult = fastdiam::decode<S6aRegistry>(madeWire);
     if (not madeResult.hasValue())
     {
         return 12;
@@ -182,7 +185,7 @@ int main()
 
     auto badFlags    = ulrBytes;
     badFlags[24]     = std::byte {0x00};
-    auto invalidFlag = fastdiam::decode<fastdiam::S6aRegistry>(badFlags);
+    auto invalidFlag = fastdiam::decode<S6aRegistry>(badFlags);
     if (invalidFlag.hasValue() or invalidFlag.error()->as<fastdiam::InvalidAvpFlagsError>() == nullptr)
     {
         return 17;
@@ -192,13 +195,13 @@ int main()
     unknownWire[5]   = std::byte {0x00};
     unknownWire[6]   = std::byte {0x01};
     unknownWire[7]   = std::byte {0x3D};
-    auto unknown     = fastdiam::decode<fastdiam::S6aRegistry>(unknownWire);
+    auto unknown     = fastdiam::decode<S6aRegistry>(unknownWire);
     if (unknown.hasValue() or unknown.error()->as<fastdiam::UnknownMessageTypeError>() == nullptr)
     {
         return 14;
     }
     auto truncated = std::vector(ulrBytes.begin(), ulrBytes.end() - 1);
-    auto bad       = fastdiam::decode<fastdiam::S6aRegistry>(truncated);
+    auto bad       = fastdiam::decode<S6aRegistry>(truncated);
     if (bad.hasValue())
     {
         return 15;
