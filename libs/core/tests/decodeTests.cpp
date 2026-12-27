@@ -76,7 +76,7 @@ int main()
         return 3;
     }
     const auto& versionError = versionResult.error();
-    if (versionError->errorCode != fastdiam::ErrorCode::UnsupportedVersion or
+    if (versionError->errorCode() != fastdiam::ErrorCode::UnsupportedVersion or
         versionError->as<fastdiam::UnsupportedVersionError>() == nullptr or
         versionError->as<fastdiam::InvalidMessageLengthError>() != nullptr or versionError->version() != 2)
     {
@@ -91,7 +91,7 @@ int main()
         return 5;
     }
     auto* lengthError = lengthResult.error()->as<fastdiam::InvalidMessageLengthError>();
-    if (lengthError == nullptr or lengthError->declaredLength != 20 or lengthError->actualLength != 24)
+    if (lengthError == nullptr or lengthError->declaredLength() != 20 or lengthError->actualLength() != 24)
     {
         return 6;
     }
