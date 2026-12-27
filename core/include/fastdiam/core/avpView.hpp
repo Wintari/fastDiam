@@ -7,6 +7,7 @@
 
 #include <yautils/expected.hpp>
 
+#include <fastdiam/core/arena.hpp>
 #include <fastdiam/core/decode.hpp>
 #include <fastdiam/core/error.hpp>
 
@@ -44,12 +45,13 @@ namespace details
 
 [[nodiscard]] inline yautils::Expected<AvpView, ErrorPtr> decodeAvp(const DiamHeader&          header,
                                                                     std::span<const std::byte> bytes,
+                                                                    const ArenaPtr&            arena,
                                                                     std::size_t                offset = 0)
 {
-    auto invalidLength = [&header](AvpContext contextValue) -> yautils::Expected<AvpView, ErrorPtr>
+    auto invalidLength = [&header, &arena](AvpContext contextValue) -> yautils::Expected<AvpView, ErrorPtr>
     {
         return yautils::Expected<AvpView, ErrorPtr>(
-            yautils::makeUnexpected(details::makeDecodeError<InvalidAvpLengthError>(header, contextValue)));
+            yautils::makeUnexpected(details::makeDecodeError<InvalidAvpLengthError>(arena, header, contextValue)));
     };
 
     AvpContext context {};

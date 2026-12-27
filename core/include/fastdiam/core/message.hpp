@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <utility>
 
-#include <yautils/allocators/arena.hpp>
+#include <fastdiam/core/arena.hpp>
 #include <yautils/intrusivePtr/ptr.hpp>
 #include <yautils/intrusivePtr/refCounted.hpp>
 
@@ -83,9 +83,9 @@ public:
 
 protected:
     // NOLINTNEXTLINE(cppcoreguidelines-non-private-member-variables-in-classes): derived Message needs the owning arena for binding.
-    yautils::intrusive::Ptr<yautils::allocators::Arena> arena;
+    ArenaPtr arena;
 
-    BaseMessage(const DiamHeader& headerValue, yautils::intrusive::Ptr<yautils::allocators::Arena> arenaValue) noexcept
+    BaseMessage(const DiamHeader& headerValue, ArenaPtr arenaValue) noexcept
         : DiamHeader(headerValue)
         , arena(std::move(arenaValue))
     {
@@ -100,13 +100,13 @@ class Message final : public BaseMessage, public DataT
 public:
     using DataType = DataT;
 
-    Message(const DiamHeader& headerValue, yautils::intrusive::Ptr<yautils::allocators::Arena> arenaValue) noexcept
+    Message(const DiamHeader& headerValue, ArenaPtr arenaValue) noexcept
         : BaseMessage(headerValue, std::move(arenaValue))
         , DataT()
     {
         assert(MessageInfo<Message>::matches(headerValue));
         assert(this->arena);
-        details::bindArenaToData(static_cast<DataT&>(*this), *this->arena);
+        details::bindArenaToData(static_cast<DataT&>(*this), this->arena);
     }
 };
 

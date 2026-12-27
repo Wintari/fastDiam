@@ -55,8 +55,17 @@ static_assert(std::derived_from<fastdiam::InvalidHeaderFlagsError, fastdiam::Err
 
 int main()
 {
+    const auto arena = yautils::allocators::makeArena();
+    if (not arena)
+    {
+        return 11;
+    }
+    const auto decode = [&arena](std::span<const std::byte> message)
+    {
+        return fastdiam::decodeDiamHeader(message, arena);
+    };
     const auto valid  = makeMessage(20);
-    auto       result = fastdiam::decodeDiamHeader(valid);
+    auto       result = decode(valid);
     if (not result.hasValue())
     {
         return 1;
@@ -70,7 +79,7 @@ int main()
     }
 
     auto badVersion    = makeMessage(20, 0x80U, 2U);
-    auto versionResult = fastdiam::decodeDiamHeader(badVersion);
+    auto versionResult = decode(badVersion);
     if (versionResult.hasValue())
     {
         return 3;
@@ -85,7 +94,7 @@ int main()
 
     auto shortBuffer = makeMessage(24);
     store24(std::span(shortBuffer).subspan(1, 3), 20U);
-    auto lengthResult = fastdiam::decodeDiamHeader(shortBuffer);
+    auto lengthResult = decode(shortBuffer);
     if (lengthResult.hasValue())
     {
         return 5;
@@ -97,26 +106,26 @@ int main()
     }
 
     auto misaligned       = makeMessage(21);
-    auto misalignedResult = fastdiam::decodeDiamHeader(misaligned);
+    auto misalignedResult = decode(misaligned);
     if (misalignedResult.hasValue() or misalignedResult.error()->as<fastdiam::InvalidMessageLengthError>() == nullptr)
     {
         return 7;
     }
 
-    auto requestWithError = fastdiam::decodeDiamHeader(makeMessage(20, 0xA0U));
+    auto requestWithError = decode(makeMessage(20, 0xA0U));
     if (requestWithError.hasValue() or requestWithError.error()->as<fastdiam::InvalidHeaderFlagsError>() == nullptr)
     {
         return 8;
     }
 
-    auto answerWithRetransmitted = fastdiam::decodeDiamHeader(makeMessage(20, 0x10U));
+    auto answerWithRetransmitted = decode(makeMessage(20, 0x10U));
     if (answerWithRetransmitted.hasValue() or
         answerWithRetransmitted.error()->as<fastdiam::InvalidHeaderFlagsError>() == nullptr)
     {
         return 9;
     }
 
-    auto reservedBits = fastdiam::decodeDiamHeader(makeMessage(20, 0x8FU));
+    auto reservedBits = decode(makeMessage(20, 0x8FU));
     if (not reservedBits.hasValue() or reservedBits.value().commandFlags() != 0x8FU)
     {
         return 10;

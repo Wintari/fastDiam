@@ -49,11 +49,21 @@ std::vector<std::byte> makeAvp(std::uint32_t              code,
 
 int main()
 {
+    const auto arena = yautils::allocators::makeArena();
+    if (not arena)
+    {
+        return 10;
+    }
+    const auto decode =
+        [&arena](const fastdiam::DiamHeader& header, std::span<const std::byte> bytes, std::size_t offset = 0)
+    {
+        return fastdiam::decodeAvp(header, bytes, arena, offset);
+    };
     const fastdiam::DiamHeader header {};
 
     const std::vector<std::byte> value4 {std::byte {0xAA}, std::byte {0xBB}, std::byte {0xCC}, std::byte {0xDD}};
     const auto                   noVendor       = makeAvp(0x0010U, 0x40U, 0, value4);
-    const auto                   parsedNoVendor = fastdiam::decodeAvp(header, noVendor);
+    const auto                   parsedNoVendor = decode(header, noVendor);
     if (not parsedNoVendor.hasValue())
     {
         return 1;
@@ -68,7 +78,7 @@ int main()
 
     const std::vector<std::byte> value5 {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}, std::byte {5}};
     const auto                   withVendor       = makeAvp(0x123456U, 0xC0U, 10415U, value5);
-    const auto                   parsedWithVendor = fastdiam::decodeAvp(header, withVendor, 25);
+    const auto                   parsedWithVendor = decode(header, withVendor, 25);
     if (not parsedWithVendor.hasValue())
     {
         return 3;
@@ -82,14 +92,14 @@ int main()
         return 4;
     }
 
-    const auto reservedBits = fastdiam::decodeAvp(header, makeAvp(1U, 0x4FU, 0, value4));
+    const auto reservedBits = decode(header, makeAvp(1U, 0x4FU, 0, value4));
     if (not reservedBits.hasValue() or reservedBits.value().flags != 0x4FU)
     {
         return 5;
     }
 
     const std::vector<std::byte> tooShort(7, std::byte {});
-    const auto                   shortResult = fastdiam::decodeAvp(header, tooShort);
+    const auto                   shortResult = decode(header, tooShort);
     if (shortResult.hasValue())
     {
         return 6;
@@ -102,7 +112,7 @@ int main()
 
     auto invalidLength = makeAvp(1U, 0x40U, 0, value4);
     store24(std::span(invalidLength).subspan(5, 3), 7U);
-    const auto badLengthResult = fastdiam::decodeAvp(header, invalidLength);
+    const auto badLengthResult = decode(header, invalidLength);
     if (badLengthResult.hasValue() or badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>() == nullptr or
         badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp().declaredLength != 7)
     {
@@ -111,7 +121,7 @@ int main()
 
     auto tooLarge = makeAvp(1U, 0x40U, 0, value4);
     store24(std::span(tooLarge).subspan(5, 3), 17U);
-    const auto tooLargeResult = fastdiam::decodeAvp(header, tooLarge);
+    const auto tooLargeResult = decode(header, tooLarge);
     if (tooLargeResult.hasValue() or tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>() == nullptr or
         tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp().declaredLength != 17 or
         tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp().availableBytes != 12)

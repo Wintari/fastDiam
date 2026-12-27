@@ -10,6 +10,7 @@
 
 #include <yautils/expected.hpp>
 
+#include <fastdiam/core/arena.hpp>
 #include <fastdiam/core/error.hpp>
 #include <fastdiam/core/header.hpp>
 
@@ -27,7 +28,8 @@ namespace details
 }
 }  // namespace details
 
-[[nodiscard]] inline yautils::Expected<DiamHeader, ErrorPtr> decodeDiamHeader(std::span<const std::byte> message)
+[[nodiscard]] inline yautils::Expected<DiamHeader, ErrorPtr> decodeDiamHeader(std::span<const std::byte> message,
+                                                                              const ArenaPtr&            arena)
 {
     assert(message.size() >= diamHeaderSize);
     if (message.size() < diamHeaderSize)
@@ -46,13 +48,13 @@ namespace details
     if (header.version() != diameterVersion)
     {
         return yautils::Expected<DiamHeader, ErrorPtr>(
-            yautils::makeUnexpected(details::makeDecodeError<UnsupportedVersionError>(header)));
+            yautils::makeUnexpected(details::makeDecodeError<UnsupportedVersionError>(arena, header)));
     }
 
     if (messageLength != message.size() or messageLength % 4U != 0U)
     {
         return yautils::Expected<DiamHeader, ErrorPtr>(yautils::makeUnexpected(
-            details::makeDecodeError<InvalidMessageLengthError>(header, messageLength, message.size())));
+            details::makeDecodeError<InvalidMessageLengthError>(arena, header, messageLength, message.size())));
     }
 
     const bool isRequest = header.hasFlag(CommandFlag::Request);
@@ -60,7 +62,7 @@ namespace details
         (not isRequest and header.hasFlag(CommandFlag::Retransmitted)))
     {
         return yautils::Expected<DiamHeader, ErrorPtr>(
-            yautils::makeUnexpected(details::makeDecodeError<InvalidHeaderFlagsError>(header)));
+            yautils::makeUnexpected(details::makeDecodeError<InvalidHeaderFlagsError>(arena, header)));
     }
 
     return header;
