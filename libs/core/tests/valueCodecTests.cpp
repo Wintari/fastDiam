@@ -76,7 +76,6 @@ enum class TestEnum : std::uint32_t  // NOLINT(performance-enum-size): test enum
 
 using TestEnumAvp = fastdiam::Avp<123, 0, TestEnum>;
 static_assert(std::is_same_v<TestEnumAvp::UnderlyingType, std::uint32_t>);
-static_assert(sizeof(TestEnumAvp::value) == 4);
 }  // namespace
 
 int main()
@@ -238,7 +237,7 @@ int main()
     // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): unknown values must survive
     const auto unknownValue = static_cast<TestEnum>(999U);
     enumAvp.set(unknownValue);
-    if (static_cast<std::uint32_t>(enumAvp.get()) != 999U or enumAvp.value != 999U)
+    if (static_cast<std::uint32_t>(enumAvp.get()) != 999U or static_cast<std::uint32_t>(enumAvp.get()) != 999U)
     {
         return 23;
     }

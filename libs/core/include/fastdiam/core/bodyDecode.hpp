@@ -87,20 +87,19 @@ template <class BodyT, std::size_t index = 0>
 }
 
 template <class BodyT>
-[[nodiscard]] yautils::intrusive::Ptr<Error> decodeBodyFields(BodyT&                      body,
-                                                              const DiamHeader&           header,
-                                                              std::span<const std::byte>  bodyBytes,
-                                                              std::size_t                 bodyOffset,
-                                                              yautils::allocators::Arena& arena) noexcept;
+[[nodiscard]] ErrorPtr decodeBodyFields(BodyT&                      body,
+                                        const DiamHeader&           header,
+                                        std::span<const std::byte>  bodyBytes,
+                                        std::size_t                 bodyOffset,
+                                        yautils::allocators::Arena& arena) noexcept;
 
 template <class BodyT>
-[[nodiscard]] yautils::intrusive::Ptr<Error> scanBodyFieldCounts(
-    BodyT&                                                  body,
-    const DiamHeader&                                       header,
-    std::span<const std::byte>                              bodyBytes,
-    std::size_t                                             bodyOffset,
-    std::array<std::size_t, yautils::fieldsCount<BodyT>()>& counts,
-    std::array<AvpContext, yautils::fieldsCount<BodyT>()>&  lastContexts) noexcept
+[[nodiscard]] ErrorPtr scanBodyFieldCounts(BodyT&                                                  body,
+                                           const DiamHeader&                                       header,
+                                           std::span<const std::byte>                              bodyBytes,
+                                           std::size_t                                             bodyOffset,
+                                           std::array<std::size_t, yautils::fieldsCount<BodyT>()>& counts,
+                                           std::array<AvpContext, yautils::fieldsCount<BodyT>()>& lastContexts) noexcept
 {
     (void)body;
     constexpr auto fieldCount = yautils::fieldsCount<BodyT>();
@@ -132,7 +131,7 @@ template <class BodyT>
 }
 
 template <class BodyT, std::size_t index = 0>
-[[nodiscard]] yautils::intrusive::Ptr<Error> validateBodyFieldCounts(
+[[nodiscard]] ErrorPtr validateBodyFieldCounts(
     const DiamHeader&                                             header,
     const std::array<std::size_t, yautils::fieldsCount<BodyT>()>& counts,
     const std::array<AvpContext, yautils::fieldsCount<BodyT>()>&  lastContexts) noexcept
@@ -165,10 +164,10 @@ template <class BodyT, std::size_t index = 0>
 }
 
 template <class AvpT>
-[[nodiscard]] yautils::intrusive::Ptr<Error> decodeBodyValue(const DiamHeader&           header,
-                                                             const AvpView&              view,
-                                                             yautils::allocators::Arena& arena,
-                                                             AvpT&                       target) noexcept
+[[nodiscard]] ErrorPtr decodeBodyValue(const DiamHeader&           header,
+                                       const AvpView&              view,
+                                       yautils::allocators::Arena& arena,
+                                       AvpT&                       target) noexcept
 {
     using ValueType = AvpT::ValueType;
     if constexpr (GroupedValue<ValueType>)
@@ -193,29 +192,17 @@ template <class AvpT>
         {
             return decoded.error();
         }
-        if constexpr (std::is_enum_v<ValueType>)
-        {
-            target.set(decoded.value());
-        }
-        else
-        {
-            target.value = decoded.value();
-        }
-    }
-    if constexpr (requires { target.arena = &arena; })
-    {
-        // cppcheck-suppress redundantAssignment
-        target.arena = &arena;
+        target.set(decoded.value());
     }
     return {};
 }
 
 template <class BodyT, std::size_t index = 0>
-[[nodiscard]] yautils::intrusive::Ptr<Error> assignBodyFieldOccurrence(BodyT&                      body,
-                                                                       std::size_t                 fieldIndex,
-                                                                       const DiamHeader&           header,
-                                                                       const AvpView&              view,
-                                                                       yautils::allocators::Arena& arena) noexcept
+[[nodiscard]] ErrorPtr assignBodyFieldOccurrence(BodyT&                      body,
+                                                 std::size_t                 fieldIndex,
+                                                 const DiamHeader&           header,
+                                                 const AvpView&              view,
+                                                 yautils::allocators::Arena& arena) noexcept
 {
     constexpr auto fieldCount = yautils::fieldsCount<BodyT>();
     if constexpr (index == fieldCount)
@@ -246,7 +233,7 @@ template <class BodyT, std::size_t index = 0>
             }
             if constexpr (Traits::shape == FieldShape::Optional)
             {
-                field.present = true;
+                field.markPresent();
             }
             return {};
         }
@@ -258,11 +245,11 @@ template <class BodyT, std::size_t index = 0>
 }
 
 template <class BodyT>
-[[nodiscard]] yautils::intrusive::Ptr<Error> fillBodyFields(BodyT&                      body,
-                                                            const DiamHeader&           header,
-                                                            std::span<const std::byte>  bodyBytes,
-                                                            std::size_t                 bodyOffset,
-                                                            yautils::allocators::Arena& arena) noexcept
+[[nodiscard]] ErrorPtr fillBodyFields(BodyT&                      body,
+                                      const DiamHeader&           header,
+                                      std::span<const std::byte>  bodyBytes,
+                                      std::size_t                 bodyOffset,
+                                      yautils::allocators::Arena& arena) noexcept
 {
     constexpr auto fieldCount = yautils::fieldsCount<BodyT>();
     std::size_t    offset     = 0;
@@ -289,11 +276,11 @@ template <class BodyT>
 }
 
 template <class BodyT>
-[[nodiscard]] yautils::intrusive::Ptr<Error> decodeBodyFields(BodyT&                      body,
-                                                              const DiamHeader&           header,
-                                                              std::span<const std::byte>  bodyBytes,
-                                                              std::size_t                 bodyOffset,
-                                                              yautils::allocators::Arena& arena) noexcept
+[[nodiscard]] ErrorPtr decodeBodyFields(BodyT&                      body,
+                                        const DiamHeader&           header,
+                                        std::span<const std::byte>  bodyBytes,
+                                        std::size_t                 bodyOffset,
+                                        yautils::allocators::Arena& arena) noexcept
 {
     static_assert(GroupedValue<BodyT>, "BodyT must be an aggregate of Diameter fields");
     constexpr auto                      fieldCount = yautils::fieldsCount<BodyT>();
@@ -317,34 +304,33 @@ template <class BodyT>
 
 template <class TypedMessageT>
 requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; }
-[[nodiscard]] yautils::Expected<yautils::intrusive::Ptr<TypedMessageT>, yautils::intrusive::Ptr<Error>>
-decodeTypedMessage(std::span<const std::byte> message) noexcept
+[[nodiscard]] yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr> decodeTypedMessage(
+    std::span<const std::byte> message) noexcept
 {
     auto headerResult = decodeDiamHeader(message);
     if (not headerResult.hasValue())
     {
-        return yautils::Expected<yautils::intrusive::Ptr<TypedMessageT>, yautils::intrusive::Ptr<Error>>(
-            yautils::makeUnexpected(headerResult.error()));
+        return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(headerResult.error()));
     }
 
     const auto& header = headerResult.value();
     if (not MessageInfo<TypedMessageT>::matches(header))
     {
-        return yautils::Expected<yautils::intrusive::Ptr<TypedMessageT>, yautils::intrusive::Ptr<Error>>(
+        return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(
             yautils::makeUnexpected(details::makeDecodeError<UnknownMessageTypeError>(header)));
     }
 
     auto arena = yautils::allocators::makeArena();
     if (not arena)
     {
-        return yautils::Expected<yautils::intrusive::Ptr<TypedMessageT>, yautils::intrusive::Ptr<Error>>(
+        return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(
             yautils::makeUnexpected(details::makeDecodeError<OutOfMemoryError>(header, sizeof(TypedMessageT))));
     }
 
     auto messageResult = yautils::intrusive::make<TypedMessageT>(header, arena);
     if (not messageResult)
     {
-        return yautils::Expected<yautils::intrusive::Ptr<TypedMessageT>, yautils::intrusive::Ptr<Error>>(
+        return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(
             yautils::makeUnexpected(details::makeDecodeError<OutOfMemoryError>(header, sizeof(TypedMessageT))));
     }
 
@@ -355,8 +341,7 @@ decodeTypedMessage(std::span<const std::byte> message) noexcept
                                            *messageResult->arena);
     if (error)
     {
-        return yautils::Expected<yautils::intrusive::Ptr<TypedMessageT>, yautils::intrusive::Ptr<Error>>(
-            yautils::makeUnexpected(error));
+        return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(error));
     }
     return messageResult;
 }
