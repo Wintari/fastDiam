@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace
@@ -205,6 +206,33 @@ int main()
     if (mustNotResult.hasValue() or mustNotResult.error()->as<fastdiam::InvalidAvpFlagsError>() == nullptr)
     {
         return 21;
+    }
+
+    // A leaf larger than the old 4096-byte arena block must be served by the arena fallback.
+    auto largeStringMessage = fastdiam::makeMessage<TestMessage>(0x13572468U, 0x24681357U);
+    if (not largeStringMessage)
+    {
+        return 22;
+    }
+    const std::string largeText(5000U, 'x');
+    largeStringMessage->id.set(9U);
+    largeStringMessage->label.set(fastdiam::UTF8String {largeText});
+    largeStringMessage->address.set(fastdiam::Address {fastdiam::AddressFamily::Ipv4, addressBytes});
+    largeStringMessage->time.set(fastdiam::Time {7U});
+    const auto             largeSize = fastdiam::encodedSize(*largeStringMessage);
+    std::vector<std::byte> largeWire(largeSize);
+    if (fastdiam::encode(*largeStringMessage, largeWire) != largeSize)
+    {
+        return 23;
+    }
+    auto largeDecoded = fastdiam::decodeTypedMessage<TestMessage>(largeWire);
+    if (not largeDecoded.hasValue())
+    {
+        return 24;
+    }
+    if (largeDecoded.value()->label.get().view() != std::string_view(largeText))
+    {
+        return 25;
     }
     return 0;
 }
