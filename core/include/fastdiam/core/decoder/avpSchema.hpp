@@ -64,6 +64,13 @@ struct AvpFieldInfo
     std::uint8_t  flagsMask {};
 };
 
+struct AvpFieldLookup
+{
+    std::uint8_t index {};
+    std::uint8_t flags {};
+    std::uint8_t flagsMask {};
+};
+
 [[nodiscard]] constexpr std::uint64_t avpKey(std::uint32_t codeValue, std::uint32_t vendorValue) noexcept
 {
     return (static_cast<std::uint64_t>(vendorValue) << 32U) | codeValue;
@@ -96,14 +103,25 @@ template <class DataT, std::size_t... indices>
     return std::array<AvpFieldInfo, sizeof...(indices)> {makeFieldInfo<indices, DataT>()...};
 }
 
+template <std::size_t index, class DataT>
+[[nodiscard]] consteval AvpFieldLookup makeFieldLookup() noexcept
+{
+    const auto info = makeFieldInfo<index, DataT>();
+    return AvpFieldLookup {static_cast<std::uint8_t>(index), info.flags, info.flagsMask};
+}
+
 template <class DataT, std::size_t... indices>
 [[nodiscard]] consteval auto makeEntries(std::index_sequence<indices...>) noexcept
 {
-    return std::array<std::pair<std::uint64_t, std::size_t>, sizeof...(indices)> {
-        std::pair<std::uint64_t, std::size_t> {makeFieldInfo<indices, DataT>().key, indices}
+    return std::array<std::pair<std::uint64_t, AvpFieldLookup>, sizeof...(indices)> {
+        std::pair<std::uint64_t, AvpFieldLookup> {
+                                                  makeFieldInfo<indices, DataT>().key,
+                                                  makeFieldLookup<indices, DataT>(),
+                                                  }
           ...
     };
 }
+
 template <class DataT, std::size_t... indices>
 [[nodiscard]] consteval auto makeRequiredMask(std::index_sequence<indices...>) noexcept
 {
