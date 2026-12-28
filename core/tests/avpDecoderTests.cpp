@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <span>
 #include <string_view>
 #include <utility>
@@ -464,4 +465,53 @@ TEST(AvpDecoderTests, All)
         }
     }
 }
+TEST(AvpDecoderTests, FirstErrorOrderPreserved)
+{
+    // Duplicate check runs before the value of the duplicate AVP is decoded.
+    auto duplicateBeforeInvalidValue = makeData(7U, 2U, false);
+    appendAvp(duplicateBeforeInvalidValue, 11U, 0U, std::vector<std::byte> {std::byte {0}, std::byte {1}});
+    auto duplicateOrderResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(duplicateBeforeInvalidValue));
+    ASSERT_FALSE(duplicateOrderResult.hasValue());
+    auto* duplicateOrderError = duplicateOrderResult.error()->as<fastdiam::AvpOccursTooManyTimesError>();
+    ASSERT_NE(duplicateOrderError, nullptr);
+    EXPECT_EQ(duplicateOrderError->avp().key().code(), 11U);
+
+    // An invalid value in the first required AVP wins over a duplicate later in the message.
+    std::vector<std::byte> invalidBeforeDuplicate;
+    appendAvp(invalidBeforeDuplicate, 11U, 0U, std::vector<std::byte> {std::byte {0}, std::byte {1}});
+    appendAvp(invalidBeforeDuplicate, 12U, 0U, text("alice"));
+    appendAvp(invalidBeforeDuplicate, 12U, 0U, text("again"));
+    appendAvp(invalidBeforeDuplicate, 13U, 0U, u32(5U));
+    auto invalidOrderResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(invalidBeforeDuplicate));
+    ASSERT_FALSE(invalidOrderResult.hasValue());
+    EXPECT_NE(invalidOrderResult.error()->as<fastdiam::InvalidAvpValueError>(), nullptr);
+    EXPECT_EQ(invalidOrderResult.error()->as<fastdiam::InvalidAvpValueError>()->avp().key().code(), 11U);
+}
+
+struct UnboundedRepeatedData
+{
+    fastdiam::Required<fastdiam::Avp<31, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>> id;
+    fastdiam::Repeated<fastdiam::Avp<32, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>,
+                       0,
+                       std::numeric_limits<std::size_t>::max()>
+        values;
+};
+
+using UnboundedRepeatedMessage =
+    fastdiam::Message<UnboundedRepeatedData, applicationIdValue, commandCodeValue, fastdiam::MessageType::Request>;
+
+TEST(AvpDecoderTests, UnboundedRepeatedAcceptsMultiple)
+{
+    std::vector<std::byte> data;
+    appendAvp(data, 31U, 0U, u32(7U));
+    for (std::uint32_t value = 0; value < 6U; ++value)
+    {
+        appendAvp(data, 32U, 0U, u32(value));
+    }
+    auto result = fastdiam::decodeTypedMessage<UnboundedRepeatedMessage>(makeWire(data));
+    ASSERT_TRUE(result.hasValue());
+    EXPECT_EQ(result.value()->id.get(), 7U);
+    EXPECT_EQ(result.value()->values.size(), 6U);
+}
+
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)

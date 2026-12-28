@@ -48,12 +48,12 @@ struct AvpTargetDecoder;
     {
         return std::span<const std::byte> {};
     }
-    if (arena == nullptr)
+    if (arena == nullptr) [[unlikely]]
     {
         return std::nullopt;
     }
     auto* target = arena->allocate(bytes.size(), alignof(std::byte));
-    if (target == nullptr)
+    if (target == nullptr) [[unlikely]]
     {
         return std::nullopt;
     }
@@ -148,7 +148,7 @@ public:
     [[nodiscard]] const ValueType& get() const noexcept { return value; }
     [[nodiscard]] bool             set(const ValueType& newValue) noexcept
     {
-        if (arena == nullptr)
+        if (arena == nullptr) [[unlikely]]
         {
             return false;
         }
@@ -161,7 +161,7 @@ public:
         const auto bytes =
             std::span<const std::byte> {reinterpret_cast<const std::byte*>(source.data()), source.size()};
         const auto copied = details::copyToArena(arena, bytes);
-        if (not copied.has_value())
+        if (not copied.has_value()) [[unlikely]]
         {
             return false;
         }
@@ -205,7 +205,7 @@ public:
     [[nodiscard]] const ValueType& get() const noexcept { return value; }
     [[nodiscard]] bool             set(const ValueType& newValue) noexcept
     {
-        if (arena == nullptr)
+        if (arena == nullptr) [[unlikely]]
         {
             return false;
         }
@@ -215,7 +215,7 @@ public:
             return true;
         }
         const auto copied = details::copyToArena(arena, newValue.view());
-        if (not copied.has_value())
+        if (not copied.has_value()) [[unlikely]]
         {
             return false;
         }
@@ -390,7 +390,7 @@ public:
     [[nodiscard]] bool set(const ValueType& newValue) noexcept
     requires(not GroupedValue<ValueType>)
     {
-        if (not AvpType::set(newValue))
+        if (not AvpType::set(newValue)) [[unlikely]]
         {
             return false;
         }
@@ -514,12 +514,12 @@ public:
 
     [[nodiscard]] AvpT* emplaceBack() noexcept
     {
-        if (arena == nullptr)
+        if (arena == nullptr) [[unlikely]]
         {
             return nullptr;
         }
         auto* node = arena->create<Node>();
-        if (node == nullptr)
+        if (node == nullptr) [[unlikely]]
         {
             return nullptr;
         }

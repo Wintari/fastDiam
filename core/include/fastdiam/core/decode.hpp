@@ -24,20 +24,22 @@ namespace fastdiam
 
 namespace details
 {
+// Takes arena by value so decodeTypedMessage can transfer ownership without addRef.
 template <class TypedMessageT>
 [[nodiscard]] yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr> decodeTypedMessageAfterHeader(
     const DiamHeader&          header,
     std::span<const std::byte> message,
-    const ArenaPtr&            arena) noexcept
+    ArenaPtr                   arena) noexcept
 {
-    if (not MessageInfo<TypedMessageT>::matches(header))
+    if (not MessageInfo<TypedMessageT>::matches(header)) [[unlikely]]
     {
         return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(
             yautils::makeUnexpected(UnknownMessageTypeError::create(header, ArenaPtr(arena.get()))));
     }
 
-    auto messageResult = TypedMessageT::create(header, arena);
-    if (not messageResult)
+    auto* arenaPointer  = arena.get();
+    auto  messageResult = TypedMessageT::createFromBorrowedArena(header, arena);
+    if (not messageResult) [[unlikely]]
     {
         return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(
             yautils::makeUnexpected(OutOfMemoryError::create(header, sizeof(TypedMessageT), ArenaPtr(arena.get()))));
@@ -47,8 +49,8 @@ template <class TypedMessageT>
                                  header,
                                  message.subspan(diamHeaderSize),
                                  diamHeaderSize,
-                                 arena.get());
-    if (error)
+                                 arenaPointer);
+    if (error) [[unlikely]]
     {
         return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(error));
     }
@@ -90,7 +92,7 @@ template <class TypedMessageT>
                                                                               const ArenaPtr&            arena) noexcept
 {
     auto typedResult = decodeTypedMessageAfterHeader<TypedMessageT>(header, message, arena);
-    if (not typedResult.hasValue())
+    if (not typedResult.hasValue()) [[unlikely]]
     {
         return yautils::Expected<BaseMessagePtr, ErrorPtr>(yautils::makeUnexpected(typedResult.error()));
     }
@@ -102,7 +104,7 @@ template <class Registry>
                                                                           const ArenaPtr&            arena) noexcept
 {
     auto headerResult = decodeDiamHeader(message, arena.get());
-    if (not headerResult.hasValue())
+    if (not headerResult.hasValue()) [[unlikely]]
     {
         return yautils::Expected<BaseMessagePtr, ErrorPtr>(yautils::makeUnexpected(headerResult.error()));
     }
@@ -110,7 +112,7 @@ template <class Registry>
     const auto& header = headerResult.value();
     const auto  key    = messageRouteKey(header.applicationId(), header.commandCode(), messageTypeFromHeader(header));
     const auto* route  = Registry::table.find(key);
-    if (route == nullptr)
+    if (route == nullptr) [[unlikely]]
     {
         return yautils::Expected<BaseMessagePtr, ErrorPtr>(
             yautils::makeUnexpected(UnknownMessageTypeError::create(header, ArenaPtr(arena.get()))));
@@ -124,7 +126,7 @@ template <class Registry>
                                                                               yautils::allocators::Arena* arena)
 {
     assert(message.size() >= diamHeaderSize);
-    if (message.size() < diamHeaderSize)
+    if (message.size() < diamHeaderSize) [[unlikely]]
     {
         std::terminate();
     }
@@ -137,13 +139,13 @@ template <class Registry>
                              details::loadBigEndian<std::uint32_t>(message.subspan(12, 4)),
                              details::loadBigEndian<std::uint32_t>(message.subspan(16, 4))};
 
-    if (header.version() != diameterVersion)
+    if (header.version() != diameterVersion) [[unlikely]]
     {
         return yautils::Expected<DiamHeader, ErrorPtr>(
             yautils::makeUnexpected(UnsupportedVersionError::create(header, ArenaPtr(arena))));
     }
 
-    if (messageLength != message.size() or messageLength % 4U != 0U)
+    if (messageLength != message.size() or messageLength % 4U != 0U) [[unlikely]]
     {
         return yautils::Expected<DiamHeader, ErrorPtr>(yautils::makeUnexpected(
             InvalidMessageLengthError::create(header, messageLength, message.size(), ArenaPtr(arena))));
@@ -151,7 +153,7 @@ template <class Registry>
 
     const bool isRequest = header.hasFlag(CommandFlag::Request);
     if ((isRequest and header.hasFlag(CommandFlag::Error)) or
-        (not isRequest and header.hasFlag(CommandFlag::Retransmitted)))
+        (not isRequest and header.hasFlag(CommandFlag::Retransmitted))) [[unlikely]]
     {
         return yautils::Expected<DiamHeader, ErrorPtr>(
             yautils::makeUnexpected(InvalidHeaderFlagsError::create(header, ArenaPtr(arena))));
@@ -166,18 +168,18 @@ requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInf
     std::span<const std::byte> message) noexcept
 {
     auto arena = yautils::allocators::Arena::create();
-    if (not arena)
+    if (not arena) [[unlikely]]
     {
         std::terminate();
     }
 
     auto headerResult = decodeDiamHeader(message, arena.get());
-    if (not headerResult.hasValue())
+    if (not headerResult.hasValue()) [[unlikely]]
     {
         return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(headerResult.error()));
     }
 
-    return details::decodeTypedMessageAfterHeader<TypedMessageT>(headerResult.value(), message, arena);
+    return details::decodeTypedMessageAfterHeader<TypedMessageT>(headerResult.value(), message, std::move(arena));
 }
 
 template <class TypedMessageT, class SourceT>
@@ -188,18 +190,18 @@ requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInf
     SourceT&                   source) noexcept
 {
     auto arena = yautils::allocators::Arena::create(source);
-    if (not arena)
+    if (not arena) [[unlikely]]
     {
         std::terminate();
     }
 
     auto headerResult = decodeDiamHeader(message, arena.get());
-    if (not headerResult.hasValue())
+    if (not headerResult.hasValue()) [[unlikely]]
     {
         return yautils::Expected<MessagePtr<TypedMessageT>, ErrorPtr>(yautils::makeUnexpected(headerResult.error()));
     }
 
-    return details::decodeTypedMessageAfterHeader<TypedMessageT>(headerResult.value(), message, arena);
+    return details::decodeTypedMessageAfterHeader<TypedMessageT>(headerResult.value(), message, std::move(arena));
 }
 
 struct MessageRoute
@@ -232,7 +234,7 @@ template <class Registry>
 [[nodiscard]] inline yautils::Expected<BaseMessagePtr, ErrorPtr> decode(std::span<const std::byte> message) noexcept
 {
     auto arena = yautils::allocators::Arena::create();
-    if (not arena)
+    if (not arena) [[unlikely]]
     {
         std::terminate();
     }
@@ -245,7 +247,7 @@ requires yautils::allocators::BlockSource<SourceT>
                                                                         SourceT&                   source) noexcept
 {
     auto arena = yautils::allocators::Arena::create(source);
-    if (not arena)
+    if (not arena) [[unlikely]]
     {
         std::terminate();
     }
