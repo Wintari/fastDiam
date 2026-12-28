@@ -43,6 +43,9 @@ std::vector<std::byte> fromHex(std::string_view hex)
     return result;
 }
 
+constexpr std::array visitedPlmn {std::byte {0x00}, std::byte {0xF1}, std::byte {0x10}};
+constexpr std::array sgsnNumber {std::byte {0x00}, std::byte {0xF1}, std::byte {0x10}, std::byte {0x20}};
+
 constexpr auto ulrHex = "010000B4C000013C010000230102030405060708000001074000000E736573732D310000000001154000000C000000"
                         "0100000108400000136873732E6578616D706C650000000128400000136578616D706C652E6F7267000000011B4000"
                         "00136578616D706C652E6F726700000000014000001875736572406578616D706C652E6F726700000408C000001000"
@@ -58,10 +61,113 @@ constexpr auto openDiameterUlaHex =
     "0108400000136873732E6578616D706C650000000128400000136578616D706C652E6F7267000000010C4000000C000007D1"
     "0000057EC0000010000028AF00000001";
 
-constexpr std::array visitedPlmn {std::byte {0x00}, std::byte {0xF1}, std::byte {0x10}};
-constexpr std::array sgsnNumber {std::byte {0x00}, std::byte {0xF1}, std::byte {0x10}, std::byte {0x20}};
-
 }  // namespace
+
+TEST(S6aTests, ExpandedSchemaRoundTrip)
+{
+    auto made = fastdiam::Ulr::create(0x12345678U, 0x90ABCDEFU);
+    ASSERT_TRUE(made);
+    ASSERT_TRUE(made->sessionId.set(fastdiam::UTF8String {"expanded-ulr"}));
+    ASSERT_TRUE(made->authSessionState.set(static_cast<fastdiam::AuthSessionStateEnum>(1)));
+    ASSERT_TRUE(made->originHost.set(fastdiam::DiameterIdentity {"hss.example"}));
+    ASSERT_TRUE(made->originRealm.set(fastdiam::DiameterIdentity {"example.org"}));
+    ASSERT_TRUE(made->destinationRealm.set(fastdiam::DiameterIdentity {"example.org"}));
+    ASSERT_TRUE(made->userName.set(fastdiam::UTF8String {"user@example.org"}));
+    ASSERT_TRUE(made->ratType.set(static_cast<fastdiam::RatTypeEnum>(1004)));
+    ASSERT_TRUE(made->ulrFlags.set(1U));
+    ASSERT_TRUE(made->visitedPlmnId.set(fastdiam::OctetString {visitedPlmn}));
+
+    ASSERT_TRUE(made->drmp.set(static_cast<fastdiam::DrmpEnum>(0)));
+    ASSERT_TRUE(made->ueSrvccCapability.set(static_cast<fastdiam::UeSrvccCapabilityEnum>(0)));
+    ASSERT_TRUE(made->smsRegisterRequest.set(static_cast<fastdiam::SmsRegisterRequestEnum>(0)));
+    ASSERT_TRUE(made->sgsMmeIdentity.set(fastdiam::UTF8String {"mme.example"}));
+    ASSERT_TRUE(made->coupledNodeDiameterId.set(fastdiam::DiameterIdentity {"coupled.example"}));
+    ASSERT_TRUE(made->mmeNumberForMtSms.set(fastdiam::OctetString {sgsnNumber}));
+    auto* terminal = made->terminalInformation.operator->();
+    ASSERT_NE(terminal, nullptr);
+    ASSERT_TRUE(terminal->softwareVersion.set(fastdiam::UTF8String {"sw-1"}));
+    auto* ocSupported = made->ocSupportedFeatures.operator->();
+    ASSERT_NE(ocSupported, nullptr);
+    ASSERT_TRUE(ocSupported->ocFeatureVector.set(std::uint64_t {1}));
+    auto* features = made->supportedFeatures.emplaceBack();
+    ASSERT_NE(features, nullptr);
+    ASSERT_TRUE((*features)->vendorId.set(10415U));
+    ASSERT_TRUE((*features)->featureListId.set(1U));
+    ASSERT_TRUE((*features)->featureList.set(1U));
+    auto* active = made->activeApn.emplaceBack();
+    ASSERT_NE(active, nullptr);
+    ASSERT_TRUE((*active)->contextIdentifier.set(1U));
+    ASSERT_TRUE((*active)->serviceSelection.set(fastdiam::UTF8String {"internet"}));
+    auto* plmns = made->equivalentPlmnList.operator->();
+    ASSERT_NE(plmns, nullptr);
+    auto* plmn = plmns->visitedPlmnId.emplaceBack();
+    ASSERT_NE(plmn, nullptr);
+    ASSERT_TRUE(plmn->set(fastdiam::OctetString {visitedPlmn}));
+    auto* services = made->supportedServices.operator->();
+    ASSERT_NE(services, nullptr);
+    ASSERT_TRUE(services->supportedMonitoringEvents.set(std::uint64_t {7}));
+
+    std::vector<std::byte> ulrWire(fastdiam::encodedSize(*made));
+    ASSERT_EQ(fastdiam::encode(*made, ulrWire), ulrWire.size());
+    auto ulrDecoded = fastdiam::decode<S6aRegistry>(ulrWire);
+    ASSERT_TRUE(ulrDecoded.hasValue());
+    auto* ulr = ulrDecoded.value()->as<fastdiam::Ulr>();
+    ASSERT_NE(ulr, nullptr);
+    ASSERT_TRUE(ulr->drmp.exists());
+    ASSERT_TRUE(ulr->terminalInformation.exists());
+    ASSERT_TRUE(ulr->ocSupportedFeatures.exists());
+    ASSERT_EQ(ulr->supportedFeatures.size(), 1U);
+    ASSERT_EQ((*ulr->supportedFeatures.front())->vendorId.get(), 10415U);
+    ASSERT_EQ(ulr->activeApn.size(), 1U);
+    ASSERT_EQ(ulr->equivalentPlmnList.exists(), true);
+    ASSERT_TRUE(ulr->supportedServices.exists());
+
+    auto answer = fastdiam::Ula::create(0x12345678U, 0x90ABCDEFU);
+    ASSERT_TRUE(answer);
+    ASSERT_TRUE(answer->sessionId.set(fastdiam::UTF8String {"expanded-ula"}));
+    ASSERT_TRUE(answer->authSessionState.set(static_cast<fastdiam::AuthSessionStateEnum>(1)));
+    ASSERT_TRUE(answer->originHost.set(fastdiam::DiameterIdentity {"hss.example"}));
+    ASSERT_TRUE(answer->originRealm.set(fastdiam::DiameterIdentity {"example.org"}));
+    ASSERT_TRUE(answer->errorDiagnostic.set(static_cast<fastdiam::ErrorDiagnosticEnum>(0)));
+    auto* olr = answer->ocOlr.operator->();
+    ASSERT_NE(olr, nullptr);
+    ASSERT_TRUE(olr->ocSequenceNumber.set(std::uint64_t {1}));
+    ASSERT_TRUE(olr->ocReportType.set(static_cast<fastdiam::OcReportTypeEnum>(0)));
+    auto* load = answer->load.emplaceBack();
+    ASSERT_NE(load, nullptr);
+    ASSERT_TRUE((*load)->loadValue.set(std::uint64_t {50}));
+    auto* subscription = answer->subscriptionData.operator->();
+    ASSERT_NE(subscription, nullptr);
+    ASSERT_TRUE(subscription->subscriberStatus.set(static_cast<fastdiam::SubscriberStatusEnum>(0)));
+    ASSERT_TRUE(subscription->networkAccessMode.set(static_cast<fastdiam::NetworkAccessModeEnum>(0)));
+    ASSERT_TRUE(subscription->subscriptionDataFlags.set(1U));
+    auto* ambr = subscription->ambr.operator->();
+    ASSERT_NE(ambr, nullptr);
+    ASSERT_TRUE(ambr->maxRequestedBandwidthUl.set(10000U));
+    ASSERT_TRUE(ambr->maxRequestedBandwidthDl.set(20000U));
+    auto* profile = subscription->apnConfigurationProfile.operator->();
+    ASSERT_NE(profile, nullptr);
+    ASSERT_TRUE(profile->contextIdentifier.set(1U));
+    ASSERT_TRUE(profile->allApnConfigurationsIncludedIndicator.set(
+        static_cast<fastdiam::AllApnConfigurationsIncludedIndicatorEnum>(0)));
+    auto* apn = profile->apnConfiguration.emplaceBack();
+    ASSERT_NE(apn, nullptr);
+    ASSERT_TRUE((*apn)->contextIdentifier.set(1U));
+    ASSERT_TRUE((*apn)->pdnType.set(static_cast<fastdiam::PdnTypeEnum>(0)));
+    ASSERT_TRUE((*apn)->serviceSelection.set(fastdiam::UTF8String {"internet"}));
+
+    std::vector<std::byte> ulaWire(fastdiam::encodedSize(*answer));
+    ASSERT_EQ(fastdiam::encode(*answer, ulaWire), ulaWire.size());
+    auto ulaDecoded = fastdiam::decode<S6aRegistry>(ulaWire);
+    ASSERT_TRUE(ulaDecoded.hasValue());
+    auto* ula = ulaDecoded.value()->as<fastdiam::Ula>();
+    ASSERT_NE(ula, nullptr);
+    ASSERT_TRUE(ula->ocOlr.exists());
+    ASSERT_EQ(ula->load.size(), 1U);
+    ASSERT_TRUE(ula->subscriptionData.exists());
+    ASSERT_TRUE(ula->subscriptionData->ambr.exists());
+    ASSERT_EQ(ula->subscriptionData->apnConfigurationProfile->apnConfiguration.size(), 1U);
+}
 
 TEST(S6aTests, All)
 {
@@ -208,4 +314,5 @@ TEST(S6aTests, All)
         FAIL() << "legacy exit code " << 15;
     }
 }
+
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
