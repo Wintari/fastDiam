@@ -7,12 +7,6 @@
 #include <cstddef>
 #include <limits>
 
-#include <fastdiam/avps/rfc6733.hpp>
-#include <fastdiam/avps/rfc7683.hpp>
-#include <fastdiam/avps/rfc7944.hpp>
-#include <fastdiam/avps/rfc8581.hpp>
-#include <fastdiam/avps/rfc8583.hpp>
-#include <fastdiam/avps/ts29229.hpp>
 #include <fastdiam/avps/ts29272.hpp>
 #include <fastdiam/core/message.hpp>
 
