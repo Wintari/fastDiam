@@ -8,23 +8,14 @@
 #include <cstdint>
 #include <limits>
 
+#include <fastdiam/avps/rfc4004.hpp>
 #include <fastdiam/avps/rfc6733.hpp>
 #include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
 {
-using Mip6HomeLinkPrefix  = Avp<125U, 0U, OctetString, AvpFlag::None, AvpFlag::None>;
-using MipHomeAgentAddress = Avp<334U, 0U, Address, AvpFlag::None, AvpFlag::None>;
-
-struct MipHomeAgentHostData
-{
-    Required<DestinationRealm>                                    destinationRealm;
-    Required<DestinationHost>                                     destinationHost;
-    Repeated<RawAvp, 0U, std::numeric_limits<std::size_t>::max()> avps;
-};
-
-using MipHomeAgentHost = Avp<348U, 0U, MipHomeAgentHostData, AvpFlag::None, AvpFlag::None>;
+using Mip6HomeLinkPrefix = Avp<125U, 0U, OctetString, AvpFlag::None, AvpFlag::None>;
 
 struct Mip6AgentInfoData
 {
