@@ -35,7 +35,7 @@ struct UlaData
     Repeated<RouteRecord, 0U, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using Ula = Message<UlaData, 16777251U, 316U, MessageType::Answer>;
+using Ula = Message<UlaData, ApplicationId<16777251U>, 316U, MessageType::Answer>;
 
 }  // namespace fastdiam
 

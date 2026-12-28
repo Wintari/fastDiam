@@ -1,8 +1,12 @@
+#include <fastdiam/core/decode.hpp>
+#include <fastdiam/core/encode.hpp>
 #include <fastdiam/core/message.hpp>
 #include <gtest/gtest.h>
 
+#include <cstddef>
 #include <cstdint>
 #include <type_traits>
+#include <vector>
 
 namespace fastdiam
 {
@@ -20,13 +24,24 @@ struct TestMessageDataError
 {
     std::uint32_t value = 0;
 };
+
+struct AnyApplicationData
+{
+    fastdiam::Optional<fastdiam::Avp<123, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        scalar;
+};
 }  // namespace fastdiam
 
-using TestMessageA = fastdiam::Message<fastdiam::TestMessageDataA, 16777251U, 316U, fastdiam::MessageType::Request>;
-using TestMessageB = fastdiam::Message<fastdiam::TestMessageDataB, 16777251U, 316U, fastdiam::MessageType::Answer>;
-using TestMessageError =
-    fastdiam::Message<fastdiam::TestMessageDataError, 16777251U, 316U, fastdiam::MessageType::Error>;
+using TestMessageA = fastdiam::
+    Message<fastdiam::TestMessageDataA, fastdiam::ApplicationId<16777251U>, 316U, fastdiam::MessageType::Request>;
+using TestMessageB = fastdiam::
+    Message<fastdiam::TestMessageDataB, fastdiam::ApplicationId<16777251U>, 316U, fastdiam::MessageType::Answer>;
+using TestMessageError = fastdiam::
+    Message<fastdiam::TestMessageDataError, fastdiam::ApplicationId<16777251U>, 316U, fastdiam::MessageType::Error>;
 
+using AnyApplicationMessage =
+    fastdiam::Message<fastdiam::AnyApplicationData, fastdiam::AnyApplicationId, 258U, fastdiam::MessageType::Request>;
+static_assert(not fastdiam::MessageInfo<AnyApplicationMessage>::hasFixedApplicationId);
 static_assert(std::same_as<TestMessageA::DataType, fastdiam::TestMessageDataA>);
 static_assert(std::same_as<fastdiam::MessageInfo<TestMessageA>::DataType, fastdiam::TestMessageDataA>);
 static_assert(fastdiam::MessageInfo<TestMessageA>::applicationId == 16777251U);
@@ -122,4 +137,28 @@ TEST(MessageTests, All)
     EXPECT_TRUE(static_cast<bool>(TestMessageA::create(factoryHeader)));
     EXPECT_TRUE(static_cast<bool>(TestMessageA::create(factoryHeader, fastdiam::ArenaPtr {})));
     EXPECT_TRUE(static_cast<bool>(TestMessageA::create(0x1234U, 0x5678U, false, false, factoryArena)));
+}
+
+TEST(MessageTests, AnyApplicationId)
+{
+    auto message = AnyApplicationMessage::createWithApplicationId(0xCAFEBABEU, 0x11223344U, 0x55667788U);
+    ASSERT_TRUE(message);
+    EXPECT_EQ(message->applicationId(), 0xCAFEBABEU);
+    EXPECT_EQ(message->commandCode(), 258U);
+    EXPECT_NE(message->as<AnyApplicationMessage>(), nullptr);
+    EXPECT_FALSE(message->as<TestMessageA>() != nullptr);
+    EXPECT_TRUE(fastdiam::MessageInfo<AnyApplicationMessage>::matches(*message));
+}
+
+TEST(MessageTests, AnyApplicationIdRegistry)
+{
+    using Registry = fastdiam::MessageRegistry<AnyApplicationMessage>;
+    auto message   = AnyApplicationMessage::createWithApplicationId(0xCAFEBABEU, 0x11223344U, 0x55667788U);
+    ASSERT_TRUE(message);
+    std::vector<std::byte> wire(fastdiam::encodedSize(*message));
+    ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
+    auto decoded = fastdiam::decode<Registry>(wire);
+    ASSERT_TRUE(decoded.hasValue());
+    EXPECT_EQ(decoded.value()->applicationId(), 0xCAFEBABEU);
+    EXPECT_NE(decoded.value()->as<AnyApplicationMessage>(), nullptr);
 }

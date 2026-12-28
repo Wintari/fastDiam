@@ -5,6 +5,7 @@
 #include <concepts>
 #include <cstdint>
 #include <new>
+#include <type_traits>
 #include <utility>
 
 #include <yautils/intrusivePtr/ptr.hpp>
@@ -29,26 +30,57 @@ enum class MessageType : std::uint8_t
 template <class MessageT>
 struct MessageInfo;
 
-template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageType kindValue>
+template <std::uint32_t Id>
+struct ApplicationId
+{
+    static constexpr std::uint32_t value                 = Id;
+    static constexpr bool          hasFixedApplicationId = true;
+};
+
+struct AnyApplicationId
+{
+    static constexpr bool hasFixedApplicationId = false;
+};
+
+template <class DataT, class ApplicationIdT, std::uint32_t commandCodeValue, MessageType kindValue>
 class Message;
 
-template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageType kindValue>
-struct MessageInfo<Message<DataT, applicationIdValue, commandCodeValue, kindValue>>
+template <class DataT, class ApplicationIdT, std::uint32_t commandCodeValue, MessageType kindValue>
+struct MessageInfo<Message<DataT, ApplicationIdT, commandCodeValue, kindValue>>
 {
     using DataType = DataT;
 
+    static_assert(requires { ApplicationIdT::hasFixedApplicationId; });
     static_assert(commandCodeValue <= 0xFFFFFFU, "Diameter command code must fit in 24 bits");
 
-    static constexpr std::uint32_t applicationId = applicationIdValue;
-    static constexpr std::uint32_t commandCode   = commandCodeValue;
-    static constexpr MessageType   kind          = kindValue;
-    static constexpr bool          isRequest     = kindValue == MessageType::Request;
-    static constexpr bool          isError       = kindValue == MessageType::Error;
+    static constexpr bool          hasFixedApplicationId = ApplicationIdT::hasFixedApplicationId;
+    static constexpr std::uint32_t applicationId         = []() consteval
+    {
+        if constexpr (ApplicationIdT::hasFixedApplicationId)
+        {
+            return ApplicationIdT::value;
+        }
+        else
+        {
+            return std::uint32_t {0};
+        }
+    }();
+    static constexpr std::uint32_t commandCode = commandCodeValue;
+    static constexpr MessageType   kind        = kindValue;
+    static constexpr bool          isRequest   = kindValue == MessageType::Request;
+    static constexpr bool          isError     = kindValue == MessageType::Error;
 
     [[nodiscard]] static constexpr bool matches(const DiamHeader& header) noexcept
     {
-        return header.applicationId() == applicationId and header.commandCode() == commandCode and
-               header.hasFlag(CommandFlag::Request) == isRequest and header.hasFlag(CommandFlag::Error) == isError;
+        if constexpr (hasFixedApplicationId)
+        {
+            if (header.applicationId() != applicationId)
+            {
+                return false;
+            }
+        }
+        return header.commandCode() == commandCode and header.hasFlag(CommandFlag::Request) == isRequest and
+               header.hasFlag(CommandFlag::Error) == isError;
     }
 };
 
@@ -117,7 +149,7 @@ inline void MessageDeleter::operator()(BaseMessage* message) noexcept
 
 using BaseMessagePtr = yautils::intrusive::Ptr<BaseMessage>;
 
-template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeArg, MessageType kindValue>
+template <class DataT, class ApplicationIdT, std::uint32_t commandCodeArg, MessageType kindValue>
 class Message final : public BaseMessage, public DataT
 {
 public:
@@ -181,6 +213,24 @@ public:
                                                     bool          retransmitted = false,
                                                     ArenaPtr      arenaValue    = {}) noexcept
     {
+        static_assert(MessageInfo<Message>::hasFixedApplicationId,
+                      "AnyApplicationId messages require createWithApplicationId()");
+        using Info = MessageInfo<Message>;
+        return createWithApplicationId(Info::applicationId,
+                                       hopByHopId,
+                                       endToEndId,
+                                       proxiable,
+                                       retransmitted,
+                                       std::move(arenaValue));
+    }
+
+    [[nodiscard]] static MessagePtr<Message> createWithApplicationId(std::uint32_t applicationIdValue,
+                                                                     std::uint32_t hopByHopId,
+                                                                     std::uint32_t endToEndId,
+                                                                     bool          proxiable     = false,
+                                                                     bool          retransmitted = false,
+                                                                     ArenaPtr      arenaValue    = {}) noexcept
+    {
         using Info = MessageInfo<Message>;
 
         if (retransmitted and Info::kind != MessageType::Request) [[unlikely]]
@@ -210,7 +260,7 @@ public:
             diameterVersion,
             flags,
             Info::commandCode,
-            Info::applicationId,
+            applicationIdValue,
             hopByHopId,
             endToEndId,
         };

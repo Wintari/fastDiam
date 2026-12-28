@@ -46,7 +46,7 @@ struct UlrData
     Repeated<RouteRecord, 0U, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using Ulr = Message<UlrData, 16777251U, 316U, MessageType::Request>;
+using Ulr = Message<UlrData, ApplicationId<16777251U>, 316U, MessageType::Request>;
 
 }  // namespace fastdiam
 

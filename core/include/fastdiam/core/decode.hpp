@@ -85,12 +85,25 @@ template <class MessageT>
     return MessageType::Answer;
 }
 
+[[nodiscard]] constexpr std::uint64_t anyApplicationRouteKey(std::uint32_t commandCode, MessageType kind) noexcept
+{
+    return (std::uint64_t {0x3F} << 26U) | (static_cast<std::uint64_t>(commandCode) << 2U) |
+           static_cast<std::uint8_t>(kind);
+}
+
 template <class MessageT>
 [[nodiscard]] consteval std::uint64_t messageRouteKeyFor() noexcept
 {
     using Info = MessageInfo<MessageT>;
     static_assert(Info::commandCode <= 0xFFFFFFU);
-    return messageRouteKey(Info::applicationId, Info::commandCode, Info::kind);
+    if constexpr (Info::hasFixedApplicationId)
+    {
+        return messageRouteKey(Info::applicationId, Info::commandCode, Info::kind);
+    }
+    else
+    {
+        return anyApplicationRouteKey(Info::commandCode, Info::kind);
+    }
 }
 
 template <class MessageT>
@@ -117,8 +130,12 @@ template <class Registry>
     }
 
     const auto& header = headerResult.value();
-    const auto  key    = messageRouteKey(header.applicationId(), header.commandCode(), messageTypeFromHeader(header));
-    const auto* route  = Registry::table.find(key);
+    const auto  kind   = messageTypeFromHeader(header);
+    const auto* route  = Registry::table.find(messageRouteKey(header.applicationId(), header.commandCode(), kind));
+    if (route == nullptr)
+    {
+        route = Registry::table.find(anyApplicationRouteKey(header.commandCode(), kind));
+    }
     if (route == nullptr) [[unlikely]]
     {
         return yautils::Expected<BaseMessagePtr, ErrorPtr>(
