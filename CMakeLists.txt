@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.26)
+﻿cmake_minimum_required(VERSION 3.26)
 project(fastDiam VERSION 0.1.0 LANGUAGES CXX)
 
 include(CTest)
@@ -32,7 +32,8 @@ add_library(fastdiamGenerated INTERFACE)
 add_library(fastdiam::generated ALIAS fastdiamGenerated)
 target_link_libraries(fastdiamGenerated INTERFACE fastdiamCore)
 target_include_directories(fastdiamGenerated INTERFACE
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/messages/include>")
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/messages/include>"
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/avps/include>")
 
 if(BUILD_TESTING)
   set(BUILD_GMOCK OFF CACHE BOOL "Disable GoogleMock for fastDiam tests" FORCE)
