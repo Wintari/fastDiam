@@ -166,7 +166,7 @@ TEST(EncodeTests, All)
         FAIL() << "legacy exit code " << 5;
     }
 
-    auto decoded = fastdiam::decodeTypedMessage<TestMessage>(wire);
+    auto decoded = fastdiam::decodeMessage<TestMessage>(wire);
     if (not decoded.hasValue())
     {
         FAIL() << "legacy exit code " << 6;
@@ -263,7 +263,7 @@ TEST(EncodeTests, All)
     {
         FAIL() << "legacy exit code " << 23;
     }
-    auto largeDecoded = fastdiam::decodeTypedMessage<TestMessage>(largeWire);
+    auto largeDecoded = fastdiam::decodeMessage<TestMessage>(largeWire);
     if (not largeDecoded.hasValue())
     {
         FAIL() << "legacy exit code " << 24;
@@ -284,7 +284,7 @@ TEST(EncodeTests, All)
     {
         FAIL() << "legacy exit code " << 27;
     }
-    auto requiredGroupedDecoded = fastdiam::decodeTypedMessage<RequiredGroupedMessage>(requiredGroupedWire);
+    auto requiredGroupedDecoded = fastdiam::decodeMessage<RequiredGroupedMessage>(requiredGroupedWire);
     if (not requiredGroupedDecoded.hasValue())
     {
         FAIL() << "legacy exit code " << 28;
@@ -296,7 +296,7 @@ TEST(EncodeTests, All)
 
     std::vector<std::byte> missingRequiredGroupWire(requiredGroupedWire.begin(), requiredGroupedWire.begin() + 20);
     store24(std::span(missingRequiredGroupWire).subspan(1, 3), 20U);
-    auto missingRequiredGroup = fastdiam::decodeTypedMessage<RequiredGroupedMessage>(missingRequiredGroupWire);
+    auto missingRequiredGroup = fastdiam::decodeMessage<RequiredGroupedMessage>(missingRequiredGroupWire);
     if (missingRequiredGroup.hasValue())
     {
         FAIL() << "legacy exit code " << 35;
@@ -328,7 +328,7 @@ TEST(EncodeTests, All)
     {
         FAIL() << "legacy exit code " << 33;
     }
-    if (not fastdiam::decodeTypedMessage<OptionalGroupedMessage>(optionalGroupedWire).hasValue())
+    if (not fastdiam::decodeMessage<OptionalGroupedMessage>(optionalGroupedWire).hasValue())
     {
         FAIL() << "legacy exit code " << 34;
     }

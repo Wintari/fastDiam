@@ -174,7 +174,7 @@ private:
 TEST(AvpDecoderTests, All)
 {
     auto wire   = makeWire(makeData());
-    auto result = fastdiam::decodeTypedMessage<TestMessage>(wire);
+    auto result = fastdiam::decodeMessage<TestMessage>(wire);
     if (not result.hasValue())
     {
         FAIL() << "legacy exit code " << 1;
@@ -238,14 +238,14 @@ TEST(AvpDecoderTests, All)
     appendAvp(reorderedData, 13U, 0U, u32(5U));
     appendAvp(reorderedData, 11U, 0U, u32(7U));
     appendAvp(reorderedData, 12U, 0U, text("ordered"));
-    auto reorderedResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(reorderedData));
+    auto reorderedResult = fastdiam::decodeMessage<TestMessage>(makeWire(reorderedData));
     if (not reorderedResult.hasValue() or reorderedResult.value()->id.get() != 7U or
         reorderedResult.value()->name.value()->view() != "ordered" or reorderedResult.value()->numbers.size() != 1U)
     {
         FAIL() << "legacy exit code " << 8;
     }
 
-    auto wrongMessage = fastdiam::decodeTypedMessage<WrongMessage>(makeWire(makeData()));
+    auto wrongMessage = fastdiam::decodeMessage<WrongMessage>(makeWire(makeData()));
     if (wrongMessage.hasValue() or wrongMessage.error()->as<fastdiam::UnknownMessageTypeError>() == nullptr)
     {
         FAIL() << "legacy exit code " << 9;
@@ -253,7 +253,7 @@ TEST(AvpDecoderTests, All)
 
     auto missingData = makeData(7U, 2U, false);
     missingData.erase(missingData.begin(), missingData.begin() + 12);
-    auto missingResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(missingData));
+    auto missingResult = fastdiam::decodeMessage<TestMessage>(makeWire(missingData));
     if (missingResult.hasValue())
     {
         FAIL() << "legacy exit code " << 10;
@@ -266,7 +266,7 @@ TEST(AvpDecoderTests, All)
 
     auto duplicateData = makeData(7U, 2U, false);
     appendAvp(duplicateData, 12U, 0U, text("again"));
-    auto duplicateResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(duplicateData));
+    auto duplicateResult = fastdiam::decodeMessage<TestMessage>(makeWire(duplicateData));
     if (duplicateResult.hasValue())
     {
         FAIL() << "legacy exit code " << 12;
@@ -278,12 +278,12 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 13;
     }
 
-    if (not fastdiam::decodeTypedMessage<TestMessage>(makeWire(makeData(7U, 3U, false))).hasValue())
+    if (not fastdiam::decodeMessage<TestMessage>(makeWire(makeData(7U, 3U, false))).hasValue())
     {
         FAIL() << "legacy exit code " << 6;
     }
 
-    auto tooManyResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(makeData(7U, 4U, false)));
+    auto tooManyResult = fastdiam::decodeMessage<TestMessage>(makeWire(makeData(7U, 4U, false)));
     if (tooManyResult.hasValue())
     {
         FAIL() << "legacy exit code " << 14;
@@ -294,7 +294,7 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 16;
     }
 
-    auto tooFewResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(makeData(7U, 0U, false)));
+    auto tooFewResult = fastdiam::decodeMessage<TestMessage>(makeWire(makeData(7U, 0U, false)));
     if (tooFewResult.hasValue())
     {
         FAIL() << "legacy exit code " << 15;
@@ -308,14 +308,14 @@ TEST(AvpDecoderTests, All)
 
     auto unknownOptionalData = makeData(7U, 2U, false);
     appendAvp(unknownOptionalData, 200U, 0U, u32(1U));
-    if (not fastdiam::decodeTypedMessage<TestMessage>(makeWire(unknownOptionalData)).hasValue())
+    if (not fastdiam::decodeMessage<TestMessage>(makeWire(unknownOptionalData)).hasValue())
     {
         FAIL() << "legacy exit code " << 17;
     }
 
     auto unknownMandatoryData = makeData(7U, 2U, false);
     appendAvp(unknownMandatoryData, 200U, 0x40U, u32(1U));
-    auto unknownResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(unknownMandatoryData));
+    auto unknownResult = fastdiam::decodeMessage<TestMessage>(makeWire(unknownMandatoryData));
     if (unknownResult.hasValue())
     {
         FAIL() << "legacy exit code " << 18;
@@ -330,7 +330,7 @@ TEST(AvpDecoderTests, All)
     appendAvp(shortIdData, 11U, 0U, std::vector<std::byte> {std::byte {0}, std::byte {1}});
     appendAvp(shortIdData, 12U, 0U, text("alice"));
     appendAvp(shortIdData, 13U, 0U, u32(5U));
-    auto shortIdResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(shortIdData));
+    auto shortIdResult = fastdiam::decodeMessage<TestMessage>(makeWire(shortIdData));
     if (shortIdResult.hasValue() or shortIdResult.error()->as<fastdiam::InvalidAvpValueError>() == nullptr)
     {
         FAIL() << "legacy exit code " << 20;
@@ -340,7 +340,7 @@ TEST(AvpDecoderTests, All)
     appendAvp(badNested, 22U, 0U, text("inner"));
     auto nestedData = makeData(7U, 1U, false);
     appendAvp(nestedData, 14U, 0U, badNested);
-    auto nestedResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(nestedData));
+    auto nestedResult = fastdiam::decodeMessage<TestMessage>(makeWire(nestedData));
     if (nestedResult.hasValue())
     {
         FAIL() << "legacy exit code " << 21;
@@ -386,7 +386,7 @@ TEST(AvpDecoderTests, All)
     // 5.3: malformed AVP length is the first error; Expected holds only the ErrorPtr, never a partial DTO.
     auto badLengthData = makeData();
     store24(std::span(badLengthData).subspan(5, 3), 3U);
-    auto badLengthResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(badLengthData));
+    auto badLengthResult = fastdiam::decodeMessage<TestMessage>(makeWire(badLengthData));
     if (badLengthResult.hasValue())
     {
         FAIL() << "legacy exit code " << 30;
@@ -403,7 +403,7 @@ TEST(AvpDecoderTests, All)
         fastdiam::MessagePtr<TestMessage> ownedMessage;
         {
             auto lifetimeWire   = makeWire(makeData());
-            auto lifetimeResult = fastdiam::decodeTypedMessage<TestMessage>(lifetimeWire, source);
+            auto lifetimeResult = fastdiam::decodeMessage<TestMessage>(lifetimeWire, source);
             if (not lifetimeResult.hasValue())
             {
                 FAIL() << "legacy exit code " << 32;
@@ -437,7 +437,7 @@ TEST(AvpDecoderTests, All)
         fastdiam::ErrorPtr  error;
         {
             auto shortIdWire = makeWire(shortIdData);
-            auto errorResult = fastdiam::decodeTypedMessage<TestMessage>(shortIdWire, source);
+            auto errorResult = fastdiam::decodeMessage<TestMessage>(shortIdWire, source);
             if (errorResult.hasValue())
             {
                 FAIL() << "legacy exit code " << 36;
@@ -470,7 +470,7 @@ TEST(AvpDecoderTests, FirstErrorOrderPreserved)
     // Duplicate check runs before the value of the duplicate AVP is decoded.
     auto duplicateBeforeInvalidValue = makeData(7U, 2U, false);
     appendAvp(duplicateBeforeInvalidValue, 11U, 0U, std::vector<std::byte> {std::byte {0}, std::byte {1}});
-    auto duplicateOrderResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(duplicateBeforeInvalidValue));
+    auto duplicateOrderResult = fastdiam::decodeMessage<TestMessage>(makeWire(duplicateBeforeInvalidValue));
     ASSERT_FALSE(duplicateOrderResult.hasValue());
     auto* duplicateOrderError = duplicateOrderResult.error()->as<fastdiam::AvpOccursTooManyTimesError>();
     ASSERT_NE(duplicateOrderError, nullptr);
@@ -482,7 +482,7 @@ TEST(AvpDecoderTests, FirstErrorOrderPreserved)
     appendAvp(invalidBeforeDuplicate, 12U, 0U, text("alice"));
     appendAvp(invalidBeforeDuplicate, 12U, 0U, text("again"));
     appendAvp(invalidBeforeDuplicate, 13U, 0U, u32(5U));
-    auto invalidOrderResult = fastdiam::decodeTypedMessage<TestMessage>(makeWire(invalidBeforeDuplicate));
+    auto invalidOrderResult = fastdiam::decodeMessage<TestMessage>(makeWire(invalidBeforeDuplicate));
     ASSERT_FALSE(invalidOrderResult.hasValue());
     EXPECT_NE(invalidOrderResult.error()->as<fastdiam::InvalidAvpValueError>(), nullptr);
     EXPECT_EQ(invalidOrderResult.error()->as<fastdiam::InvalidAvpValueError>()->avp().key().code(), 11U);
@@ -508,7 +508,7 @@ TEST(AvpDecoderTests, UnboundedRepeatedAcceptsMultiple)
     {
         appendAvp(data, 32U, 0U, u32(value));
     }
-    auto result = fastdiam::decodeTypedMessage<UnboundedRepeatedMessage>(makeWire(data));
+    auto result = fastdiam::decodeMessage<UnboundedRepeatedMessage>(makeWire(data));
     ASSERT_TRUE(result.hasValue());
     EXPECT_EQ(result.value()->id.get(), 7U);
     EXPECT_EQ(result.value()->values.size(), 6U);

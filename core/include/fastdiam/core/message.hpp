@@ -26,7 +26,7 @@ enum class MessageType : std::uint8_t
     Error,
 };
 
-template <class TypedMessageT>
+template <class MessageT>
 struct MessageInfo;
 
 template <class DataT, std::uint32_t applicationIdValue, std::uint32_t commandCodeValue, MessageType kindValue>
@@ -75,26 +75,26 @@ public:
     BaseMessage(BaseMessage&&)                 = delete;
     BaseMessage& operator=(BaseMessage&&)      = delete;
 
-    template <class TypedMessageT>
-    requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; }
-    [[nodiscard]] TypedMessageT* as() noexcept
+    template <class MessageT>
+    requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; }
+    [[nodiscard]] MessageT* as() noexcept
     {
-        if (not MessageInfo<TypedMessageT>::matches(*this))
+        if (not MessageInfo<MessageT>::matches(*this))
         {
             return nullptr;
         }
-        return static_cast<TypedMessageT*>(this);
+        return static_cast<MessageT*>(this);
     }
 
-    template <class TypedMessageT>
-    requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; }
-    [[nodiscard]] const TypedMessageT* as() const noexcept
+    template <class MessageT>
+    requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; }
+    [[nodiscard]] const MessageT* as() const noexcept
     {
-        if (not MessageInfo<TypedMessageT>::matches(*this))
+        if (not MessageInfo<MessageT>::matches(*this))
         {
             return nullptr;
         }
-        return static_cast<const TypedMessageT*>(this);
+        return static_cast<const MessageT*>(this);
     }
 
     virtual ~BaseMessage() noexcept = default;

@@ -33,7 +33,7 @@ class UTF8String : public StringValueTag
 {
 public:
     constexpr UTF8String() noexcept = default;
-    constexpr explicit UTF8String(std::string_view valueValue) noexcept : value(valueValue) {}
+    constexpr UTF8String(std::string_view valueValue) noexcept : value(valueValue) {}
 
     [[nodiscard]] constexpr std::string_view view() const noexcept { return value; }
     [[nodiscard]] constexpr bool             empty() const noexcept { return value.empty(); }
@@ -48,7 +48,7 @@ class DiameterIdentity : public StringValueTag
 {
 public:
     constexpr DiameterIdentity() noexcept = default;
-    constexpr explicit DiameterIdentity(std::string_view valueValue) noexcept : value(valueValue) {}
+    constexpr DiameterIdentity(std::string_view valueValue) noexcept : value(valueValue) {}
 
     [[nodiscard]] constexpr std::string_view view() const noexcept { return value; }
     [[nodiscard]] constexpr bool             empty() const noexcept { return value.empty(); }
@@ -63,7 +63,7 @@ class DiameterURI : public StringValueTag
 {
 public:
     constexpr DiameterURI() noexcept = default;
-    constexpr explicit DiameterURI(std::string_view valueValue) noexcept : value(valueValue) {}
+    constexpr DiameterURI(std::string_view valueValue) noexcept : value(valueValue) {}
 
     [[nodiscard]] constexpr std::string_view view() const noexcept { return value; }
     [[nodiscard]] constexpr bool             empty() const noexcept { return value.empty(); }
@@ -78,7 +78,7 @@ class IPFilterRule : public StringValueTag
 {
 public:
     constexpr IPFilterRule() noexcept = default;
-    constexpr explicit IPFilterRule(std::string_view valueValue) noexcept : value(valueValue) {}
+    constexpr IPFilterRule(std::string_view valueValue) noexcept : value(valueValue) {}
 
     [[nodiscard]] constexpr std::string_view view() const noexcept { return value; }
     [[nodiscard]] constexpr bool             empty() const noexcept { return value.empty(); }
@@ -93,7 +93,7 @@ class OctetString : public OctetStringValueTag
 {
 public:
     constexpr OctetString() noexcept = default;
-    constexpr explicit OctetString(std::span<const std::byte> valueValue) noexcept : value(valueValue) {}
+    constexpr OctetString(std::span<const std::byte> valueValue) noexcept : value(valueValue) {}
 
     [[nodiscard]] constexpr std::span<const std::byte> view() const noexcept { return value; }
     [[nodiscard]] constexpr bool                       empty() const noexcept { return value.empty(); }
@@ -140,7 +140,7 @@ class Time
 {
 public:
     constexpr Time() noexcept = default;
-    constexpr explicit Time(std::uint32_t secondsSince1900Value) noexcept : secondsSince1900Value(secondsSince1900Value)
+    constexpr Time(std::uint32_t secondsSince1900Value) noexcept : secondsSince1900Value(secondsSince1900Value)
     {
     }
 
