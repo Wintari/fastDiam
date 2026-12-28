@@ -105,6 +105,9 @@ protected:
         , yautils::intrusive::RefCounted<BaseMessage, MessageDeleter>(MessageDeleter {std::move(arenaValue)})
     {
     }
+
+    // Attach ownership to a freshly constructed Message whose arena was only borrowed during validation.
+    void adoptArena(ArenaPtr arenaValue) noexcept { this->deleter = MessageDeleter {std::move(arenaValue)}; }
 };
 
 inline void MessageDeleter::operator()(BaseMessage* message) noexcept
@@ -124,30 +127,52 @@ public:
 
     [[nodiscard]] static MessagePtr<Message> create(const DiamHeader& headerValue, ArenaPtr arenaValue = {}) noexcept
     {
-        if (not MessageInfo<Message>::matches(headerValue))
+        if (not MessageInfo<Message>::matches(headerValue)) [[unlikely]]
         {
             return {};
         }
         if (not arenaValue)
         {
             arenaValue = yautils::allocators::Arena::create();
-            if (not arenaValue)
+            if (not arenaValue) [[unlikely]]
             {
                 return {};
             }
         }
+        auto* arena   = arenaValue.get();
         auto* storage = arenaValue->allocate(sizeof(Message), alignof(Message));
-        if (storage == nullptr)
+        if (storage == nullptr) [[unlikely]]
         {
             return {};
         }
-        auto*               created = ::new(static_cast<void*>(storage)) Message(headerValue, arenaValue);
+        auto* created = ::new(static_cast<void*>(storage)) Message(headerValue, std::move(arenaValue), arena);
         MessagePtr<Message> result(created);
-        if (not details::requiredGroupedFieldsMaterialized(static_cast<const DataT&>(*result)))
+        if (not details::requiredGroupedFieldsMaterialized(static_cast<const DataT&>(*result))) [[unlikely]]
         {
             return {};
         }
         return result;
+    }
+
+    // Low-level fast path: borrows arenaValue and steals its ownership only on success.
+    [[nodiscard]] static MessagePtr<Message> createFromBorrowedArena(const DiamHeader& headerValue,
+                                                                     ArenaPtr&         arenaValue) noexcept
+    {
+        assert(arenaValue);
+        auto* arena   = arenaValue.get();
+        auto* storage = arenaValue->allocate(sizeof(Message), alignof(Message));
+        if (storage == nullptr) [[unlikely]]
+        {
+            return {};
+        }
+        auto* created = ::new(static_cast<void*>(storage)) Message(headerValue, ArenaPtr {}, arena);
+        if (not details::requiredGroupedFieldsMaterialized(static_cast<const DataT&>(*created))) [[unlikely]]
+        {
+            MessagePtr<Message> cleanup(created);
+            return {};
+        }
+        created->adoptArena(std::move(arenaValue));
+        return MessagePtr<Message>(created);
     }
 
     [[nodiscard]] static MessagePtr<Message> create(std::uint32_t hopByHopId,
@@ -158,7 +183,7 @@ public:
     {
         using Info = MessageInfo<Message>;
 
-        if (retransmitted and Info::kind != MessageType::Request)
+        if (retransmitted and Info::kind != MessageType::Request) [[unlikely]]
         {
             return {};
         }
@@ -194,13 +219,13 @@ public:
     }
 
 private:
-    Message(const DiamHeader& headerValue, const ArenaPtr& arenaValue) noexcept
-        : BaseMessage(headerValue, arenaValue)
+    Message(const DiamHeader& headerValue, ArenaPtr arenaValue, yautils::allocators::Arena* arena) noexcept
+        : BaseMessage(headerValue, std::move(arenaValue))
         , DataT()
     {
         assert(MessageInfo<Message>::matches(headerValue));
-        assert(arenaValue);
-        static_cast<void>(details::bindArenaToData(static_cast<DataT&>(*this), arenaValue.get()));
+        assert(arena != nullptr);
+        static_cast<void>(details::bindArenaToData(static_cast<DataT&>(*this), arena));
     }
 };
 

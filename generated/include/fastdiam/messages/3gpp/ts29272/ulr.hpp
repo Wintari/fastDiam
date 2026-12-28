@@ -15,20 +15,35 @@ namespace fastdiam
 {
 struct UlrData
 {
-    Required<SessionId>                                                sessionId;
-    Optional<VendorSpecificApplicationId>                              vendorSpecificApplicationId;
-    Required<AuthSessionState>                                         authSessionState;
-    Required<OriginHost>                                               originHost;
-    Required<OriginRealm>                                              originRealm;
-    Optional<DestinationHost>                                          destinationHost;
-    Required<DestinationRealm>                                         destinationRealm;
-    Required<UserName>                                                 userName;
-    Required<RatType>                                                  ratType;
-    Required<UlrFlags>                                                 ulrFlags;
-    Required<VisitedPlmnId>                                            visitedPlmnId;
-    Optional<SgsnNumber>                                               sgsnNumber;
-    Repeated<ProxyInfo, 0U, std::numeric_limits<std::size_t>::max()>   proxyInfo;
-    Repeated<RouteRecord, 0U, std::numeric_limits<std::size_t>::max()> routeRecord;
+    Required<SessionId>                                                      sessionId;
+    Optional<Drmp>                                                           drmp;
+    Optional<VendorSpecificApplicationId>                                    vendorSpecificApplicationId;
+    Required<AuthSessionState>                                               authSessionState;
+    Required<OriginHost>                                                     originHost;
+    Required<OriginRealm>                                                    originRealm;
+    Optional<DestinationHost>                                                destinationHost;
+    Required<DestinationRealm>                                               destinationRealm;
+    Required<UserName>                                                       userName;
+    Optional<OcSupportedFeatures>                                            ocSupportedFeatures;
+    Repeated<SupportedFeatures, 0U, std::numeric_limits<std::size_t>::max()> supportedFeatures;
+    Optional<TerminalInformation>                                            terminalInformation;
+    Required<RatType>                                                        ratType;
+    Required<UlrFlags>                                                       ulrFlags;
+    Optional<UeSrvccCapability>                                              ueSrvccCapability;
+    Required<VisitedPlmnId>                                                  visitedPlmnId;
+    Optional<SgsnNumber>                                                     sgsnNumber;
+    Optional<HomogeneousSupportOfImsVoiceOverPsSessions>                     homogeneousSupportOfImsVoiceOverPsSessions;
+    Optional<GmlcAddress>                                                    gmlcAddress;
+    Repeated<ActiveApn, 0U, std::numeric_limits<std::size_t>::max()>         activeApn;
+    Optional<EquivalentPlmnList>                                             equivalentPlmnList;
+    Optional<MmeNumberForMtSms>                                              mmeNumberForMtSms;
+    Optional<SmsRegisterRequest>                                             smsRegisterRequest;
+    Optional<SgsMmeIdentity>                                                 sgsMmeIdentity;
+    Optional<CoupledNodeDiameterId>                                          coupledNodeDiameterId;
+    Optional<AdjacentPlmns>                                                  adjacentPlmns;
+    Optional<SupportedServices>                                              supportedServices;
+    Repeated<ProxyInfo, 0U, std::numeric_limits<std::size_t>::max()>         proxyInfo;
+    Repeated<RouteRecord, 0U, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
 using Ulr = Message<UlrData, 16777251U, 316U, MessageType::Request>;

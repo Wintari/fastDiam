@@ -182,7 +182,7 @@ struct AvpWriter<AvpT>
     {
         const auto* data = value.operator->();
         assert(data != nullptr);
-        if (data == nullptr)
+        if (data == nullptr) [[unlikely]]
         {
             return 0;
         }
@@ -193,7 +193,7 @@ struct AvpWriter<AvpT>
     {
         const auto* data = value.operator->();
         assert(data != nullptr);
-        if (data != nullptr)
+        if (data != nullptr) [[likely]]
         {
             const auto written = encodeAvpFields(*data, out);
             (void)written;
@@ -305,8 +305,11 @@ template <class DataT>
     return encodedAvpFieldsSizeImpl(data, std::make_index_sequence<yautils::fieldsCount<DataT>()> {});
 }
 
+// Keep this fold out of line: GCC otherwise inlines it into encode<Ula> (0x21a -> 0xa89 body).
 template <class DataT, std::size_t... indices>
-std::size_t encodeAvpFieldsImpl(const DataT& data, std::span<std::byte> out, std::index_sequence<indices...>) noexcept
+[[gnu::noinline]] std::size_t encodeAvpFieldsImpl(const DataT&         data,
+                                                  std::span<std::byte> out,
+                                                  std::index_sequence<indices...>) noexcept
 {
     std::size_t offset = 0;
     ((offset +=
@@ -339,7 +342,7 @@ requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInf
     using DataT      = MessageInfo<TypedMessageT>::DataType;
     const auto total = encodedSize(message);
     assert(output.size() >= total);
-    if (output.size() < total or total > 0xFFFFFFU)
+    if (output.size() < total or total > 0xFFFFFFU) [[unlikely]]
     {
         std::terminate();
     }

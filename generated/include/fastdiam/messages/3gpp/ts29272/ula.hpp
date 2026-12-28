@@ -15,16 +15,24 @@ namespace fastdiam
 {
 struct UlaData
 {
-    Required<SessionId>                                                sessionId;
-    Optional<VendorSpecificApplicationId>                              vendorSpecificApplicationId;
-    Optional<ResultCode>                                               resultCode;
-    Optional<ExperimentalResult>                                       experimentalResult;
-    Required<AuthSessionState>                                         authSessionState;
-    Required<OriginHost>                                               originHost;
-    Required<OriginRealm>                                              originRealm;
-    Optional<UlaFlags>                                                 ulaFlags;
-    Repeated<ProxyInfo, 0U, std::numeric_limits<std::size_t>::max()>   proxyInfo;
-    Repeated<RouteRecord, 0U, std::numeric_limits<std::size_t>::max()> routeRecord;
+    Required<SessionId>                                                      sessionId;
+    Optional<Drmp>                                                           drmp;
+    Optional<VendorSpecificApplicationId>                                    vendorSpecificApplicationId;
+    Optional<ResultCode>                                                     resultCode;
+    Optional<ExperimentalResult>                                             experimentalResult;
+    Optional<ErrorDiagnostic>                                                errorDiagnostic;
+    Required<AuthSessionState>                                               authSessionState;
+    Required<OriginHost>                                                     originHost;
+    Required<OriginRealm>                                                    originRealm;
+    Optional<OcSupportedFeatures>                                            ocSupportedFeatures;
+    Optional<OcOlr>                                                          ocOlr;
+    Repeated<Load, 0U, std::numeric_limits<std::size_t>::max()>              load;
+    Repeated<SupportedFeatures, 0U, std::numeric_limits<std::size_t>::max()> supportedFeatures;
+    Optional<UlaFlags>                                                       ulaFlags;
+    Optional<SubscriptionData>                                               subscriptionData;
+    Repeated<ResetId, 0U, std::numeric_limits<std::size_t>::max()>           resetId;
+    Repeated<ProxyInfo, 0U, std::numeric_limits<std::size_t>::max()>         proxyInfo;
+    Repeated<RouteRecord, 0U, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
 using Ula = Message<UlaData, 16777251U, 316U, MessageType::Answer>;

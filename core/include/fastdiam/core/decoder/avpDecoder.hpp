@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <limits>
 #include <numeric>
 #include <optional>
 #include <span>
@@ -39,22 +40,18 @@ namespace details
     };
 }
 
-template <class ValueT>
-[[nodiscard]] yautils::Expected<ValueT, ErrorPtr> invalidAvpValue(const DiamHeader&           header,
-                                                                  const AvpFrameMeta&         avp,
-                                                                  yautils::allocators::Arena* arena) noexcept
+[[nodiscard, gnu::cold, gnu::noinline]] ErrorPtr invalidAvpValue(const DiamHeader&           header,
+                                                                 const AvpFrameMeta&         avp,
+                                                                 yautils::allocators::Arena* arena) noexcept
 {
-    return yautils::Expected<ValueT, ErrorPtr>(
-        yautils::makeUnexpected(InvalidAvpValueError::create(header, avpContextFromView(avp), ArenaPtr(arena))));
+    return InvalidAvpValueError::create(header, avpContextFromView(avp), ArenaPtr(arena));
 }
 
-template <class ValueT>
-[[nodiscard]] yautils::Expected<ValueT, ErrorPtr> avpValueOutOfMemory(const DiamHeader&           header,
-                                                                      const AvpFrameMeta&         avp,
-                                                                      yautils::allocators::Arena* arena) noexcept
+[[nodiscard, gnu::cold, gnu::noinline]] ErrorPtr avpValueOutOfMemory(const DiamHeader&           header,
+                                                                     const AvpFrameMeta&         avp,
+                                                                     yautils::allocators::Arena* arena) noexcept
 {
-    return yautils::Expected<ValueT, ErrorPtr>(
-        yautils::makeUnexpected(OutOfMemoryError::create(header, avp.value().size(), ArenaPtr(arena))));
+    return OutOfMemoryError::create(header, avp.value().size(), ArenaPtr(arena));
 }
 
 template <class ValueT>
@@ -63,166 +60,188 @@ struct AvpValueDecoder;
 template <>
 struct AvpValueDecoder<Unsigned32>
 {
-    [[nodiscard]] static yautils::Expected<Unsigned32, ErrorPtr> decode(const DiamHeader&           header,
-                                                                        const AvpFrameMeta&         avp,
-                                                                        yautils::allocators::Arena* arena) noexcept
+    [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
+                                         const AvpFrameMeta&         avp,
+                                         yautils::allocators::Arena* arena,
+                                         Unsigned32&                 out) noexcept
     {
-        if (avp.value().size() != 4)
+        if (avp.value().size() != 4) [[unlikely]]
         {
-            return invalidAvpValue<Unsigned32>(header, avp, arena);
+            return invalidAvpValue(header, avp, arena);
         }
-        return loadBigEndian<std::uint32_t>(avp.value());
+        out = loadBigEndian<std::uint32_t>(avp.value());
+        return {};
     }
 };
 
 template <>
 struct AvpValueDecoder<Unsigned64>
 {
-    [[nodiscard]] static yautils::Expected<Unsigned64, ErrorPtr> decode(const DiamHeader&           header,
-                                                                        const AvpFrameMeta&         avp,
-                                                                        yautils::allocators::Arena* arena) noexcept
+    [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
+                                         const AvpFrameMeta&         avp,
+                                         yautils::allocators::Arena* arena,
+                                         Unsigned64&                 out) noexcept
     {
-        if (avp.value().size() != 8)
+        if (avp.value().size() != 8) [[unlikely]]
         {
-            return invalidAvpValue<Unsigned64>(header, avp, arena);
+            return invalidAvpValue(header, avp, arena);
         }
-        return loadBigEndian<std::uint64_t>(avp.value());
+        out = loadBigEndian<std::uint64_t>(avp.value());
+        return {};
     }
 };
 
 template <>
 struct AvpValueDecoder<Integer32>
 {
-    [[nodiscard]] static yautils::Expected<Integer32, ErrorPtr> decode(const DiamHeader&           header,
-                                                                       const AvpFrameMeta&         avp,
-                                                                       yautils::allocators::Arena* arena) noexcept
+    [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
+                                         const AvpFrameMeta&         avp,
+                                         yautils::allocators::Arena* arena,
+                                         Integer32&                  out) noexcept
     {
-        if (avp.value().size() != 4)
+        if (avp.value().size() != 4) [[unlikely]]
         {
-            return invalidAvpValue<Integer32>(header, avp, arena);
+            return invalidAvpValue(header, avp, arena);
         }
-        return std::bit_cast<Integer32>(loadBigEndian<std::uint32_t>(avp.value()));
+        out = std::bit_cast<Integer32>(loadBigEndian<std::uint32_t>(avp.value()));
+        return {};
     }
 };
 
 template <>
 struct AvpValueDecoder<Integer64>
 {
-    [[nodiscard]] static yautils::Expected<Integer64, ErrorPtr> decode(const DiamHeader&           header,
-                                                                       const AvpFrameMeta&         avp,
-                                                                       yautils::allocators::Arena* arena) noexcept
+    [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
+                                         const AvpFrameMeta&         avp,
+                                         yautils::allocators::Arena* arena,
+                                         Integer64&                  out) noexcept
     {
-        if (avp.value().size() != 8)
+        if (avp.value().size() != 8) [[unlikely]]
         {
-            return invalidAvpValue<Integer64>(header, avp, arena);
+            return invalidAvpValue(header, avp, arena);
         }
-        return std::bit_cast<Integer64>(loadBigEndian<std::uint64_t>(avp.value()));
+        out = std::bit_cast<Integer64>(loadBigEndian<std::uint64_t>(avp.value()));
+        return {};
     }
 };
 
 template <>
 struct AvpValueDecoder<Float32>
 {
-    [[nodiscard]] static yautils::Expected<Float32, ErrorPtr> decode(const DiamHeader&           header,
-                                                                     const AvpFrameMeta&         avp,
-                                                                     yautils::allocators::Arena* arena) noexcept
+    [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
+                                         const AvpFrameMeta&         avp,
+                                         yautils::allocators::Arena* arena,
+                                         Float32&                    out) noexcept
     {
-        if (avp.value().size() != 4)
+        if (avp.value().size() != 4) [[unlikely]]
         {
-            return invalidAvpValue<Float32>(header, avp, arena);
+            return invalidAvpValue(header, avp, arena);
         }
-        return std::bit_cast<Float32>(loadBigEndian<std::uint32_t>(avp.value()));
+        out = std::bit_cast<Float32>(loadBigEndian<std::uint32_t>(avp.value()));
+        return {};
     }
 };
 
 template <>
 struct AvpValueDecoder<Float64>
 {
-    [[nodiscard]] static yautils::Expected<Float64, ErrorPtr> decode(const DiamHeader&           header,
-                                                                     const AvpFrameMeta&         avp,
-                                                                     yautils::allocators::Arena* arena) noexcept
+    [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
+                                         const AvpFrameMeta&         avp,
+                                         yautils::allocators::Arena* arena,
+                                         Float64&                    out) noexcept
     {
-        if (avp.value().size() != 8)
+        if (avp.value().size() != 8) [[unlikely]]
         {
-            return invalidAvpValue<Float64>(header, avp, arena);
+            return invalidAvpValue(header, avp, arena);
         }
-        return std::bit_cast<Float64>(loadBigEndian<std::uint64_t>(avp.value()));
+        out = std::bit_cast<Float64>(loadBigEndian<std::uint64_t>(avp.value()));
+        return {};
     }
 };
 
 template <StringValue ValueT>
 struct AvpValueDecoder<ValueT>
 {
-    [[nodiscard]] static yautils::Expected<ValueT, ErrorPtr> decode(const DiamHeader&           header,
-                                                                    const AvpFrameMeta&         avp,
-                                                                    yautils::allocators::Arena* arena) noexcept
+    [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
+                                         const AvpFrameMeta&         avp,
+                                         yautils::allocators::Arena* arena,
+                                         ValueT&                     out) noexcept
     {
         const auto copied = copyToArena(arena, avp.value());
-        if (not copied.has_value())
+        if (not copied.has_value()) [[unlikely]]
         {
-            return avpValueOutOfMemory<ValueT>(header, avp, arena);
+            return avpValueOutOfMemory(header, avp, arena);
         }
         if (copied->empty())
         {
-            return ValueT {};
+            out = ValueT {};
+            return {};
         }
-        return ValueT {std::string_view(reinterpret_cast<const char*>(copied->data()), copied->size())};
+        out = ValueT {std::string_view(reinterpret_cast<const char*>(copied->data()), copied->size())};
+        return {};
     }
 };
 
 template <OctetStringValue ValueT>
 struct AvpValueDecoder<ValueT>
 {
-    [[nodiscard]] static yautils::Expected<ValueT, ErrorPtr> decode(const DiamHeader&           header,
-                                                                    const AvpFrameMeta&         avp,
-                                                                    yautils::allocators::Arena* arena) noexcept
+    [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
+                                         const AvpFrameMeta&         avp,
+                                         yautils::allocators::Arena* arena,
+                                         ValueT&                     out) noexcept
     {
         const auto copied = copyToArena(arena, avp.value());
-        if (not copied.has_value())
+        if (not copied.has_value()) [[unlikely]]
         {
-            return avpValueOutOfMemory<ValueT>(header, avp, arena);
+            return avpValueOutOfMemory(header, avp, arena);
         }
-        return ValueT {*copied};
+        out = ValueT {*copied};
+        return {};
     }
 };
 
 template <>
 struct AvpValueDecoder<Address>
 {
-    [[nodiscard]] static yautils::Expected<Address, ErrorPtr> decode(const DiamHeader&           header,
-                                                                     const AvpFrameMeta&         avp,
-                                                                     yautils::allocators::Arena* arena) noexcept
+    [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
+                                         const AvpFrameMeta&         avp,
+                                         yautils::allocators::Arena* arena,
+                                         Address&                    out) noexcept
     {
-        if (avp.value().size() < 2)
+        if (avp.value().size() < 2) [[unlikely]]
         {
-            return invalidAvpValue<Address>(header, avp, arena);
+            return invalidAvpValue(header, avp, arena);
         }
         const auto familyValue = static_cast<std::uint16_t>(loadBigEndian<std::uint16_t>(avp.value().first(2)));
         if ((familyValue == 1 and avp.value().size() != 6) or (familyValue == 2 and avp.value().size() != 18))
+            [[unlikely]]
         {
-            return invalidAvpValue<Address>(header, avp, arena);
+            return invalidAvpValue(header, avp, arena);
         }
         const auto copied = copyToArena(arena, avp.value().subspan(2));
-        if (not copied.has_value())
+        if (not copied.has_value()) [[unlikely]]
         {
-            return avpValueOutOfMemory<Address>(header, avp, arena);
+            return avpValueOutOfMemory(header, avp, arena);
         }
-        return Address {static_cast<AddressFamily>(familyValue), *copied};
+        out = Address {static_cast<AddressFamily>(familyValue), *copied};
+        return {};
     }
 };
 
 template <>
 struct AvpValueDecoder<Time>
 {
-    [[nodiscard]] static yautils::Expected<Time, ErrorPtr> decode(const DiamHeader&           header,
-                                                                  const AvpFrameMeta&         avp,
-                                                                  yautils::allocators::Arena* arena) noexcept
+    [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
+                                         const AvpFrameMeta&         avp,
+                                         yautils::allocators::Arena* arena,
+                                         Time&                       out) noexcept
     {
-        if (avp.value().size() != 4)
+        if (avp.value().size() != 4) [[unlikely]]
         {
-            return invalidAvpValue<Time>(header, avp, arena);
+            return invalidAvpValue(header, avp, arena);
         }
-        return Time {loadBigEndian<std::uint32_t>(avp.value())};
+        out = Time {loadBigEndian<std::uint32_t>(avp.value())};
+        return {};
     }
 };
 
@@ -230,24 +249,26 @@ template <class ValueT>
 requires std::is_enum_v<ValueT>
 struct AvpValueDecoder<ValueT>
 {
-    [[nodiscard]] static yautils::Expected<ValueT, ErrorPtr> decode(const DiamHeader&           header,
-                                                                    const AvpFrameMeta&         avp,
-                                                                    yautils::allocators::Arena* arena) noexcept
+    [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
+                                         const AvpFrameMeta&         avp,
+                                         yautils::allocators::Arena* arena,
+                                         ValueT&                     out) noexcept
     {
         using UnderlyingType = std::underlying_type_t<ValueT>;
         static_assert(sizeof(UnderlyingType) == 4);
-        if (avp.value().size() != 4)
+        if (avp.value().size() != 4) [[unlikely]]
         {
-            return invalidAvpValue<ValueT>(header, avp, arena);
+            return invalidAvpValue(header, avp, arena);
         }
         if constexpr (std::is_signed_v<UnderlyingType>)
         {
-            return static_cast<ValueT>(std::bit_cast<std::int32_t>(loadBigEndian<std::uint32_t>(avp.value())));
+            out = static_cast<ValueT>(std::bit_cast<std::int32_t>(loadBigEndian<std::uint32_t>(avp.value())));
         }
         else
         {
-            return static_cast<ValueT>(loadBigEndian<std::uint32_t>(avp.value()));
+            out = static_cast<ValueT>(loadBigEndian<std::uint32_t>(avp.value()));
         }
+        return {};
     }
 };
 
@@ -266,18 +287,20 @@ struct AvpTargetDecoder
                                          const AvpFrameMeta&         view,
                                          yautils::allocators::Arena* arena) noexcept
     {
-        auto decoded = decodeAvpValue<typename AvpT::ValueType>(header, view, arena);
-        if (not decoded.hasValue())
+        // Fixed-underlying enums admit every underlying value, including 0 without an enumerator.
+        // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization)
+        typename AvpT::ValueType decoded {};
+        if (auto error = AvpValueDecoder<typename AvpT::ValueType>::decode(header, view, arena, decoded)) [[unlikely]]
         {
-            return decoded.error();
+            return error;
         }
-        if constexpr (requires { target.setArenaView(decoded.value()); })
+        if constexpr (requires { target.setArenaView(decoded); })
         {
-            target.setArenaView(decoded.value());
+            target.setArenaView(decoded);
         }
         else
         {
-            static_cast<void>(target.set(decoded.value()));
+            static_cast<void>(target.set(decoded));
         }
         return {};
     }
@@ -295,7 +318,7 @@ struct AvpTargetDecoder<AvpT>
         using ValueType = AvpT::ValueType;
         bindArenaToField(target, arena);
         auto* data = target.operator->();
-        if (data == nullptr)
+        if (data == nullptr) [[unlikely]]
         {
             return OutOfMemoryError::create(header, sizeof(ValueType), ArenaPtr(arena));
         }
@@ -328,7 +351,7 @@ struct FieldDecoder<Optional<AvpT>>
                                          yautils::allocators::Arena* arena) noexcept
     {
         auto error = AvpTargetDecoder<AvpT>::decode(static_cast<AvpT&>(field), header, view, arena);
-        if (error)
+        if (error) [[unlikely]]
         {
             return error;
         }
@@ -345,12 +368,16 @@ struct FieldDecoder<Repeated<AvpT, minValue, maxValue>>
                                          const AvpFrameMeta&                 view,
                                          yautils::allocators::Arena*         arena) noexcept
     {
-        if (field.size() >= maxValue)
+        // Unlimited repeated has no runtime max check: generated max is size_t::max.
+        if constexpr (maxValue != std::numeric_limits<std::size_t>::max())
         {
-            return AvpOccursTooManyTimesError::create(header, avpContextFromView(view), maxValue, ArenaPtr(arena));
+            if (field.size() >= maxValue) [[unlikely]]
+            {
+                return AvpOccursTooManyTimesError::create(header, avpContextFromView(view), maxValue, ArenaPtr(arena));
+            }
         }
         auto* slot = field.emplaceBack();
-        if (slot == nullptr)
+        if (slot == nullptr) [[unlikely]]
         {
             return OutOfMemoryError::create(header, sizeof(AvpT), ArenaPtr(arena));
         }
@@ -417,7 +444,7 @@ template <class FieldT>
 {
     if constexpr (FieldT::isRepeated)
     {
-        if (field.size() < FieldT::minCount)
+        if (field.size() < FieldT::minCount) [[unlikely]]
         {
             using AvpType = FieldT::AvpType;
             return AvpOccursTooFewTimesError::create(header,
@@ -445,16 +472,16 @@ struct AvpDecoder
     {
         typename Schema::Mask seenMask {};
         std::size_t           offset = 0;
+        AvpFrameMeta          avp {};
         while (offset < bytes.size())
         {
-            auto avpResult = decodeAvpFrameMeta(header, bytes.subspan(offset), arena, dataOffset + offset);
-            if (not avpResult.hasValue()) [[unlikely]]
+            if (auto frameError =
+                    decodeAvpFrameMetaInto(header, bytes.subspan(offset), arena, avp, dataOffset + offset)) [[unlikely]]
             {
-                return avpResult.error();
+                return frameError;
             }
-            const auto& avp = avpResult.value();
-            const auto  key = avpKey(avp.code(), avp.vendor());
-            if (const auto* field = Schema::table.find(key))
+            const auto key = avpKey(avp.code(), avp.vendor());
+            if (const auto* field = Schema::table.find(key)) [[likely]]
             {
                 if ((avp.flags() & field->flagsMask) != (field->flags & field->flagsMask)) [[unlikely]]
                 {
@@ -527,7 +554,14 @@ template <class ValueT>
                                                                         const AvpFrameMeta&         avp,
                                                                         yautils::allocators::Arena* arena) noexcept
 {
-    return details::AvpValueDecoder<ValueT>::decode(header, avp, arena);
+    // Fixed-underlying enums admit every underlying value, including 0 without an enumerator.
+    // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization)
+    ValueT value {};
+    if (auto error = details::AvpValueDecoder<ValueT>::decode(header, avp, arena, value)) [[unlikely]]
+    {
+        return yautils::Expected<ValueT, ErrorPtr>(yautils::makeUnexpected(std::move(error)));
+    }
+    return value;
 }
 }  // namespace fastdiam
 
