@@ -14,7 +14,6 @@
 
 namespace fastdiam
 {
-using Mip6FeatureVector   = Avp<124U, 0U, Unsigned64, AvpFlag::None, AvpFlag::None>;
 using Mip6HomeLinkPrefix  = Avp<125U, 0U, OctetString, AvpFlag::None, AvpFlag::None>;
 using MipHomeAgentAddress = Avp<334U, 0U, Address, AvpFlag::None, AvpFlag::None>;
 
