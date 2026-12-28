@@ -28,7 +28,8 @@ struct TestMessageDataError
 struct AnyApplicationData
 {
     fastdiam::Optional<fastdiam::Avp<123, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
-        scalar;
+                                                scalar;
+    fastdiam::Repeated<fastdiam::RawAvp, 0, 10> extraAvps;
 };
 }  // namespace fastdiam
 
@@ -161,4 +162,31 @@ TEST(MessageTests, AnyApplicationIdRegistry)
     ASSERT_TRUE(decoded.hasValue());
     EXPECT_EQ(decoded.value()->applicationId(), 0xCAFEBABEU);
     EXPECT_NE(decoded.value()->as<AnyApplicationMessage>(), nullptr);
+}
+
+TEST(MessageTests, RawAvpWildcard)
+{
+    using Registry = fastdiam::MessageRegistry<AnyApplicationMessage>;
+    auto message   = AnyApplicationMessage::createWithApplicationId(0xCAFEBABEU, 0x11223344U, 0x55667788U);
+    ASSERT_TRUE(message);
+    auto* raw = message->extraAvps.emplaceBack();
+    ASSERT_NE(raw, nullptr);
+    raw->avpCode    = 999U;
+    raw->vendorId   = 0U;
+    raw->flagsValue = static_cast<std::uint8_t>(fastdiam::AvpFlag::Mandatory);
+    const std::array<std::byte, 4> rawValue {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}};
+    raw->value = rawValue;
+    std::vector<std::byte> wire(fastdiam::encodedSize(*message));
+    ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
+    auto decoded = fastdiam::decode<Registry>(wire);
+    ASSERT_TRUE(decoded.hasValue());
+    auto* decodedMessage = decoded.value()->as<AnyApplicationMessage>();
+    ASSERT_NE(decodedMessage, nullptr);
+    ASSERT_EQ(decodedMessage->extraAvps.size(), 1U);
+    const auto& decodedRaw = *decodedMessage->extraAvps.begin();
+    EXPECT_EQ(decodedRaw.avpCode, 999U);
+    EXPECT_EQ(decodedRaw.vendorId, 0U);
+    EXPECT_EQ(decodedRaw.flagsValue, static_cast<std::uint8_t>(fastdiam::AvpFlag::Mandatory));
+    ASSERT_EQ(decodedRaw.value.size(), rawValue.size());
+    EXPECT_TRUE(std::equal(decodedRaw.value.begin(), decodedRaw.value.end(), rawValue.begin()));
 }

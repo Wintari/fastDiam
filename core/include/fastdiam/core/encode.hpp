@@ -253,6 +253,35 @@ std::size_t encodeOneAvp(const AvpT& avp, std::span<std::byte> out, std::uint8_t
     return padded;
 }
 
+[[nodiscard]] inline std::size_t encodedAvpSize(const RawAvp& avp) noexcept
+{
+    const auto headerSize = 8U + (avp.vendorId != 0U ? 4U : 0U);
+    return avpPaddedLength(headerSize + avp.value.size());
+}
+
+inline std::size_t encodeOneAvp(const RawAvp& avp, std::span<std::byte> out, std::uint8_t fieldFlags) noexcept
+{
+    const auto headerSize = 8U + (avp.vendorId != 0U ? 4U : 0U);
+    const auto length     = headerSize + avp.value.size();
+    const auto padded     = avpPaddedLength(length);
+    assert(out.size() >= padded);
+    details::storeBigEndian<std::uint32_t>(out.first(4), avp.avpCode);
+    const auto flags = static_cast<std::uint8_t>(
+        avp.flagsValue | fieldFlags | (avp.vendorId != 0U ? static_cast<std::uint8_t>(AvpFlag::Vendor) : 0U));
+    out[4] = static_cast<std::byte>(flags);
+    details::storeBigEndian<std::uint32_t>(out.subspan(5, 3), static_cast<std::uint32_t>(length));
+    if (avp.vendorId != 0U)
+    {
+        details::storeBigEndian<std::uint32_t>(out.subspan(8, 4), avp.vendorId);
+    }
+    std::ranges::copy(avp.value, out.begin() + headerSize);
+    if (length != padded)
+    {
+        std::fill(out.begin() + length, out.begin() + padded, std::byte {0});
+    }
+    return padded;
+}
+
 template <class FieldT>
 struct FieldEncoder;
 

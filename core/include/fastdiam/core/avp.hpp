@@ -26,6 +26,20 @@ namespace fastdiam
 struct DiameterTypeTag
 {
 };
+struct RawAvp
+{
+    using ValueType = RawAvp;
+
+    static constexpr std::uint32_t code      = 0xFFFFFFFFU;
+    static constexpr std::uint32_t vendor    = 0xFFFFFFFFU;
+    static constexpr AvpFlag       flags     = AvpFlag::None;
+    static constexpr AvpFlag       flagsMask = AvpFlag::None;
+
+    std::uint32_t              avpCode    = 0;
+    std::uint32_t              vendorId   = 0;
+    std::uint8_t               flagsValue = 0;
+    std::span<const std::byte> value;
+};
 
 template <class FieldT>
 concept DiameterField = std::derived_from<FieldT, DiameterTypeTag>;
