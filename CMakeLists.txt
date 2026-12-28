@@ -2,6 +2,7 @@
 project(fastDiam VERSION 0.1.0 LANGUAGES CXX)
 
 include(CTest)
+include(GNUInstallDirs)
 
 # cpp-utils is fetched at configure time at a pinned commit. Keep its own tests
 # out of the fastDiam test tree while the subproject is configured.
@@ -21,19 +22,21 @@ add_library(fastdiamCore INTERFACE)
 add_library(fastdiam::core ALIAS fastdiamCore)
 target_compile_features(fastdiamCore INTERFACE cxx_std_20)
 target_link_libraries(fastdiamCore INTERFACE yautils::allocators yautils::intrusiveContainers yautils::expected yautils::reflect yautils::staticHash)
-target_include_directories(fastdiamCore INTERFACE
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/core/include>")
+set(FASTDIAM_PUBLIC_INCLUDE_DIRS
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
+    "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
+target_include_directories(fastdiamCore INTERFACE ${FASTDIAM_PUBLIC_INCLUDE_DIRS})
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   target_compile_options(fastdiamCore INTERFACE -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic)
 endif()
 
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/fastdiam" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+
 add_library(fastdiamGenerated INTERFACE)
 add_library(fastdiam::generated ALIAS fastdiamGenerated)
 target_link_libraries(fastdiamGenerated INTERFACE fastdiamCore)
-target_include_directories(fastdiamGenerated INTERFACE
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/messages/include>"
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/avps/include>")
+target_include_directories(fastdiamGenerated INTERFACE ${FASTDIAM_PUBLIC_INCLUDE_DIRS})
 
 if(BUILD_TESTING)
   set(BUILD_GMOCK OFF CACHE BOOL "Disable GoogleMock for fastDiam tests" FORCE)
