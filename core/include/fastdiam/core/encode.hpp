@@ -243,7 +243,7 @@ std::size_t encodeOneAvp(const AvpT& avp, std::span<std::byte> out, std::uint8_t
         AvpWriter<AvpT>::writeContent(avp, out.subspan(headerSize, contentSize));
     }
     const auto avpLength = headerSize + contentSize;
-    const auto padded      = avpPaddedLength(avpLength);
+    const auto padded    = avpPaddedLength(avpLength);
     assert(out.size() >= padded);
     details::storeBigEndian<std::uint32_t>(out.subspan(5, 3), static_cast<std::uint32_t>(avpLength));
     if (avpLength != padded)

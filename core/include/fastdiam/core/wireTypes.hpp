@@ -140,9 +140,7 @@ class Time
 {
 public:
     constexpr Time() noexcept = default;
-    constexpr Time(std::uint32_t secondsSince1900Value) noexcept : secondsSince1900Value(secondsSince1900Value)
-    {
-    }
+    constexpr Time(std::uint32_t secondsSince1900Value) noexcept : secondsSince1900Value(secondsSince1900Value) {}
 
     [[nodiscard]] constexpr std::uint32_t secondsSince1900() const noexcept { return secondsSince1900Value; }
 

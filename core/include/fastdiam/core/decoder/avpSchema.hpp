@@ -68,7 +68,10 @@ template <std::size_t index, class DataT>
 {
     using FieldT    = yautils::FieldType<index, DataT>;
     const auto info = makeFieldInfo<index, DataT>();
-    return AvpFieldLookup {static_cast<std::uint8_t>(index), info.flags, info.flagsMask, FieldT::isRepeated,
+    return AvpFieldLookup {static_cast<std::uint8_t>(index),
+                           info.flags,
+                           info.flagsMask,
+                           FieldT::isRepeated,
                            GroupedValue<typename FieldT::AvpType::ValueType>};
 }
 
