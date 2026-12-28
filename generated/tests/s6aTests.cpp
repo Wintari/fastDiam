@@ -1,8 +1,8 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): the test inspects raw wire offsets after validating them.
 #include <fastdiam/core/decode.hpp>
 #include <fastdiam/core/encode.hpp>
-#include <fastdiam/messages/3gpp/ts29272/ula.hpp>
-#include <fastdiam/messages/3gpp/ts29272/ulr.hpp>
+#include <fastdiam/messages/ts29272/ula.hpp>
+#include <fastdiam/messages/ts29272/ulr.hpp>
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -63,23 +63,36 @@ constexpr auto openDiameterUlaHex =
 
 }  // namespace
 
+TEST(S6aTests, NamedEnumValues)
+{
+    EXPECT_EQ(static_cast<std::uint32_t>(fastdiam::AuthSessionStateEnum::StateMaintained), 0U);
+    EXPECT_EQ(static_cast<std::uint32_t>(fastdiam::AuthSessionStateEnum::NoStateMaintained), 1U);
+    EXPECT_EQ(static_cast<std::uint32_t>(fastdiam::RatTypeEnum::Eutran), 1004U);
+    EXPECT_EQ(static_cast<std::uint32_t>(fastdiam::RatTypeEnum::EutranNbIot), 1005U);
+    EXPECT_EQ(static_cast<std::uint32_t>(fastdiam::RatTypeEnum::Ehrpd), 2003U);
+    EXPECT_EQ(static_cast<std::uint32_t>(fastdiam::DrmpEnum::Priority15), 15U);
+    EXPECT_EQ(static_cast<std::uint32_t>(fastdiam::ReportIntervalEnum::Value0), 0U);
+    EXPECT_EQ(static_cast<std::uint32_t>(fastdiam::JobTypeEnum::TraceAndImmediateMdtAndFiveGcUeLevelMeasurements), 10U);
+    EXPECT_EQ(static_cast<std::uint32_t>(fastdiam::QosClassIdentifierEnum::Qci85), 85U);
+}
+
 TEST(S6aTests, ExpandedSchemaRoundTrip)
 {
     auto made = fastdiam::Ulr::create(0x12345678U, 0x90ABCDEFU);
     ASSERT_TRUE(made);
     ASSERT_TRUE(made->sessionId.set(fastdiam::UTF8String {"expanded-ulr"}));
-    ASSERT_TRUE(made->authSessionState.set(static_cast<fastdiam::AuthSessionStateEnum>(1)));
+    ASSERT_TRUE(made->authSessionState.set(fastdiam::AuthSessionStateEnum::NoStateMaintained));
     ASSERT_TRUE(made->originHost.set(fastdiam::DiameterIdentity {"hss.example"}));
     ASSERT_TRUE(made->originRealm.set(fastdiam::DiameterIdentity {"example.org"}));
     ASSERT_TRUE(made->destinationRealm.set(fastdiam::DiameterIdentity {"example.org"}));
     ASSERT_TRUE(made->userName.set(fastdiam::UTF8String {"user@example.org"}));
-    ASSERT_TRUE(made->ratType.set(static_cast<fastdiam::RatTypeEnum>(1004)));
+    ASSERT_TRUE(made->ratType.set(fastdiam::RatTypeEnum::Eutran));
     ASSERT_TRUE(made->ulrFlags.set(1U));
     ASSERT_TRUE(made->visitedPlmnId.set(fastdiam::OctetString {visitedPlmn}));
 
-    ASSERT_TRUE(made->drmp.set(static_cast<fastdiam::DrmpEnum>(0)));
-    ASSERT_TRUE(made->ueSrvccCapability.set(static_cast<fastdiam::UeSrvccCapabilityEnum>(0)));
-    ASSERT_TRUE(made->smsRegisterRequest.set(static_cast<fastdiam::SmsRegisterRequestEnum>(0)));
+    ASSERT_TRUE(made->drmp.set(fastdiam::DrmpEnum::Priority0));
+    ASSERT_TRUE(made->ueSrvccCapability.set(fastdiam::UeSrvccCapabilityEnum::UeSrvccNotSupported));
+    ASSERT_TRUE(made->smsRegisterRequest.set(fastdiam::SmsRegisterRequestEnum::SmsRegistrationRequired));
     ASSERT_TRUE(made->sgsMmeIdentity.set(fastdiam::UTF8String {"mme.example"}));
     ASSERT_TRUE(made->coupledNodeDiameterId.set(fastdiam::DiameterIdentity {"coupled.example"}));
     ASSERT_TRUE(made->mmeNumberForMtSms.set(fastdiam::OctetString {sgsnNumber}));
@@ -125,21 +138,21 @@ TEST(S6aTests, ExpandedSchemaRoundTrip)
     auto answer = fastdiam::Ula::create(0x12345678U, 0x90ABCDEFU);
     ASSERT_TRUE(answer);
     ASSERT_TRUE(answer->sessionId.set(fastdiam::UTF8String {"expanded-ula"}));
-    ASSERT_TRUE(answer->authSessionState.set(static_cast<fastdiam::AuthSessionStateEnum>(1)));
+    ASSERT_TRUE(answer->authSessionState.set(fastdiam::AuthSessionStateEnum::NoStateMaintained));
     ASSERT_TRUE(answer->originHost.set(fastdiam::DiameterIdentity {"hss.example"}));
     ASSERT_TRUE(answer->originRealm.set(fastdiam::DiameterIdentity {"example.org"}));
-    ASSERT_TRUE(answer->errorDiagnostic.set(static_cast<fastdiam::ErrorDiagnosticEnum>(0)));
+    ASSERT_TRUE(answer->errorDiagnostic.set(fastdiam::ErrorDiagnosticEnum::GprsDataSubscribed));
     auto* olr = answer->ocOlr.operator->();
     ASSERT_NE(olr, nullptr);
     ASSERT_TRUE(olr->ocSequenceNumber.set(std::uint64_t {1}));
-    ASSERT_TRUE(olr->ocReportType.set(static_cast<fastdiam::OcReportTypeEnum>(0)));
+    ASSERT_TRUE(olr->ocReportType.set(fastdiam::OcReportTypeEnum::HostReport));
     auto* load = answer->load.emplaceBack();
     ASSERT_NE(load, nullptr);
     ASSERT_TRUE((*load)->loadValue.set(std::uint64_t {50}));
     auto* subscription = answer->subscriptionData.operator->();
     ASSERT_NE(subscription, nullptr);
-    ASSERT_TRUE(subscription->subscriberStatus.set(static_cast<fastdiam::SubscriberStatusEnum>(0)));
-    ASSERT_TRUE(subscription->networkAccessMode.set(static_cast<fastdiam::NetworkAccessModeEnum>(0)));
+    ASSERT_TRUE(subscription->subscriberStatus.set(fastdiam::SubscriberStatusEnum::ServiceGranted));
+    ASSERT_TRUE(subscription->networkAccessMode.set(fastdiam::NetworkAccessModeEnum::PacketAndCircuit));
     ASSERT_TRUE(subscription->subscriptionDataFlags.set(1U));
     auto* ambr = subscription->ambr.operator->();
     ASSERT_NE(ambr, nullptr);
@@ -149,11 +162,11 @@ TEST(S6aTests, ExpandedSchemaRoundTrip)
     ASSERT_NE(profile, nullptr);
     ASSERT_TRUE(profile->contextIdentifier.set(1U));
     ASSERT_TRUE(profile->allApnConfigurationsIncludedIndicator.set(
-        static_cast<fastdiam::AllApnConfigurationsIncludedIndicatorEnum>(0)));
+        fastdiam::AllApnConfigurationsIncludedIndicatorEnum::AllApnConfigurationsIncluded));
     auto* apn = profile->apnConfiguration.emplaceBack();
     ASSERT_NE(apn, nullptr);
     ASSERT_TRUE((*apn)->contextIdentifier.set(1U));
-    ASSERT_TRUE((*apn)->pdnType.set(static_cast<fastdiam::PdnTypeEnum>(0)));
+    ASSERT_TRUE((*apn)->pdnType.set(fastdiam::PdnTypeEnum::Ipv4));
     ASSERT_TRUE((*apn)->serviceSelection.set(fastdiam::UTF8String {"internet"}));
 
     std::vector<std::byte> ulaWire(fastdiam::encodedSize(*answer));
@@ -183,10 +196,10 @@ TEST(S6aTests, All)
         FAIL() << "legacy exit code " << 2;
     }
     if (ulr->sessionId.get().view() != "sess-1" or
-        ulr->authSessionState.get() != static_cast<fastdiam::AuthSessionStateEnum>(1) or
+        ulr->authSessionState.get() != fastdiam::AuthSessionStateEnum::NoStateMaintained or
         ulr->originHost.get().view() != "hss.example" or ulr->originRealm.get().view() != "example.org" or
         ulr->destinationRealm.get().view() != "example.org" or ulr->userName.get().view() != "user@example.org" or
-        ulr->ratType.get() != static_cast<fastdiam::RatTypeEnum>(1004) or ulr->ulrFlags.get() != 1U or
+        ulr->ratType.get() != fastdiam::RatTypeEnum::Eutran or ulr->ulrFlags.get() != 1U or
         not std::ranges::equal(ulr->visitedPlmnId.get().view(), std::span {visitedPlmn}) or
         ulr->destinationHost.exists() or ulr->vendorSpecificApplicationId.exists())
     {
@@ -236,12 +249,12 @@ TEST(S6aTests, All)
         FAIL() << "legacy exit code " << 8;
     }
     ASSERT_TRUE(made->sessionId.set(fastdiam::UTF8String {"sess-2"}));
-    ASSERT_TRUE(made->authSessionState.set(static_cast<fastdiam::AuthSessionStateEnum>(1)));
+    ASSERT_TRUE(made->authSessionState.set(fastdiam::AuthSessionStateEnum::NoStateMaintained));
     ASSERT_TRUE(made->originHost.set(fastdiam::DiameterIdentity {"hss.example"}));
     ASSERT_TRUE(made->originRealm.set(fastdiam::DiameterIdentity {"example.org"}));
     ASSERT_TRUE(made->destinationRealm.set(fastdiam::DiameterIdentity {"example.org"}));
     ASSERT_TRUE(made->userName.set(fastdiam::UTF8String {"user@example.org"}));
-    ASSERT_TRUE(made->ratType.set(static_cast<fastdiam::RatTypeEnum>(1004)));
+    ASSERT_TRUE(made->ratType.set(fastdiam::RatTypeEnum::Eutran));
     ASSERT_TRUE(made->ulrFlags.set(1U));
     ASSERT_TRUE(made->visitedPlmnId.set(fastdiam::OctetString {visitedPlmn}));
     made->destinationHost.markPresent();
