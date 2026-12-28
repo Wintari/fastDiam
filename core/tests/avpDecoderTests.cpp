@@ -41,8 +41,10 @@ struct TestData
         nestedList;
 };
 
-using TestMessage  = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageType::Request>;
-using WrongMessage = fastdiam::Message<TestData, applicationIdValue, commandCodeValue, fastdiam::MessageType::Answer>;
+using TestMessage = fastdiam::
+    Message<TestData, fastdiam::ApplicationId<applicationIdValue>, commandCodeValue, fastdiam::MessageType::Request>;
+using WrongMessage = fastdiam::
+    Message<TestData, fastdiam::ApplicationId<applicationIdValue>, commandCodeValue, fastdiam::MessageType::Answer>;
 
 static_assert(fastdiam::GroupedValue<NestedData>);
 static_assert(fastdiam::GroupedValue<TestData>);
@@ -497,8 +499,10 @@ struct UnboundedRepeatedData
         values;
 };
 
-using UnboundedRepeatedMessage =
-    fastdiam::Message<UnboundedRepeatedData, applicationIdValue, commandCodeValue, fastdiam::MessageType::Request>;
+using UnboundedRepeatedMessage = fastdiam::Message<UnboundedRepeatedData,
+                                                   fastdiam::ApplicationId<applicationIdValue>,
+                                                   commandCodeValue,
+                                                   fastdiam::MessageType::Request>;
 
 TEST(AvpDecoderTests, UnboundedRepeatedAcceptsMultiple)
 {

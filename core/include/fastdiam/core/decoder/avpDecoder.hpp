@@ -292,6 +292,24 @@ struct AvpTargetDecoder
     }
 };
 
+template <>
+struct AvpTargetDecoder<RawAvp>
+{
+    [[nodiscard]] static ErrorPtr decode(RawAvp&                     target,
+                                         const DiamHeader&           header,
+                                         const AvpFrameMeta&         view,
+                                         yautils::allocators::Arena* arena) noexcept
+    {
+        static_cast<void>(header);
+        static_cast<void>(arena);
+        target.avpCode    = view.code();
+        target.vendorId   = view.vendor();
+        target.flagsValue = view.flags();
+        target.value      = view.value();
+        return {};
+    }
+};
+
 template <class AvpT>
 requires GroupedValue<typename AvpT::ValueType>
 struct AvpTargetDecoder<AvpT>
@@ -563,6 +581,14 @@ struct AvpDecoder
                             return error;
                         }
                     }
+                    else if constexpr (Schema::hasWildcard)
+                    {
+                        auto error = dispatchFieldIndex(Schema::wildcardIndex, data, header, avp, arena, seenMask);
+                        if (error) [[unlikely]]
+                        {
+                            return error;
+                        }
+                    }
                     else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
                     {
                         return UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
@@ -595,6 +621,14 @@ struct AvpDecoder
                         return AvpOccursTooManyTimesError::create(header, avpContextFromView(avp), 1U, ArenaPtr(arena));
                     }
                     auto error = dispatchFieldIndex(field.index, data, header, avp, arena, seenMask);
+                    if (error) [[unlikely]]
+                    {
+                        return error;
+                    }
+                }
+                else if constexpr (Schema::hasWildcard)
+                {
+                    auto error = dispatchFieldIndex(Schema::wildcardIndex, data, header, avp, arena, seenMask);
                     if (error) [[unlikely]]
                     {
                         return error;

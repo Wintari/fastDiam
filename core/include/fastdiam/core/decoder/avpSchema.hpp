@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
 #include <utility>
 
 #include <yautils/reflect.hpp>
@@ -104,7 +105,10 @@ struct AvpSchema
 
     static constexpr std::size_t fieldCount = yautils::fieldsCount<DataT>();
     static_assert(fieldCount <= 64, "AvpSchema mask supports at most 64 fields");
-    using Mask = std::uint64_t;
+    static constexpr bool hasWildcard =
+        fieldCount > 0 and std::is_same_v<typename yautils::FieldType<fieldCount - 1, DataT>::AvpType, RawAvp>;
+    static constexpr std::size_t wildcardIndex = fieldCount - 1;
+    using Mask                                 = std::uint64_t;
 
     static constexpr auto fields       = details::makeFieldInfos<DataT>(std::make_index_sequence<fieldCount> {});
     static constexpr auto entries      = details::makeEntries<DataT>(std::make_index_sequence<fieldCount> {});

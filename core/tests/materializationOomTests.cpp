@@ -44,14 +44,16 @@ struct RequiredOomData
     fastdiam::Required<OomGroupAvp> group;
 };
 
-using RequiredOomMessage = fastdiam::Message<RequiredOomData, 16777251U, 320U, fastdiam::MessageType::Request>;
+using RequiredOomMessage =
+    fastdiam::Message<RequiredOomData, fastdiam::ApplicationId<16777251U>, 320U, fastdiam::MessageType::Request>;
 
 struct OptionalOomData
 {
     fastdiam::Optional<OomGroupAvp> group;
 };
 
-using OptionalOomMessage = fastdiam::Message<OptionalOomData, 16777251U, 321U, fastdiam::MessageType::Request>;
+using OptionalOomMessage =
+    fastdiam::Message<OptionalOomData, fastdiam::ApplicationId<16777251U>, 321U, fastdiam::MessageType::Request>;
 
 class OneBlockSource
 {
