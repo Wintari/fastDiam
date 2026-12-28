@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.26)
+cmake_minimum_required(VERSION 3.26)
 project(fastDiam VERSION 0.1.0 LANGUAGES CXX)
 
 include(CTest)
@@ -49,5 +49,5 @@ if(BUILD_TESTING)
     GIT_PROGRESS TRUE
   )
   FetchContent_MakeAvailable(googletest)
-  add_subdirectory(core/tests)
+  add_subdirectory(tests)
 endif()
