@@ -89,6 +89,8 @@ private:
     std::string_view value;
 };
 
+using QoSFilterRule = IPFilterRule;
+
 class OctetString : public OctetStringValueTag
 {
 public:
