@@ -236,7 +236,7 @@ TEST(AvpTests, ImplicitConversions)
     ASSERT_TRUE(arena);
 
     TestRequired required {};
-    required = 11U;
+    required                         = 11U;
     const std::uint32_t readRequired = required;
     ASSERT_TRUE(readRequired == 11U);
     TestAvp& requiredBaseRef = (required = 12U);
@@ -262,7 +262,7 @@ TEST(AvpTests, ImplicitConversions)
     text = "world";
     ASSERT_TRUE(text.get().view() == "world");
 
-    std::byte octetBytes[] {std::byte {1}, std::byte {2}};
+    std::byte    octetBytes[] {std::byte {1}, std::byte {2}};
     TestOctetAvp octets {};
     fastdiam::details::bindArenaToField(octets, arena.get());
     octets = std::span<const std::byte> {octetBytes, 2};
@@ -275,7 +275,7 @@ TEST(AvpTests, ImplicitConversions)
 
     TestUtf8Avp unboundText {};
     unboundText.get() = fastdiam::UTF8String {std::string_view {"old"}};
-    unboundText = std::string_view {"new"};
+    unboundText       = std::string_view {"new"};
     ASSERT_TRUE(unboundText.get().view() == "old");
 
     fastdiam::Optional<TestUtf8Avp> unboundOptional {};

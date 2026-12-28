@@ -119,13 +119,14 @@ public:
         return true;
     }
 
-    constexpr operator ValueType&() noexcept { return value; }
-    constexpr operator const ValueType&() const noexcept { return value; }
+    constexpr      operator ValueType&() noexcept { return value; }
+    constexpr      operator const ValueType&() const noexcept { return value; }
     constexpr Avp& operator=(const ValueType& newValue) noexcept
     {
         value = newValue;
         return *this;
     }
+
 private:
     ValueT value {};
 };
@@ -178,17 +179,15 @@ public:
         return true;
     }
 
-    operator ValueType&() noexcept { return value; }
-    operator const ValueType&() const noexcept { return value; }
+         operator ValueType&() noexcept { return value; }
+         operator const ValueType&() const noexcept { return value; }
     Avp& operator=(const ValueType& newValue) noexcept
     {
         static_cast<void>(set(newValue));
         return *this;
     }
-    Avp& operator=(std::string_view newValue) noexcept
-    {
-        return *this = ValueType {newValue};
-    }
+    Avp& operator=(std::string_view newValue) noexcept { return *this = ValueType {newValue}; }
+
 private:
     template <class FieldT>
     friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept;
@@ -241,13 +240,14 @@ public:
         return true;
     }
 
-    operator ValueType&() noexcept { return value; }
-    operator const ValueType&() const noexcept { return value; }
+         operator ValueType&() noexcept { return value; }
+         operator const ValueType&() const noexcept { return value; }
     Avp& operator=(const ValueType& newValue) noexcept
     {
         static_cast<void>(set(newValue));
         return *this;
     }
+
 private:
     template <class FieldT>
     friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept;
@@ -287,13 +287,14 @@ public:
         return true;
     }
 
-    constexpr operator ValueType&() noexcept { return value; }
-    constexpr operator const ValueType&() const noexcept { return value; }
+    constexpr      operator ValueType&() noexcept { return value; }
+    constexpr      operator const ValueType&() const noexcept { return value; }
     constexpr Avp& operator=(const ValueType& newValue) noexcept
     {
         value = newValue;
         return *this;
     }
+
 private:
     // Fixed-underlying enums admit every underlying value, including 0 without an enumerator.
     // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization)

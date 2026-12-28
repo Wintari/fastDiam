@@ -129,12 +129,12 @@ private:
 
 // Cold error construction must not inflate the per-AVP header parser.
 [[nodiscard, gnu::noinline]] inline ErrorPtr invalidAvpLengthError(const DiamHeader&           header,
-                                                                              std::span<const std::byte>  bytes,
-                                                                              yautils::allocators::Arena* arena,
-                                                                              std::size_t                 offset,
-                                                                              AvpKey                      key,
-                                                                              std::uint8_t                flags,
-                                                                              std::uint32_t declaredLength) noexcept
+                                                                   std::span<const std::byte>  bytes,
+                                                                   yautils::allocators::Arena* arena,
+                                                                   std::size_t                 offset,
+                                                                   AvpKey                      key,
+                                                                   std::uint8_t                flags,
+                                                                   std::uint32_t               declaredLength) noexcept
 {
     return InvalidAvpLengthError::create(header,
                                          AvpContext {key,

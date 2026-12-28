@@ -41,15 +41,15 @@ namespace details
 }
 
 [[nodiscard, gnu::noinline]] ErrorPtr invalidAvpValue(const DiamHeader&           header,
-                                                                 const AvpFrameMeta&         avp,
-                                                                 yautils::allocators::Arena* arena) noexcept
+                                                      const AvpFrameMeta&         avp,
+                                                      yautils::allocators::Arena* arena) noexcept
 {
     return InvalidAvpValueError::create(header, avpContextFromView(avp), ArenaPtr(arena));
 }
 
 [[nodiscard, gnu::noinline]] ErrorPtr avpValueOutOfMemory(const DiamHeader&           header,
-                                                                     const AvpFrameMeta&         avp,
-                                                                     yautils::allocators::Arena* arena) noexcept
+                                                          const AvpFrameMeta&         avp,
+                                                          yautils::allocators::Arena* arena) noexcept
 {
     return OutOfMemoryError::create(header, avp.value().size(), ArenaPtr(arena));
 }
@@ -352,7 +352,7 @@ struct FieldDecoder<Repeated<AvpT, minValue, maxValue>>
     [[nodiscard]] static ErrorPtr decode(Repeated<AvpT, minValue, maxValue>& field,
                                          const DiamHeader&                   header,
                                          const AvpFrameMeta&                 view,
-                                         yautils::allocators::Arena* arena) noexcept
+                                         yautils::allocators::Arena*         arena) noexcept
     {
         // Unlimited repeated has no runtime max check: generated max is size_t::max.
         if constexpr (maxValue != std::numeric_limits<std::size_t>::max())
@@ -446,16 +446,14 @@ template <class FieldT>
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index, cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 struct ScannedAvp
 {
-    std::uint32_t offset;
-    std::uint32_t valueOffset;
-    std::uint32_t code;
-    std::uint32_t vendor;
-    std::uint32_t length;
+    std::uint32_t  offset;
+    std::uint32_t  valueOffset;
+    std::uint32_t  code;
+    std::uint32_t  vendor;
+    std::uint32_t  length;
     AvpFieldLookup field;
-    std::uint8_t  flags;
+    std::uint8_t   flags;
 };
-
-
 
 template <class DataT>
 struct AvpDecoder
@@ -473,10 +471,10 @@ struct AvpDecoder
         std::size_t           offset = 0;
 
         constexpr std::size_t scanCapacity = fieldCount == 0 ? 1 : fieldCount;
-        auto* const           scanned = bytes.empty()
-                                            ? nullptr
-                                            : static_cast<ScannedAvp*>(static_cast<void*>(
-                                                  arena->allocate(scanCapacity * sizeof(ScannedAvp), alignof(ScannedAvp))));
+        auto* const scanned = bytes.empty()
+                                  ? nullptr
+                                  : static_cast<ScannedAvp*>(static_cast<void*>(
+                                        arena->allocate(scanCapacity * sizeof(ScannedAvp), alignof(ScannedAvp))));
         if (not bytes.empty() and scanned == nullptr) [[unlikely]]
         {
             return OutOfMemoryError::create(header, scanCapacity * sizeof(ScannedAvp), ArenaPtr(arena));
@@ -491,16 +489,15 @@ struct AvpDecoder
                 const auto remaining = bytes.subspan(offset);
                 if (remaining.size() < 8) [[unlikely]]
                 {
-                    frameError = invalidAvpLengthError(
-                        header, remaining, arena, dataOffset + offset, AvpKey {}, 0, 0);
+                    frameError = invalidAvpLengthError(header, remaining, arena, dataOffset + offset, AvpKey {}, 0, 0);
                     break;
                 }
 
-                const auto code      = loadBigEndian<std::uint32_t>(remaining.first(4));
-                const auto flags     = std::to_integer<std::uint8_t>(remaining.subspan(4, 1).front());
-                const auto avpLength = loadBigEndian<std::uint32_t>(remaining.subspan(5, 3));
-                const bool hasVendor = (flags & static_cast<std::uint8_t>(AvpFlag::Vendor)) != 0;
-                std::uint32_t vendor = 0;
+                const auto    code      = loadBigEndian<std::uint32_t>(remaining.first(4));
+                const auto    flags     = std::to_integer<std::uint8_t>(remaining.subspan(4, 1).front());
+                const auto    avpLength = loadBigEndian<std::uint32_t>(remaining.subspan(5, 3));
+                const bool    hasVendor = (flags & static_cast<std::uint8_t>(AvpFlag::Vendor)) != 0;
+                std::uint32_t vendor    = 0;
                 if (hasVendor and remaining.size() >= 12)
                 {
                     vendor = loadBigEndian<std::uint32_t>(remaining.subspan(8, 4));
@@ -509,51 +506,56 @@ struct AvpDecoder
                 const auto headerSize = hasVendor ? 12U : 8U;
                 if (avpLength < headerSize or avpLength > remaining.size()) [[unlikely]]
                 {
-                    frameError = invalidAvpLengthError(
-                        header, remaining, arena, dataOffset + offset, key, flags, avpLength);
+                    frameError =
+                        invalidAvpLengthError(header, remaining, arena, dataOffset + offset, key, flags, avpLength);
                     break;
                 }
                 const auto paddedLength = avpPaddedLength(avpLength);
                 if (paddedLength > remaining.size()) [[unlikely]]
                 {
-                    frameError = invalidAvpLengthError(
-                        header, remaining, arena, dataOffset + offset, key, flags, avpLength);
+                    frameError =
+                        invalidAvpLengthError(header, remaining, arena, dataOffset + offset, key, flags, avpLength);
                     break;
                 }
 
-                const auto* field = Schema::table.find(avpKey(code, vendor));
-                const auto fieldValue = field == nullptr ? AvpFieldLookup {0xFFU, 0, 0, false, false} : *field;
+                const auto* field      = Schema::table.find(avpKey(code, vendor));
+                const auto  fieldValue = field == nullptr ? AvpFieldLookup {0xFFU, 0, 0, false, false} : *field;
 
                 if (fieldValue.index != 0xFFU and fieldValue.isGrouped)
                 {
-                    ::new (static_cast<void*>(scanned + count)) ScannedAvp {
-                        static_cast<std::uint32_t>(dataOffset + offset),
-                        static_cast<std::uint32_t>(offset + headerSize),
-                        code,
-                        vendor,
-                        avpLength,
-                        fieldValue,
-                        flags};
+                    ::new(static_cast<void*>(scanned + count))
+                        ScannedAvp {static_cast<std::uint32_t>(dataOffset + offset),
+                                    static_cast<std::uint32_t>(offset + headerSize),
+                                    code,
+                                    vendor,
+                                    avpLength,
+                                    fieldValue,
+                                    flags};
                     ++count;
                 }
                 else
                 {
                     const auto avp = AvpFrameMeta {code,
-                                                    vendor,
-                                                    flags,
-                                                    avpLength,
-                                                    paddedLength,
-                                                    bytes.subspan(offset + headerSize, avpLength - headerSize),
-                                                    dataOffset + offset};
+                                                   vendor,
+                                                   flags,
+                                                   avpLength,
+                                                   paddedLength,
+                                                   bytes.subspan(offset + headerSize, avpLength - headerSize),
+                                                   dataOffset + offset};
                     if (fieldValue.index != 0xFFU) [[likely]]
                     {
-                        if ((avp.flags() & fieldValue.flagsMask) != (fieldValue.flags & fieldValue.flagsMask)) [[unlikely]]
+                        if ((avp.flags() & fieldValue.flagsMask) != (fieldValue.flags & fieldValue.flagsMask))
+                            [[unlikely]]
                         {
                             return InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
                         }
-                        if (not fieldValue.isRepeated and (seenMask & (std::uint64_t {1} << fieldValue.index)) != 0) [[unlikely]]
+                        if (not fieldValue.isRepeated and (seenMask & (std::uint64_t {1} << fieldValue.index)) != 0)
+                            [[unlikely]]
                         {
-                            return AvpOccursTooManyTimesError::create(header, avpContextFromView(avp), 1U, ArenaPtr(arena));
+                            return AvpOccursTooManyTimesError::create(header,
+                                                                      avpContextFromView(avp),
+                                                                      1U,
+                                                                      ArenaPtr(arena));
                         }
                         auto error = dispatchFieldIndex(fieldValue.index, data, header, avp, arena, seenMask);
                         if (error) [[unlikely]]
@@ -571,8 +573,8 @@ struct AvpDecoder
 
             for (std::size_t i = 0; i < count; ++i)
             {
-                const auto& entry       = scanned[i];
-                const auto  headerSize  = (entry.flags & static_cast<std::uint8_t>(AvpFlag::Vendor)) != 0 ? 12U : 8U;
+                const auto& entry        = scanned[i];
+                const auto  headerSize   = (entry.flags & static_cast<std::uint8_t>(AvpFlag::Vendor)) != 0 ? 12U : 8U;
                 const auto  paddedLength = avpPaddedLength(entry.length);
                 const auto  avp          = AvpFrameMeta {entry.code,
                                                          entry.vendor,
