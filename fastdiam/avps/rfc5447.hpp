@@ -9,7 +9,6 @@
 #include <limits>
 
 #include <fastdiam/avps/rfc4004.hpp>
-#include <fastdiam/avps/rfc6733.hpp>
 #include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 

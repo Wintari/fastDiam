@@ -8,14 +8,11 @@
 #include <cstdint>
 #include <limits>
 
-#include <fastdiam/avps/rfc4004.hpp>
 #include <fastdiam/avps/rfc5447.hpp>
-#include <fastdiam/avps/rfc5777.hpp>
 #include <fastdiam/avps/rfc5778.hpp>
 #include <fastdiam/avps/rfc6733.hpp>
 #include <fastdiam/avps/rfc7683.hpp>
 #include <fastdiam/avps/rfc7944.hpp>
-#include <fastdiam/avps/rfc8581.hpp>
 #include <fastdiam/avps/rfc8583.hpp>
 #include <fastdiam/avps/ts29061.hpp>
 #include <fastdiam/avps/ts29128.hpp>
