@@ -52,6 +52,20 @@ static_assert(TestAvp::vendor == 5678);
 static_assert(std::is_same_v<TestAvp::ValueType, std::uint32_t>);
 static_assert(std::is_same_v<TestRequired::AvpType, TestAvp>);
 static_assert(std::is_same_v<TestOptional::AvpType, TestAvp>);
+static_assert(std::is_convertible_v<TestAvp, std::uint32_t>);
+static_assert(std::is_convertible_v<TestRequired, std::uint32_t>);
+static_assert(std::is_convertible_v<TestOptional, std::uint32_t>);
+static_assert(std::is_assignable_v<TestAvp&, std::uint32_t>);
+static_assert(std::is_assignable_v<TestRequired&, std::uint32_t>);
+static_assert(std::is_assignable_v<TestOptional&, std::uint32_t>);
+static_assert(std::is_convertible_v<std::string_view, fastdiam::UTF8String>);
+static_assert(std::is_convertible_v<std::string_view, fastdiam::DiameterIdentity>);
+static_assert(std::is_convertible_v<std::string_view, fastdiam::DiameterURI>);
+static_assert(std::is_convertible_v<std::string_view, fastdiam::IPFilterRule>);
+static_assert(std::is_convertible_v<std::span<const std::byte>, fastdiam::OctetString>);
+static_assert(std::is_convertible_v<std::uint32_t, fastdiam::Time>);
+static_assert(not std::is_assignable_v<TestGroupAvp&, TestGroupData>);
+static_assert(not std::is_convertible_v<TestGroupAvp, TestGroupData>);
 static_assert(TestRequired::isRequired);
 static_assert(not TestOptional::isRequired);
 static_assert(not TestRequired::isRepeated);
@@ -214,4 +228,57 @@ TEST(AvpTests, All)
     fastdiam::DiamHeader header {1U, 0x80U, 0U, 0U, 0U, 0U};
     ASSERT_TRUE(header.hasFlag(fastdiam::CommandFlag::Request));
     ASSERT_TRUE(not header.hasFlag(fastdiam::CommandFlag::Error));
+}
+
+TEST(AvpTests, ImplicitConversions)
+{
+    auto arena = yautils::allocators::Arena::create();
+    ASSERT_TRUE(arena);
+
+    TestRequired required {};
+    required = 11U;
+    const std::uint32_t readRequired = required;
+    ASSERT_TRUE(readRequired == 11U);
+    TestAvp& requiredBaseRef = (required = 12U);
+    ASSERT_TRUE(&requiredBaseRef == static_cast<TestAvp*>(&required));
+    const TestRequired& constRequired = required;
+    ASSERT_TRUE(static_cast<std::uint32_t>(constRequired) == 12U);
+
+    TestOptional optional {};
+    ASSERT_FALSE(optional.exists());
+    optional = 21U;
+    ASSERT_TRUE(optional.exists());
+    ASSERT_TRUE(static_cast<std::uint32_t>(optional) == 21U);
+
+    TestEnumOptional enumOptional {};
+    enumOptional = TestEnum::Two;
+    ASSERT_TRUE(enumOptional.exists());
+    ASSERT_TRUE(static_cast<TestEnum>(enumOptional) == TestEnum::Two);
+
+    TestUtf8Avp text {};
+    fastdiam::details::bindArenaToField(text, arena.get());
+    text = std::string_view {"hello"};
+    ASSERT_TRUE(text.get().view() == "hello");
+    text = "world";
+    ASSERT_TRUE(text.get().view() == "world");
+
+    std::byte octetBytes[] {std::byte {1}, std::byte {2}};
+    TestOctetAvp octets {};
+    fastdiam::details::bindArenaToField(octets, arena.get());
+    octets = std::span<const std::byte> {octetBytes, 2};
+    ASSERT_TRUE(octets.get().view().size() == 2U and octets.get().view().front() == std::byte {1});
+
+    fastdiam::UTF8String implicitText = std::string_view {"x"};
+    ASSERT_TRUE(implicitText.view() == "x");
+    fastdiam::Time implicitTime = 123U;
+    ASSERT_TRUE(implicitTime.secondsSince1900() == 123U);
+
+    TestUtf8Avp unboundText {};
+    unboundText.get() = fastdiam::UTF8String {std::string_view {"old"}};
+    unboundText = std::string_view {"new"};
+    ASSERT_TRUE(unboundText.get().view() == "old");
+
+    fastdiam::Optional<TestUtf8Avp> unboundOptional {};
+    unboundOptional = std::string_view {"x"};
+    ASSERT_FALSE(unboundOptional.exists());
 }

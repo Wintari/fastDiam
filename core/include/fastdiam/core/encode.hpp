@@ -189,15 +189,15 @@ struct AvpWriter<AvpT>
         return encodedAvpFieldsSize(*data);
     }
 
-    static void writeContent(const AvpT& value, std::span<std::byte> out) noexcept
+    [[nodiscard]] static std::size_t writeContent(const AvpT& value, std::span<std::byte> out) noexcept
     {
         const auto* data = value.operator->();
         assert(data != nullptr);
         if (data != nullptr) [[likely]]
         {
-            const auto written = encodeAvpFields(*data, out);
-            (void)written;
+            return encodeAvpFields(*data, out);
         }
+        return 0U;
     }
 };
 
@@ -217,23 +217,39 @@ template <class AvpT>
 template <class AvpT>
 std::size_t encodeOneAvp(const AvpT& avp, std::span<std::byte> out, std::uint8_t fieldFlags) noexcept
 {
-    const auto contentSize = AvpWriter<AvpT>::contentSize(avp);
-    const auto headerSize  = avpHeaderSize<AvpT>();
-    const auto avpLength   = headerSize + contentSize;
-    const auto padded      = avpPaddedLength(avpLength);
-    assert(out.size() >= padded);
+    constexpr auto headerSize = avpHeaderSize<AvpT>();
+    assert(out.size() >= headerSize);
 
     details::storeBigEndian<std::uint32_t>(out.first(4), AvpT::code);
     const auto flags =
         static_cast<std::uint8_t>(fieldFlags | (AvpT::vendor != 0 ? static_cast<std::uint8_t>(AvpFlag::Vendor) : 0U));
     out.subspan(4, 1).front() = static_cast<std::byte>(flags);
-    details::storeBigEndian<std::uint32_t>(out.subspan(5, 3), static_cast<std::uint32_t>(avpLength));
     if constexpr (AvpT::vendor != 0)
     {
         details::storeBigEndian<std::uint32_t>(out.subspan(8, 4), AvpT::vendor);
     }
-    AvpWriter<AvpT>::writeContent(avp, out.subspan(headerSize, contentSize));
-    std::fill(out.begin() + avpLength, out.begin() + padded, std::byte {0});
+
+    // Grouped content is written first and its length backpatched: encode() has already
+    // validated the whole output capacity via encodedSize(), so grouped size need not
+    // be recomputed here. Scalar values keep their exact-size slice.
+    std::size_t contentSize = 0;
+    if constexpr (GroupedValue<typename AvpT::ValueType>)
+    {
+        contentSize = AvpWriter<AvpT>::writeContent(avp, out.subspan(headerSize));
+    }
+    else
+    {
+        contentSize = AvpWriter<AvpT>::contentSize(avp);
+        AvpWriter<AvpT>::writeContent(avp, out.subspan(headerSize, contentSize));
+    }
+    const auto avpLength = headerSize + contentSize;
+    const auto padded      = avpPaddedLength(avpLength);
+    assert(out.size() >= padded);
+    details::storeBigEndian<std::uint32_t>(out.subspan(5, 3), static_cast<std::uint32_t>(avpLength));
+    if (avpLength != padded)
+    {
+        std::fill(out.begin() + avpLength, out.begin() + padded, std::byte {0});
+    }
     return padded;
 }
 
@@ -327,19 +343,19 @@ std::size_t encodeAvpFields(const DataT& data, std::span<std::byte> out) noexcep
 }
 }  // namespace details
 
-template <class TypedMessageT>
-requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; }
-[[nodiscard]] inline std::size_t encodedSize(const TypedMessageT& message) noexcept
+template <class MessageT>
+requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; }
+[[nodiscard]] inline std::size_t encodedSize(const MessageT& message) noexcept
 {
-    using DataT = MessageInfo<TypedMessageT>::DataType;
+    using DataT = MessageInfo<MessageT>::DataType;
     return diamHeaderSize + details::encodedAvpFieldsSize(static_cast<const DataT&>(message));
 }
 
-template <class TypedMessageT>
-requires std::derived_from<TypedMessageT, BaseMessage> and requires { MessageInfo<TypedMessageT>::applicationId; }
-[[nodiscard]] inline std::size_t encode(const TypedMessageT& message, std::span<std::byte> output) noexcept
+template <class MessageT>
+requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; }
+[[nodiscard]] inline std::size_t encode(const MessageT& message, std::span<std::byte> output) noexcept
 {
-    using DataT      = MessageInfo<TypedMessageT>::DataType;
+    using DataT      = MessageInfo<MessageT>::DataType;
     const auto total = encodedSize(message);
     assert(output.size() >= total);
     if (output.size() < total or total > 0xFFFFFFU) [[unlikely]]

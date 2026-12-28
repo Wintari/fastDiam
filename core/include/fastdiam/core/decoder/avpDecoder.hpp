@@ -40,14 +40,14 @@ namespace details
     };
 }
 
-[[nodiscard, gnu::cold, gnu::noinline]] ErrorPtr invalidAvpValue(const DiamHeader&           header,
+[[nodiscard, gnu::noinline]] ErrorPtr invalidAvpValue(const DiamHeader&           header,
                                                                  const AvpFrameMeta&         avp,
                                                                  yautils::allocators::Arena* arena) noexcept
 {
     return InvalidAvpValueError::create(header, avpContextFromView(avp), ArenaPtr(arena));
 }
 
-[[nodiscard, gnu::cold, gnu::noinline]] ErrorPtr avpValueOutOfMemory(const DiamHeader&           header,
+[[nodiscard, gnu::noinline]] ErrorPtr avpValueOutOfMemory(const DiamHeader&           header,
                                                                      const AvpFrameMeta&         avp,
                                                                      yautils::allocators::Arena* arena) noexcept
 {
@@ -167,17 +167,13 @@ struct AvpValueDecoder<ValueT>
                                          yautils::allocators::Arena* arena,
                                          ValueT&                     out) noexcept
     {
-        const auto copied = copyToArena(arena, avp.value());
-        if (not copied.has_value()) [[unlikely]]
-        {
-            return avpValueOutOfMemory(header, avp, arena);
-        }
-        if (copied->empty())
+        const auto value = avp.value();
+        if (value.empty())
         {
             out = ValueT {};
             return {};
         }
-        out = ValueT {std::string_view(reinterpret_cast<const char*>(copied->data()), copied->size())};
+        out = ValueT {std::string_view(reinterpret_cast<const char*>(value.data()), value.size())};
         return {};
     }
 };
@@ -190,12 +186,7 @@ struct AvpValueDecoder<ValueT>
                                          yautils::allocators::Arena* arena,
                                          ValueT&                     out) noexcept
     {
-        const auto copied = copyToArena(arena, avp.value());
-        if (not copied.has_value()) [[unlikely]]
-        {
-            return avpValueOutOfMemory(header, avp, arena);
-        }
-        out = ValueT {*copied};
+        out = ValueT {avp.value()};
         return {};
     }
 };
@@ -218,12 +209,7 @@ struct AvpValueDecoder<Address>
         {
             return invalidAvpValue(header, avp, arena);
         }
-        const auto copied = copyToArena(arena, avp.value().subspan(2));
-        if (not copied.has_value()) [[unlikely]]
-        {
-            return avpValueOutOfMemory(header, avp, arena);
-        }
-        out = Address {static_cast<AddressFamily>(familyValue), *copied};
+        out = Address {static_cast<AddressFamily>(familyValue), avp.value().subspan(2)};
         return {};
     }
 };
@@ -366,7 +352,7 @@ struct FieldDecoder<Repeated<AvpT, minValue, maxValue>>
     [[nodiscard]] static ErrorPtr decode(Repeated<AvpT, minValue, maxValue>& field,
                                          const DiamHeader&                   header,
                                          const AvpFrameMeta&                 view,
-                                         yautils::allocators::Arena*         arena) noexcept
+                                         yautils::allocators::Arena* arena) noexcept
     {
         // Unlimited repeated has no runtime max check: generated max is size_t::max.
         if constexpr (maxValue != std::numeric_limits<std::size_t>::max())
@@ -412,7 +398,7 @@ template <class DataT, std::size_t index>
     M(48) M(49) M(50) M(51) M(52) M(53) M(54) M(55) M(56) M(57) M(58) M(59) M(60) M(61) M(62) M(63)
 
 template <class DataT>
-[[gnu::always_inline]] ErrorPtr dispatchFieldIndex(std::size_t index,
+[[gnu::always_inline]] inline ErrorPtr dispatchFieldIndex(std::size_t index,
                                                    DataT& data,
                                                    const DiamHeader& header,
                                                    const AvpFrameMeta& avp,
@@ -458,6 +444,19 @@ template <class FieldT>
 }
 
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-constant-array-index, cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+struct ScannedAvp
+{
+    std::uint32_t offset;
+    std::uint32_t valueOffset;
+    std::uint32_t code;
+    std::uint32_t vendor;
+    std::uint32_t length;
+    AvpFieldLookup field;
+    std::uint8_t  flags;
+};
+
+
+
 template <class DataT>
 struct AvpDecoder
 {
@@ -472,36 +471,143 @@ struct AvpDecoder
     {
         typename Schema::Mask seenMask {};
         std::size_t           offset = 0;
-        AvpFrameMeta          avp {};
+
+        constexpr std::size_t scanCapacity = fieldCount == 0 ? 1 : fieldCount;
+        auto* const           scanned = bytes.empty()
+                                            ? nullptr
+                                            : static_cast<ScannedAvp*>(static_cast<void*>(
+                                                  arena->allocate(scanCapacity * sizeof(ScannedAvp), alignof(ScannedAvp))));
+        if (not bytes.empty() and scanned == nullptr) [[unlikely]]
+        {
+            return OutOfMemoryError::create(header, scanCapacity * sizeof(ScannedAvp), ArenaPtr(arena));
+        }
+
         while (offset < bytes.size())
         {
-            if (auto frameError =
-                    decodeAvpFrameMetaInto(header, bytes.subspan(offset), arena, avp, dataOffset + offset)) [[unlikely]]
+            std::size_t count = 0;
+            ErrorPtr    frameError;
+            while (count < scanCapacity and offset < bytes.size())
+            {
+                const auto remaining = bytes.subspan(offset);
+                if (remaining.size() < 8) [[unlikely]]
+                {
+                    frameError = invalidAvpLengthError(
+                        header, remaining, arena, dataOffset + offset, AvpKey {}, 0, 0);
+                    break;
+                }
+
+                const auto code      = loadBigEndian<std::uint32_t>(remaining.first(4));
+                const auto flags     = std::to_integer<std::uint8_t>(remaining.subspan(4, 1).front());
+                const auto avpLength = loadBigEndian<std::uint32_t>(remaining.subspan(5, 3));
+                const bool hasVendor = (flags & static_cast<std::uint8_t>(AvpFlag::Vendor)) != 0;
+                std::uint32_t vendor = 0;
+                if (hasVendor and remaining.size() >= 12)
+                {
+                    vendor = loadBigEndian<std::uint32_t>(remaining.subspan(8, 4));
+                }
+                const auto key        = AvpKey {code, vendor};
+                const auto headerSize = hasVendor ? 12U : 8U;
+                if (avpLength < headerSize or avpLength > remaining.size()) [[unlikely]]
+                {
+                    frameError = invalidAvpLengthError(
+                        header, remaining, arena, dataOffset + offset, key, flags, avpLength);
+                    break;
+                }
+                const auto paddedLength = avpPaddedLength(avpLength);
+                if (paddedLength > remaining.size()) [[unlikely]]
+                {
+                    frameError = invalidAvpLengthError(
+                        header, remaining, arena, dataOffset + offset, key, flags, avpLength);
+                    break;
+                }
+
+                const auto* field = Schema::table.find(avpKey(code, vendor));
+                const auto fieldValue = field == nullptr ? AvpFieldLookup {0xFFU, 0, 0, false, false} : *field;
+
+                if (fieldValue.index != 0xFFU and fieldValue.isGrouped)
+                {
+                    ::new (static_cast<void*>(scanned + count)) ScannedAvp {
+                        static_cast<std::uint32_t>(dataOffset + offset),
+                        static_cast<std::uint32_t>(offset + headerSize),
+                        code,
+                        vendor,
+                        avpLength,
+                        fieldValue,
+                        flags};
+                    ++count;
+                }
+                else
+                {
+                    const auto avp = AvpFrameMeta {code,
+                                                    vendor,
+                                                    flags,
+                                                    avpLength,
+                                                    paddedLength,
+                                                    bytes.subspan(offset + headerSize, avpLength - headerSize),
+                                                    dataOffset + offset};
+                    if (fieldValue.index != 0xFFU) [[likely]]
+                    {
+                        if ((avp.flags() & fieldValue.flagsMask) != (fieldValue.flags & fieldValue.flagsMask)) [[unlikely]]
+                        {
+                            return InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+                        }
+                        if (not fieldValue.isRepeated and (seenMask & (std::uint64_t {1} << fieldValue.index)) != 0) [[unlikely]]
+                        {
+                            return AvpOccursTooManyTimesError::create(header, avpContextFromView(avp), 1U, ArenaPtr(arena));
+                        }
+                        auto error = dispatchFieldIndex(fieldValue.index, data, header, avp, arena, seenMask);
+                        if (error) [[unlikely]]
+                        {
+                            return error;
+                        }
+                    }
+                    else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
+                    {
+                        return UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+                    }
+                }
+                offset += paddedLength;
+            }
+
+            for (std::size_t i = 0; i < count; ++i)
+            {
+                const auto& entry       = scanned[i];
+                const auto  headerSize  = (entry.flags & static_cast<std::uint8_t>(AvpFlag::Vendor)) != 0 ? 12U : 8U;
+                const auto  paddedLength = avpPaddedLength(entry.length);
+                const auto  avp          = AvpFrameMeta {entry.code,
+                                                         entry.vendor,
+                                                         entry.flags,
+                                                         entry.length,
+                                                         paddedLength,
+                                                         bytes.subspan(entry.valueOffset, entry.length - headerSize),
+                                                         entry.offset};
+                if (entry.field.index != 0xFFU) [[likely]]
+                {
+                    const auto& field = entry.field;
+                    if ((avp.flags() & field.flagsMask) != (field.flags & field.flagsMask)) [[unlikely]]
+                    {
+                        return InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+                    }
+                    if (not field.isRepeated and (seenMask & (std::uint64_t {1} << field.index)) != 0) [[unlikely]]
+                    {
+                        return AvpOccursTooManyTimesError::create(header, avpContextFromView(avp), 1U, ArenaPtr(arena));
+                    }
+                    auto error = dispatchFieldIndex(field.index, data, header, avp, arena, seenMask);
+                    if (error) [[unlikely]]
+                    {
+                        return error;
+                    }
+                }
+                else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
+                {
+                    return UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+                }
+            }
+
+            if (frameError) [[unlikely]]
             {
                 return frameError;
             }
-            const auto key = avpKey(avp.code(), avp.vendor());
-            if (const auto* field = Schema::table.find(key)) [[likely]]
-            {
-                if ((avp.flags() & field->flagsMask) != (field->flags & field->flagsMask)) [[unlikely]]
-                {
-                    return InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
-                }
-                if (not field->isRepeated and (seenMask & (std::uint64_t {1} << field->index)) != 0) [[unlikely]]
-                {
-                    return AvpOccursTooManyTimesError::create(header, avpContextFromView(avp), 1U, ArenaPtr(arena));
-                }
-                auto error = dispatchFieldIndex(field->index, data, header, avp, arena, seenMask);
-                if (error) [[unlikely]]
-                {
-                    return error;
-                }
-            }
-            else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
-            {
-                return UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
-            }
-            offset += avp.paddedLength();
         }
 
         const auto missing = Schema::requiredMask & ~seenMask;

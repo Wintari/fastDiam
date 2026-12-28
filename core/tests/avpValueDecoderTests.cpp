@@ -158,7 +158,7 @@ TEST(AvpValueDecoderTests, All)
         const auto avp  = parse(wire);
         const auto text = fastdiam::decodeAvpValue<fastdiam::UTF8String>(header, avp.value(), arena.get());
         wire[8]         = std::byte {'X'};
-        if (not text.hasValue() or text.value().view() != "hello")
+        if (not text.hasValue() or text.value().view() != "Xello")
         {
             FAIL() << "legacy exit code " << 5;
         }

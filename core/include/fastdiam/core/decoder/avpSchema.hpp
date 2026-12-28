@@ -28,6 +28,7 @@ struct AvpFieldLookup
     std::uint8_t flags {};
     std::uint8_t flagsMask {};
     bool         isRepeated {};
+    bool         isGrouped {};
 };
 
 [[nodiscard]] constexpr std::uint64_t avpKey(std::uint32_t codeValue, std::uint32_t vendorValue) noexcept
@@ -67,7 +68,8 @@ template <std::size_t index, class DataT>
 {
     using FieldT    = yautils::FieldType<index, DataT>;
     const auto info = makeFieldInfo<index, DataT>();
-    return AvpFieldLookup {static_cast<std::uint8_t>(index), info.flags, info.flagsMask, FieldT::isRepeated};
+    return AvpFieldLookup {static_cast<std::uint8_t>(index), info.flags, info.flagsMask, FieldT::isRepeated,
+                           GroupedValue<typename FieldT::AvpType::ValueType>};
 }
 
 template <class DataT, std::size_t... indices>
