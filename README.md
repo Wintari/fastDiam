@@ -14,7 +14,7 @@
 
 ## Статус
 
-Реализованы `fastdiam::core` (wire-типы, AVP-декодер, encode, `MessageRegistry`/`decode<Registry>`) и полный именованный срез S6a ULR/ULA (TS 29.272 V18.6.0) в `fastdiam/avps/rfc6733/avps.hpp`, `fastdiam/avps/ts29272/avps.hpp` и `fastdiam/messages/ts29272/{ulr,ula}.hpp` (типы в плоском namespace `fastdiam`; registry пользователь собирает сам). Генератор и исходная грамматика находятся в контейнере проекта (`../generator/`). Актуальные решения ведутся в `designQuestions.md` контейнера проекта в хабе; change `design-diameter-codec` фиксирует контракт.
+Реализованы `fastdiam::core` (wire-типы, AVP-декодер, encode, `MessageRegistry`/`decode<Registry>`) и RFC 6733 Diameter Base Protocol: `fastdiam/avps/rfc6733/avps.hpp` и 14 сообщений в `fastdiam/messages/rfc6733/*.hpp` (типы в плоском namespace `fastdiam`; registry пользователь собирает сам). TS 29.272/S6a будет добавлен в Phase 1. Генератор и исходная грамматика находятся в контейнере проекта (`../generator/`).
 
 ## Не-цели
 

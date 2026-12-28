@@ -350,7 +350,7 @@ template <class DataT>
     return encodedAvpFieldsSizeImpl(data, std::make_index_sequence<yautils::fieldsCount<DataT>()> {});
 }
 
-// Keep this fold out of line: GCC otherwise inlines it into encode<Ula> (0x21a -> 0xa89 body).
+// Keep this fold out of line: GCC otherwise inlines it into the encoded-size fold (0x21a -> 0xa89 body).
 template <class DataT, std::size_t... indices>
 [[gnu::noinline]] std::size_t encodeAvpFieldsImpl(const DataT&         data,
                                                   std::span<std::byte> out,
