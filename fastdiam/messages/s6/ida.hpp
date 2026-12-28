@@ -7,15 +7,7 @@
 #include <cstddef>
 #include <limits>
 
-#include <fastdiam/avps/rfc5778.hpp>
-#include <fastdiam/avps/rfc6733.hpp>
-#include <fastdiam/avps/rfc7944.hpp>
-#include <fastdiam/avps/ts29128.hpp>
-#include <fastdiam/avps/ts29229.hpp>
 #include <fastdiam/avps/ts29272.hpp>
-#include <fastdiam/avps/ts29336.hpp>
-#include <fastdiam/avps/ts29338.hpp>
-#include <fastdiam/avps/ts32299.hpp>
 #include <fastdiam/core/message.hpp>
 
 namespace fastdiam
