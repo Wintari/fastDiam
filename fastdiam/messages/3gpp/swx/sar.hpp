@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29273.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace swx
+namespace fastdiam::swx
 {
 struct ServerAssignmentRequestData
 {
@@ -40,8 +38,6 @@ struct ServerAssignmentRequestData
 using ServerAssignmentRequest =
     Message<ServerAssignmentRequestData, ApplicationId<16777265>, 301, MessageType::Request>;
 
-}  // namespace swx
-
-}  // namespace fastdiam
+}  // namespace fastdiam::swx
 
 #endif

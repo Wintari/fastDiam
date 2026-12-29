@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29272.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace s7a
+namespace fastdiam::s7a
 {
 struct DeleteSubscriberDataRequestData
 {
@@ -41,8 +39,6 @@ struct DeleteSubscriberDataRequestData
 using DeleteSubscriberDataRequest =
     Message<DeleteSubscriberDataRequestData, ApplicationId<16777308>, 320, MessageType::Request>;
 
-}  // namespace s7a
-
-}  // namespace fastdiam
+}  // namespace fastdiam::s7a
 
 #endif

@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29329.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace sh
+namespace fastdiam::sh
 {
 struct ShUserDataAnswerData
 {
@@ -38,8 +36,6 @@ struct ShUserDataAnswerData
 
 using ShUserDataAnswer = Message<ShUserDataAnswerData, ApplicationId<16777217>, 306, MessageType::Answer>;
 
-}  // namespace sh
-
-}  // namespace fastdiam
+}  // namespace fastdiam::sh
 
 #endif

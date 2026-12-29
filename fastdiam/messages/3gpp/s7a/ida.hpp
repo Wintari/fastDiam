@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29272.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace s7a
+namespace fastdiam::s7a
 {
 struct InsertSubscriberDataAnswerData
 {
@@ -43,8 +41,6 @@ struct InsertSubscriberDataAnswerData
 using InsertSubscriberDataAnswer =
     Message<InsertSubscriberDataAnswerData, ApplicationId<16777308>, 319, MessageType::Answer>;
 
-}  // namespace s7a
-
-}  // namespace fastdiam
+}  // namespace fastdiam::s7a
 
 #endif

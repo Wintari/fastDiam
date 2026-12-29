@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29272.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace s13
+namespace fastdiam::s13
 {
 struct MeIdentityCheckAnswerData
 {
@@ -32,8 +30,6 @@ struct MeIdentityCheckAnswerData
 
 using MeIdentityCheckAnswer = Message<MeIdentityCheckAnswerData, ApplicationId<16777252>, 324, MessageType::Answer>;
 
-}  // namespace s13
-
-}  // namespace fastdiam
+}  // namespace fastdiam::s13
 
 #endif

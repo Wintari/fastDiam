@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29273.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace swm
+namespace fastdiam::swm
 {
 struct AaRequestData
 {
@@ -33,8 +31,6 @@ struct AaRequestData
 
 using AaRequest = Message<AaRequestData, ApplicationId<16777264>, 265, MessageType::Request>;
 
-}  // namespace swm
-
-}  // namespace fastdiam
+}  // namespace fastdiam::swm
 
 #endif

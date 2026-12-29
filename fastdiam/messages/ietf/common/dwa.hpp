@@ -10,9 +10,7 @@
 #include <fastdiam/avps/ietf/rfc6733.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace common
+namespace fastdiam::common
 {
 struct DeviceWatchdogAnswerData
 {
@@ -26,8 +24,6 @@ struct DeviceWatchdogAnswerData
 
 using DeviceWatchdogAnswer = Message<DeviceWatchdogAnswerData, ApplicationId<0>, 280, MessageType::Answer>;
 
-}  // namespace common
-
-}  // namespace fastdiam
+}  // namespace fastdiam::common
 
 #endif

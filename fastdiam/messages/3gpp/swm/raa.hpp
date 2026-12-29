@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29273.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace swm
+namespace fastdiam::swm
 {
 struct ReAuthAnswerData
 {
@@ -26,8 +24,6 @@ struct ReAuthAnswerData
 
 using ReAuthAnswer = Message<ReAuthAnswerData, ApplicationId<16777264>, 258, MessageType::Answer>;
 
-}  // namespace swm
-
-}  // namespace fastdiam
+}  // namespace fastdiam::swm
 
 #endif

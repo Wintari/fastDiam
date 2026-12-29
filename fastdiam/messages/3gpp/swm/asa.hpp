@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29273.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace swm
+namespace fastdiam::swm
 {
 struct AbortSessionAnswerData
 {
@@ -25,8 +23,6 @@ struct AbortSessionAnswerData
 
 using AbortSessionAnswer = Message<AbortSessionAnswerData, ApplicationId<16777264>, 274, MessageType::Answer>;
 
-}  // namespace swm
-
-}  // namespace fastdiam
+}  // namespace fastdiam::swm
 
 #endif

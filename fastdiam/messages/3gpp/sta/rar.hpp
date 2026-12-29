@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29273.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace sta
+namespace fastdiam::sta
 {
 struct ReAuthRequestData
 {
@@ -29,8 +27,6 @@ struct ReAuthRequestData
 
 using ReAuthRequest = Message<ReAuthRequestData, ApplicationId<16777250>, 258, MessageType::Request>;
 
-}  // namespace sta
-
-}  // namespace fastdiam
+}  // namespace fastdiam::sta
 
 #endif

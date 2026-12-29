@@ -10,9 +10,7 @@
 #include <fastdiam/avps/ietf/rfc6733.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace any
+namespace fastdiam::any
 {
 struct AbortSessionRequestData
 {
@@ -30,8 +28,6 @@ struct AbortSessionRequestData
 
 using AbortSessionRequest = Message<AbortSessionRequestData, AnyApplicationId, 274, MessageType::Request>;
 
-}  // namespace any
-
-}  // namespace fastdiam
+}  // namespace fastdiam::any
 
 #endif

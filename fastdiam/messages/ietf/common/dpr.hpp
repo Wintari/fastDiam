@@ -10,9 +10,7 @@
 #include <fastdiam/avps/ietf/rfc6733.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace common
+namespace fastdiam::common
 {
 struct DisconnectPeerRequestData
 {
@@ -23,8 +21,6 @@ struct DisconnectPeerRequestData
 
 using DisconnectPeerRequest = Message<DisconnectPeerRequestData, ApplicationId<0>, 282, MessageType::Request>;
 
-}  // namespace common
-
-}  // namespace fastdiam
+}  // namespace fastdiam::common
 
 #endif

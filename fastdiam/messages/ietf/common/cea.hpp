@@ -10,9 +10,7 @@
 #include <fastdiam/avps/ietf/rfc6733.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace common
+namespace fastdiam::common
 {
 struct CapabilitiesExchangeAnswerData
 {
@@ -35,8 +33,6 @@ struct CapabilitiesExchangeAnswerData
 
 using CapabilitiesExchangeAnswer = Message<CapabilitiesExchangeAnswerData, ApplicationId<0>, 257, MessageType::Answer>;
 
-}  // namespace common
-
-}  // namespace fastdiam
+}  // namespace fastdiam::common
 
 #endif
