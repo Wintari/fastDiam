@@ -8,14 +8,157 @@
 #include <cstdint>
 #include <limits>
 
+#include <fastdiam/avps/3gpp/ts29229.hpp>
+#include <fastdiam/avps/3gpp/ts29336.hpp>
+#include <fastdiam/avps/ietf/rfc6733.hpp>
+#include <fastdiam/avps/ietf/rfc7683.hpp>
+#include <fastdiam/avps/ietf/rfc7944.hpp>
+#include <fastdiam/avps/ietf/rfc8583.hpp>
 #include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
 {
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class CurrentLocation : std::uint32_t
+{
+    DoNotNeedInitiateActiveLocationRetrieval = 0,  // DoNotNeedInitiateActiveLocationRetrieval
+    InitiateActiveLocationRetrieval          = 1,  // InitiateActiveLocationRetrieval
+};
 
-using MsisdnAvp = Avp<701, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class DataReference : std::uint32_t
+{
+    RepositoryData                    = 0,   // RepositoryData
+    ImsPublicIdentity                 = 10,  // IMSPublicIdentity
+    ImsUserState                      = 11,  // IMSUserState
+    SCscfName                         = 12,  // S-CSCFName
+    InitialFilterCriteria             = 13,  // InitialFilterCriteria
+    LocationInformation               = 14,  // LocationInformation
+    UserState                         = 15,  // UserState
+    ChargingInformation               = 16,  // ChargingInformation
+    Msisdn                            = 17,  // MSISDN
+    PsiActivation                     = 18,  // PSIActivation
+    Dsai                              = 19,  // DSAI
+    ServiceLevelTraceInfo             = 21,  // ServiceLevelTraceInfo
+    IpAddressSecureBindingInformation = 22,  // IPAddressSecureBindingInformation
+    ServicePriorityLevel              = 23,  // ServicePriorityLevel
+    SmsRegistrationInfo               = 24,  // SMSRegistrationInfo
+    UeReachabilityForIp               = 25,  // UEReachabilityForIP
+    TadsInformation                   = 26,  // TADSinformation
+    StnSr                             = 27,  // STN-SR
+    UeSrvccCapability                 = 28,  // UE-SRVCC-Capability
+    ExtendedPriority                  = 29,  // ExtendedPriority
+    Csrn                              = 30,  // CSRN
+    ReferenceLocationInformation      = 31,  // ReferenceLocationInformation
+    Imsi                              = 32,  // IMSI
+    ImsPrivateUserIdentity            = 33,  // IMSPrivateUserIdentity
+    Imeisv                            = 34,  // IMEISV
+    Ue5gSrvccCapability               = 35,  // UE-5G-SRVCC-Capability
+};
 
-}
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class IdentitySet : std::uint32_t
+{
+    AllIdentities        = 0,  // ALL_IDENTITIES
+    RegisteredIdentities = 1,  // REGISTERED_IDENTITIES
+    ImplicitIdentities   = 2,  // IMPLICIT_IDENTITIES
+    AliasIdentities      = 3,  // ALIAS_IDENTITIES
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class LocalTimeZoneIndication : std::uint32_t
+{
+    OnlyLocalTimeZoneRequested             = 0,  // ONLY_LOCAL_TIME_ZONE_REQUESTED
+    LocalTimeZoneWithLocationInfoRequested = 1,  // LOCAL_TIME_ZONE_WITH_LOCATION_INFO_REQUESTED
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class OneTimeNotification : std::uint32_t
+{
+    OneTimeNotificationRequested = 0,  // ONE_TIME_NOTIFICATION_REQUESTED
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class PrePagingSupported : std::uint32_t
+{
+    PrepagingNotSupported = 0,  // PREPAGING_NOT_SUPPORTED
+    PrepagingSupported    = 1,  // PREPAGING_SUPPORTED
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class RequestedDomain : std::uint32_t
+{
+    CsDomain = 0,  // CS-Domain
+    PsDomain = 1,  // PS-Domain
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class SendDataIndication : std::uint32_t
+{
+    UserDataNotRequested = 0,  // USER_DATA_NOT_REQUESTED
+    UserDataRequested    = 1,  // USER_DATA_REQUESTED
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class ServingNodeIndication : std::uint32_t
+{
+    OnlyServingNodesRequired = 0,  // ONLY_SERVING_NODES_REQUIRED
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class SubsReqType : std::uint32_t
+{
+    Subscribe   = 0,  // Subscribe
+    Unsubscribe = 1,  // Unsubscribe
+};
+
+using AsNumberAvp             = Avp<722, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using CallReferenceNumberAvp  = Avp<721, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using DsaiTagAvp              = Avp<711, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ExpiryTimeAvp           = Avp<709, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
+using MsisdnAvp               = Avp<701, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RequestedNodesAvp       = Avp<713, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using SequenceNumberAvp       = Avp<716, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using ServiceIndicationAvp    = Avp<704, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ShUserDataAvp           = Avp<702, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using UdrFlagsAvp             = Avp<719, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using CurrentLocation         = Avp<707, 10415, CurrentLocation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DataReference           = Avp<703, 10415, DataReference, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using IdentitySet             = Avp<708, 10415, IdentitySet, AvpFlag::None, AvpFlag::Mandatory>;
+using LocalTimeZoneIndication = Avp<718, 10415, LocalTimeZoneIndication, AvpFlag::None, AvpFlag::Mandatory>;
+using OneTimeNotification     = Avp<712, 10415, OneTimeNotification, AvpFlag::None, AvpFlag::Mandatory>;
+using PrePagingSupported      = Avp<717, 10415, PrePagingSupported, AvpFlag::None, AvpFlag::Mandatory>;
+using RequestedDomain         = Avp<706, 10415, RequestedDomain, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SendDataIndication      = Avp<710, 10415, SendDataIndication, AvpFlag::None, AvpFlag::Mandatory>;
+using ServingNodeIndication   = Avp<714, 10415, ServingNodeIndication, AvpFlag::None, AvpFlag::Mandatory>;
+using SubsReqType             = Avp<705, 10415, SubsReqType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct CallReferenceInfo
+{
+    Required<CallReferenceNumberAvp> callReferenceNumber;
+    Required<AsNumberAvp>            asNumber;
+};
+
+using CallReferenceInfoAvp = Avp<720, 10415, CallReferenceInfo, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct RepositoryDataId
+{
+    Required<ServiceIndicationAvp> serviceIndication;
+    Required<SequenceNumberAvp>    sequenceNumber;
+};
+
+using RepositoryDataIdAvp = Avp<715, 10415, RepositoryDataId, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct UserIdentity
+{
+    Optional<PublicIdentityAvp>     publicIdentity;
+    Optional<MsisdnAvp>             msisdn;
+    Optional<ExternalIdentifierAvp> externalIdentifier;
+};
+
+using UserIdentityAvp = Avp<700, 10415, UserIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+}  // namespace fastdiam
 
 #endif
