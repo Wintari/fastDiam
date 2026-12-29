@@ -14,9 +14,29 @@ namespace fastdiam
 {
 namespace s6a
 {
+struct PurgeUeRequestData
+{
+    Required<SessionIdAvp>                                                     sessionId;
+    Optional<DrmpAvp>                                                          drmp;
+    Optional<VendorSpecificApplicationIdAvp>                                   vendorSpecificApplicationId;
+    Required<AuthSessionStateAvp>                                              authSessionState;
+    Required<OriginHostAvp>                                                    originHost;
+    Required<OriginRealmAvp>                                                   originRealm;
+    Optional<DestinationHostAvp>                                               destinationHost;
+    Required<DestinationRealmAvp>                                              destinationRealm;
+    Required<UserNameAvp>                                                      userName;
+    Optional<OcSupportedFeaturesAvp>                                           ocSupportedFeatures;
+    Optional<PurFlagsAvp>                                                      purFlags;
+    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
+    Optional<EpsLocationInformationAvp>                                        epsLocationInformation;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
+};
+
 using PurgeUeRequest = Message<PurgeUeRequestData, ApplicationId<16777251>, 321, MessageType::Request>;
 
-}
+}  // namespace s6a
 
 }  // namespace fastdiam
 

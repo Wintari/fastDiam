@@ -14,9 +14,28 @@ namespace fastdiam
 {
 namespace s6a
 {
+struct CancelLocationRequestData
+{
+    Required<SessionIdAvp>                                                     sessionId;
+    Optional<DrmpAvp>                                                          drmp;
+    Optional<VendorSpecificApplicationIdAvp>                                   vendorSpecificApplicationId;
+    Required<AuthSessionStateAvp>                                              authSessionState;
+    Required<OriginHostAvp>                                                    originHost;
+    Required<OriginRealmAvp>                                                   originRealm;
+    Required<DestinationHostAvp>                                               destinationHost;
+    Required<DestinationRealmAvp>                                              destinationRealm;
+    Required<UserNameAvp>                                                      userName;
+    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
+    Required<CancellationTypeAvp>                                              cancellationType;
+    Optional<ClrFlagsAvp>                                                      clrFlags;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
+};
+
 using CancelLocationRequest = Message<CancelLocationRequestData, ApplicationId<16777251>, 317, MessageType::Request>;
 
-}
+}  // namespace s6a
 
 }  // namespace fastdiam
 

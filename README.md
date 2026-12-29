@@ -14,7 +14,7 @@
 
 ## Статус
 
-Реализованы `fastdiam::core` и сгенерированное покрытие RFC 6733 и TS 29.272 (S6a/S6d, S7a/S7d, S13/S13′): 63 заголовка в `fastdiam/avps/{ietf,3gpp}/` и `fastdiam/messages/{ietf,3gpp}/`. AVP-алиасы имеют суффикс `Avp`, message-алиасы — полное имя команды, Data-типы сообщений — это имя с суффиксом `Data`; registry пользователь собирает сам. Генератор и исходники грамматик находятся в контейнере проекта (`../generator/`).
+Реализованы `fastdiam::core` и сгенерированное покрытие RFC 6733, TS 29.272 (S6a/S6d, S7a/S7d, S13/S13′) и TS 29.273 (SWa/SWa′, STa, SWd/SWd′, SWm, SWx, S6b): 109 заголовков в `fastdiam/avps/{ietf,3gpp,etsi}/` и `fastdiam/messages/{ietf,3gpp}/`. AVP-алиасы имеют суффикс `Avp`, message-алиасы — полное имя команды, enum и Grouped Data — без суффиксов, message Data — полное имя с суффиксом `Data` в namespace интерфейса; registry пользователь собирает сам. Генератор и исходники грамматик находятся в контейнере проекта (`../generator/`).
 
 ## Не-цели
 

@@ -14,10 +14,35 @@ namespace fastdiam
 {
 namespace s6a
 {
+struct DeleteSubscriberDataRequestData
+{
+    Required<SessionIdAvp>                                                      sessionId;
+    Optional<DrmpAvp>                                                           drmp;
+    Optional<VendorSpecificApplicationIdAvp>                                    vendorSpecificApplicationId;
+    Required<AuthSessionStateAvp>                                               authSessionState;
+    Required<OriginHostAvp>                                                     originHost;
+    Required<OriginRealmAvp>                                                    originRealm;
+    Required<DestinationHostAvp>                                                destinationHost;
+    Required<DestinationRealmAvp>                                               destinationRealm;
+    Required<UserNameAvp>                                                       userName;
+    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()>  supportedFeatures;
+    Required<DsrFlagsAvp>                                                       dsrFlags;
+    Optional<ScefIdAvp>                                                         scefId;
+    Repeated<ContextIdentifierAvp, 0, std::numeric_limits<std::size_t>::max()>  contextIdentifier;
+    Optional<TraceReferenceAvp>                                                 traceReference;
+    Repeated<TsCodeAvp, 0, std::numeric_limits<std::size_t>::max()>             tsCode;
+    Repeated<SsCodeAvp, 0, std::numeric_limits<std::size_t>::max()>             ssCode;
+    Optional<EdrxRelatedRatAvp>                                                 edrxRelatedRat;
+    Repeated<ExternalIdentifierAvp, 0, std::numeric_limits<std::size_t>::max()> externalIdentifier;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>          proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>        routeRecord;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                extraAvps;
+};
+
 using DeleteSubscriberDataRequest =
     Message<DeleteSubscriberDataRequestData, ApplicationId<16777251>, 320, MessageType::Request>;
 
-}
+}  // namespace s6a
 
 }  // namespace fastdiam
 

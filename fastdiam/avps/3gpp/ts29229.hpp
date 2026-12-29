@@ -8,15 +8,74 @@
 #include <cstdint>
 #include <limits>
 
+#include <fastdiam/avps/3gpp/ts29272.hpp>
 #include <fastdiam/avps/ietf/rfc6733.hpp>
 #include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
 {
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class ReasonCode : std::uint32_t
+{
+    PermanentTermination = 0,  // PERMANENT_TERMINATION
+    NewServerAssigned    = 1,  // NEW_SERVER_ASSIGNED
+    ServerChange         = 2,  // SERVER_CHANGE
+    RemoveSCscf          = 3,  // REMOVE_S-CSCF
+};
 
-using FeatureListAvp   = Avp<630, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using FeatureListIdAvp = Avp<629, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class ServerAssignmentType : std::uint32_t
+{
+    NoAssignment                         = 0,   // NO_ASSIGNMENT
+    Registration                         = 1,   // REGISTRATION
+    ReRegistration                       = 2,   // RE_REGISTRATION
+    UnregisteredUser                     = 3,   // UNREGISTERED_USER
+    TimeoutDeregistration                = 4,   // TIMEOUT_DEREGISTRATION
+    UserDeregistration                   = 5,   // USER_DEREGISTRATION
+    TimeoutDeregistrationStoreServerName = 6,   // TIMEOUT_DEREGISTRATION_STORE_SERVER_NAME
+    UserDeregistrationStoreServerName    = 7,   // USER_DEREGISTRATION_STORE_SERVER_NAME
+    AdministrativeDeregistration         = 8,   // ADMINISTRATIVE_DEREGISTRATION
+    AuthenticationFailure                = 9,   // AUTHENTICATION_FAILURE
+    AuthenticationTimeout                = 10,  // AUTHENTICATION_TIMEOUT
+    DeregistrationTooMuchData            = 11,  // DEREGISTRATION_TOO_MUCH_DATA
+    AaaUserDataRequest                   = 12,  // AAA_USER_DATA_REQUEST
+    PgwUpdate                            = 13,  // PGW_UPDATE
+    Restoration                          = 14,  // RESTORATION
+};
+
+using FeatureListAvp             = Avp<630, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using FeatureListIdAvp           = Avp<629, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using ReasonInfoAvp              = Avp<617, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipAuthenticateAvp         = Avp<609, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipAuthenticationSchemeAvp = Avp<608, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipAuthorizationAvp        = Avp<610, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipItemNumberAvp           = Avp<613, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipNumberAuthItemsAvp      = Avp<607, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReasonCode                 = Avp<616, 10415, ReasonCode, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ServerAssignmentType       = Avp<614, 10415, ServerAssignmentType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct DeregistrationReason
+{
+    Required<ReasonCodeAvp>                                      reasonCode;
+    Optional<ReasonInfoAvp>                                      reasonInfo;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+};
+
+using DeregistrationReasonAvp = Avp<615, 10415, DeregistrationReason, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct SipAuthDataItem
+{
+    Optional<SipItemNumberAvp>                                   sipItemNumber;
+    Optional<SipAuthenticationSchemeAvp>                         sipAuthenticationScheme;
+    Optional<SipAuthenticateAvp>                                 sipAuthenticate;
+    Optional<SipAuthorizationAvp>                                sipAuthorization;
+    Optional<ConfidentialityKeyAvp>                              confidentialityKey;
+    Optional<IntegrityKeyAvp>                                    integrityKey;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+};
+
+using SipAuthDataItemAvp = Avp<612, 10415, SipAuthDataItem, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct SupportedFeatures
 {

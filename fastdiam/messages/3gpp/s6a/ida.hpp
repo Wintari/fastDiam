@@ -14,10 +14,37 @@ namespace fastdiam
 {
 namespace s6a
 {
+struct InsertSubscriberDataAnswerData
+{
+    Required<SessionIdAvp>                                                         sessionId;
+    Optional<DrmpAvp>                                                              drmp;
+    Optional<VendorSpecificApplicationIdAvp>                                       vendorSpecificApplicationId;
+    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()>     supportedFeatures;
+    Optional<ResultCodeAvp>                                                        resultCode;
+    Optional<ExperimentalResultAvp>                                                experimentalResult;
+    Required<AuthSessionStateAvp>                                                  authSessionState;
+    Required<OriginHostAvp>                                                        originHost;
+    Required<OriginRealmAvp>                                                       originRealm;
+    Optional<ImsVoiceOverPsSessionsSupportedAvp>                                   imsVoiceOverPsSessionsSupported;
+    Optional<LastUeActivityTimeAvp>                                                lastUeActivityTime;
+    Optional<RatTypeAvp>                                                           ratType;
+    Optional<IdaFlagsAvp>                                                          idaFlags;
+    Optional<EpsUserStateAvp>                                                      epsUserState;
+    Optional<EpsLocationInformationAvp>                                            epsLocationInformation;
+    Optional<LocalTimeZoneAvp>                                                     localTimeZone;
+    Optional<SupportedServicesAvp>                                                 supportedServices;
+    Repeated<MonitoringEventReportAvp, 0, std::numeric_limits<std::size_t>::max()> monitoringEventReport;
+    Repeated<MonitoringEventConfigStatusAvp, 0, std::numeric_limits<std::size_t>::max()> monitoringEventConfigStatus;
+    Optional<FailedAvpAvp>                                                               failedAvp;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>                   proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>                 routeRecord;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                         extraAvps;
+};
+
 using InsertSubscriberDataAnswer =
     Message<InsertSubscriberDataAnswerData, ApplicationId<16777251>, 319, MessageType::Answer>;
 
-}
+}  // namespace s6a
 
 }  // namespace fastdiam
 

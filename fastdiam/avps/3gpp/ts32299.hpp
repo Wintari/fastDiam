@@ -28,6 +28,7 @@ enum class CsgMembershipIndication : std::uint32_t
     CsgMember    = 1,  // CSG Member
 };
 
+using BssidAvp                = Avp<2716, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using PdpAddressAvp           = Avp<1227, 10415, Address, AvpFlag::None, AvpFlag::None>;
 using ServedPartyIpAddressAvp = Avp<848, 10415, Address, AvpFlag::None, AvpFlag::None>;
 using CsgAccessMode           = Avp<2317, 10415, CsgAccessMode, AvpFlag::None, AvpFlag::None>;
