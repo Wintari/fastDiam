@@ -1016,6 +1016,14 @@ struct GprsSubscriptionData
 
 using GprsSubscriptionDataAvp = Avp<1467, 10415, GprsSubscriptionData, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
+struct EdrxCycleLength
+{
+    Required<RatTypeAvp>              ratType;
+    Required<EdrxCycleLengthValueAvp> edrxCycleLengthValue;
+};
+
+using EdrxCycleLengthAvp = Avp<1691, 10415, EdrxCycleLength, AvpFlag::None, AvpFlag::None>;
+
 struct ImsiGroupId
 {
     Required<GroupServiceIdAvp> groupServiceId;
@@ -1024,14 +1032,6 @@ struct ImsiGroupId
 };
 
 using ImsiGroupIdAvp = Avp<1675, 10415, ImsiGroupId, AvpFlag::None, AvpFlag::None>;
-
-struct EdrxCycleLength
-{
-    Required<RatTypeAvp>              ratType;
-    Required<EdrxCycleLengthValueAvp> edrxCycleLengthValue;
-};
-
-using EdrxCycleLengthAvp = Avp<1691, 10415, EdrxCycleLength, AvpFlag::None, AvpFlag::None>;
 
 struct ServiceType
 {
@@ -1128,8 +1128,10 @@ using MdtConfigurationNrAvp = Avp<1720, 10415, MdtConfigurationNr, AvpFlag::None
 
 struct UeReachabilityConfiguration
 {
-    Optional<ReachabilityTypeAvp>    reachabilityType;
-    Optional<MaximumResponseTimeAvp> maximumResponseTime;
+    Optional<ReachabilityTypeAvp>                reachabilityType;
+    Optional<MaximumLatencyAvp>                  maximumLatency;
+    Optional<MaximumResponseTimeAvp>             maximumResponseTime;
+    Optional<DlBufferingSuggestedPacketCountAvp> dlBufferingSuggestedPacketCount;
 };
 
 using UeReachabilityConfigurationAvp = Avp<3129, 10415, UeReachabilityConfiguration, AvpFlag::None, AvpFlag::None>;
@@ -1146,28 +1148,51 @@ struct MonitoringEventConfiguration
     Optional<MaximumNumberOfReportsAvp>             maximumNumberOfReports;
     Optional<MonitoringDurationAvp>                 monitoringDuration;
     Optional<ChargedPartyAvp>                       chargedParty;
+    Optional<MaximumDetectionTimeAvp>               maximumDetectionTime;
     Optional<UeReachabilityConfigurationAvp>        ueReachabilityConfiguration;
     Optional<LocationInformationConfigurationAvp>   locationInformationConfiguration;
-    Optional<ScefRealmAvp>                          scefRealm;
-    Optional<ExternalIdentifierAvp>                 externalIdentifier;
+    Optional<AssociationTypeAvp>                    associationType;
+    Optional<DlBufferingSuggestedPacketCountAvp>    dlBufferingSuggestedPacketCount;
+    Optional<PlmnIdRequestedAvp>                    plmnIdRequested;
     Optional<MtcProviderInfoAvp>                    mtcProviderInfo;
     Optional<PdnConnectivityStatusConfigurationAvp> pdnConnectivityStatusConfiguration;
+    Optional<ExcludeIdentifiersAvp>                 excludeIdentifiers;
+    Optional<IncludeIdentifiersAvp>                 includeIdentifiers;
+    Optional<ScefRealmAvp>                          scefRealm;
+    Optional<ExternalIdentifierAvp>                 externalIdentifier;
 };
 
 using MonitoringEventConfigurationAvp = Avp<3122, 10415, MonitoringEventConfiguration, AvpFlag::None, AvpFlag::None>;
+
+struct TerminalInformation
+{
+    Optional<ImeiAvp>            imei;
+    Optional<Avp3gpp2MeidAvp>    avp3gpp2Meid;
+    Optional<SoftwareVersionAvp> softwareVersion;
+};
+
+using TerminalInformationAvp = Avp<1401, 10415, TerminalInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct MonitoringEventReport
 {
     Required<ScefReferenceIdAvp>                                                         scefReferenceId;
     Optional<ScefReferenceIdExtAvp>                                                      scefReferenceIdExt;
     Optional<ScefIdAvp>                                                                  scefId;
+    Optional<ScefReferenceIdForDeletionAvp>                                              scefReferenceIdForDeletion;
+    Optional<ScefReferenceIdForDeletionExtAvp>                                           scefReferenceIdForDeletionExt;
+    Optional<VisitedPlmnIdAvp>                                                           visitedPlmnId;
+    Optional<RoamingInformationAvp>                                                      roamingInformation;
+    Optional<ImeiChangeAvp>                                                              imeiChange;
+    Optional<TerminalInformationAvp>                                                     terminalInformation;
     Optional<ReachabilityInformationAvp>                                                 reachabilityInformation;
     Optional<ReachabilityCauseAvp>                                                       reachabilityCause;
+    Optional<MaximumUeAvailabilityTimeAvp>                                               maximumUeAvailabilityTime;
     Optional<EpsLocationInformationAvp>                                                  epsLocationInformation;
     Optional<MonitoringTypeAvp>                                                          monitoringType;
+    Optional<EventHandlingAvp>                                                           eventHandling;
+    Repeated<ServiceReportAvp, 0, std::numeric_limits<std::size_t>::max()>               serviceReport;
     Optional<LossOfConnectivityReasonAvp>                                                lossOfConnectivityReason;
     Optional<IdleStatusIndicationAvp>                                                    idleStatusIndication;
-    Optional<MaximumUeAvailabilityTimeAvp>                                               maximumUeAvailabilityTime;
     Repeated<PdnConnectivityStatusReportAvp, 0, std::numeric_limits<std::size_t>::max()> pdnConnectivityStatusReport;
 };
 
@@ -1344,18 +1369,10 @@ using SubscriptionDataDeletionAvp = Avp<1685, 10415, SubscriptionDataDeletion, A
 struct SupportedServices
 {
     Optional<SupportedMonitoringEventsAvp> supportedMonitoringEvents;
+    Optional<NodeTypeAvp>                  nodeType;
 };
 
 using SupportedServicesAvp = Avp<3143, 10415, SupportedServices, AvpFlag::None, AvpFlag::None>;
-
-struct TerminalInformation
-{
-    Optional<ImeiAvp>            imei;
-    Optional<Avp3gpp2MeidAvp>    avp3gpp2Meid;
-    Optional<SoftwareVersionAvp> softwareVersion;
-};
-
-using TerminalInformationAvp = Avp<1401, 10415, TerminalInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct VplmnCsgSubscriptionData
 {
