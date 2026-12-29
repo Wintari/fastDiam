@@ -146,7 +146,6 @@ using ServiceResultCodeAvp              = Avp<3147, 10415, Unsigned32, AvpFlag::
 using SgsnNameAvp                       = Avp<2409, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
 using SgsnRealmAvp                      = Avp<2410, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
 using SirFlagsAvp                       = Avp<3110, 10415, Flags<SirFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SmRpSmeaAvp                       = Avp<3309, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using StationaryIndicationAvp           = Avp<3119, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TrafficProfileAvp                 = Avp<3183, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using TypeOfExternalIdentifierAvp       = Avp<3168, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
@@ -430,16 +429,17 @@ using NiddAuthorizationUpdateAvp = Avp<3161, 10415, NiddAuthorizationUpdate, Avp
 
 struct ServingNode
 {
-    Optional<SgsnNameAvp>          sgsnName;
-    Optional<SgsnRealmAvp>         sgsnRealm;
-    Optional<SgsnNumberAvp>        sgsnNumber;
-    Optional<MmeNameAvp>           mmeName;
-    Optional<MmeRealmAvp>          mmeRealm;
-    Optional<MmeNumberForMtSmsAvp> mmeNumberForMtSms;
-    Optional<MscNumberAvp>         mscNumber;
-    Optional<IpSmGwNumberAvp>      ipSmGwNumber;
-    Optional<IpSmGwNameAvp>        ipSmGwName;
-    Optional<IpSmGwRealmAvp>       ipSmGwRealm;
+    Optional<SgsnNameAvp>                  sgsnName;
+    Optional<SgsnRealmAvp>                 sgsnRealm;
+    Optional<SgsnNumberAvp>                sgsnNumber;
+    Optional<MmeNameAvp>                   mmeName;
+    Optional<MmeRealmAvp>                  mmeRealm;
+    Optional<MmeNumberForMtSmsAvp>         mmeNumberForMtSms;
+    Optional<MscNumberAvp>                 mscNumber;
+    Optional<IpSmGwNumberAvp>              ipSmGwNumber;
+    Optional<IpSmGwNameAvp>                ipSmGwName;
+    Optional<IpSmGwRealmAvp>               ipSmGwRealm;
+    Optional<IpSmGwSbiSupportIndicatorAvp> ipSmGwSbiSupportIndicator;
 };
 
 using ServingNodeAvp = Avp<2401, 10415, ServingNode, AvpFlag::None, AvpFlag::None>;
