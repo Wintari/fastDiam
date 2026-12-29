@@ -6,6 +6,10 @@ add_executable(fastdiamCoreAvpTests avpTests.cpp)
 target_link_libraries(fastdiamCoreAvpTests PRIVATE fastdiam::core GTest::gtest_main)
 add_test(NAME fastdiamCoreAvpTests COMMAND fastdiamCoreAvpTests)
 
+add_executable(fastdiamCoreFlagsTests flagsTests.cpp)
+target_link_libraries(fastdiamCoreFlagsTests PRIVATE fastdiam::core GTest::gtest_main)
+add_test(NAME fastdiamCoreFlagsTests COMMAND fastdiamCoreFlagsTests)
+
 add_executable(fastdiamCoreDecodeTests decodeTests.cpp)
 target_link_libraries(fastdiamCoreDecodeTests PRIVATE fastdiam::core GTest::gtest_main)
 add_test(NAME fastdiamCoreDecodeTests COMMAND fastdiamCoreDecodeTests)

@@ -127,6 +127,10 @@ public:
 
     [[nodiscard]] constexpr ValueType&       get() noexcept { return value; }
     [[nodiscard]] constexpr const ValueType& get() const noexcept { return value; }
+    [[nodiscard]] constexpr ValueType*       operator->() noexcept { return &value; }
+    [[nodiscard]] constexpr const ValueType* operator->() const noexcept { return &value; }
+    [[nodiscard]] constexpr ValueType&       operator*() noexcept { return value; }
+    [[nodiscard]] constexpr const ValueType& operator*() const noexcept { return value; }
     [[nodiscard]] constexpr bool             set(const ValueType& newValue) noexcept
     {
         value = newValue;
@@ -168,6 +172,10 @@ public:
 
     [[nodiscard]] ValueType&       get() noexcept { return value; }
     [[nodiscard]] const ValueType& get() const noexcept { return value; }
+    [[nodiscard]] ValueType*       operator->() noexcept { return &value; }
+    [[nodiscard]] const ValueType* operator->() const noexcept { return &value; }
+    [[nodiscard]] ValueType&       operator*() noexcept { return value; }
+    [[nodiscard]] const ValueType& operator*() const noexcept { return value; }
     [[nodiscard]] bool             set(const ValueType& newValue) noexcept
     {
         if (arena == nullptr) [[unlikely]]
@@ -234,6 +242,10 @@ public:
 
     [[nodiscard]] ValueType&       get() noexcept { return value; }
     [[nodiscard]] const ValueType& get() const noexcept { return value; }
+    [[nodiscard]] ValueType*       operator->() noexcept { return &value; }
+    [[nodiscard]] const ValueType* operator->() const noexcept { return &value; }
+    [[nodiscard]] ValueType&       operator*() noexcept { return value; }
+    [[nodiscard]] const ValueType& operator*() const noexcept { return value; }
     [[nodiscard]] bool             set(const ValueType& newValue) noexcept
     {
         if (arena == nullptr) [[unlikely]]
@@ -294,6 +306,10 @@ public:
     static constexpr AvpFlag       flagsMask = flagsMaskValue;
 
     [[nodiscard]] constexpr const ValueType& get() const noexcept { return value; }
+    [[nodiscard]] constexpr ValueType*       operator->() noexcept { return &value; }
+    [[nodiscard]] constexpr const ValueType* operator->() const noexcept { return &value; }
+    [[nodiscard]] constexpr ValueType&       operator*() noexcept { return value; }
+    [[nodiscard]] constexpr const ValueType& operator*() const noexcept { return value; }
     [[nodiscard]] constexpr ValueType&       get() noexcept { return value; }
     [[nodiscard]] constexpr bool             set(ValueType newValue) noexcept
     {

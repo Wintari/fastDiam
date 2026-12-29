@@ -17,6 +17,7 @@
 #include <fastdiam/core/decoder/avpFrameMeta.hpp>
 #include <fastdiam/core/decoder/avpSchema.hpp>
 #include <fastdiam/core/error.hpp>
+#include <fastdiam/core/flags.hpp>
 #include <fastdiam/core/message.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
@@ -44,6 +45,25 @@ struct AvpValueEncoder<Unsigned64>
     static void                      encode(Unsigned64 value, std::span<std::byte> out) noexcept
     {
         details::storeBigEndian<std::uint64_t>(out, value);
+    }
+};
+
+template <class EnumT>
+struct AvpValueEncoder<Flags<EnumT>>
+{
+    using Underlying = typename Flags<EnumT>::Underlying;
+
+    [[nodiscard]] static std::size_t encodedSize(const Flags<EnumT>&) noexcept { return sizeof(Underlying); }
+    static void                      encode(Flags<EnumT> value, std::span<std::byte> out) noexcept
+    {
+        if constexpr (sizeof(Underlying) == 4)
+        {
+            details::storeBigEndian<std::uint32_t>(out, value.value());
+        }
+        else
+        {
+            details::storeBigEndian<std::uint64_t>(out, value.value());
+        }
     }
 };
 

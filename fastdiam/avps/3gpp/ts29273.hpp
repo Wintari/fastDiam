@@ -29,6 +29,7 @@
 #include <fastdiam/avps/ietf/rfc7944.hpp>
 #include <fastdiam/avps/ietf/rfc8583.hpp>
 #include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/flags.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
@@ -66,17 +67,79 @@ enum class TrustRelationshipUpdate : std::uint32_t
     RequestUpdate = 1,  // REQUEST_UPDATE
 };
 
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class AarFlags : std::uint32_t
+{
+    WlanLocationInfoRequest = 1U << 0,  // WLAN-Location-Info-Request
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class AccessAuthorizationFlags : std::uint32_t
+{
+    EpcAccessAuthorization  = 1U << 0,  // EPC-Access-Authorization
+    NswoAccessAuthorization = 1U << 1,  // NSWO-Access-Authorization
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class ConnectivityFlags : std::uint32_t
+{
+    InitialAttachIndicator = 1U << 0,  // Initial-Attach-Indicator
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class DeaFlags : std::uint32_t
+{
+    NswoAuthorization            = 1U << 0,  // NSWO-Authorization
+    TwanS2aConnectivityIndicator = 1U << 1,  // TWAN-S2a-Connectivity-Indicator
+    ImeiCheckRequestInVplmn      = 1U << 2,  // IMEI-Check-Request-In-VPLMN
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class DerFlags : std::uint32_t
+{
+    NswoCapabilityIndication      = 1U << 0,  // NSWO-Capability-Indication
+    TwanS2aConnectivityIndicator  = 1U << 1,  // TWAN-S2a-Connectivity-Indicator
+    ImeiCheckRequiredInVplmn      = 1U << 2,  // IMEI-Check-Required-In-VPLMN
+    ImeiCheckRequestInVplmn       = 1U << 3,  // IMEI-Check-Request-In-VPLMN
+    EmergencyCapabilityIndication = 1U << 4,  // Emergency-Capability-Indication
+    ErpSupportIndication          = 1U << 5,  // ERP-Support-Indication
+    ErpReAuthentication           = 1U << 6,  // ERP-Re-Authentication
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class DerS6bFlags : std::uint32_t
+{
+    InitialAttachIndicator = 1U << 0,  // Initial-Attach-Indicator
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class PprFlags : std::uint32_t
+{
+    ResetIndication          = 1U << 0,  // Reset-Indication
+    AccessNetworkInfoRequest = 1U << 1,  // Access-Network-Info-Request
+    UeLocalTimeZoneRequest   = 1U << 2,  // UE-Local-Time-Zone-Request
+    PCscfRestorationRequest  = 1U << 3,  // P-CSCF Restoration Request
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class RarFlags : std::uint32_t
+{
+    TrustRelationshipUpdateIndication = 1U << 0,  // Trust-Relationship-Update-indication
+    PCscfRestorationRequest           = 1U << 1,  // P-CSCF Restoration Request
+};
+
 using AaaFailureIndicationAvp = Avp<1518, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using AarFlagsAvp             = Avp<1539, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using AarFlagsAvp = Avp<1539, 10415, Flags<AarFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using AccessAuthorizationFlagsAvp =
-    Avp<1511, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+    Avp<1511, 10415, Flags<AccessAuthorizationFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using AnidAvp = Avp<1504, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
 using Avp3gppAaaServerNameAvp =
     Avp<318, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
-using ConnectivityFlagsAvp      = Avp<1529, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using DeaFlagsAvp               = Avp<1521, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using DerFlagsAvp               = Avp<1520, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using DerS6bFlagsAvp            = Avp<1523, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ConnectivityFlagsAvp =
+    Avp<1529, 10415, Flags<ConnectivityFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using DeaFlagsAvp    = Avp<1521, 10415, Flags<DeaFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using DerFlagsAvp    = Avp<1520, 10415, Flags<DerFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using DerS6bFlagsAvp = Avp<1523, 10415, Flags<DerS6bFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using EmergencyServicesAvp      = Avp<1538, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using ErpAuthorizationAvp       = Avp<1541, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using FullNetworkNameAvp        = Avp<1516, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
@@ -87,14 +150,14 @@ using MaximumWaitTimeAvp        = Avp<1537, 10415, Unsigned32, AvpFlag::None, Av
 using MipFaRkAvp    = Avp<1506, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
 using MipFaRkSpiAvp = Avp<1507, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
 using OriginationTimeStampAvp = Avp<1536, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using PprFlagsAvp             = Avp<1508, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using RarFlagsAvp             = Avp<1522, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using ShortNetworkNameAvp     = Avp<1517, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using SmBackOffTimerAvp       = Avp<1534, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using SsidAvp                 = Avp<1524, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using TwagCpAddressAvp        = Avp<1531, 10415, Address, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using TwagUpAddressAvp        = Avp<1532, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using TwanConnectionModeAvp   = Avp<1527, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using PprFlagsAvp           = Avp<1508, 10415, Flags<PprFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using RarFlagsAvp           = Avp<1522, 10415, Flags<RarFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ShortNetworkNameAvp   = Avp<1517, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using SmBackOffTimerAvp     = Avp<1534, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using SsidAvp               = Avp<1524, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwagCpAddressAvp      = Avp<1531, 10415, Address, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwagUpAddressAvp      = Avp<1532, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwanConnectionModeAvp = Avp<1527, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using TwanDefaultApnContextIdAvp = Avp<1512, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using TwanPcoAvp             = Avp<1530, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using TwanS2aFailureCauseAvp = Avp<1533, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;

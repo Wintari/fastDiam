@@ -21,6 +21,7 @@
 #include <fastdiam/avps/ietf/rfc7944.hpp>
 #include <fastdiam/avps/ietf/rfc8583.hpp>
 #include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/flags.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
@@ -46,13 +47,57 @@ enum class ServiceId : std::uint32_t
     SmsMo         = 1,  // SMS_MO
 };
 
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class CiaFlags : std::uint32_t
+{
+    GroupConfigurationInProgress = 1U << 0,  // Group-Configuration-In-Progress
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class CirFlags : std::uint32_t
+{
+    DeleteAllMonitoringEvents               = 1U << 0,  // Delete all Monitoring events
+    EnhancedCoverageQuery                   = 1U << 1,  // Enhanced Coverage Query
+    ImsiGroupIdRetrieval                    = 1U << 2,  // IMSI Group Id retrieval
+    DeleteAllCommunicationPattern           = 1U << 3,  // Delete all Communication Pattern
+    DeleteAllNetworkParameterConfigurations = 1U << 4,  // Delete all Network Parameter Configurations
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class NiaFlags : std::uint32_t
+{
+    IncompleteGroupUserIdentifierList = 1U << 0,  // Incomplete Group-User-Identifier-List
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class NirFlags : std::uint32_t
+{
+    IncompleteGroupUserIdentifierList = 1U << 0,  // Incomplete Group-User-Identifier-List
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class RirFlags : std::uint32_t
+{
+    GroupConfigurationInProgress              = 1U << 0,  // Group-Configuration-In-Progress
+    AllMonitoringEventsCancelled              = 1U << 1,  // All-Monitoring-Events-Cancelled
+    ChangeOfAuthorizedMonitoringEvents        = 1U << 2,  // Change-Of-Authorized-Monitoring-Events
+    AllCommunicationPatternCancelled          = 1U << 3,  // All-Communication-Pattern-Cancelled
+    AllSuggestedNetworkConfigurationCancelled = 1U << 4,  // All-Suggested-Network-Configuration-Cancelled
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class SirFlags : std::uint32_t
+{
+    S6mS6nIndicator = 1U << 0,  // S6m/S6n Indicator
+};
+
 using AccuracyAvp                       = Avp<3137, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ApplicationPortIdentifierAvp      = Avp<3010, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using AssociationTypeAvp                = Avp<3138, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using BatteryIndicatorAvp               = Avp<3185, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using ChargedPartyAvp                   = Avp<857, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
-using CiaFlagsAvp                       = Avp<3164, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using CirFlagsAvp                       = Avp<3145, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using CiaFlagsAvp                       = Avp<3164, 10415, Flags<CiaFlags>, AvpFlag::None, AvpFlag::Mandatory>;
+using CirFlagsAvp                       = Avp<3145, 10415, Flags<CirFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using CommunicationDurationTimeAvp      = Avp<3116, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using EventHandlingAvp                  = Avp<3149, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ExternalIdentifierAvp             = Avp<3111, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -76,8 +121,8 @@ using MonitoringTypeAvp                 = Avp<3127, 10415, Unsigned32, AvpFlag::
 using MonteLocationTypeAvp              = Avp<3136, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MscNumberAvp                      = Avp<2403, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using MtcProviderIdAvp                  = Avp<3179, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using NiaFlagsAvp                       = Avp<3176, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using NirFlagsAvp                       = Avp<3174, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using NiaFlagsAvp                       = Avp<3176, 10415, Flags<NiaFlags>, AvpFlag::None, AvpFlag::Mandatory>;
+using NirFlagsAvp                       = Avp<3174, 10415, Flags<NirFlags>, AvpFlag::None, AvpFlag::Mandatory>;
 using NodeTypeAvp                       = Avp<3153, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using NumberOfUesAvp                    = Avp<4209, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using PdnConnectivityStatusTypeAvp      = Avp<3182, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
@@ -88,7 +133,7 @@ using ReachabilityTypeAvp               = Avp<3132, 10415, Unsigned32, AvpFlag::
 using ReferenceIdValidityTimeAvp        = Avp<3148, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ReportingTimeStampAvp             = Avp<3175, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
 using RequestedValidityTimeAvp          = Avp<3159, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
-using RirFlagsAvp                       = Avp<3167, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using RirFlagsAvp                       = Avp<3167, 10415, Flags<RirFlags>, AvpFlag::None, AvpFlag::Mandatory>;
 using RoamingInformationAvp             = Avp<3139, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using S6tHssCauseAvp                    = Avp<3154, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ScefIdAvp                         = Avp<3125, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -100,7 +145,7 @@ using ScsIdentityAvp                    = Avp<3104, 10415, OctetString, AvpFlag:
 using ServiceResultCodeAvp              = Avp<3147, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SgsnNameAvp                       = Avp<2409, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
 using SgsnRealmAvp                      = Avp<2410, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
-using SirFlagsAvp                       = Avp<3110, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SirFlagsAvp                       = Avp<3110, 10415, Flags<SirFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SmRpSmeaAvp                       = Avp<3309, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using StationaryIndicationAvp           = Avp<3119, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TrafficProfileAvp                 = Avp<3183, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;

@@ -14,6 +14,7 @@
 ## Возможности
 
 - Типизированные сообщения, AVP и Grouped-структуры, сгенерированные из reviewed CCF и AVP-каталогов.
+- Битовые маски сообщений (`SIR-Flags`, `UAR-Flags` и др.) — сгенерированные `enum class` битов и `Flags<Enum>` с `get/set`, `value/set(uint32_t)`.
 - Декодер/энкодер с явным владением памятью (arena allocator).
 - `MessageRegistry` для статической маршрутизации по `(Application-ID, command code, kind)`.
 - Ошибки через `expected`-подобный результат; сборка с `-fno-exceptions -fno-rtti`.

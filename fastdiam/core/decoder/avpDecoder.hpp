@@ -22,6 +22,7 @@
 #include <fastdiam/core/decoder/avpFrameMeta.hpp>
 #include <fastdiam/core/decoder/avpSchema.hpp>
 #include <fastdiam/core/error.hpp>
+#include <fastdiam/core/flags.hpp>
 #include <fastdiam/core/message.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
@@ -87,6 +88,32 @@ struct AvpValueDecoder<Unsigned64>
             return invalidAvpValue(header, avp, arena);
         }
         out = loadBigEndian<std::uint64_t>(avp.value());
+        return {};
+    }
+};
+
+template <class EnumT>
+struct AvpValueDecoder<Flags<EnumT>>
+{
+    using Underlying = typename Flags<EnumT>::Underlying;
+
+    [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
+                                         const AvpFrameMeta&         avp,
+                                         yautils::allocators::Arena* arena,
+                                         Flags<EnumT>&               out) noexcept
+    {
+        if (avp.value().size() != sizeof(Underlying)) [[unlikely]]
+        {
+            return invalidAvpValue(header, avp, arena);
+        }
+        if constexpr (sizeof(Underlying) == 4)
+        {
+            out.set(loadBigEndian<std::uint32_t>(avp.value()));
+        }
+        else
+        {
+            out.set(loadBigEndian<std::uint64_t>(avp.value()));
+        }
         return {};
     }
 };
