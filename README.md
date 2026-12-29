@@ -94,6 +94,6 @@ python -m unittest discover -s generator -p "test_*.py"
 
 ## Ссылки
 
-- [Генератор и reviewed-грамматики](<../generator/README.md>)
-- [OpenSpec-спеки проекта](<../spec/openspec/specs/>)
-- [Дорожная карта покрытия](<../spec/openspec/roadmap.md>)
+- [Генератор и reviewed-грамматики](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/README.md)
+- [OpenSpec-спеки проекта](https://github.com/Wintari/yet-another-pet-projects/tree/main/projects/fast-diam/spec/openspec/specs)
+- [Дорожная карта покрытия](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/spec/openspec/roadmap.md)
