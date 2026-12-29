@@ -14,7 +14,7 @@
 
 ## Статус
 
-Реализованы `fastdiam::core` (wire-типы, AVP-декодер, encode, `MessageRegistry`/`decode<Registry>`) и RFC 6733 Diameter Base Protocol: `fastdiam/avps/rfc6733/avps.hpp` и 14 сообщений в `fastdiam/messages/rfc6733/*.hpp` (типы в плоском namespace `fastdiam`; registry пользователь собирает сам). TS 29.272/S6a будет добавлен в Phase 1. Генератор и исходная грамматика находятся в контейнере проекта (`../generator/`).
+Реализованы `fastdiam::core` и сгенерированное покрытие RFC 6733 и TS 29.272 (S6a/S6d, S7a/S7d, S13/S13′): 63 заголовка в `fastdiam/avps/{ietf,3gpp}/` и `fastdiam/messages/{ietf,3gpp}/`. AVP-алиасы имеют суффикс `Avp`, message-алиасы — полное имя команды, Data-типы сообщений — это имя с суффиксом `Data`; registry пользователь собирает сам. Генератор и исходники грамматик находятся в контейнере проекта (`../generator/`).
 
 ## Не-цели
 
