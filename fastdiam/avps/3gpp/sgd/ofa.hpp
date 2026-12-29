@@ -4,17 +4,6 @@
 #ifndef FASTDIAM_AVPS_3GPP_SGD_OFA_HPP
 #define FASTDIAM_AVPS_3GPP_SGD_OFA_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/3gpp/sgd/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-
-}
 
 #endif

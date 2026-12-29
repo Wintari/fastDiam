@@ -4,17 +4,6 @@
 #ifndef FASTDIAM_AVPS_3GPP_S6A_RSA_HPP
 #define FASTDIAM_AVPS_3GPP_S6A_RSA_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/3gpp/s6a/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-
-}
 
 #endif
