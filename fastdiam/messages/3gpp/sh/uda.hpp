@@ -7,7 +7,7 @@
 #include <cstddef>
 #include <limits>
 
-#include <fastdiam/avps/3gpp/ts29329.hpp>
+#include <fastdiam/avps/3gpp/sh/uda.hpp>
 #include <fastdiam/core/message.hpp>
 
 namespace fastdiam::sh

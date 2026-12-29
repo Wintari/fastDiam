@@ -7,7 +7,7 @@
 #include <cstddef>
 #include <limits>
 
-#include <fastdiam/avps/3gpp/ts29229.hpp>
+#include <fastdiam/avps/3gpp/cx/ppr.hpp>
 #include <fastdiam/core/message.hpp>
 
 namespace fastdiam::cx

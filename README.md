@@ -7,14 +7,14 @@
 | Язык | C++20 |
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
-| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338 |
-| Сгенерировано | 149 заголовков (29 reviewed source-файлов, 697 AVP, 112 message definitions, 167 Grouped) |
+| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173 |
+| Сгенерировано | 262 заголовка (30 reviewed source-файлов, 700 AVP, 114 message definitions, 167 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности
 
 - Типизированные сообщения, AVP и Grouped-структуры, сгенерированные из reviewed CCF и AVP-каталогов.
-- Битовые маски сообщений (`SIR-Flags`, `UAR-Flags` и др.) — сгенерированные `enum class` битов и `Flags<Enum>` с `get/set`, `value/set(uint32_t)`.
+- Битовые маски сообщений (`SIR-Flags`, `UAR-Flags` и др.) — сгенерированные `enum class` битов и `BitMask<Enum>` с `get/set`, `value/set(uint32_t)`.
 - Декодер/энкодер с явным владением памятью (arena allocator).
 - `MessageRegistry` для статической маршрутизации по `(Application-ID, command code, kind)`.
 - Ошибки через `expected`-подобный результат; сборка с `-fno-exceptions -fno-rtti`.
@@ -32,6 +32,7 @@
 | TS 29.328 | Sh/Dh/Ph flows and IE contents | reference-only: собственных Diameter-грамматических определений нет |
 | TS 29.336 | S6m/S6n/S6t protocol details | `s6m` (16777310; S6n делит app-ID с S6m), `s6t` (16777345) |
 | TS 29.338 | S6c/SGd protocol details | `s6c` (16777312), `sgd` (16777313; Gdd делит app-ID с SGd) |
+| TS 29.173 | SLh protocol details | `slh` (16777291) |
 | TS 29.228 | Cx/Dx flows and IE contents | reference-only: собственных Diameter-грамматических определений нет |
 | TS 29.230 | Application-/command-/AVP-code registry | только validation |
 
@@ -43,15 +44,20 @@ Namespace соответствует Application-ID, а не reference point. Н
 fastdiam/
 ├── core/                         # Avp, Message, MessageRegistry, decode, encode, wire types
 ├── avps/
-│   ├── ietf/                     # rfc6733, rfc4005, rfc4072, rfc5777, ...
-│   ├── 3gpp/                     # ts29272, ts29273, ts29229, ts29061, ...
-│   └── etsi/                     # es283034
+│   ├── common.hpp                # domain common: AVP, используемые несколькими interface
+│   ├── ietf/<interface>/
+│   │   ├── common.hpp            # application common
+│   │   └── <message>.hpp         # per-message AVP definitions / composer
+│   ├── 3gpp/<interface>/...
+│   └── etsi/<interface>/...
 └── messages/
-    ├── ietf/                     # common, any, accounting
-    └── 3gpp/                     # s6a, s7a, s13, sta, swm, swx, s6b, cx, sh, s6m, s6t, s6c, sgd
+    ├── ietf/<interface>/*.hpp    # тонкие message-заголовки
+    └── 3gpp/<interface>/*.hpp
 ```
 
-- Один AVP-заголовок на источник: `avps/3gpp/ts29272.hpp`, `avps/ietf/rfc6733.hpp`.
+- AVP-заголовки разложены по области использования, а не по TS: `avps/common.hpp` — несколько interface, `avps/<family>/<interface>/common.hpp` — несколько сообщений одного interface, `avps/<family>/<interface>/<message>.hpp` — только одно сообщение.
+- Per-message AVP-заголовок генерируется всегда; если локальных AVP нет, он служит компоновщиком и включает app-common.
+- Message-заголовок тонкий: содержит только message Data и alias, включает `fastdiam/core/message.hpp` и свой per-message AVP-заголовок.
 - Один message-заголовок на команду: `messages/3gpp/s6a/ulr.hpp` соответствует команде `UpdateLocationRequest`.
 - Имена файлов короткие, а публичные типы — полные: `fastdiam::s6a::UpdateLocationRequest`.
 
@@ -63,6 +69,7 @@ fastdiam/
 - Message Data — `<FullName>Data` в том же namespace: `fastdiam::s6a::UpdateLocationRequestData`.
 - Коллизия имён Cx/Sh: TS 29.329 `User-Data` 702 генерируется как `ShUserDataAvp` (в registry у записи 702 указан alias `Sh-User-Data`); Cx `UserDataAvp` 606 не меняется.
 - TS 29.336: `S6n` не имеет отдельного app-ID и namespace — используется `s6m`. `User-Identifier` 3102 — union опциональных полей двух определений (S6m/S6n и S6t), shared AVP code.
+- TS 29.173: `Serving-Node` и `Additional-Serving-Node` объединяют optional-поля TS29.336 и TS29.173; `LCS-Capabilities-Sets` остаётся raw `Unsigned32` (его биты делегированы TS 29.002).
 - Строгий контракт Rel-18: wildcard `*[ AVP ]` проверяется в грамматике, но не создаёт полей в Data. Неизвестный mandatory AVP даёт `UnknownMandatoryAvpError`; неизвестный optional — игнорируется.
 
 ## Сборка

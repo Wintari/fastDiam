@@ -17,7 +17,7 @@
 #include <fastdiam/core/decoder/avpFrameMeta.hpp>
 #include <fastdiam/core/decoder/avpSchema.hpp>
 #include <fastdiam/core/error.hpp>
-#include <fastdiam/core/flags.hpp>
+#include <fastdiam/core/bitMask.hpp>
 #include <fastdiam/core/message.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
@@ -49,12 +49,12 @@ struct AvpValueEncoder<Unsigned64>
 };
 
 template <class EnumT>
-struct AvpValueEncoder<Flags<EnumT>>
+struct AvpValueEncoder<BitMask<EnumT>>
 {
-    using Underlying = typename Flags<EnumT>::Underlying;
+    using Underlying = typename BitMask<EnumT>::Underlying;
 
-    [[nodiscard]] static std::size_t encodedSize(const Flags<EnumT>&) noexcept { return sizeof(Underlying); }
-    static void                      encode(Flags<EnumT> value, std::span<std::byte> out) noexcept
+    [[nodiscard]] static std::size_t encodedSize(const BitMask<EnumT>&) noexcept { return sizeof(Underlying); }
+    static void                      encode(BitMask<EnumT> value, std::span<std::byte> out) noexcept
     {
         if constexpr (sizeof(Underlying) == 4)
         {
