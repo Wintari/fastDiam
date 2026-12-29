@@ -46,6 +46,7 @@ struct DiameterEapRequestData
     Optional<TwanConnectionModeAvp>                                            twanConnectionMode;
     Optional<TwanConnectivityParametersAvp>                                    twanConnectivityParameters;
     Repeated<TwagCpAddressAvp, 0, 2>                                           twagCpAddress;
+    Optional<ImeiCheckInVplmnResultAvp>                                        imeiCheckInVplmnResult;
     Optional<ErpRkRequestAvp>                                                  erpRkRequest;
     Optional<AnTrustedAvp>                                                     anTrusted;
     Optional<TwanS2aFailureCauseAvp>                                           twanS2aFailureCause;

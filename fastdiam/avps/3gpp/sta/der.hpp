@@ -16,6 +16,13 @@
 namespace fastdiam
 {
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class ImeiCheckInVplmnResult : std::uint32_t
+{
+    Successful = 0,  // Successful
+    IllegalMe  = 1,  // Illegal_ME
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class TransportAccessType : std::uint32_t
 {
     Bbf = 0,  // BBF
@@ -38,6 +45,8 @@ using DerFlagsAvp         = Avp<1520, 10415, BitMask<DerFlags>, AvpFlag::None, A
 using FullNetworkNameAvp  = Avp<1516, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using ShortNetworkNameAvp = Avp<1517, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using TwagCpAddressAvp    = Avp<1531, 10415, Address, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ImeiCheckInVplmnResultAvp =
+    Avp<1540, 10415, ImeiCheckInVplmnResult, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using TransportAccessTypeAvp =
     Avp<1519, 10415, TransportAccessType, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 
