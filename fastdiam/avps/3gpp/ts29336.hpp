@@ -8,44 +8,106 @@
 #include <cstdint>
 #include <limits>
 
+#include <fastdiam/avps/3gpp/ts29128.hpp>
+#include <fastdiam/avps/3gpp/ts29229.hpp>
 #include <fastdiam/avps/3gpp/ts29272.hpp>
+#include <fastdiam/avps/3gpp/ts29329.hpp>
+#include <fastdiam/avps/3gpp/ts29338.hpp>
 #include <fastdiam/avps/3gpp/ts32299.hpp>
 #include <fastdiam/avps/ietf/rfc5777.hpp>
 #include <fastdiam/avps/ietf/rfc5778.hpp>
 #include <fastdiam/avps/ietf/rfc6733.hpp>
+#include <fastdiam/avps/ietf/rfc7683.hpp>
+#include <fastdiam/avps/ietf/rfc7944.hpp>
+#include <fastdiam/avps/ietf/rfc8583.hpp>
 #include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
 {
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class PlmnIdRequested : std::uint32_t
+{
+    True  = 0,  // TRUE
+    False = 1,  // FALSE
+};
 
-using AccuracyAvp                       = Avp<3137, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using BatteryIndicatorAvp               = Avp<3185, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class PriorityIndication : std::uint32_t
+{
+    NonPriority = 0,  // Non-Priority
+    Priority    = 1,  // Priority
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class ServiceId : std::uint32_t
+{
+    DeviceTrigger = 0,  // DEVICE_TRIGGER
+    SmsMo         = 1,  // SMS_MO
+};
+
+using AccuracyAvp                       = Avp<3137, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ApplicationPortIdentifierAvp      = Avp<3010, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using AssociationTypeAvp                = Avp<3138, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using BatteryIndicatorAvp               = Avp<3185, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using ChargedPartyAvp                   = Avp<857, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
-using CommunicationDurationTimeAvp      = Avp<3116, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ExternalIdentifierAvp             = Avp<3111, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
-using LossOfConnectivityReasonAvp       = Avp<3162, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using MaximumNumberOfReportsAvp         = Avp<3128, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using MaximumResponseTimeAvp            = Avp<3134, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using MonitoringDurationAvp             = Avp<3130, 10415, Time, AvpFlag::None, AvpFlag::None>;
-using MonitoringTypeAvp                 = Avp<3127, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using MonteLocationTypeAvp              = Avp<3136, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using MtcProviderIdAvp                  = Avp<3179, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
-using NodeTypeAvp                       = Avp<3153, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using PdnConnectivityStatusTypeAvp      = Avp<3182, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using PeriodicCommunicationIndicatorAvp = Avp<3115, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using PeriodicTimeAvp                   = Avp<3117, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ReachabilityInformationAvp        = Avp<3140, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ReachabilityTypeAvp               = Avp<3132, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ReferenceIdValidityTimeAvp        = Avp<3148, 10415, Time, AvpFlag::None, AvpFlag::None>;
-using ScefIdAvp                         = Avp<3125, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
-using ScefReferenceIdAvp                = Avp<3124, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ScefReferenceIdExtAvp             = Avp<3186, 10415, Unsigned64, AvpFlag::None, AvpFlag::None>;
-using ScefReferenceIdForDeletionAvp     = Avp<3126, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ScefReferenceIdForDeletionExtAvp  = Avp<3187, 10415, Unsigned64, AvpFlag::None, AvpFlag::None>;
-using ServiceResultCodeAvp              = Avp<3147, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using StationaryIndicationAvp           = Avp<3119, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using TrafficProfileAvp                 = Avp<3183, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using CiaFlagsAvp                       = Avp<3164, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using CirFlagsAvp                       = Avp<3145, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using CommunicationDurationTimeAvp      = Avp<3116, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using EventHandlingAvp                  = Avp<3149, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ExternalIdentifierAvp             = Avp<3111, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GrantedValidityTimeAvp            = Avp<3160, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
+using GroupReportingGuardTimerAvp       = Avp<3163, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using HssCauseAvp                       = Avp<3109, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ImeiChangeAvp                     = Avp<3141, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using IpSmGwNameAvp                     = Avp<3101, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using IpSmGwNumberAvp                   = Avp<3100, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using IpSmGwRealmAvp                    = Avp<3112, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using LmsiAvp                           = Avp<2400, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using LossOfConnectivityReasonAvp       = Avp<3162, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using MaximumDetectionTimeAvp           = Avp<3131, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MaximumLatencyAvp                 = Avp<3133, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MaximumNumberOfReportsAvp         = Avp<3128, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MaximumResponseTimeAvp            = Avp<3134, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MmeNameAvp                        = Avp<2402, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
+using MmeRealmAvp                       = Avp<2408, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
+using MonitoringDurationAvp             = Avp<3130, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MonitoringTypeAvp                 = Avp<3127, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MonteLocationTypeAvp              = Avp<3136, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MscNumberAvp                      = Avp<2403, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using MtcProviderIdAvp                  = Avp<3179, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using NiaFlagsAvp                       = Avp<3176, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using NirFlagsAvp                       = Avp<3174, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using NodeTypeAvp                       = Avp<3153, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using NumberOfUesAvp                    = Avp<4209, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using PdnConnectivityStatusTypeAvp      = Avp<3182, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using PeriodicCommunicationIndicatorAvp = Avp<3115, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PeriodicTimeAvp                   = Avp<3117, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReachabilityInformationAvp        = Avp<3140, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReachabilityTypeAvp               = Avp<3132, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReferenceIdValidityTimeAvp        = Avp<3148, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReportingTimeStampAvp             = Avp<3175, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
+using RequestedValidityTimeAvp          = Avp<3159, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
+using RirFlagsAvp                       = Avp<3167, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using RoamingInformationAvp             = Avp<3139, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using S6tHssCauseAvp                    = Avp<3154, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ScefIdAvp                         = Avp<3125, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ScefReferenceIdAvp                = Avp<3124, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ScefReferenceIdExtAvp             = Avp<3186, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
+using ScefReferenceIdForDeletionAvp     = Avp<3126, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ScefReferenceIdForDeletionExtAvp  = Avp<3187, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
+using ScsIdentityAvp                    = Avp<3104, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ServiceResultCodeAvp              = Avp<3147, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SgsnNameAvp                       = Avp<2409, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
+using SgsnRealmAvp                      = Avp<2410, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
+using SirFlagsAvp                       = Avp<3110, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SmRpSmeaAvp                       = Avp<3309, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using StationaryIndicationAvp           = Avp<3119, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using TrafficProfileAvp                 = Avp<3183, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using TypeOfExternalIdentifierAvp       = Avp<3168, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using PlmnIdRequested                   = Avp<3172, 10415, PlmnIdRequested, AvpFlag::None, AvpFlag::Mandatory>;
+using PriorityIndication                = Avp<3006, 10415, PriorityIndication, AvpFlag::None, AvpFlag::None>;
+using ServiceId                         = Avp<3103, 10415, ServiceId, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct ScheduledCommunicationTime
 {
@@ -54,24 +116,15 @@ struct ScheduledCommunicationTime
     Optional<TimeOfDayEndAvp>   timeOfDayEnd;
 };
 
-using ScheduledCommunicationTimeAvp = Avp<3118, 10415, ScheduledCommunicationTime, AvpFlag::None, AvpFlag::None>;
+using ScheduledCommunicationTimeAvp =
+    Avp<3118, 10415, ScheduledCommunicationTime, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct MtcProviderInfo
 {
     Optional<MtcProviderIdAvp> mtcProviderId;
 };
 
-using MtcProviderInfoAvp = Avp<3178, 10415, MtcProviderInfo, AvpFlag::None, AvpFlag::None>;
-
-struct LocationInformationConfiguration
-{
-    Optional<MonteLocationTypeAvp> monteLocationType;
-    Optional<AccuracyAvp>          accuracy;
-    Optional<PeriodicTimeAvp>      periodicTime;
-};
-
-using LocationInformationConfigurationAvp =
-    Avp<3135, 10415, LocationInformationConfiguration, AvpFlag::None, AvpFlag::None>;
+using MtcProviderInfoAvp = Avp<3178, 10415, MtcProviderInfo, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct ServiceResult
 {
@@ -79,7 +132,103 @@ struct ServiceResult
     Optional<ServiceResultCodeAvp> serviceResultCode;
 };
 
-using ServiceResultAvp = Avp<3146, 10415, ServiceResult, AvpFlag::None, AvpFlag::None>;
+using ServiceResultAvp = Avp<3146, 10415, ServiceResult, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct AeseErrorReport
+{
+    Optional<ServiceResultAvp> serviceResult;
+};
+
+using AeseErrorReportAvp = Avp<3121, 10415, AeseErrorReport, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct AeseCommunicationPatternConfigStatus
+{
+    Required<ScefReferenceIdAvp>    scefReferenceId;
+    Optional<ScefReferenceIdExtAvp> scefReferenceIdExt;
+    Optional<ScefIdAvp>             scefId;
+    Optional<AeseErrorReportAvp>    aeseErrorReport;
+};
+
+using AeseCommunicationPatternConfigStatusAvp =
+    Avp<3120, 10415, AeseCommunicationPatternConfigStatus, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct ApnValidityTime
+{
+    Required<GrantedValidityTimeAvp> grantedValidityTime;
+    Optional<ServiceSelectionAvp>    serviceSelection;
+};
+
+using ApnValidityTimeAvp = Avp<3169, 10415, ApnValidityTime, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct AdditionalServingNode
+{
+    Optional<SgsnNameAvp>          sgsnName;
+    Optional<SgsnRealmAvp>         sgsnRealm;
+    Optional<SgsnNumberAvp>        sgsnNumber;
+    Optional<MmeNameAvp>           mmeName;
+    Optional<MmeRealmAvp>          mmeRealm;
+    Optional<MmeNumberForMtSmsAvp> mmeNumberForMtSms;
+    Optional<MscNumberAvp>         mscNumber;
+};
+
+using AdditionalServingNodeAvp = Avp<2406, 10415, AdditionalServingNode, AvpFlag::None, AvpFlag::None>;
+
+struct Additionalidentifiers
+{
+    Repeated<ExternalIdentifierAvp, 0, std::numeric_limits<std::size_t>::max()> externalIdentifier;
+};
+
+using AdditionalidentifiersAvp = Avp<3173, 10415, Additionalidentifiers, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct AllowedPlmnList
+{
+    Repeated<VisitedPlmnIdAvp, 0, std::numeric_limits<std::size_t>::max()> visitedPlmnId;
+};
+
+using AllowedPlmnListAvp = Avp<3158, 10415, AllowedPlmnList, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct RestrictedPlmnList
+{
+    Repeated<VisitedPlmnIdAvp, 0, std::numeric_limits<std::size_t>::max()> visitedPlmnId;
+};
+
+using RestrictedPlmnListAvp = Avp<3157, 10415, RestrictedPlmnList, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct EnhancedCoverageRestriction
+{
+    Optional<RestrictedPlmnListAvp> restrictedPlmnList;
+    Optional<AllowedPlmnListAvp>    allowedPlmnList;
+};
+
+using EnhancedCoverageRestrictionAvp = Avp<3155, 10415, EnhancedCoverageRestriction, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct EnhancedCoverageRestrictionData
+{
+    Required<EnhancedCoverageRestrictionAvp> enhancedCoverageRestriction;
+    Optional<VisitedPlmnIdAvp>               visitedPlmnId;
+};
+
+using EnhancedCoverageRestrictionDataAvp =
+    Avp<3156, 10415, EnhancedCoverageRestrictionData, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct ExcludeIdentifiers
+{
+    Repeated<ExternalIdentifierAvp, 0, std::numeric_limits<std::size_t>::max()> externalIdentifier;
+    Repeated<MsisdnAvp, 0, std::numeric_limits<std::size_t>::max()>             msisdn;
+};
+
+using ExcludeIdentifiersAvp = Avp<3188, 10415, ExcludeIdentifiers, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct UserIdentifier
+{
+    Optional<UserNameAvp>                 userName;
+    Optional<MsisdnAvp>                   msisdn;
+    Optional<ExternalIdentifierAvp>       externalIdentifier;
+    Optional<LmsiAvp>                     lmsi;
+    Optional<TypeOfExternalIdentifierAvp> typeOfExternalIdentifier;
+};
+
+using UserIdentifierAvp = Avp<3102, 10415, UserIdentifier, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct ServiceReport
 {
@@ -87,25 +236,22 @@ struct ServiceReport
     Optional<NodeTypeAvp>      nodeType;
 };
 
-using ServiceReportAvp = Avp<3152, 10415, ServiceReport, AvpFlag::None, AvpFlag::None>;
+using ServiceReportAvp = Avp<3152, 10415, ServiceReport, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
-struct MonitoringEventConfigStatus
+struct UpdatedNetworkConfiguration
 {
-    Repeated<ServiceReportAvp, 0, std::numeric_limits<std::size_t>::max()> serviceReport;
-    Required<ScefReferenceIdAvp>                                           scefReferenceId;
-    Optional<ScefReferenceIdExtAvp>                                        scefReferenceIdExt;
-    Optional<ScefIdAvp>                                                    scefId;
+    Required<ScefIdAvp>                                                                 scefId;
+    Optional<ScefReferenceIdAvp>                                                        scefReferenceId;
+    Optional<ScefReferenceIdExtAvp>                                                     scefReferenceIdExt;
+    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletion;
+    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()>
+                                                 scefReferenceIdForDeletionExt;
+    Optional<SubscribedPeriodicRauTauTimerAvp>   subscribedPeriodicRauTauTimer;
+    Optional<ActiveTimeAvp>                      activeTime;
+    Optional<DlBufferingSuggestedPacketCountAvp> dlBufferingSuggestedPacketCount;
 };
 
-using MonitoringEventConfigStatusAvp = Avp<3142, 10415, MonitoringEventConfigStatus, AvpFlag::None, AvpFlag::None>;
-
-struct PdnConnectivityStatusConfiguration
-{
-    Optional<ServiceSelectionAvp> serviceSelection;
-};
-
-using PdnConnectivityStatusConfigurationAvp =
-    Avp<3180, 10415, PdnConnectivityStatusConfiguration, AvpFlag::None, AvpFlag::None>;
+using UpdatedNetworkConfigurationAvp = Avp<3184, 10415, UpdatedNetworkConfiguration, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct PdnConnectivityStatusReport
 {
@@ -117,7 +263,190 @@ struct PdnConnectivityStatusReport
     Repeated<ServedPartyIpAddressAvp, 0, 2> servedPartyIpAddress;
 };
 
-using PdnConnectivityStatusReportAvp = Avp<3181, 10415, PdnConnectivityStatusReport, AvpFlag::None, AvpFlag::None>;
+using PdnConnectivityStatusReportAvp = Avp<3181, 10415, PdnConnectivityStatusReport, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct GroupReportItem
+{
+    Required<UserIdentifierAvp>                                                         userIdentifier;
+    Optional<VisitedPlmnIdAvp>                                                          visitedPlmnId;
+    Optional<RoamingInformationAvp>                                                     roamingInformation;
+    Optional<ImeiChangeAvp>                                                             imeiChange;
+    Optional<ReachabilityInformationAvp>                                                reachabilityInformation;
+    Optional<MaximumUeAvailabilityTimeAvp>                                              maximumUeAvailabilityTime;
+    Optional<EpsLocationInformationAvp>                                                 epsLocationInformation;
+    Optional<MonitoringTypeAvp>                                                         monitoringType;
+    Repeated<ServiceReportAvp, 0, std::numeric_limits<std::size_t>::max()>              serviceReport;
+    Optional<S6tHssCauseAvp>                                                            s6tHssCause;
+    Optional<IdleStatusIndicationAvp>                                                   idleStatusIndication;
+    Optional<ReportingTimeStampAvp>                                                     reportingTimeStamp;
+    Optional<UpdatedNetworkConfigurationAvp>                                            updatedNetworkConfiguration;
+    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletion;
+    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()>
+                                                                                         scefReferenceIdForDeletionExt;
+    Optional<EventHandlingAvp>                                                           eventHandling;
+    Optional<LossOfConnectivityReasonAvp>                                                lossOfConnectivityReason;
+    Repeated<PdnConnectivityStatusReportAvp, 0, std::numeric_limits<std::size_t>::max()> pdnConnectivityStatusReport;
+};
+
+using GroupReportItemAvp = Avp<3166, 10415, GroupReportItem, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct GroupReport
+{
+    Required<ScefReferenceIdAvp>                                             scefReferenceId;
+    Optional<ScefReferenceIdExtAvp>                                          scefReferenceIdExt;
+    Optional<ScefIdAvp>                                                      scefId;
+    Repeated<GroupReportItemAvp, 0, std::numeric_limits<std::size_t>::max()> groupReportItem;
+};
+
+using GroupReportAvp = Avp<3165, 10415, GroupReport, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct GroupUserIdentifier
+{
+    Optional<UserNameAvp>           userName;
+    Optional<MsisdnAvp>             msisdn;
+    Optional<ExternalIdentifierAvp> externalIdentifier;
+};
+
+using GroupUserIdentifierAvp = Avp<3177, 10415, GroupUserIdentifier, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct IncludeIdentifiers
+{
+    Repeated<ExternalIdentifierAvp, 0, std::numeric_limits<std::size_t>::max()> externalIdentifier;
+    Repeated<MsisdnAvp, 0, std::numeric_limits<std::size_t>::max()>             msisdn;
+};
+
+using IncludeIdentifiersAvp = Avp<3189, 10415, IncludeIdentifiers, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct LocationInformationConfiguration
+{
+    Optional<MonteLocationTypeAvp> monteLocationType;
+    Optional<AccuracyAvp>          accuracy;
+    Optional<PeriodicTimeAvp>      periodicTime;
+};
+
+using LocationInformationConfigurationAvp =
+    Avp<3135, 10415, LocationInformationConfiguration, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct MonitoringEventConfigStatus
+{
+    Repeated<ServiceReportAvp, 0, std::numeric_limits<std::size_t>::max()> serviceReport;
+    Required<ScefReferenceIdAvp>                                           scefReferenceId;
+    Optional<ScefReferenceIdExtAvp>                                        scefReferenceIdExt;
+    Optional<ScefIdAvp>                                                    scefId;
+};
+
+using MonitoringEventConfigStatusAvp =
+    Avp<3142, 10415, MonitoringEventConfigStatus, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct PdnConnectivityStatusConfiguration
+{
+    Optional<ServiceSelectionAvp> serviceSelection;
+};
+
+using PdnConnectivityStatusConfigurationAvp =
+    Avp<3180, 10415, PdnConnectivityStatusConfiguration, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct MonitoringEventReportStatus
+{
+    Required<ScefReferenceIdAvp>        scefReferenceId;
+    Optional<ScefReferenceIdExtAvp>     scefReferenceIdExt;
+    Required<ScefIdAvp>                 scefId;
+    Optional<ResultCodeAvp>             resultCode;
+    Optional<ExperimentalResultCodeAvp> experimentalResultCode;
+};
+
+using MonitoringEventReportStatusAvp = Avp<3171, 10415, MonitoringEventReportStatus, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct NiddAuthorizationRequest
+{
+    Optional<ServiceSelectionAvp>      serviceSelection;
+    Optional<RequestedValidityTimeAvp> requestedValidityTime;
+};
+
+using NiddAuthorizationRequestAvp = Avp<3150, 10415, NiddAuthorizationRequest, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct NiddAuthorizationResponse
+{
+    Optional<MsisdnAvp>              msisdn;
+    Optional<UserNameAvp>            userName;
+    Optional<ExternalIdentifierAvp>  externalIdentifier;
+    Optional<GrantedValidityTimeAvp> grantedValidityTime;
+};
+
+using NiddAuthorizationResponseAvp =
+    Avp<3151, 10415, NiddAuthorizationResponse, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct NiddAuthorizationUpdate
+{
+    Repeated<ApnValidityTimeAvp, 0, std::numeric_limits<std::size_t>::max()> apnValidityTime;
+};
+
+using NiddAuthorizationUpdateAvp = Avp<3161, 10415, NiddAuthorizationUpdate, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct ServingNode
+{
+    Optional<SgsnNameAvp>          sgsnName;
+    Optional<SgsnRealmAvp>         sgsnRealm;
+    Optional<SgsnNumberAvp>        sgsnNumber;
+    Optional<MmeNameAvp>           mmeName;
+    Optional<MmeRealmAvp>          mmeRealm;
+    Optional<MmeNumberForMtSmsAvp> mmeNumberForMtSms;
+    Optional<MscNumberAvp>         mscNumber;
+    Optional<IpSmGwNumberAvp>      ipSmGwNumber;
+    Optional<IpSmGwNameAvp>        ipSmGwName;
+    Optional<IpSmGwRealmAvp>       ipSmGwRealm;
+};
+
+using ServingNodeAvp = Avp<2401, 10415, ServingNode, AvpFlag::None, AvpFlag::None>;
+
+struct T4Data
+{
+    Optional<HssCauseAvp>                                                          hssCause;
+    Optional<ServingNodeAvp>                                                       servingNode;
+    Repeated<AdditionalServingNodeAvp, 0, std::numeric_limits<std::size_t>::max()> additionalServingNode;
+};
+
+using T4DataAvp = Avp<3108, 10415, T4Data, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct ServiceData
+{
+    Optional<T4DataAvp> t4Data;
+};
+
+using ServiceDataAvp = Avp<3107, 10415, ServiceData, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct T4Parameters
+{
+    Optional<PriorityIndicationAvp> priorityIndication;
+    Optional<SmRpSmeaAvp>           smRpSmea;
+};
+
+using T4ParametersAvp = Avp<3106, 10415, T4Parameters, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct ServiceParameters
+{
+    Optional<T4ParametersAvp>              t4Parameters;
+    Optional<ApplicationPortIdentifierAvp> applicationPortIdentifier;
+};
+
+using ServiceParametersAvp = Avp<3105, 10415, ServiceParameters, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct SuggestedNetworkConfiguration
+{
+    Required<ScefReferenceIdAvp>                                                        scefReferenceId;
+    Optional<ScefReferenceIdExtAvp>                                                     scefReferenceIdExt;
+    Required<ScefIdAvp>                                                                 scefId;
+    Optional<SubscribedPeriodicRauTauTimerAvp>                                          subscribedPeriodicRauTauTimer;
+    Optional<ActiveTimeAvp>                                                             activeTime;
+    Optional<DlBufferingSuggestedPacketCountAvp>                                        dlBufferingSuggestedPacketCount;
+    Optional<MtcProviderInfoAvp>                                                        mtcProviderInfo;
+    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletion;
+    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()>
+        scefReferenceIdForDeletionExt;
+};
+
+using SuggestedNetworkConfigurationAvp =
+    Avp<3170, 10415, SuggestedNetworkConfiguration, AvpFlag::None, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

@@ -7,8 +7,8 @@
 | Язык | C++20 |
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
-| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329 |
-| Сгенерировано | 131 заголовок (29 reviewed source-файлов, 589 AVP, 94 message definitions, 130 Grouped) |
+| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336 |
+| Сгенерировано | 139 заголовков (29 reviewed source-файлов, 650 AVP, 102 message definitions, 156 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности
@@ -29,6 +29,7 @@
 | TS 29.229 | Cx/Dx protocol details | `cx` (16777216) |
 | TS 29.329 | Sh protocol details | `sh` (16777217) |
 | TS 29.328 | Sh/Dh/Ph flows and IE contents | reference-only: собственных Diameter-грамматических определений нет |
+| TS 29.336 | S6m/S6n/S6t protocol details | `s6m` (16777310; S6n делит app-ID с S6m), `s6t` (16777345) |
 | TS 29.228 | Cx/Dx flows and IE contents | reference-only: собственных Diameter-грамматических определений нет |
 | TS 29.230 | Application-/command-/AVP-code registry | только validation |
 
@@ -45,7 +46,7 @@ fastdiam/
 │   └── etsi/                     # es283034
 └── messages/
     ├── ietf/                     # common, any, accounting
-    └── 3gpp/                     # s6a, s7a, s13, sta, swm, swx, s6b, cx, sh
+    └── 3gpp/                     # s6a, s7a, s13, sta, swm, swx, s6b, cx, sh, s6m, s6t
 ```
 
 - Один AVP-заголовок на источник: `avps/3gpp/ts29272.hpp`, `avps/ietf/rfc6733.hpp`.
@@ -59,6 +60,7 @@ fastdiam/
 - Message alias — полное имя команды в namespace приложения: `fastdiam::s6a::UpdateLocationRequest`.
 - Message Data — `<FullName>Data` в том же namespace: `fastdiam::s6a::UpdateLocationRequestData`.
 - Коллизия имён Cx/Sh: TS 29.329 `User-Data` 702 генерируется как `ShUserDataAvp` (в registry у записи 702 указан alias `Sh-User-Data`); Cx `UserDataAvp` 606 не меняется.
+- TS 29.336: `S6n` не имеет отдельного app-ID и namespace — используется `s6m`. `User-Identifier` 3102 — union опциональных полей двух определений (S6m/S6n и S6t), shared AVP code.
 - Строгий контракт Rel-18: wildcard `*[ AVP ]` проверяется в грамматике, но не создаёт полей в Data. Неизвестный mandatory AVP даёт `UnknownMandatoryAvpError`; неизвестный optional — игнорируется.
 
 ## Сборка
