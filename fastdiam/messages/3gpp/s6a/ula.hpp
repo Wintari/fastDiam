@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29272.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace s6a
+namespace fastdiam::s6a
 {
 struct UpdateLocationAnswerData
 {
@@ -39,8 +37,6 @@ struct UpdateLocationAnswerData
 
 using UpdateLocationAnswer = Message<UpdateLocationAnswerData, ApplicationId<16777251>, 316, MessageType::Answer>;
 
-}  // namespace s6a
-
-}  // namespace fastdiam
+}  // namespace fastdiam::s6a
 
 #endif

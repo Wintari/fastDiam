@@ -10,9 +10,7 @@
 #include <fastdiam/avps/ietf/rfc6733.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace any
+namespace fastdiam::any
 {
 struct AccountingRequestData
 {
@@ -39,8 +37,6 @@ struct AccountingRequestData
 
 using AccountingRequest = Message<AccountingRequestData, AnyApplicationId, 271, MessageType::Request>;
 
-}  // namespace any
-
-}  // namespace fastdiam
+}  // namespace fastdiam::any
 
 #endif

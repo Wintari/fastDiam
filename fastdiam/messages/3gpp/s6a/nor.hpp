@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29272.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace s6a
+namespace fastdiam::s6a
 {
 struct NotifyRequestData
 {
@@ -45,8 +43,6 @@ struct NotifyRequestData
 
 using NotifyRequest = Message<NotifyRequestData, ApplicationId<16777251>, 323, MessageType::Request>;
 
-}  // namespace s6a
-
-}  // namespace fastdiam
+}  // namespace fastdiam::s6a
 
 #endif

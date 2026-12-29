@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29272.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace s7a
+namespace fastdiam::s7a
 {
 struct ResetAnswerData
 {
@@ -32,8 +30,6 @@ struct ResetAnswerData
 
 using ResetAnswer = Message<ResetAnswerData, ApplicationId<16777308>, 322, MessageType::Answer>;
 
-}  // namespace s7a
-
-}  // namespace fastdiam
+}  // namespace fastdiam::s7a
 
 #endif

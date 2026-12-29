@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29273.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace sta
+namespace fastdiam::sta
 {
 struct DiameterEapRequestData
 {
@@ -55,8 +53,6 @@ struct DiameterEapRequestData
 
 using DiameterEapRequest = Message<DiameterEapRequestData, ApplicationId<16777250>, 268, MessageType::Request>;
 
-}  // namespace sta
-
-}  // namespace fastdiam
+}  // namespace fastdiam::sta
 
 #endif

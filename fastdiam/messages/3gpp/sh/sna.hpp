@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29329.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace sh
+namespace fastdiam::sh
 {
 struct SubscribeNotificationsAnswerData
 {
@@ -40,8 +38,6 @@ struct SubscribeNotificationsAnswerData
 using SubscribeNotificationsAnswer =
     Message<SubscribeNotificationsAnswerData, ApplicationId<16777217>, 308, MessageType::Answer>;
 
-}  // namespace sh
-
-}  // namespace fastdiam
+}  // namespace fastdiam::sh
 
 #endif

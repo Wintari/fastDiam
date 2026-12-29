@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29272.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace s7a
+namespace fastdiam::s7a
 {
 struct CancelVcsgLocationAnswerData
 {
@@ -33,8 +31,6 @@ struct CancelVcsgLocationAnswerData
 using CancelVcsgLocationAnswer =
     Message<CancelVcsgLocationAnswerData, ApplicationId<16777308>, 8388642, MessageType::Answer>;
 
-}  // namespace s7a
-
-}  // namespace fastdiam
+}  // namespace fastdiam::s7a
 
 #endif

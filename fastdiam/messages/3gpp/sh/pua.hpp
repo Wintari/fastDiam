@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29329.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace sh
+namespace fastdiam::sh
 {
 struct ProfileUpdateAnswerData
 {
@@ -39,8 +37,6 @@ struct ProfileUpdateAnswerData
 
 using ProfileUpdateAnswer = Message<ProfileUpdateAnswerData, ApplicationId<16777217>, 307, MessageType::Answer>;
 
-}  // namespace sh
-
-}  // namespace fastdiam
+}  // namespace fastdiam::sh
 
 #endif

@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29273.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace swx
+namespace fastdiam::swx
 {
 struct MultimediaAuthAnswerData
 {
@@ -36,8 +34,6 @@ struct MultimediaAuthAnswerData
 
 using MultimediaAuthAnswer = Message<MultimediaAuthAnswerData, ApplicationId<16777265>, 303, MessageType::Answer>;
 
-}  // namespace swx
-
-}  // namespace fastdiam
+}  // namespace fastdiam::swx
 
 #endif

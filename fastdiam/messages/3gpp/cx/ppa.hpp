@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29229.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace cx
+namespace fastdiam::cx
 {
 struct PushProfileAnswerData
 {
@@ -32,8 +30,6 @@ struct PushProfileAnswerData
 
 using PushProfileAnswer = Message<PushProfileAnswerData, ApplicationId<16777216>, 305, MessageType::Answer>;
 
-}  // namespace cx
-
-}  // namespace fastdiam
+}  // namespace fastdiam::cx
 
 #endif

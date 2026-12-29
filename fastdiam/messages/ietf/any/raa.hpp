@@ -10,9 +10,7 @@
 #include <fastdiam/avps/ietf/rfc6733.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace any
+namespace fastdiam::any
 {
 struct ReAuthAnswerData
 {
@@ -33,8 +31,6 @@ struct ReAuthAnswerData
 
 using ReAuthAnswer = Message<ReAuthAnswerData, AnyApplicationId, 258, MessageType::Answer>;
 
-}  // namespace any
-
-}  // namespace fastdiam
+}  // namespace fastdiam::any
 
 #endif

@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29273.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace s6b
+namespace fastdiam::s6b
 {
 struct SessionTerminationAnswerData
 {
@@ -29,8 +27,6 @@ struct SessionTerminationAnswerData
 using SessionTerminationAnswer =
     Message<SessionTerminationAnswerData, ApplicationId<16777272>, 275, MessageType::Answer>;
 
-}  // namespace s6b
-
-}  // namespace fastdiam
+}  // namespace fastdiam::s6b
 
 #endif

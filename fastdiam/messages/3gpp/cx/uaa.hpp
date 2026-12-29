@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29229.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace cx
+namespace fastdiam::cx
 {
 struct UserAuthorizationAnswerData
 {
@@ -37,8 +35,6 @@ struct UserAuthorizationAnswerData
 
 using UserAuthorizationAnswer = Message<UserAuthorizationAnswerData, ApplicationId<16777216>, 300, MessageType::Answer>;
 
-}  // namespace cx
-
-}  // namespace fastdiam
+}  // namespace fastdiam::cx
 
 #endif

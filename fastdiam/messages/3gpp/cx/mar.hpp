@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29229.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace cx
+namespace fastdiam::cx
 {
 struct MultimediaAuthRequestData
 {
@@ -37,8 +35,6 @@ struct MultimediaAuthRequestData
 
 using MultimediaAuthRequest = Message<MultimediaAuthRequestData, ApplicationId<16777216>, 303, MessageType::Request>;
 
-}  // namespace cx
-
-}  // namespace fastdiam
+}  // namespace fastdiam::cx
 
 #endif

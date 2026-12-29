@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29229.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace cx
+namespace fastdiam::cx
 {
 struct LocationInfoAnswerData
 {
@@ -39,8 +37,6 @@ struct LocationInfoAnswerData
 
 using LocationInfoAnswer = Message<LocationInfoAnswerData, ApplicationId<16777216>, 302, MessageType::Answer>;
 
-}  // namespace cx
-
-}  // namespace fastdiam
+}  // namespace fastdiam::cx
 
 #endif

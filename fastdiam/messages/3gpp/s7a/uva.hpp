@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29272.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace s7a
+namespace fastdiam::s7a
 {
 struct UpdateVcsgLocationAnswerData
 {
@@ -36,8 +34,6 @@ struct UpdateVcsgLocationAnswerData
 using UpdateVcsgLocationAnswer =
     Message<UpdateVcsgLocationAnswerData, ApplicationId<16777308>, 8388638, MessageType::Answer>;
 
-}  // namespace s7a
-
-}  // namespace fastdiam
+}  // namespace fastdiam::s7a
 
 #endif

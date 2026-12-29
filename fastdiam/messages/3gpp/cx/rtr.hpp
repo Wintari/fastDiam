@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29229.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace cx
+namespace fastdiam::cx
 {
 struct RegistrationTerminationRequestData
 {
@@ -35,8 +33,6 @@ struct RegistrationTerminationRequestData
 using RegistrationTerminationRequest =
     Message<RegistrationTerminationRequestData, ApplicationId<16777216>, 304, MessageType::Request>;
 
-}  // namespace cx
-
-}  // namespace fastdiam
+}  // namespace fastdiam::cx
 
 #endif

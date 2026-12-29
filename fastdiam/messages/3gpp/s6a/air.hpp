@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29272.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace s6a
+namespace fastdiam::s6a
 {
 struct AuthenticationInformationRequestData
 {
@@ -38,8 +36,6 @@ struct AuthenticationInformationRequestData
 using AuthenticationInformationRequest =
     Message<AuthenticationInformationRequestData, ApplicationId<16777251>, 318, MessageType::Request>;
 
-}  // namespace s6a
-
-}  // namespace fastdiam
+}  // namespace fastdiam::s6a
 
 #endif

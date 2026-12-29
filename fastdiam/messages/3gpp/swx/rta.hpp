@@ -10,9 +10,7 @@
 #include <fastdiam/avps/3gpp/ts29273.hpp>
 #include <fastdiam/core/message.hpp>
 
-namespace fastdiam
-{
-namespace swx
+namespace fastdiam::swx
 {
 struct RegistrationTerminationAnswerData
 {
@@ -30,8 +28,6 @@ struct RegistrationTerminationAnswerData
 using RegistrationTerminationAnswer =
     Message<RegistrationTerminationAnswerData, ApplicationId<16777265>, 304, MessageType::Answer>;
 
-}  // namespace swx
-
-}  // namespace fastdiam
+}  // namespace fastdiam::swx
 
 #endif
