@@ -14,8 +14,11 @@
 namespace fastdiam
 {
 
-using CallingStationIdAvp = Avp<31, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using CallingStationIdAvp  = Avp<31, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using FramedInterfaceIdAvp = Avp<96, 0, Unsigned64, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using FramedIpAddressAvp   = Avp<8, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using FramedIpv6PrefixAvp  = Avp<97, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
-}
+}  // namespace fastdiam
 
 #endif

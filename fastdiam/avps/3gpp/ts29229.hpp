@@ -9,12 +9,43 @@
 #include <limits>
 
 #include <fastdiam/avps/3gpp/ts29272.hpp>
+#include <fastdiam/avps/ietf/rfc4005.hpp>
 #include <fastdiam/avps/ietf/rfc6733.hpp>
+#include <fastdiam/avps/ietf/rfc7683.hpp>
+#include <fastdiam/avps/ietf/rfc7944.hpp>
+#include <fastdiam/avps/ietf/rfc8583.hpp>
 #include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
 {
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class LooseRouteIndication : std::uint32_t
+{
+    LooseRouteNotRequired = 0,  // LOOSE_ROUTE_NOT_REQUIRED
+    LooseRouteRequired    = 1,  // LOOSE_ROUTE_REQUIRED
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class MultipleRegistrationIndication : std::uint32_t
+{
+    NotMultipleRegistration = 0,  // NOT_MULTIPLE_REGISTRATION
+    MultipleRegistration    = 1,  // MULTIPLE_REGISTRATION
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class OriginatingRequest : std::uint32_t
+{
+    Originating = 0,  // ORIGINATING
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class PriviledgedSenderIndication : std::uint32_t
+{
+    NotPriviledgedSender = 0,  // NOT_PRIVILEDGED_SENDER
+    PriviledgedSender    = 1,  // PRIVILEDGED_SENDER
+};
+
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class ReasonCode : std::uint32_t
 {
@@ -44,16 +75,122 @@ enum class ServerAssignmentType : std::uint32_t
     Restoration                          = 14,  // RESTORATION
 };
 
-using FeatureListAvp             = Avp<630, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using FeatureListIdAvp           = Avp<629, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ReasonInfoAvp              = Avp<617, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SipAuthenticateAvp         = Avp<609, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SipAuthenticationSchemeAvp = Avp<608, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SipAuthorizationAvp        = Avp<610, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SipItemNumberAvp           = Avp<613, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SipNumberAuthItemsAvp      = Avp<607, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ReasonCode                 = Avp<616, 10415, ReasonCode, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ServerAssignmentType       = Avp<614, 10415, ServerAssignmentType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class SessionPriority : std::uint32_t
+{
+    Priority0 = 0,  // PRIORITY-0
+    Priority1 = 1,  // PRIORITY-1
+    Priority2 = 2,  // PRIORITY-2
+    Priority3 = 3,  // PRIORITY-3
+    Priority4 = 4,  // PRIORITY-4
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class UserAuthorizationType : std::uint32_t
+{
+    Registration                = 0,  // REGISTRATION
+    DeRegistration              = 1,  // DE_REGISTRATION
+    RegistrationAndCapabilities = 2,  // REGISTRATION_AND_CAPABILITIES
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class UserDataAlreadyAvailable : std::uint32_t
+{
+    UserDataNotAvailable     = 0,  // USER_DATA_NOT_AVAILABLE
+    UserDataAlreadyAvailable = 1,  // USER_DATA_ALREADY_AVAILABLE
+};
+
+using AlternateDigestAlgorithmAvp                = Avp<662, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using AlternateDigestHa1Avp                      = Avp<663, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using CallIdSipHeaderAvp                         = Avp<643, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using ContactAvp                                 = Avp<641, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using DigestAlgorithmAvp                         = Avp<111, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DigestHa1Avp                               = Avp<121, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DigestQopAvp                               = Avp<110, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DigestRealmAvp                             = Avp<104, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using FeatureListAvp                             = Avp<630, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using FeatureListIdAvp                           = Avp<629, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using FromSipHeaderAvp                           = Avp<644, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using InitialCseqSequenceNumberAvp               = Avp<654, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using LiaFlagsAvp                                = Avp<653, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using LineIdentifierAvp                          = Avp<500, 13019, OctetString, AvpFlag::None, AvpFlag::None>;
+using MandatoryCapabilityAvp                     = Avp<604, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using OptionalCapabilityAvp                      = Avp<605, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PathAvp                                    = Avp<640, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using PcscfFqdnAvp                               = Avp<665, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using PcscfIpAddressAvp                          = Avp<666, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
+using PrimaryChargingCollectionFunctionNameAvp   = Avp<621, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PrimaryEventChargingFunctionNameAvp        = Avp<619, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PublicIdentityAvp                          = Avp<601, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReasonInfoAvp                              = Avp<617, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RecordRouteAvp                             = Avp<646, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using RegistrationTimeOutAvp                     = Avp<661, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
+using RtrFlagsAvp                                = Avp<659, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using SarFlagsAvp                                = Avp<655, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using SecondaryChargingCollectionFunctionNameAvp = Avp<622, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SecondaryEventChargingFunctionNameAvp      = Avp<620, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ServerNameAvp                              = Avp<602, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipAuthenticateAvp                         = Avp<609, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipAuthenticationContextAvp                = Avp<611, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipAuthenticationSchemeAvp                 = Avp<608, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipAuthorizationAvp                        = Avp<610, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipItemNumberAvp                           = Avp<613, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipNumberAuthItemsAvp                      = Avp<607, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ToSipHeaderAvp                             = Avp<645, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using UarFlagsAvp                                = Avp<637, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using UserDataAvp                                = Avp<606, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using WebrtcAuthenticationFunctionNameAvp        = Avp<657, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using WebrtcWebServerFunctionNameAvp             = Avp<658, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using WildcardedImpuAvp                          = Avp<636, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
+using WildcardedPublicIdentityAvp                = Avp<634, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using LooseRouteIndication = Avp<638, 10415, LooseRouteIndication, AvpFlag::None, AvpFlag::Mandatory>;
+using MultipleRegistrationIndication =
+    Avp<648, 10415, MultipleRegistrationIndication, AvpFlag::None, AvpFlag::Mandatory>;
+using OriginatingRequest          = Avp<633, 10415, OriginatingRequest, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PriviledgedSenderIndication = Avp<652, 10415, PriviledgedSenderIndication, AvpFlag::None, AvpFlag::Mandatory>;
+using ReasonCode                  = Avp<616, 10415, ReasonCode, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ServerAssignmentType        = Avp<614, 10415, ServerAssignmentType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SessionPriority             = Avp<650, 10415, SessionPriority, AvpFlag::None, AvpFlag::Mandatory>;
+using UserAuthorizationType       = Avp<623, 10415, UserAuthorizationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using UserDataAlreadyAvailable    = Avp<624, 10415, UserDataAlreadyAvailable, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct AllowedWafWwsfIdentities
+{
+    Repeated<WebrtcAuthenticationFunctionNameAvp, 0, std::numeric_limits<std::size_t>::max()>
+        webrtcAuthenticationFunctionName;
+    Repeated<WebrtcWebServerFunctionNameAvp, 0, std::numeric_limits<std::size_t>::max()> webrtcWebServerFunctionName;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                         avps;
+};
+
+using AllowedWafWwsfIdentitiesAvp = Avp<656, 10415, AllowedWafWwsfIdentities, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct AssociatedIdentities
+{
+    Repeated<UserNameAvp, 0, std::numeric_limits<std::size_t>::max()> userName;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>      avps;
+};
+
+using AssociatedIdentitiesAvp = Avp<632, 10415, AssociatedIdentities, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct AssociatedRegisteredIdentities
+{
+    Repeated<UserNameAvp, 0, std::numeric_limits<std::size_t>::max()> userName;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>      avps;
+};
+
+using AssociatedRegisteredIdentitiesAvp =
+    Avp<647, 10415, AssociatedRegisteredIdentities, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct ChargingInformation
+{
+    Optional<PrimaryEventChargingFunctionNameAvp>                primaryEventChargingFunctionName;
+    Optional<SecondaryEventChargingFunctionNameAvp>              secondaryEventChargingFunctionName;
+    Optional<PrimaryChargingCollectionFunctionNameAvp>           primaryChargingCollectionFunctionName;
+    Optional<SecondaryChargingCollectionFunctionNameAvp>         secondaryChargingCollectionFunctionName;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+};
+
+using ChargingInformationAvp = Avp<618, 10415, ChargingInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct DeregistrationReason
 {
@@ -64,18 +201,123 @@ struct DeregistrationReason
 
 using DeregistrationReasonAvp = Avp<615, 10415, DeregistrationReason, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
-struct SipAuthDataItem
+struct FailedPcscf
 {
-    Optional<SipItemNumberAvp>                                   sipItemNumber;
-    Optional<SipAuthenticationSchemeAvp>                         sipAuthenticationScheme;
-    Optional<SipAuthenticateAvp>                                 sipAuthenticate;
-    Optional<SipAuthorizationAvp>                                sipAuthorization;
-    Optional<ConfidentialityKeyAvp>                              confidentialityKey;
-    Optional<IntegrityKeyAvp>                                    integrityKey;
+    Optional<PcscfFqdnAvp>                                                  pcscfFqdn;
+    Repeated<PcscfIpAddressAvp, 0, std::numeric_limits<std::size_t>::max()> pcscfIpAddress;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>            avps;
+};
+
+using FailedPcscfAvp = Avp<664, 10415, FailedPcscf, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct IdentityWithEmergencyRegistration
+{
+    Required<UserNameAvp>                                        userName;
+    Required<PublicIdentityAvp>                                  publicIdentity;
     Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
 };
 
+using IdentityWithEmergencyRegistrationAvp =
+    Avp<651, 10415, IdentityWithEmergencyRegistration, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct PCscfSubscriptionInfo
+{
+    Required<CallIdSipHeaderAvp>                                 callIdSipHeader;
+    Required<FromSipHeaderAvp>                                   fromSipHeader;
+    Required<ToSipHeaderAvp>                                     toSipHeader;
+    Required<ContactAvp>                                         contact;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+};
+
+using PCscfSubscriptionInfoAvp = Avp<660, 10415, PCscfSubscriptionInfo, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct SubscriptionInfo
+{
+    Required<CallIdSipHeaderAvp>                                 callIdSipHeader;
+    Required<FromSipHeaderAvp>                                   fromSipHeader;
+    Required<ToSipHeaderAvp>                                     toSipHeader;
+    Required<RecordRouteAvp>                                     recordRoute;
+    Required<ContactAvp>                                         contact;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+};
+
+using SubscriptionInfoAvp = Avp<642, 10415, SubscriptionInfo, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct RestorationInfo
+{
+    Required<PathAvp>                                            path;
+    Required<ContactAvp>                                         contact;
+    Optional<InitialCseqSequenceNumberAvp>                       initialCseqSequenceNumber;
+    Optional<CallIdSipHeaderAvp>                                 callIdSipHeader;
+    Optional<SubscriptionInfoAvp>                                subscriptionInfo;
+    Optional<PCscfSubscriptionInfoAvp>                           pCscfSubscriptionInfo;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+};
+
+using RestorationInfoAvp = Avp<649, 10415, RestorationInfo, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct ScscfRestorationInfo
+{
+    Required<UserNameAvp>                                                    userName;
+    Repeated<RestorationInfoAvp, 1, std::numeric_limits<std::size_t>::max()> restorationInfo;
+    Optional<RegistrationTimeOutAvp>                                         registrationTimeOut;
+    Optional<SipAuthenticationSchemeAvp>                                     sipAuthenticationScheme;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>             avps;
+};
+
+using ScscfRestorationInfoAvp = Avp<639, 10415, ScscfRestorationInfo, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct SipDigestAuthenticate
+{
+    Required<DigestRealmAvp>                                     digestRealm;
+    Optional<DigestAlgorithmAvp>                                 digestAlgorithm;
+    Required<DigestQopAvp>                                       digestQop;
+    Required<DigestHa1Avp>                                       digestHa1;
+    Optional<AlternateDigestAlgorithmAvp>                        alternateDigestAlgorithm;
+    Optional<AlternateDigestHa1Avp>                              alternateDigestHa1;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+};
+
+using SipDigestAuthenticateAvp = Avp<635, 10415, SipDigestAuthenticate, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct SipAuthDataItem
+{
+    Optional<SipItemNumberAvp>                                              sipItemNumber;
+    Optional<SipAuthenticationSchemeAvp>                                    sipAuthenticationScheme;
+    Optional<SipAuthenticateAvp>                                            sipAuthenticate;
+    Optional<SipAuthorizationAvp>                                           sipAuthorization;
+    Optional<SipAuthenticationContextAvp>                                   sipAuthenticationContext;
+    Optional<ConfidentialityKeyAvp>                                         confidentialityKey;
+    Optional<IntegrityKeyAvp>                                               integrityKey;
+    Optional<SipDigestAuthenticateAvp>                                      sipDigestAuthenticate;
+    Optional<FramedIpAddressAvp>                                            framedIpAddress;
+    Optional<FramedIpv6PrefixAvp>                                           framedIpv6Prefix;
+    Optional<FramedInterfaceIdAvp>                                          framedInterfaceId;
+    Repeated<LineIdentifierAvp, 0, std::numeric_limits<std::size_t>::max()> lineIdentifier;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>            avps;
+};
+
 using SipAuthDataItemAvp = Avp<612, 10415, SipAuthDataItem, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct ServerCapabilities
+{
+    Repeated<MandatoryCapabilityAvp, 0, std::numeric_limits<std::size_t>::max()> mandatoryCapability;
+    Repeated<OptionalCapabilityAvp, 0, std::numeric_limits<std::size_t>::max()>  optionalCapability;
+    Repeated<ServerNameAvp, 0, std::numeric_limits<std::size_t>::max()>          serverName;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                 avps;
+};
+
+using ServerCapabilitiesAvp = Avp<603, 10415, ServerCapabilities, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
+struct SupportedApplications
+{
+    Repeated<AuthApplicationIdAvp, 0, std::numeric_limits<std::size_t>::max()>           authApplicationId;
+    Repeated<AcctApplicationIdAvp, 0, std::numeric_limits<std::size_t>::max()>           acctApplicationId;
+    Repeated<VendorSpecificApplicationIdAvp, 0, std::numeric_limits<std::size_t>::max()> vendorSpecificApplicationId;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                         avps;
+};
+
+using SupportedApplicationsAvp = Avp<631, 10415, SupportedApplications, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct SupportedFeatures
 {
