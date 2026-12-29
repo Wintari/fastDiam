@@ -14,9 +14,26 @@ namespace fastdiam
 {
 namespace s13
 {
+struct MeIdentityCheckRequestData
+{
+    Required<SessionIdAvp>                                               sessionId;
+    Optional<DrmpAvp>                                                    drmp;
+    Optional<VendorSpecificApplicationIdAvp>                             vendorSpecificApplicationId;
+    Required<AuthSessionStateAvp>                                        authSessionState;
+    Required<OriginHostAvp>                                              originHost;
+    Required<OriginRealmAvp>                                             originRealm;
+    Optional<DestinationHostAvp>                                         destinationHost;
+    Required<DestinationRealmAvp>                                        destinationRealm;
+    Required<TerminalInformationAvp>                                     terminalInformation;
+    Optional<UserNameAvp>                                                userName;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>   proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>         extraAvps;
+};
+
 using MeIdentityCheckRequest = Message<MeIdentityCheckRequestData, ApplicationId<16777252>, 324, MessageType::Request>;
 
-}
+}  // namespace s13
 
 }  // namespace fastdiam
 

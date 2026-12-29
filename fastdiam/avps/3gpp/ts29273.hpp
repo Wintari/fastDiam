@@ -8,14 +8,190 @@
 #include <cstdint>
 #include <limits>
 
+#include <fastdiam/avps/3gpp/ts29061.hpp>
+#include <fastdiam/avps/3gpp/ts29212.hpp>
+#include <fastdiam/avps/3gpp/ts29229.hpp>
+#include <fastdiam/avps/3gpp/ts29272.hpp>
+#include <fastdiam/avps/3gpp/ts32299.hpp>
+#include <fastdiam/avps/etsi/es283034.hpp>
+#include <fastdiam/avps/ietf/rfc4005.hpp>
+#include <fastdiam/avps/ietf/rfc4006.hpp>
+#include <fastdiam/avps/ietf/rfc4072.hpp>
+#include <fastdiam/avps/ietf/rfc5447.hpp>
+#include <fastdiam/avps/ietf/rfc5580.hpp>
+#include <fastdiam/avps/ietf/rfc5777.hpp>
+#include <fastdiam/avps/ietf/rfc5778.hpp>
+#include <fastdiam/avps/ietf/rfc5779.hpp>
+#include <fastdiam/avps/ietf/rfc6733.hpp>
+#include <fastdiam/avps/ietf/rfc6734.hpp>
+#include <fastdiam/avps/ietf/rfc6942.hpp>
+#include <fastdiam/avps/ietf/rfc7683.hpp>
+#include <fastdiam/avps/ietf/rfc7944.hpp>
+#include <fastdiam/avps/ietf/rfc8583.hpp>
 #include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
 {
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class AnTrusted : std::uint32_t
+{
+    Trusted   = 0,  // TRUSTED
+    Untrusted = 1,  // UNTRUSTED
+};
 
-using EmergencyServicesAvp = Avp<1538, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class Non3gppIpAccess : std::uint32_t
+{
+    Non3GppSubscriptionAllowed = 0,  // NON_3GPP_SUBSCRIPTION_ALLOWED
+    Non3GppSubscriptionBarred  = 1,  // NON_3GPP_SUBSCRIPTION_BARRED
+};
 
-}
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class Non3gppIpAccessApn : std::uint32_t
+{
+    Non3GppApnsEnable  = 0,  // Non_3GPP_APNS_ENABLE
+    Non3GppApnsDisable = 1,  // Non_3GPP_APNS_DISABLE
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class TransportAccessType : std::uint32_t
+{
+    Bbf = 0,  // BBF
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class TrustRelationshipUpdate : std::uint32_t
+{
+    RequestUpdate = 1,  // REQUEST_UPDATE
+};
+
+using AaaFailureIndicationAvp = Avp<1518, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using AarFlagsAvp             = Avp<1539, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using AccessAuthorizationFlagsAvp =
+    Avp<1511, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using AnidAvp = Avp<1504, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using Avp3gppAaaServerNameAvp =
+    Avp<318, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ConnectivityFlagsAvp      = Avp<1529, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using DeaFlagsAvp               = Avp<1521, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using DerFlagsAvp               = Avp<1520, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using DerS6bFlagsAvp            = Avp<1523, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using EmergencyServicesAvp      = Avp<1538, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ErpAuthorizationAvp       = Avp<1541, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using FullNetworkNameAvp        = Avp<1516, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using HessidAvp                 = Avp<1525, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using HighPriorityAccessInfoAvp = Avp<1542, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ImeiCheckInVplmnResultAvp = Avp<1540, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using MaximumWaitTimeAvp        = Avp<1537, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using MipFaRkAvp    = Avp<1506, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using MipFaRkSpiAvp = Avp<1507, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using OriginationTimeStampAvp = Avp<1536, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using PprFlagsAvp             = Avp<1508, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using RarFlagsAvp             = Avp<1522, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ShortNetworkNameAvp     = Avp<1517, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using SmBackOffTimerAvp       = Avp<1534, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using SsidAvp                 = Avp<1524, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwagCpAddressAvp        = Avp<1531, 10415, Address, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwagUpAddressAvp        = Avp<1532, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwanConnectionModeAvp   = Avp<1527, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwanDefaultApnContextIdAvp = Avp<1512, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwanPcoAvp             = Avp<1530, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwanS2aFailureCauseAvp = Avp<1533, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using WlcpKeyAvp             = Avp<1535, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using AnTrusted              = Avp<1503, 10415, AnTrusted, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using Non3gppIpAccess = Avp<1501, 10415, Non3gppIpAccess, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using Non3gppIpAccessApn =
+    Avp<1502, 10415, Non3gppIpAccessApn, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TransportAccessType =
+    Avp<1519, 10415, TransportAccessType, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TrustRelationshipUpdate =
+    Avp<1515, 10415, TrustRelationshipUpdate, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+
+struct AccessNetworkInfo
+{
+    Optional<SsidAvp>                                            ssid;
+    Optional<BssidAvp>                                           bssid;
+    Optional<LocationInformationAvp>                             locationInformation;
+    Optional<LocationDataAvp>                                    locationData;
+    Optional<OperatorNameAvp>                                    operatorName;
+    Optional<LogicalAccessIdAvp>                                 logicalAccessId;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+};
+
+using AccessNetworkInfoAvp =
+    Avp<1526, 10415, AccessNetworkInfo, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+
+struct TraceInfo
+{
+    Optional<TraceDataAvp>                                       traceData;
+    Optional<TraceReferenceAvp>                                  traceReference;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+};
+
+using TraceInfoAvp = Avp<1505, 10415, TraceInfo, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+
+struct WlanIdentifier
+{
+    Optional<SsidAvp>                                            ssid;
+    Optional<HessidAvp>                                          hessid;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+};
+
+using WlanIdentifierAvp = Avp<1509, 10415, WlanIdentifier, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+
+struct TwanAccessInfo
+{
+    Optional<AccessAuthorizationFlagsAvp>                        accessAuthorizationFlags;
+    Optional<WlanIdentifierAvp>                                  wlanIdentifier;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+};
+
+using TwanAccessInfoAvp = Avp<1510, 10415, TwanAccessInfo, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+
+struct Non3gppUserData
+{
+    Optional<SubscriptionIdAvp>                                               subscriptionId;
+    Optional<Non3gppIpAccessAvp>                                              non3gppIpAccess;
+    Optional<Non3gppIpAccessApnAvp>                                           non3gppIpAccessApn;
+    Repeated<RatTypeAvp, 0, std::numeric_limits<std::size_t>::max()>          ratType;
+    Optional<SessionTimeoutAvp>                                               sessionTimeout;
+    Optional<Mip6FeatureVectorAvp>                                            mip6FeatureVector;
+    Optional<AmbrAvp>                                                         ambr;
+    Optional<Avp3gppChargingCharacteristicsAvp>                               avp3gppChargingCharacteristics;
+    Optional<ContextIdentifierAvp>                                            contextIdentifier;
+    Optional<ApnOiReplacementAvp>                                             apnOiReplacement;
+    Repeated<ApnConfigurationAvp, 0, std::numeric_limits<std::size_t>::max()> apnConfiguration;
+    Optional<TraceInfoAvp>                                                    traceInfo;
+    Optional<TwanDefaultApnContextIdAvp>                                      twanDefaultApnContextId;
+    Repeated<TwanAccessInfoAvp, 0, std::numeric_limits<std::size_t>::max()>   twanAccessInfo;
+    Optional<UeUsageTypeAvp>                                                  ueUsageType;
+    Optional<EmergencyInfoAvp>                                                emergencyInfo;
+    Optional<ErpAuthorizationAvp>                                             erpAuthorization;
+    Optional<CoreNetworkRestrictionsAvp>                                      coreNetworkRestrictions;
+    Optional<MpsPriorityAvp>                                                  mpsPriority;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>              avps;
+};
+
+using Non3gppUserDataAvp =
+    Avp<1500, 10415, Non3gppUserData, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+
+struct TwanConnectivityParameters
+{
+    Optional<ConnectivityFlagsAvp>                               connectivityFlags;
+    Optional<ServiceSelectionAvp>                                serviceSelection;
+    Optional<PdnTypeAvp>                                         pdnType;
+    Repeated<ServedPartyIpAddressAvp, 0, 2>                      servedPartyIpAddress;
+    Optional<TwanPcoAvp>                                         twanPco;
+    Optional<TwagUpAddressAvp>                                   twagUpAddress;
+    Optional<TwanS2aFailureCauseAvp>                             twanS2aFailureCause;
+    Optional<SmBackOffTimerAvp>                                  smBackOffTimer;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+};
+
+using TwanConnectivityParametersAvp =
+    Avp<1528, 10415, TwanConnectivityParameters, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+
+}  // namespace fastdiam
 
 #endif

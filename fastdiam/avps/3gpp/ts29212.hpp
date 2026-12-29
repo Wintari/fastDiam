@@ -59,6 +59,8 @@ enum class QosClassIdentifier : std::uint32_t
 };
 
 using PriorityLevelAvp        = Avp<1046, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using UeLocalIpAddressAvp     = Avp<2805, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
+using UserLocationInfoTimeAvp = Avp<2812, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
 using PreEmptionCapability    = Avp<1047, 10415, PreEmptionCapability, AvpFlag::None, AvpFlag::None>;
 using PreEmptionVulnerability = Avp<1048, 10415, PreEmptionVulnerability, AvpFlag::None, AvpFlag::None>;
 using QosClassIdentifier      = Avp<1028, 10415, QosClassIdentifier, AvpFlag::None, AvpFlag::None>;

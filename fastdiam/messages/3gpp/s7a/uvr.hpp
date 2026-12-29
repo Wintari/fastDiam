@@ -14,10 +14,30 @@ namespace fastdiam
 {
 namespace s7a
 {
+struct UpdateVcsgLocationRequestData
+{
+    Required<SessionIdAvp>                                                     sessionId;
+    Optional<DrmpAvp>                                                          drmp;
+    Optional<VendorSpecificApplicationIdAvp>                                   vendorSpecificApplicationId;
+    Required<AuthSessionStateAvp>                                              authSessionState;
+    Required<OriginHostAvp>                                                    originHost;
+    Required<OriginRealmAvp>                                                   originRealm;
+    Optional<DestinationHostAvp>                                               destinationHost;
+    Required<DestinationRealmAvp>                                              destinationRealm;
+    Required<UserNameAvp>                                                      userName;
+    Optional<MsisdnAvp>                                                        msisdn;
+    Optional<SgsnNumberAvp>                                                    sgsnNumber;
+    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
+    Required<UvrFlagsAvp>                                                      uvrFlags;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
+};
+
 using UpdateVcsgLocationRequest =
     Message<UpdateVcsgLocationRequestData, ApplicationId<16777308>, 8388638, MessageType::Request>;
 
-}
+}  // namespace s7a
 
 }  // namespace fastdiam
 

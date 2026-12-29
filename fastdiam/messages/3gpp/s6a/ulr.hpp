@@ -14,9 +14,43 @@ namespace fastdiam
 {
 namespace s6a
 {
+struct UpdateLocationRequestData
+{
+    Required<SessionIdAvp>                                                     sessionId;
+    Optional<DrmpAvp>                                                          drmp;
+    Optional<VendorSpecificApplicationIdAvp>                                   vendorSpecificApplicationId;
+    Required<AuthSessionStateAvp>                                              authSessionState;
+    Required<OriginHostAvp>                                                    originHost;
+    Required<OriginRealmAvp>                                                   originRealm;
+    Optional<DestinationHostAvp>                                               destinationHost;
+    Required<DestinationRealmAvp>                                              destinationRealm;
+    Required<UserNameAvp>                                                      userName;
+    Optional<OcSupportedFeaturesAvp>                                           ocSupportedFeatures;
+    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
+    Optional<TerminalInformationAvp>                                           terminalInformation;
+    Required<RatTypeAvp>                                                       ratType;
+    Required<UlrFlagsAvp>                                                      ulrFlags;
+    Optional<UeSrvccCapabilityAvp>                                             ueSrvccCapability;
+    Required<VisitedPlmnIdAvp>                                                 visitedPlmnId;
+    Optional<SgsnNumberAvp>                                                    sgsnNumber;
+    Optional<HomogeneousSupportOfImsVoiceOverPsSessionsAvp>              homogeneousSupportOfImsVoiceOverPsSessions;
+    Optional<GmlcAddressAvp>                                             gmlcAddress;
+    Repeated<ActiveApnAvp, 0, std::numeric_limits<std::size_t>::max()>   activeApn;
+    Optional<EquivalentPlmnListAvp>                                      equivalentPlmnList;
+    Optional<MmeNumberForMtSmsAvp>                                       mmeNumberForMtSms;
+    Optional<SmsRegisterRequestAvp>                                      smsRegisterRequest;
+    Optional<SgsMmeIdentityAvp>                                          sgsMmeIdentity;
+    Optional<CoupledNodeDiameterIdAvp>                                   coupledNodeDiameterId;
+    Optional<AdjacentPlmnsAvp>                                           adjacentPlmns;
+    Optional<SupportedServicesAvp>                                       supportedServices;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>   proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>         extraAvps;
+};
+
 using UpdateLocationRequest = Message<UpdateLocationRequestData, ApplicationId<16777251>, 316, MessageType::Request>;
 
-}
+}  // namespace s6a
 
 }  // namespace fastdiam
 

@@ -14,10 +14,33 @@ namespace fastdiam
 {
 namespace s6a
 {
+struct AuthenticationInformationAnswerData
+{
+    Required<SessionIdAvp>                                                     sessionId;
+    Optional<DrmpAvp>                                                          drmp;
+    Optional<VendorSpecificApplicationIdAvp>                                   vendorSpecificApplicationId;
+    Optional<ResultCodeAvp>                                                    resultCode;
+    Optional<ExperimentalResultAvp>                                            experimentalResult;
+    Optional<ErrorDiagnosticAvp>                                               errorDiagnostic;
+    Required<AuthSessionStateAvp>                                              authSessionState;
+    Required<OriginHostAvp>                                                    originHost;
+    Required<OriginRealmAvp>                                                   originRealm;
+    Optional<OcSupportedFeaturesAvp>                                           ocSupportedFeatures;
+    Optional<OcOlrAvp>                                                         ocOlr;
+    Repeated<LoadAvp, 0, std::numeric_limits<std::size_t>::max()>              load;
+    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
+    Optional<AuthenticationInfoAvp>                                            authenticationInfo;
+    Optional<UeUsageTypeAvp>                                                   ueUsageType;
+    Optional<FailedAvpAvp>                                                     failedAvp;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
+};
+
 using AuthenticationInformationAnswer =
     Message<AuthenticationInformationAnswerData, ApplicationId<16777251>, 318, MessageType::Answer>;
 
-}
+}  // namespace s6a
 
 }  // namespace fastdiam
 

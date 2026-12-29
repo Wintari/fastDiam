@@ -14,8 +14,11 @@
 namespace fastdiam
 {
 
+using MipCareofAddressAvp = Avp<487, 0, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MipMnHaSpiAvp       = Avp<491, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MipSessionKeyAvp    = Avp<343, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ServiceSelectionAvp = Avp<493, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
-}
+}  // namespace fastdiam
 
 #endif

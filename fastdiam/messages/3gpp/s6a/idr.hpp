@@ -14,10 +14,29 @@ namespace fastdiam
 {
 namespace s6a
 {
+struct InsertSubscriberDataRequestData
+{
+    Required<SessionIdAvp>                                                     sessionId;
+    Optional<DrmpAvp>                                                          drmp;
+    Optional<VendorSpecificApplicationIdAvp>                                   vendorSpecificApplicationId;
+    Required<AuthSessionStateAvp>                                              authSessionState;
+    Required<OriginHostAvp>                                                    originHost;
+    Required<OriginRealmAvp>                                                   originRealm;
+    Required<DestinationHostAvp>                                               destinationHost;
+    Required<DestinationRealmAvp>                                              destinationRealm;
+    Required<UserNameAvp>                                                      userName;
+    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
+    Required<SubscriptionDataAvp>                                              subscriptionData;
+    Repeated<ResetIdAvp, 0, std::numeric_limits<std::size_t>::max()>           resetId;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
+    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
+};
+
 using InsertSubscriberDataRequest =
     Message<InsertSubscriberDataRequestData, ApplicationId<16777251>, 319, MessageType::Request>;
 
-}
+}  // namespace s6a
 
 }  // namespace fastdiam
 
