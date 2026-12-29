@@ -38,7 +38,6 @@ struct AaAnswerData
     Optional<EmergencyInfoAvp>                                                emergencyInfo;
     Repeated<LoadAvp, 0, std::numeric_limits<std::size_t>::max()>             load;
     Optional<MpsPriorityAvp>                                                  mpsPriority;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>              extraAvps;
 };
 
 using AaAnswer = Message<AaAnswerData, ApplicationId<16777250>, 265, MessageType::Answer>;

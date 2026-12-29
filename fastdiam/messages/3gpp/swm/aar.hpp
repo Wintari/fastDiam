@@ -16,20 +16,19 @@ namespace swm
 {
 struct AaRequestData
 {
-    Required<SessionIdAvp>                                       sessionId;
-    Optional<DrmpAvp>                                            drmp;
-    Required<AuthApplicationIdAvp>                               authApplicationId;
-    Required<OriginHostAvp>                                      originHost;
-    Required<OriginRealmAvp>                                     originRealm;
-    Required<DestinationRealmAvp>                                destinationRealm;
-    Optional<DestinationHostAvp>                                 destinationHost;
-    Required<AuthRequestTypeAvp>                                 authRequestType;
-    Optional<UserNameAvp>                                        userName;
-    Optional<OcSupportedFeaturesAvp>                             ocSupportedFeatures;
-    Optional<AarFlagsAvp>                                        aarFlags;
-    Optional<UeLocalIpAddressAvp>                                ueLocalIpAddress;
-    Optional<HighPriorityAccessInfoAvp>                          highPriorityAccessInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> extraAvps;
+    Required<SessionIdAvp>              sessionId;
+    Optional<DrmpAvp>                   drmp;
+    Required<AuthApplicationIdAvp>      authApplicationId;
+    Required<OriginHostAvp>             originHost;
+    Required<OriginRealmAvp>            originRealm;
+    Required<DestinationRealmAvp>       destinationRealm;
+    Optional<DestinationHostAvp>        destinationHost;
+    Required<AuthRequestTypeAvp>        authRequestType;
+    Optional<UserNameAvp>               userName;
+    Optional<OcSupportedFeaturesAvp>    ocSupportedFeatures;
+    Optional<AarFlagsAvp>               aarFlags;
+    Optional<UeLocalIpAddressAvp>       ueLocalIpAddress;
+    Optional<HighPriorityAccessInfoAvp> highPriorityAccessInfo;
 };
 
 using AaRequest = Message<AaRequestData, ApplicationId<16777264>, 265, MessageType::Request>;

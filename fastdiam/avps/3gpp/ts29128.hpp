@@ -21,12 +21,11 @@ using ReachabilityCauseAvp   = Avp<4325, 10415, Unsigned32, AvpFlag::None, AvpFl
 
 struct IdleStatusIndication
 {
-    Optional<IdleStatusTimestampAvp>                             idleStatusTimestamp;
-    Optional<ActiveTimeAvp>                                      activeTime;
-    Optional<SubscribedPeriodicRauTauTimerAvp>                   subscribedPeriodicRauTauTimer;
-    Optional<EdrxCycleLengthAvp>                                 edrxCycleLength;
-    Optional<DlBufferingSuggestedPacketCountAvp>                 dlBufferingSuggestedPacketCount;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<IdleStatusTimestampAvp>             idleStatusTimestamp;
+    Optional<ActiveTimeAvp>                      activeTime;
+    Optional<SubscribedPeriodicRauTauTimerAvp>   subscribedPeriodicRauTauTimer;
+    Optional<EdrxCycleLengthAvp>                 edrxCycleLength;
+    Optional<DlBufferingSuggestedPacketCountAvp> dlBufferingSuggestedPacketCount;
 };
 
 using IdleStatusIndicationAvp = Avp<4322, 10415, IdleStatusIndication, AvpFlag::None, AvpFlag::None>;

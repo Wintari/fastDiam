@@ -36,7 +36,6 @@ struct AccountingAnswerData
     Optional<OriginStateIdAvp>                                         originStateId;
     Optional<EventTimestampAvp>                                        eventTimestamp;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()> proxyInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>       extraAvps;
 };
 
 using AccountingAnswer = Message<AccountingAnswerData, ApplicationId<3>, 271, MessageType::Answer>;

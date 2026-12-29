@@ -35,7 +35,6 @@ struct AaAnswerData
     Repeated<LoadAvp, 0, std::numeric_limits<std::size_t>::max()>              load;
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
     Optional<MipSessionKeyAvp>                                                 mipSessionKey;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using AaAnswer = Message<AaAnswerData, ApplicationId<16777272>, 265, MessageType::Answer>;

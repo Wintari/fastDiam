@@ -34,7 +34,6 @@ struct AaRequestData
     Optional<MaximumWaitTimeAvp>                                               maximumWaitTime;
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
     Optional<MipMnHaSpiAvp>                                                    mipMnHaSpi;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using AaRequest = Message<AaRequestData, ApplicationId<16777272>, 265, MessageType::Request>;

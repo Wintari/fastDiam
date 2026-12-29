@@ -16,13 +16,12 @@ namespace common
 {
 struct DeviceWatchdogAnswerData
 {
-    Required<ResultCodeAvp>                                      resultCode;
-    Required<OriginHostAvp>                                      originHost;
-    Required<OriginRealmAvp>                                     originRealm;
-    Optional<ErrorMessageAvp>                                    errorMessage;
-    Optional<FailedAvpAvp>                                       failedAvp;
-    Optional<OriginStateIdAvp>                                   originStateId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> extraAvps;
+    Required<ResultCodeAvp>    resultCode;
+    Required<OriginHostAvp>    originHost;
+    Required<OriginRealmAvp>   originRealm;
+    Optional<ErrorMessageAvp>  errorMessage;
+    Optional<FailedAvpAvp>     failedAvp;
+    Optional<OriginStateIdAvp> originStateId;
 };
 
 using DeviceWatchdogAnswer = Message<DeviceWatchdogAnswerData, ApplicationId<0>, 280, MessageType::Answer>;

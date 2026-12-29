@@ -16,17 +16,16 @@ namespace sta
 {
 struct SessionTerminationRequestData
 {
-    Required<SessionIdAvp>                                       sessionId;
-    Optional<DrmpAvp>                                            drmp;
-    Required<OriginHostAvp>                                      originHost;
-    Required<OriginRealmAvp>                                     originRealm;
-    Required<DestinationRealmAvp>                                destinationRealm;
-    Optional<DestinationHostAvp>                                 destinationHost;
-    Required<AuthApplicationIdAvp>                               authApplicationId;
-    Required<TerminationCauseAvp>                                terminationCause;
-    Optional<UserNameAvp>                                        userName;
-    Optional<OcSupportedFeaturesAvp>                             ocSupportedFeatures;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> extraAvps;
+    Required<SessionIdAvp>           sessionId;
+    Optional<DrmpAvp>                drmp;
+    Required<OriginHostAvp>          originHost;
+    Required<OriginRealmAvp>         originRealm;
+    Required<DestinationRealmAvp>    destinationRealm;
+    Optional<DestinationHostAvp>     destinationHost;
+    Required<AuthApplicationIdAvp>   authApplicationId;
+    Required<TerminationCauseAvp>    terminationCause;
+    Optional<UserNameAvp>            userName;
+    Optional<OcSupportedFeaturesAvp> ocSupportedFeatures;
 };
 
 using SessionTerminationRequest =

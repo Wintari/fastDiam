@@ -110,13 +110,12 @@ using TrustRelationshipUpdate =
 
 struct AccessNetworkInfo
 {
-    Optional<SsidAvp>                                            ssid;
-    Optional<BssidAvp>                                           bssid;
-    Optional<LocationInformationAvp>                             locationInformation;
-    Optional<LocationDataAvp>                                    locationData;
-    Optional<OperatorNameAvp>                                    operatorName;
-    Optional<LogicalAccessIdAvp>                                 logicalAccessId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<SsidAvp>                ssid;
+    Optional<BssidAvp>               bssid;
+    Optional<LocationInformationAvp> locationInformation;
+    Optional<LocationDataAvp>        locationData;
+    Optional<OperatorNameAvp>        operatorName;
+    Optional<LogicalAccessIdAvp>     logicalAccessId;
 };
 
 using AccessNetworkInfoAvp =
@@ -124,27 +123,24 @@ using AccessNetworkInfoAvp =
 
 struct TraceInfo
 {
-    Optional<TraceDataAvp>                                       traceData;
-    Optional<TraceReferenceAvp>                                  traceReference;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<TraceDataAvp>      traceData;
+    Optional<TraceReferenceAvp> traceReference;
 };
 
 using TraceInfoAvp = Avp<1505, 10415, TraceInfo, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 
 struct WlanIdentifier
 {
-    Optional<SsidAvp>                                            ssid;
-    Optional<HessidAvp>                                          hessid;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<SsidAvp>   ssid;
+    Optional<HessidAvp> hessid;
 };
 
 using WlanIdentifierAvp = Avp<1509, 10415, WlanIdentifier, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 
 struct TwanAccessInfo
 {
-    Optional<AccessAuthorizationFlagsAvp>                        accessAuthorizationFlags;
-    Optional<WlanIdentifierAvp>                                  wlanIdentifier;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<AccessAuthorizationFlagsAvp> accessAuthorizationFlags;
+    Optional<WlanIdentifierAvp>           wlanIdentifier;
 };
 
 using TwanAccessInfoAvp = Avp<1510, 10415, TwanAccessInfo, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
@@ -170,7 +166,6 @@ struct Non3gppUserData
     Optional<ErpAuthorizationAvp>                                             erpAuthorization;
     Optional<CoreNetworkRestrictionsAvp>                                      coreNetworkRestrictions;
     Optional<MpsPriorityAvp>                                                  mpsPriority;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>              avps;
 };
 
 using Non3gppUserDataAvp =
@@ -178,15 +173,14 @@ using Non3gppUserDataAvp =
 
 struct TwanConnectivityParameters
 {
-    Optional<ConnectivityFlagsAvp>                               connectivityFlags;
-    Optional<ServiceSelectionAvp>                                serviceSelection;
-    Optional<PdnTypeAvp>                                         pdnType;
-    Repeated<ServedPartyIpAddressAvp, 0, 2>                      servedPartyIpAddress;
-    Optional<TwanPcoAvp>                                         twanPco;
-    Optional<TwagUpAddressAvp>                                   twagUpAddress;
-    Optional<TwanS2aFailureCauseAvp>                             twanS2aFailureCause;
-    Optional<SmBackOffTimerAvp>                                  smBackOffTimer;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<ConnectivityFlagsAvp>          connectivityFlags;
+    Optional<ServiceSelectionAvp>           serviceSelection;
+    Optional<PdnTypeAvp>                    pdnType;
+    Repeated<ServedPartyIpAddressAvp, 0, 2> servedPartyIpAddress;
+    Optional<TwanPcoAvp>                    twanPco;
+    Optional<TwagUpAddressAvp>              twagUpAddress;
+    Optional<TwanS2aFailureCauseAvp>        twanS2aFailureCause;
+    Optional<SmBackOffTimerAvp>             smBackOffTimer;
 };
 
 using TwanConnectivityParametersAvp =

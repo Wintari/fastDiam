@@ -16,12 +16,11 @@ namespace sta
 {
 struct AbortSessionAnswerData
 {
-    Required<SessionIdAvp>                                       sessionId;
-    Optional<DrmpAvp>                                            drmp;
-    Required<ResultCodeAvp>                                      resultCode;
-    Required<OriginHostAvp>                                      originHost;
-    Required<OriginRealmAvp>                                     originRealm;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> extraAvps;
+    Required<SessionIdAvp>   sessionId;
+    Optional<DrmpAvp>        drmp;
+    Required<ResultCodeAvp>  resultCode;
+    Required<OriginHostAvp>  originHost;
+    Required<OriginRealmAvp> originRealm;
 };
 
 using AbortSessionAnswer = Message<AbortSessionAnswerData, ApplicationId<16777250>, 274, MessageType::Answer>;

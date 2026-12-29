@@ -151,45 +151,40 @@ using UseAssignedAddress                = Avp<534, 0, UseAssignedAddress, AvpFla
 
 struct IpAddressRange
 {
-    Optional<IpAddressStartAvp>                                  ipAddressStart;
-    Optional<IpAddressEndAvp>                                    ipAddressEnd;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<IpAddressStartAvp> ipAddressStart;
+    Optional<IpAddressEndAvp>   ipAddressEnd;
 };
 
 using IpAddressRangeAvp = Avp<519, 0, IpAddressRange, AvpFlag::None, AvpFlag::None>;
 
 struct IpAddressMask
 {
-    Required<IpAddressAvp>                                       ipAddress;
-    Required<IpBitMaskWidthAvp>                                  ipBitMaskWidth;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<IpAddressAvp>      ipAddress;
+    Required<IpBitMaskWidthAvp> ipBitMaskWidth;
 };
 
 using IpAddressMaskAvp = Avp<522, 0, IpAddressMask, AvpFlag::None, AvpFlag::None>;
 
 struct MacAddressMask
 {
-    Required<MacAddressAvp>                                      macAddress;
-    Required<MacAddressMaskPatternAvp>                           macAddressMaskPattern;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<MacAddressAvp>            macAddress;
+    Required<MacAddressMaskPatternAvp> macAddressMaskPattern;
 };
 
 using MacAddressMaskAvp = Avp<525, 0, MacAddressMask, AvpFlag::None, AvpFlag::None>;
 
 struct Eui64AddressMask
 {
-    Required<Eui64AddressAvp>                                    eui64Address;
-    Required<Eui64AddressMaskPatternAvp>                         eui64AddressMaskPattern;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<Eui64AddressAvp>            eui64Address;
+    Required<Eui64AddressMaskPatternAvp> eui64AddressMaskPattern;
 };
 
 using Eui64AddressMaskAvp = Avp<528, 0, Eui64AddressMask, AvpFlag::None, AvpFlag::None>;
 
 struct PortRange
 {
-    Optional<PortStartAvp>                                       portStart;
-    Optional<PortEndAvp>                                         portEnd;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<PortStartAvp> portStart;
+    Optional<PortEndAvp>   portEnd;
 };
 
 using PortRangeAvp = Avp<531, 0, PortRange, AvpFlag::None, AvpFlag::None>;
@@ -207,7 +202,6 @@ struct FromSpec
     Repeated<PortRangeAvp, 0, std::numeric_limits<std::size_t>::max()>        portRange;
     Optional<NegatedAvp>                                                      negated;
     Optional<UseAssignedAddressAvp>                                           useAssignedAddress;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>              avps;
 };
 
 using FromSpecAvp = Avp<515, 0, FromSpec, AvpFlag::None, AvpFlag::None>;
@@ -225,7 +219,6 @@ struct ToSpec
     Repeated<PortRangeAvp, 0, std::numeric_limits<std::size_t>::max()>        portRange;
     Optional<NegatedAvp>                                                      negated;
     Optional<UseAssignedAddressAvp>                                           useAssignedAddress;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>              avps;
 };
 
 using ToSpecAvp = Avp<516, 0, ToSpec, AvpFlag::None, AvpFlag::None>;
@@ -235,7 +228,6 @@ struct IpOption
     Required<IpOptionTypeAvp>                                              ipOptionType;
     Repeated<IpOptionValueAvp, 0, std::numeric_limits<std::size_t>::max()> ipOptionValue;
     Optional<NegatedAvp>                                                   negated;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>           avps;
 };
 
 using IpOptionAvp = Avp<537, 0, IpOption, AvpFlag::None, AvpFlag::None>;
@@ -245,16 +237,14 @@ struct TcpOption
     Required<TcpOptionTypeAvp>                                              tcpOptionType;
     Repeated<TcpOptionValueAvp, 0, std::numeric_limits<std::size_t>::max()> tcpOptionValue;
     Optional<NegatedAvp>                                                    negated;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>            avps;
 };
 
 using TcpOptionAvp = Avp<540, 0, TcpOption, AvpFlag::None, AvpFlag::None>;
 
 struct TcpFlags
 {
-    Required<TcpFlagTypeAvp>                                     tcpFlagType;
-    Optional<NegatedAvp>                                         negated;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<TcpFlagTypeAvp> tcpFlagType;
+    Optional<NegatedAvp>     negated;
 };
 
 using TcpFlagsAvp = Avp<543, 0, TcpFlags, AvpFlag::None, AvpFlag::None>;
@@ -264,7 +254,6 @@ struct IcmpType
     Required<IcmpTypeNumberAvp>                                       icmpTypeNumber;
     Repeated<IcmpCodeAvp, 0, std::numeric_limits<std::size_t>::max()> icmpCode;
     Optional<NegatedAvp>                                              negated;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>      avps;
 };
 
 using IcmpTypeAvp = Avp<545, 0, IcmpType, AvpFlag::None, AvpFlag::None>;
@@ -273,18 +262,16 @@ struct EthProtoType
 {
     Repeated<EthEtherTypeAvp, 0, std::numeric_limits<std::size_t>::max()> ethEtherType;
     Repeated<EthSapAvp, 0, std::numeric_limits<std::size_t>::max()>       ethSap;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>          avps;
 };
 
 using EthProtoTypeAvp = Avp<549, 0, EthProtoType, AvpFlag::None, AvpFlag::None>;
 
 struct VlanIdRange
 {
-    Optional<SVidStartAvp>                                       sVidStart;
-    Optional<SVidEndAvp>                                         sVidEnd;
-    Optional<CVidStartAvp>                                       cVidStart;
-    Optional<CVidEndAvp>                                         cVidEnd;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<SVidStartAvp> sVidStart;
+    Optional<SVidEndAvp>   sVidEnd;
+    Optional<CVidStartAvp> cVidStart;
+    Optional<CVidEndAvp>   cVidEnd;
 };
 
 using VlanIdRangeAvp = Avp<552, 0, VlanIdRange, AvpFlag::None, AvpFlag::None>;
@@ -293,7 +280,6 @@ struct UserPriorityRange
 {
     Repeated<LowUserPriorityAvp, 0, std::numeric_limits<std::size_t>::max()>  lowUserPriority;
     Repeated<HighUserPriorityAvp, 0, std::numeric_limits<std::size_t>::max()> highUserPriority;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>              avps;
 };
 
 using UserPriorityRangeAvp = Avp<557, 0, UserPriorityRange, AvpFlag::None, AvpFlag::None>;
@@ -303,7 +289,6 @@ struct EthOption
     Required<EthProtoTypeAvp>                                                  ethProtoType;
     Repeated<VlanIdRangeAvp, 0, std::numeric_limits<std::size_t>::max()>       vlanIdRange;
     Repeated<UserPriorityRangeAvp, 0, std::numeric_limits<std::size_t>::max()> userPriorityRange;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               avps;
 };
 
 using EthOptionAvp = Avp<548, 0, EthOption, AvpFlag::None, AvpFlag::None>;
@@ -322,51 +307,46 @@ struct Classifier
     Optional<TcpFlagsAvp>                                                      tcpFlags;
     Repeated<IcmpTypeAvp, 0, std::numeric_limits<std::size_t>::max()>          icmpType;
     Repeated<EthOptionAvp, 0, std::numeric_limits<std::size_t>::max()>         ethOption;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               avps;
 };
 
 using ClassifierAvp = Avp<511, 0, Classifier, AvpFlag::None, AvpFlag::None>;
 
 struct QosProfileTemplate
 {
-    Required<VendorIdAvp>                                        vendorId;
-    Required<QosProfileIdAvp>                                    qosProfileId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<VendorIdAvp>     vendorId;
+    Required<QosProfileIdAvp> qosProfileId;
 };
 
 using QosProfileTemplateAvp = Avp<574, 0, QosProfileTemplate, AvpFlag::None, AvpFlag::None>;
 
 struct QosParameters
 {
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
 };
 
 using QosParametersAvp = Avp<576, 0, QosParameters, AvpFlag::None, AvpFlag::None>;
 
 struct ExcessTreatment
 {
-    Required<TreatmentActionAvp>                                 treatmentAction;
-    Optional<QosProfileTemplateAvp>                              qosProfileTemplate;
-    Optional<QosParametersAvp>                                   qosParameters;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<TreatmentActionAvp>    treatmentAction;
+    Optional<QosProfileTemplateAvp> qosProfileTemplate;
+    Optional<QosParametersAvp>      qosParameters;
 };
 
 using ExcessTreatmentAvp = Avp<577, 0, ExcessTreatment, AvpFlag::None, AvpFlag::None>;
 
 struct TimeOfDayCondition
 {
-    Optional<TimeOfDayStartAvp>                                  timeOfDayStart;
-    Optional<TimeOfDayEndAvp>                                    timeOfDayEnd;
-    Optional<DayOfWeekMaskAvp>                                   dayOfWeekMask;
-    Optional<DayOfMonthMaskAvp>                                  dayOfMonthMask;
-    Optional<MonthOfYearMaskAvp>                                 monthOfYearMask;
-    Optional<AbsoluteStartTimeAvp>                               absoluteStartTime;
-    Optional<AbsoluteStartFractionalSecondsAvp>                  absoluteStartFractionalSeconds;
-    Optional<AbsoluteEndTimeAvp>                                 absoluteEndTime;
-    Optional<AbsoluteEndFractionalSecondsAvp>                    absoluteEndFractionalSeconds;
-    Optional<TimezoneFlagAvp>                                    timezoneFlag;
-    Optional<TimezoneOffsetAvp>                                  timezoneOffset;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<TimeOfDayStartAvp>                 timeOfDayStart;
+    Optional<TimeOfDayEndAvp>                   timeOfDayEnd;
+    Optional<DayOfWeekMaskAvp>                  dayOfWeekMask;
+    Optional<DayOfMonthMaskAvp>                 dayOfMonthMask;
+    Optional<MonthOfYearMaskAvp>                monthOfYearMask;
+    Optional<AbsoluteStartTimeAvp>              absoluteStartTime;
+    Optional<AbsoluteStartFractionalSecondsAvp> absoluteStartFractionalSeconds;
+    Optional<AbsoluteEndTimeAvp>                absoluteEndTime;
+    Optional<AbsoluteEndFractionalSecondsAvp>   absoluteEndFractionalSeconds;
+    Optional<TimezoneFlagAvp>                   timezoneFlag;
+    Optional<TimezoneOffsetAvp>                 timezoneOffset;
 };
 
 using TimeOfDayConditionAvp = Avp<560, 0, TimeOfDayCondition, AvpFlag::None, AvpFlag::None>;
@@ -381,7 +361,6 @@ struct FilterRule
     Optional<QosProfileTemplateAvp>                                             qosProfileTemplate;
     Optional<QosParametersAvp>                                                  qosParameters;
     Optional<ExcessTreatmentAvp>                                                excessTreatment;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                avps;
 };
 
 using FilterRuleAvp = Avp<509, 0, FilterRule, AvpFlag::None, AvpFlag::None>;
@@ -389,7 +368,6 @@ using FilterRuleAvp = Avp<509, 0, FilterRule, AvpFlag::None, AvpFlag::None>;
 struct QosCapability
 {
     Repeated<QosProfileTemplateAvp, 1, std::numeric_limits<std::size_t>::max()> qosProfileTemplate;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                avps;
 };
 
 using QosCapabilityAvp = Avp<578, 0, QosCapability, AvpFlag::None, AvpFlag::None>;
@@ -397,7 +375,6 @@ using QosCapabilityAvp = Avp<578, 0, QosCapability, AvpFlag::None, AvpFlag::None
 struct QosResources
 {
     Repeated<FilterRuleAvp, 1, std::numeric_limits<std::size_t>::max()> filterRule;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>        avps;
 };
 
 using QosResourcesAvp = Avp<508, 0, QosResources, AvpFlag::None, AvpFlag::None>;

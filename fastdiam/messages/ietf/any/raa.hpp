@@ -29,7 +29,6 @@ struct ReAuthAnswerData
     Optional<RedirectHostUsageAvp>                                        redirectHostUsage;
     Optional<RedirectMaxCacheTimeAvp>                                     redirectMaxCacheTime;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>    proxyInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>          extraAvps;
 };
 
 using ReAuthAnswer = Message<ReAuthAnswerData, AnyApplicationId, 258, MessageType::Answer>;

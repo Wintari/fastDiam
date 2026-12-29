@@ -173,7 +173,7 @@ TEST(MessageTests, RawAvpWildcard)
     ASSERT_NE(raw, nullptr);
     raw->avpCode    = 999U;
     raw->vendorId   = 0U;
-    raw->flagsValue = static_cast<std::uint8_t>(fastdiam::AvpFlag::Mandatory);
+    raw->flagsValue = static_cast<std::uint8_t>(fastdiam::AvpFlag::None);
     const std::array<std::byte, 4> rawValue {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}};
     raw->value = rawValue;
     std::vector<std::byte> wire(fastdiam::encodedSize(*message));
@@ -186,7 +186,28 @@ TEST(MessageTests, RawAvpWildcard)
     const auto& decodedRaw = *decodedMessage->extraAvps.begin();
     EXPECT_EQ(decodedRaw.avpCode, 999U);
     EXPECT_EQ(decodedRaw.vendorId, 0U);
-    EXPECT_EQ(decodedRaw.flagsValue, static_cast<std::uint8_t>(fastdiam::AvpFlag::Mandatory));
+    EXPECT_EQ(decodedRaw.flagsValue, static_cast<std::uint8_t>(fastdiam::AvpFlag::None));
     ASSERT_EQ(decodedRaw.value.size(), rawValue.size());
     EXPECT_TRUE(std::equal(decodedRaw.value.begin(), decodedRaw.value.end(), rawValue.begin()));
+}
+
+TEST(MessageTests, RawAvpWildcardRejectsMandatory)
+{
+    using Registry = fastdiam::MessageRegistry<AnyApplicationMessage>;
+    auto message   = AnyApplicationMessage::createWithApplicationId(0xCAFEBABEU, 0x11223344U, 0x55667788U);
+    ASSERT_TRUE(message);
+    auto* raw = message->extraAvps.emplaceBack();
+    ASSERT_NE(raw, nullptr);
+    raw->avpCode    = 999U;
+    raw->vendorId   = 0U;
+    raw->flagsValue = static_cast<std::uint8_t>(fastdiam::AvpFlag::Mandatory);
+    const std::array<std::byte, 4> rawValue {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}};
+    raw->value = rawValue;
+    std::vector<std::byte> wire(fastdiam::encodedSize(*message));
+    ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
+    auto decoded = fastdiam::decode<Registry>(wire);
+    ASSERT_FALSE(decoded.hasValue());
+    auto* error = decoded.error()->as<fastdiam::UnknownMandatoryAvpError>();
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(error->avp().key().code(), 999U);
 }

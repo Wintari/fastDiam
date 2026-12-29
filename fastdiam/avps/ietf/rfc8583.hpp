@@ -26,10 +26,9 @@ using LoadType     = Avp<651, 0, LoadType, AvpFlag::None, AvpFlag::None>;
 
 struct Load
 {
-    Optional<LoadTypeAvp>                                        loadType;
-    Optional<LoadValueAvp>                                       loadValue;
-    Optional<SourceidAvp>                                        sourceid;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<LoadTypeAvp>  loadType;
+    Optional<LoadValueAvp> loadValue;
+    Optional<SourceidAvp>  sourceid;
 };
 
 using LoadAvp = Avp<650, 0, Load, AvpFlag::None, AvpFlag::None>;

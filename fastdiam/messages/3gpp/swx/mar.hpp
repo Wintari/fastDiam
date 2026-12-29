@@ -35,7 +35,6 @@ struct MultimediaAuthRequestData
     Optional<AaaFailureIndicationAvp>                                          aaaFailureIndication;
     Optional<OcSupportedFeaturesAvp>                                           ocSupportedFeatures;
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using MultimediaAuthRequest = Message<MultimediaAuthRequestData, ApplicationId<16777265>, 303, MessageType::Request>;

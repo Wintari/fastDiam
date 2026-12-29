@@ -150,7 +150,6 @@ using ExperimentalResultAvp = Avp<297, 0, ExperimentalResult, AvpFlag::Mandatory
 
 struct FailedAvp
 {
-    Repeated<RawAvp, 1, std::numeric_limits<std::size_t>::max()> avps;
 };
 
 using FailedAvpAvp = Avp<279, 0, FailedAvp, AvpFlag::Mandatory, AvpFlag::Mandatory>;

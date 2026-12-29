@@ -35,7 +35,6 @@ struct ServerAssignmentRequestData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
     Optional<TerminalInformationAvp>                                           terminalInformation;
     Optional<EmergencyServicesAvp>                                             emergencyServices;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using ServerAssignmentRequest =

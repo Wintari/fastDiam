@@ -33,7 +33,6 @@ struct UserAuthorizationRequestData
     Optional<UarFlagsAvp>                                                      uarFlags;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using UserAuthorizationRequest =

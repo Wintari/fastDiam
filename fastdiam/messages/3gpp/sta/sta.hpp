@@ -24,7 +24,6 @@ struct SessionTerminationAnswerData
     Optional<OcSupportedFeaturesAvp>                              ocSupportedFeatures;
     Optional<OcOlrAvp>                                            ocOlr;
     Repeated<LoadAvp, 0, std::numeric_limits<std::size_t>::max()> load;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>  extraAvps;
 };
 
 using SessionTerminationAnswer =

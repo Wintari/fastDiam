@@ -581,6 +581,10 @@ struct AvpDecoder
                             return error;
                         }
                     }
+                    else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
+                    {
+                        return UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+                    }
                     else if constexpr (Schema::hasWildcard)
                     {
                         auto error = dispatchFieldIndex(Schema::wildcardIndex, data, header, avp, arena, seenMask);
@@ -588,10 +592,6 @@ struct AvpDecoder
                         {
                             return error;
                         }
-                    }
-                    else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
-                    {
-                        return UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
                     }
                 }
                 offset += paddedLength;
@@ -626,6 +626,10 @@ struct AvpDecoder
                         return error;
                     }
                 }
+                else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
+                {
+                    return UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+                }
                 else if constexpr (Schema::hasWildcard)
                 {
                     auto error = dispatchFieldIndex(Schema::wildcardIndex, data, header, avp, arena, seenMask);
@@ -633,10 +637,6 @@ struct AvpDecoder
                     {
                         return error;
                     }
-                }
-                else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
-                {
-                    return UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
                 }
             }
 

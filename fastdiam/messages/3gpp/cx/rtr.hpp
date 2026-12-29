@@ -30,7 +30,6 @@ struct RegistrationTerminationRequestData
     Repeated<PublicIdentityAvp, 0, std::numeric_limits<std::size_t>::max()>    publicIdentity;
     Required<DeregistrationReasonAvp>                                          deregistrationReason;
     Optional<RtrFlagsAvp>                                                      rtrFlags;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using RegistrationTerminationRequest =

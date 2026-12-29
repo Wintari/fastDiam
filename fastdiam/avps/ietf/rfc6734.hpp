@@ -29,12 +29,11 @@ using KeyType           = Avp<582, 0, KeyType, AvpFlag::None, AvpFlag::None>;
 
 struct Key
 {
-    Required<KeyTypeAvp>                                         keyType;
-    Required<KeyingMaterialAvp>                                  keyingMaterial;
-    Optional<KeyLifetimeAvp>                                     keyLifetime;
-    Optional<KeyNameAvp>                                         keyName;
-    Optional<KeySpiAvp>                                          keySpi;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<KeyTypeAvp>        keyType;
+    Required<KeyingMaterialAvp> keyingMaterial;
+    Optional<KeyLifetimeAvp>    keyLifetime;
+    Optional<KeyNameAvp>        keyName;
+    Optional<KeySpiAvp>         keySpi;
 };
 
 using KeyAvp = Avp<581, 0, Key, AvpFlag::None, AvpFlag::None>;

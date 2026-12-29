@@ -27,7 +27,6 @@ struct RegistrationTerminationRequestData
     Required<UserNameAvp>                                                      userName;
     Required<DeregistrationReasonAvp>                                          deregistrationReason;
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using RegistrationTerminationRequest =
