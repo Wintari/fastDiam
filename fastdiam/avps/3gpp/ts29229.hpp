@@ -15,6 +15,7 @@
 #include <fastdiam/avps/ietf/rfc7944.hpp>
 #include <fastdiam/avps/ietf/rfc8583.hpp>
 #include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/flags.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
@@ -100,6 +101,30 @@ enum class UserDataAlreadyAvailable : std::uint32_t
     UserDataAlreadyAvailable = 1,  // USER_DATA_ALREADY_AVAILABLE
 };
 
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class LiaFlags : std::uint32_t
+{
+    PsiDirectRoutingIndication = 1U << 0,  // PSI Direct Routing Indication
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class RtrFlags : std::uint32_t
+{
+    ReferenceLocationInformationChange = 1U << 0,  // Reference Location Information change
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class SarFlags : std::uint32_t
+{
+    PCscfRestorationIndication = 1U << 0,  // P-CSCF Restoration Indication
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class UarFlags : std::uint32_t
+{
+    ImsEmergencyRegistration = 1U << 0,  // IMS Emergency Registration
+};
+
 using AlternateDigestAlgorithmAvp                = Avp<662, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using AlternateDigestHa1Avp                      = Avp<663, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using CallIdSipHeaderAvp                         = Avp<643, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
@@ -112,7 +137,7 @@ using FeatureListAvp                             = Avp<630, 10415, Unsigned32, A
 using FeatureListIdAvp                           = Avp<629, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using FromSipHeaderAvp                           = Avp<644, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using InitialCseqSequenceNumberAvp               = Avp<654, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using LiaFlagsAvp                                = Avp<653, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using LiaFlagsAvp                                = Avp<653, 10415, Flags<LiaFlags>, AvpFlag::None, AvpFlag::Mandatory>;
 using LineIdentifierAvp                          = Avp<500, 13019, OctetString, AvpFlag::None, AvpFlag::None>;
 using MandatoryCapabilityAvp                     = Avp<604, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using OptionalCapabilityAvp                      = Avp<605, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -125,8 +150,8 @@ using PublicIdentityAvp                          = Avp<601, 10415, UTF8String, A
 using ReasonInfoAvp                              = Avp<617, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using RecordRouteAvp                             = Avp<646, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using RegistrationTimeOutAvp                     = Avp<661, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
-using RtrFlagsAvp                                = Avp<659, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using SarFlagsAvp                                = Avp<655, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using RtrFlagsAvp                                = Avp<659, 10415, Flags<RtrFlags>, AvpFlag::None, AvpFlag::Mandatory>;
+using SarFlagsAvp                                = Avp<655, 10415, Flags<SarFlags>, AvpFlag::None, AvpFlag::Mandatory>;
 using SecondaryChargingCollectionFunctionNameAvp = Avp<622, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SecondaryEventChargingFunctionNameAvp      = Avp<620, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ServerNameAvp                              = Avp<602, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -137,7 +162,7 @@ using SipAuthorizationAvp                        = Avp<610, 10415, OctetString, 
 using SipItemNumberAvp                           = Avp<613, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SipNumberAuthItemsAvp                      = Avp<607, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ToSipHeaderAvp                             = Avp<645, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using UarFlagsAvp                                = Avp<637, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using UarFlagsAvp                                = Avp<637, 10415, Flags<UarFlags>, AvpFlag::None, AvpFlag::Mandatory>;
 using UserDataAvp                                = Avp<606, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using WebrtcAuthenticationFunctionNameAvp        = Avp<657, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using WebrtcWebServerFunctionNameAvp             = Avp<658, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;

@@ -15,6 +15,7 @@
 #include <fastdiam/avps/ietf/rfc7944.hpp>
 #include <fastdiam/avps/ietf/rfc8583.hpp>
 #include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/flags.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
@@ -113,6 +114,13 @@ enum class SubsReqType : std::uint32_t
     Unsubscribe = 1,  // Unsubscribe
 };
 
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class UdrFlags : std::uint32_t
+{
+    LocationInformationEpsSupported = 1U << 0,  // Location-Information-EPS-Supported
+    RatTypeRequested                = 1U << 1,  // RAT-Type-Requested
+};
+
 using AsNumberAvp             = Avp<722, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using CallReferenceNumberAvp  = Avp<721, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using DsaiTagAvp              = Avp<711, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -122,7 +130,7 @@ using RequestedNodesAvp       = Avp<713, 10415, Unsigned32, AvpFlag::None, AvpFl
 using SequenceNumberAvp       = Avp<716, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using ServiceIndicationAvp    = Avp<704, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ShUserDataAvp           = Avp<702, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using UdrFlagsAvp             = Avp<719, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using UdrFlagsAvp             = Avp<719, 10415, Flags<UdrFlags>, AvpFlag::None, AvpFlag::Mandatory>;
 using CurrentLocation         = Avp<707, 10415, CurrentLocation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using DataReference           = Avp<703, 10415, DataReference, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using IdentitySet             = Avp<708, 10415, IdentitySet, AvpFlag::None, AvpFlag::Mandatory>;
