@@ -8,7 +8,7 @@
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
 | Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173 |
-| Сгенерировано | 262 заголовка (30 reviewed source-файлов, 700 AVP, 114 message definitions, 167 Grouped) |
+| Сгенерировано | 265 заголовков (30 reviewed source-файлов, 700 AVP, 114 message definitions, 167 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности
@@ -44,7 +44,10 @@ Namespace соответствует Application-ID, а не reference point. Н
 fastdiam/
 ├── core/                         # Avp, Message, MessageRegistry, decode, encode, wire types
 ├── avps/
-│   ├── common.hpp                # domain common: AVP, используемые несколькими interface
+│   ├── common.hpp                # base: AVP, используемые несколькими семействами
+│   ├── 3gpp/common.hpp           # 3GPP domain common
+│   ├── ietf/common.hpp           # IETF domain common
+│   ├── etsi/common.hpp           # ETSI domain common
 │   ├── ietf/<interface>/
 │   │   ├── common.hpp            # application common
 │   │   └── <message>.hpp         # per-message AVP definitions / composer
@@ -55,7 +58,8 @@ fastdiam/
     └── 3gpp/<interface>/*.hpp
 ```
 
-- AVP-заголовки разложены по области использования, а не по TS: `avps/common.hpp` — несколько interface, `avps/<family>/<interface>/common.hpp` — несколько сообщений одного interface, `avps/<family>/<interface>/<message>.hpp` — только одно сообщение.
+- AVP-заголовки разложены по области использования, а не по TS: `avps/common.hpp` — несколько семейств, `avps/<family>/common.hpp` — несколько interface одного семейства, `avps/<family>/<interface>/common.hpp` — несколько сообщений одного interface, `avps/<family>/<interface>/<message>.hpp` — только одно сообщение.
+- AVP, не достижимый ни из одного message, даёт warning генератору и не генерируется.
 - Per-message AVP-заголовок генерируется всегда; если локальных AVP нет, он служит компоновщиком и включает app-common.
 - Message-заголовок тонкий: содержит только message Data и alias, включает `fastdiam/core/message.hpp` и свой per-message AVP-заголовок.
 - Один message-заголовок на команду: `messages/3gpp/s6a/ulr.hpp` соответствует команде `UpdateLocationRequest`.

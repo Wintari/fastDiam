@@ -25,6 +25,7 @@ struct InsertSubscriberDataRequestData
     Required<UserNameAvp>                                                      userName;
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
     Required<SubscriptionDataAvp>                                              subscriptionData;
+    Optional<IdrFlagsAvp>                                                      idrFlags;
     Repeated<ResetIdAvp, 0, std::numeric_limits<std::size_t>::max()>           resetId;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;

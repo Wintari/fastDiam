@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <limits>
 
-#include <fastdiam/avps/common.hpp>
+#include <fastdiam/avps/ietf/common.hpp>
 #include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
