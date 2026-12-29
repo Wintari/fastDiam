@@ -1,6 +1,6 @@
 #include <fastdiam/core/decode.hpp>
 #include <fastdiam/core/encode.hpp>
-#include <fastdiam/core/flags.hpp>
+#include <fastdiam/core/bitMask.hpp>
 #include <fastdiam/core/message.hpp>
 #include <gtest/gtest.h>
 
@@ -25,25 +25,25 @@ enum class WideFlags : std::uint64_t
 struct FlagsData
 {
     fastdiam::Required<
-        fastdiam::Avp<4000, 10415, fastdiam::Flags<TestFlags>, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        fastdiam::Avp<4000, 10415, fastdiam::BitMask<TestFlags>, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
         flags;
     fastdiam::Optional<
-        fastdiam::Avp<4001, 10415, fastdiam::Flags<WideFlags>, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
+        fastdiam::Avp<4001, 10415, fastdiam::BitMask<WideFlags>, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>>
         wide;
 };
 
 using FlagsMessage = fastdiam::Message<FlagsData, fastdiam::ApplicationId<1U>, 999U, fastdiam::MessageType::Request>;
 }  // namespace
 
-static_assert(std::is_trivially_copyable_v<fastdiam::Flags<TestFlags>>);
-static_assert(std::is_standard_layout_v<fastdiam::Flags<TestFlags>>);
-static_assert(sizeof(fastdiam::Flags<TestFlags>) == sizeof(std::uint32_t));
-static_assert(sizeof(fastdiam::Flags<WideFlags>) == sizeof(std::uint64_t));
-static_assert(std::is_same_v<fastdiam::Flags<TestFlags>::Underlying, std::uint32_t>);
+static_assert(std::is_trivially_copyable_v<fastdiam::BitMask<TestFlags>>);
+static_assert(std::is_standard_layout_v<fastdiam::BitMask<TestFlags>>);
+static_assert(sizeof(fastdiam::BitMask<TestFlags>) == sizeof(std::uint32_t));
+static_assert(sizeof(fastdiam::BitMask<WideFlags>) == sizeof(std::uint64_t));
+static_assert(std::is_same_v<fastdiam::BitMask<TestFlags>::Underlying, std::uint32_t>);
 
 TEST(FlagsTests, GetSetAndRawValue)
 {
-    fastdiam::Flags<TestFlags> flags {};
+    fastdiam::BitMask<TestFlags> flags {};
     EXPECT_EQ(flags.value(), 0U);
     EXPECT_FALSE(flags.get(TestFlags::Bit0));
 
@@ -63,7 +63,7 @@ TEST(FlagsTests, GetSetAndRawValue)
     EXPECT_EQ(flags.value(), 0xA5000001U);
     EXPECT_FALSE(flags.get(TestFlags::Bit3));
 
-    const fastdiam::Flags<WideFlags> wide {static_cast<std::uint64_t>(WideFlags::Top)};
+    const fastdiam::BitMask<WideFlags> wide {static_cast<std::uint64_t>(WideFlags::Top)};
     EXPECT_TRUE(wide.get(WideFlags::Top));
     EXPECT_EQ(wide.value(), 0x8000000000000000ULL);
 }

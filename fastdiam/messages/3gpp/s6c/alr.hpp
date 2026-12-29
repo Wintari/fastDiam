@@ -7,7 +7,7 @@
 #include <cstddef>
 #include <limits>
 
-#include <fastdiam/avps/3gpp/ts29338.hpp>
+#include <fastdiam/avps/3gpp/s6c/alr.hpp>
 #include <fastdiam/core/message.hpp>
 
 namespace fastdiam::s6c

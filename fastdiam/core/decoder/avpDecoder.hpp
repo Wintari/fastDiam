@@ -22,7 +22,7 @@
 #include <fastdiam/core/decoder/avpFrameMeta.hpp>
 #include <fastdiam/core/decoder/avpSchema.hpp>
 #include <fastdiam/core/error.hpp>
-#include <fastdiam/core/flags.hpp>
+#include <fastdiam/core/bitMask.hpp>
 #include <fastdiam/core/message.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
@@ -93,14 +93,14 @@ struct AvpValueDecoder<Unsigned64>
 };
 
 template <class EnumT>
-struct AvpValueDecoder<Flags<EnumT>>
+struct AvpValueDecoder<BitMask<EnumT>>
 {
-    using Underlying = typename Flags<EnumT>::Underlying;
+    using Underlying = typename BitMask<EnumT>::Underlying;
 
     [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
                                          const AvpFrameMeta&         avp,
                                          yautils::allocators::Arena* arena,
-                                         Flags<EnumT>&               out) noexcept
+                                         BitMask<EnumT>&               out) noexcept
     {
         if (avp.value().size() != sizeof(Underlying)) [[unlikely]]
         {

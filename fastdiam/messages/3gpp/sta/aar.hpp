@@ -7,7 +7,7 @@
 #include <cstddef>
 #include <limits>
 
-#include <fastdiam/avps/3gpp/ts29273.hpp>
+#include <fastdiam/avps/3gpp/sta/aar.hpp>
 #include <fastdiam/core/message.hpp>
 
 namespace fastdiam::sta

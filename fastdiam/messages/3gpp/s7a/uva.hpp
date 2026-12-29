@@ -7,7 +7,7 @@
 #include <cstddef>
 #include <limits>
 
-#include <fastdiam/avps/3gpp/ts29272.hpp>
+#include <fastdiam/avps/3gpp/s7a/uva.hpp>
 #include <fastdiam/core/message.hpp>
 
 namespace fastdiam::s7a

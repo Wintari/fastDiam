@@ -7,7 +7,7 @@
 #include <cstddef>
 #include <limits>
 
-#include <fastdiam/avps/3gpp/ts29338.hpp>
+#include <fastdiam/avps/3gpp/sgd/ofr.hpp>
 #include <fastdiam/core/message.hpp>
 
 namespace fastdiam::sgd
