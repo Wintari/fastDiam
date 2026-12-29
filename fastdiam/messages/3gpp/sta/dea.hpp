@@ -58,7 +58,6 @@ struct DiameterEapAnswerData
     Optional<EmergencyInfoAvp>                                                 emergencyInfo;
     Optional<KeyAvp>                                                           key;
     Optional<ErpRealmAvp>                                                      erpRealm;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777250>, 268, MessageType::Answer>;

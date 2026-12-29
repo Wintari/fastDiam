@@ -37,7 +37,6 @@ struct AaAnswerData
     Optional<UserLocationInfoTimeAvp>                             userLocationInfoTime;
     Optional<CoreNetworkRestrictionsAvp>                          coreNetworkRestrictions;
     Optional<MpsPriorityAvp>                                      mpsPriority;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>  extraAvps;
 };
 
 using AaAnswer = Message<AaAnswerData, ApplicationId<16777264>, 265, MessageType::Answer>;

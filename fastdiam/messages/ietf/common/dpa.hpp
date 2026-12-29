@@ -16,12 +16,11 @@ namespace common
 {
 struct DisconnectPeerAnswerData
 {
-    Required<ResultCodeAvp>                                      resultCode;
-    Required<OriginHostAvp>                                      originHost;
-    Required<OriginRealmAvp>                                     originRealm;
-    Optional<ErrorMessageAvp>                                    errorMessage;
-    Optional<FailedAvpAvp>                                       failedAvp;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> extraAvps;
+    Required<ResultCodeAvp>   resultCode;
+    Required<OriginHostAvp>   originHost;
+    Required<OriginRealmAvp>  originRealm;
+    Optional<ErrorMessageAvp> errorMessage;
+    Optional<FailedAvpAvp>    failedAvp;
 };
 
 using DisconnectPeerAnswer = Message<DisconnectPeerAnswerData, ApplicationId<0>, 282, MessageType::Answer>;

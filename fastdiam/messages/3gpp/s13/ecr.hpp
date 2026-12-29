@@ -28,7 +28,6 @@ struct MeIdentityCheckRequestData
     Optional<UserNameAvp>                                                userName;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>   proxyInfo;
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>         extraAvps;
 };
 
 using MeIdentityCheckRequest = Message<MeIdentityCheckRequestData, ApplicationId<16777252>, 324, MessageType::Request>;

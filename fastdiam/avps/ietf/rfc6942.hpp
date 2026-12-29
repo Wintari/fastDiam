@@ -18,8 +18,7 @@ using ErpRealmAvp = Avp<619, 0, DiameterIdentity, AvpFlag::None, AvpFlag::Mandat
 
 struct ErpRkRequest
 {
-    Required<ErpRealmAvp>                                        erpRealm;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<ErpRealmAvp> erpRealm;
 };
 
 using ErpRkRequestAvp = Avp<618, 0, ErpRkRequest, AvpFlag::None, AvpFlag::Mandatory>;

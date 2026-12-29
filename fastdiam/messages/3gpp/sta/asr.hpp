@@ -16,16 +16,15 @@ namespace sta
 {
 struct AbortSessionRequestData
 {
-    Required<SessionIdAvp>                                       sessionId;
-    Optional<DrmpAvp>                                            drmp;
-    Required<OriginHostAvp>                                      originHost;
-    Required<OriginRealmAvp>                                     originRealm;
-    Required<DestinationRealmAvp>                                destinationRealm;
-    Required<DestinationHostAvp>                                 destinationHost;
-    Required<AuthApplicationIdAvp>                               authApplicationId;
-    Optional<UserNameAvp>                                        userName;
-    Optional<AuthSessionStateAvp>                                authSessionState;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> extraAvps;
+    Required<SessionIdAvp>         sessionId;
+    Optional<DrmpAvp>              drmp;
+    Required<OriginHostAvp>        originHost;
+    Required<OriginRealmAvp>       originRealm;
+    Required<DestinationRealmAvp>  destinationRealm;
+    Required<DestinationHostAvp>   destinationHost;
+    Required<AuthApplicationIdAvp> authApplicationId;
+    Optional<UserNameAvp>          userName;
+    Optional<AuthSessionStateAvp>  authSessionState;
 };
 
 using AbortSessionRequest = Message<AbortSessionRequestData, ApplicationId<16777250>, 274, MessageType::Request>;

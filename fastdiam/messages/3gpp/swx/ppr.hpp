@@ -28,7 +28,6 @@ struct PushProfileRequestData
     Optional<Non3gppUserDataAvp>                                               non3gppUserData;
     Optional<PprFlagsAvp>                                                      pprFlags;
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using PushProfileRequest = Message<PushProfileRequestData, ApplicationId<16777265>, 305, MessageType::Request>;

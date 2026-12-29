@@ -16,21 +16,20 @@ namespace sta
 {
 struct AaRequestData
 {
-    Required<SessionIdAvp>                                       sessionId;
-    Optional<DrmpAvp>                                            drmp;
-    Required<AuthApplicationIdAvp>                               authApplicationId;
-    Required<OriginHostAvp>                                      originHost;
-    Required<OriginRealmAvp>                                     originRealm;
-    Required<DestinationRealmAvp>                                destinationRealm;
-    Required<AuthRequestTypeAvp>                                 authRequestType;
-    Optional<DestinationHostAvp>                                 destinationHost;
-    Optional<UserNameAvp>                                        userName;
-    Optional<Mip6FeatureVectorAvp>                               mip6FeatureVector;
-    Optional<AccessNetworkInfoAvp>                               accessNetworkInfo;
-    Optional<LocalTimeZoneAvp>                                   localTimeZone;
-    Optional<OcSupportedFeaturesAvp>                             ocSupportedFeatures;
-    Optional<HighPriorityAccessInfoAvp>                          highPriorityAccessInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> extraAvps;
+    Required<SessionIdAvp>              sessionId;
+    Optional<DrmpAvp>                   drmp;
+    Required<AuthApplicationIdAvp>      authApplicationId;
+    Required<OriginHostAvp>             originHost;
+    Required<OriginRealmAvp>            originRealm;
+    Required<DestinationRealmAvp>       destinationRealm;
+    Required<AuthRequestTypeAvp>        authRequestType;
+    Optional<DestinationHostAvp>        destinationHost;
+    Optional<UserNameAvp>               userName;
+    Optional<Mip6FeatureVectorAvp>      mip6FeatureVector;
+    Optional<AccessNetworkInfoAvp>      accessNetworkInfo;
+    Optional<LocalTimeZoneAvp>          localTimeZone;
+    Optional<OcSupportedFeaturesAvp>    ocSupportedFeatures;
+    Optional<HighPriorityAccessInfoAvp> highPriorityAccessInfo;
 };
 
 using AaRequest = Message<AaRequestData, ApplicationId<16777250>, 265, MessageType::Request>;

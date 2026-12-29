@@ -16,10 +16,9 @@ namespace common
 {
 struct DisconnectPeerRequestData
 {
-    Required<OriginHostAvp>                                      originHost;
-    Required<OriginRealmAvp>                                     originRealm;
-    Required<DisconnectCauseAvp>                                 disconnectCause;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> extraAvps;
+    Required<OriginHostAvp>      originHost;
+    Required<OriginRealmAvp>     originRealm;
+    Required<DisconnectCauseAvp> disconnectCause;
 };
 
 using DisconnectPeerRequest = Message<DisconnectPeerRequestData, ApplicationId<0>, 282, MessageType::Request>;

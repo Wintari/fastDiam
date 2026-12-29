@@ -16,10 +16,9 @@ namespace common
 {
 struct DeviceWatchdogRequestData
 {
-    Required<OriginHostAvp>                                      originHost;
-    Required<OriginRealmAvp>                                     originRealm;
-    Optional<OriginStateIdAvp>                                   originStateId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> extraAvps;
+    Required<OriginHostAvp>    originHost;
+    Required<OriginRealmAvp>   originRealm;
+    Optional<OriginStateIdAvp> originStateId;
 };
 
 using DeviceWatchdogRequest = Message<DeviceWatchdogRequestData, ApplicationId<0>, 280, MessageType::Request>;

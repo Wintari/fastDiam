@@ -28,7 +28,6 @@ struct CapabilitiesExchangeRequestData
     Repeated<AcctApplicationIdAvp, 0, std::numeric_limits<std::size_t>::max()>           acctApplicationId;
     Repeated<VendorSpecificApplicationIdAvp, 0, std::numeric_limits<std::size_t>::max()> vendorSpecificApplicationId;
     Optional<FirmwareRevisionAvp>                                                        firmwareRevision;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                         extraAvps;
 };
 
 using CapabilitiesExchangeRequest =

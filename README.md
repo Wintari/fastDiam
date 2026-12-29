@@ -1,53 +1,99 @@
 # fastDiam
 
-Быстрый C++20-кодек протокола Diameter (RFC 6733): типизированные сообщения из грамматик спек, декодер/энкодер, генератор C++-структур.
+Типобезопасный C++20-кодек протокола Diameter: сгенерированные сообщения и AVP из reviewed-грамматик RFC 6733 и 3GPP, детерминированные decode/encode без исключений и RTTI.
 
 | | |
-|---|---|
-| Slug | `fast-diam` |
-| Статус | `design` |
-| Стек | C++20, CMake ≥3.26, Python ≥3.11 (генератор) |
+| --- | --- |
+| Язык | C++20 |
+| Сборка | CMake ≥ 3.26 + Ninja |
+| Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
+| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229 |
+| Сгенерировано | 123 заголовка (29 reviewed source-файлов, 567 AVP, 86 message definitions, 127 Grouped) |
+| Тесты | GoogleTest 1.18, запуск через CTest |
 
-## Цель
+## Возможности
 
-Дать приложению-серверу Diameter типобезопасный разбор и сборку сообщений без ручного копирования AVP, с явным владением памятью, воспроизводимой генерацией из словаря и предсказуемой обработкой ошибок без исключений и RTTI.
+- Типизированные сообщения, AVP и Grouped-структуры, сгенерированные из reviewed CCF и AVP-каталогов.
+- Декодер/энкодер с явным владением памятью (arena allocator).
+- `MessageRegistry` для статической маршрутизации по `(Application-ID, command code, kind)`.
+- Ошибки через `expected`-подобный результат; сборка с `-fno-exceptions -fno-rtti`.
+- Воспроизводимый генератор с `--check` и `--strict-registry`.
 
-## Статус
+## Покрытие
 
-Реализованы `fastdiam::core` и сгенерированное покрытие RFC 6733, TS 29.272 (S6a/S6d, S7a/S7d, S13/S13′) и TS 29.273 (SWa/SWa′, STa, SWd/SWd′, SWm, SWx, S6b) и TS 29.228/29.229 (Cx/Dx): 123 заголовка в `fastdiam/avps/{ietf,3gpp,etsi}/` и `fastdiam/messages/{ietf,3gpp}/`. AVP-алиасы имеют суффикс `Avp`, message-алиасы — полное имя команды, enum и Grouped Data — без суффиксов, message Data — полное имя с суффиксом `Data` в namespace интерфейса; registry пользователь собирает сам. Генератор и исходники грамматик находятся в контейнере проекта (`../generator/`).
+| Спецификация | Область | Namespace / Application-ID |
+| --- | --- | --- |
+| RFC 6733 | Diameter Base Protocol | `common` (0), `accounting` (3), `any` (AnyApplicationId); Relay зарезервирован (сообщений нет) |
+| TS 29.272 | S6a/S6d, S7a/S7d, S13/S13′ | `s6a` (16777251), `s7a` (16777308), `s13` (16777252) |
+| TS 29.273 | SWa/SWa′, STa, SWd/SWd′, SWm, SWx, S6b | `sta` (16777250), `swm` (16777264), `swx` (16777265), `s6b` (16777272) |
+| TS 29.229 | Cx/Dx protocol details | `cx` (16777216) |
+| TS 29.228 | Cx/Dx flows and IE contents | reference-only: собственных Diameter-грамматических определений нет |
+| TS 29.230 | Application-/command-/AVP-code registry | только validation |
 
-## Не-цели
+Namespace соответствует Application-ID, а не reference point. Например, `sta` покрывает SWa/SWa′, STa и SWd/SWd′: у них общий Application-ID 16777250.
 
-- транспорт и фрейминг потока (TCP/SCTP), установление соединений;
-- хранение состояния сессий, матчинг Hop-by-Hop, детекция дублей;
-- полноценный DRA/relay и политика сетевой маршрутизации;
-- реализация всех 3GPP-приложений в первом релизе.
+## Структура
 
-## Шаблон
+```text
+fastdiam/
+├── core/                         # Avp, Message, MessageRegistry, decode, encode, wire types
+├── avps/
+│   ├── ietf/                     # rfc6733, rfc4005, rfc4072, rfc5777, ...
+│   ├── 3gpp/                     # ts29272, ts29273, ts29229, ts29061, ...
+│   └── etsi/                     # es283034
+└── messages/
+    ├── ietf/                     # common, any, accounting
+    └── 3gpp/                     # s6a, s7a, s13, sta, swm, swx, s6b, cx
+```
 
-Файлы тулинга в корне скопированы из `yet-another-cpp-utils` и синхронизированы с общим C++-шаблоном хаба: `.clang-format`, `.clang-tidy`, `.editorconfig`, `.gitattributes`, `.gitignore`, `cppcheckProfile.json`, `cppcheckSuppressions.txt`, `runClangFormat.py`, `runClangTidy.py`, `runCppcheck.py`.
+- Один AVP-заголовок на источник: `avps/3gpp/ts29272.hpp`, `avps/ietf/rfc6733.hpp`.
+- Один message-заголовок на команду: `messages/3gpp/s6a/ulr.hpp` соответствует команде `UpdateLocationRequest`.
+- Имена файлов короткие, а публичные типы — полные: `fastdiam::s6a::UpdateLocationRequest`.
 
-## Checks
+## Соглашения об именах
 
-`cpp_utils` подтягивается на configure через `FetchContent` с закреплённым commit (`fastdiam::core` линкует `yautils::allocators`, `yautils::expected`, `yautils::reflect` и `yautils::staticHash`). Для офлайн-сборки можно передать путь к локальному checkout: `-DFETCHCONTENT_SOURCE_DIR_CPP_UTILS=<path>`. При `BUILD_TESTING` так же подтягивается GoogleTest `v1.18.0`; тесты — обычные gtest-исполняемые (`GTest::gtest_main`), поэтому проверки активны и в Release.
+- AVP alias — суффикс `Avp`: `fastdiam::SessionIdAvp`, `fastdiam::SubscriptionDataAvp`.
+- Enum и Grouped Data — без суффикса: `fastdiam::AuthSessionState`, `fastdiam::SubscriptionData`.
+- Message alias — полное имя команды в namespace приложения: `fastdiam::s6a::UpdateLocationRequest`.
+- Message Data — `<FullName>Data` в том же namespace: `fastdiam::s6a::UpdateLocationRequestData`.
+- Строгий контракт Rel-18: wildcard `*[ AVP ]` проверяется в грамматике, но не создаёт полей в Data. Неизвестный mandatory AVP даёт `UnknownMandatoryAvpError`; неизвестный optional — игнорируется.
+
+## Сборка
 
 ```powershell
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 cmake --build build
 ctest --test-dir build --output-on-failure
+```
+
+На Windows проверено с MSYS2 clang64: `D:\msys64\clang64\bin` в `PATH`, компилятор `clang++` 23.1.8.
+
+## Проверки качества
+
+```powershell
 python runClangFormat.py
 python runClangTidy.py --build-dir build
 python runCppcheck.py --build-dir build
-```
 
-Проверка свежести сгенерированного заголовка (из контейнера проекта, где лежит `generator/`):
-
-```powershell
+# из контейнера проекта, где лежит generator/
 python generator/generate.py --check
+python generator/generate.py --check --strict-registry
+python -m unittest discover -s generator -p "test_*.py"
 ```
 
-На Windows сборка проверялась MSYS2 clang64: `D:\msys64\clang64\bin` в PATH, C++-компилятор — `clang++` 23.1.8.
+- `cpp_utils` подтягивается через `FetchContent` с закреплённым commit. Для офлайн-сборки: `-DFETCHCONTENT_SOURCE_DIR_CPP_UTILS=<path>`.
+- При `BUILD_TESTING` подключается GoogleTest `v1.18.0`.
+- Сгенерированные заголовки коммитятся, но вручную не редактируются; `--check` ловит расхождение с генератором.
+
+## Не-цели
+
+- транспорт и фрейминг TCP/SCTP, установление соединений;
+- хранение состояния сессий, Hop-by-Hop routing, детекция дублей;
+- полноценный DRA/relay и политика сетевой маршрутизации;
+- реализация всех 3GPP-приложений в первом релизе.
 
 ## Ссылки
 
-- OpenSpec store: `../spec/openspec/specs/` (id `fast-diam`; спеки проекта живут в контейнере хаба).
+- [Генератор и reviewed-грамматики](<../generator/README.md>)
+- [OpenSpec-спеки проекта](<../spec/openspec/specs/>)
+- [Дорожная карта покрытия](<../spec/openspec/roadmap.md>)

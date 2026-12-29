@@ -46,7 +46,6 @@ struct DiameterEapAnswerData
     Optional<EmergencyInfoAvp>                                                 emergencyInfo;
     Optional<CoreNetworkRestrictionsAvp>                                       coreNetworkRestrictions;
     Optional<MpsPriorityAvp>                                                   mpsPriority;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777264>, 268, MessageType::Answer>;

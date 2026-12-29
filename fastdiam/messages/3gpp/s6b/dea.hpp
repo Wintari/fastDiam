@@ -35,7 +35,6 @@ struct DiameterEapAnswerData
     Repeated<RedirectHostAvp, 0, std::numeric_limits<std::size_t>::max()>      redirectHost;
     Optional<TraceInfoAvp>                                                     traceInfo;
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777272>, 268, MessageType::Answer>;

@@ -36,7 +36,6 @@ struct DiameterEapRequestData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
     Optional<DerS6bFlagsAvp>                                                   derS6bFlags;
     Optional<UeLocalIpAddressAvp>                                              ueLocalIpAddress;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using DiameterEapRequest = Message<DiameterEapRequestData, ApplicationId<16777272>, 268, MessageType::Request>;

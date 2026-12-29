@@ -75,18 +75,16 @@ using LocationInformationConfigurationAvp =
 
 struct ServiceResult
 {
-    Optional<VendorIdAvp>                                        vendorId;
-    Optional<ServiceResultCodeAvp>                               serviceResultCode;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<VendorIdAvp>          vendorId;
+    Optional<ServiceResultCodeAvp> serviceResultCode;
 };
 
 using ServiceResultAvp = Avp<3146, 10415, ServiceResult, AvpFlag::None, AvpFlag::None>;
 
 struct ServiceReport
 {
-    Optional<ServiceResultAvp>                                   serviceResult;
-    Optional<NodeTypeAvp>                                        nodeType;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<ServiceResultAvp> serviceResult;
+    Optional<NodeTypeAvp>      nodeType;
 };
 
 using ServiceReportAvp = Avp<3152, 10415, ServiceReport, AvpFlag::None, AvpFlag::None>;
@@ -97,7 +95,6 @@ struct MonitoringEventConfigStatus
     Required<ScefReferenceIdAvp>                                           scefReferenceId;
     Optional<ScefReferenceIdExtAvp>                                        scefReferenceIdExt;
     Optional<ScefIdAvp>                                                    scefId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>           avps;
 };
 
 using MonitoringEventConfigStatusAvp = Avp<3142, 10415, MonitoringEventConfigStatus, AvpFlag::None, AvpFlag::None>;
@@ -112,13 +109,12 @@ using PdnConnectivityStatusConfigurationAvp =
 
 struct PdnConnectivityStatusReport
 {
-    Required<ServiceSelectionAvp>                                serviceSelection;
-    Required<PdnConnectivityStatusTypeAvp>                       pdnConnectivityStatusType;
-    Optional<PdnTypeAvp>                                         pdnType;
-    Optional<NonIpPdnTypeIndicatorAvp>                           nonIpPdnTypeIndicator;
-    Optional<NonIpDataDeliveryMechanismAvp>                      nonIpDataDeliveryMechanism;
-    Repeated<ServedPartyIpAddressAvp, 0, 2>                      servedPartyIpAddress;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<ServiceSelectionAvp>           serviceSelection;
+    Required<PdnConnectivityStatusTypeAvp>  pdnConnectivityStatusType;
+    Optional<PdnTypeAvp>                    pdnType;
+    Optional<NonIpPdnTypeIndicatorAvp>      nonIpPdnTypeIndicator;
+    Optional<NonIpDataDeliveryMechanismAvp> nonIpDataDeliveryMechanism;
+    Repeated<ServedPartyIpAddressAvp, 0, 2> servedPartyIpAddress;
 };
 
 using PdnConnectivityStatusReportAvp = Avp<3181, 10415, PdnConnectivityStatusReport, AvpFlag::None, AvpFlag::None>;

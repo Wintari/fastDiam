@@ -27,7 +27,6 @@ struct PushProfileAnswerData
     Optional<AccessNetworkInfoAvp>                                             accessNetworkInfo;
     Optional<LocalTimeZoneAvp>                                                 localTimeZone;
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using PushProfileAnswer = Message<PushProfileAnswerData, ApplicationId<16777265>, 305, MessageType::Answer>;

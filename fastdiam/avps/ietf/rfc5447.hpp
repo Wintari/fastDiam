@@ -20,10 +20,9 @@ using Mip6HomeLinkPrefixAvp = Avp<125, 0, OctetString, AvpFlag::None, AvpFlag::N
 
 struct Mip6AgentInfo
 {
-    Repeated<MipHomeAgentAddressAvp, 0, 2>                       mipHomeAgentAddress;
-    Optional<MipHomeAgentHostAvp>                                mipHomeAgentHost;
-    Optional<Mip6HomeLinkPrefixAvp>                              mip6HomeLinkPrefix;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Repeated<MipHomeAgentAddressAvp, 0, 2> mipHomeAgentAddress;
+    Optional<MipHomeAgentHostAvp>          mipHomeAgentHost;
+    Optional<Mip6HomeLinkPrefixAvp>        mip6HomeLinkPrefix;
 };
 
 using Mip6AgentInfoAvp = Avp<486, 0, Mip6AgentInfo, AvpFlag::None, AvpFlag::None>;

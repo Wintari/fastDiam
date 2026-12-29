@@ -32,7 +32,6 @@ struct MultimediaAuthAnswerData
     Optional<OcOlrAvp>                                                         ocOlr;
     Repeated<LoadAvp, 0, std::numeric_limits<std::size_t>::max()>              load;
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using MultimediaAuthAnswer = Message<MultimediaAuthAnswerData, ApplicationId<16777265>, 303, MessageType::Answer>;

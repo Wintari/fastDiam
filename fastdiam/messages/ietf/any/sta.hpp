@@ -30,7 +30,6 @@ struct SessionTerminationAnswerData
     Optional<RedirectHostUsageAvp>                                        redirectHostUsage;
     Optional<RedirectMaxCacheTimeAvp>                                     redirectMaxCacheTime;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>    proxyInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>          extraAvps;
 };
 
 using SessionTerminationAnswer = Message<SessionTerminationAnswerData, AnyApplicationId, 275, MessageType::Answer>;

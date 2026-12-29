@@ -159,7 +159,6 @@ struct AllowedWafWwsfIdentities
     Repeated<WebrtcAuthenticationFunctionNameAvp, 0, std::numeric_limits<std::size_t>::max()>
         webrtcAuthenticationFunctionName;
     Repeated<WebrtcWebServerFunctionNameAvp, 0, std::numeric_limits<std::size_t>::max()> webrtcWebServerFunctionName;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                         avps;
 };
 
 using AllowedWafWwsfIdentitiesAvp = Avp<656, 10415, AllowedWafWwsfIdentities, AvpFlag::None, AvpFlag::Mandatory>;
@@ -167,7 +166,6 @@ using AllowedWafWwsfIdentitiesAvp = Avp<656, 10415, AllowedWafWwsfIdentities, Av
 struct AssociatedIdentities
 {
     Repeated<UserNameAvp, 0, std::numeric_limits<std::size_t>::max()> userName;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>      avps;
 };
 
 using AssociatedIdentitiesAvp = Avp<632, 10415, AssociatedIdentities, AvpFlag::None, AvpFlag::Mandatory>;
@@ -175,7 +173,6 @@ using AssociatedIdentitiesAvp = Avp<632, 10415, AssociatedIdentities, AvpFlag::N
 struct AssociatedRegisteredIdentities
 {
     Repeated<UserNameAvp, 0, std::numeric_limits<std::size_t>::max()> userName;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>      avps;
 };
 
 using AssociatedRegisteredIdentitiesAvp =
@@ -183,20 +180,18 @@ using AssociatedRegisteredIdentitiesAvp =
 
 struct ChargingInformation
 {
-    Optional<PrimaryEventChargingFunctionNameAvp>                primaryEventChargingFunctionName;
-    Optional<SecondaryEventChargingFunctionNameAvp>              secondaryEventChargingFunctionName;
-    Optional<PrimaryChargingCollectionFunctionNameAvp>           primaryChargingCollectionFunctionName;
-    Optional<SecondaryChargingCollectionFunctionNameAvp>         secondaryChargingCollectionFunctionName;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<PrimaryEventChargingFunctionNameAvp>        primaryEventChargingFunctionName;
+    Optional<SecondaryEventChargingFunctionNameAvp>      secondaryEventChargingFunctionName;
+    Optional<PrimaryChargingCollectionFunctionNameAvp>   primaryChargingCollectionFunctionName;
+    Optional<SecondaryChargingCollectionFunctionNameAvp> secondaryChargingCollectionFunctionName;
 };
 
 using ChargingInformationAvp = Avp<618, 10415, ChargingInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct DeregistrationReason
 {
-    Required<ReasonCodeAvp>                                      reasonCode;
-    Optional<ReasonInfoAvp>                                      reasonInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<ReasonCodeAvp> reasonCode;
+    Optional<ReasonInfoAvp> reasonInfo;
 };
 
 using DeregistrationReasonAvp = Avp<615, 10415, DeregistrationReason, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -205,16 +200,14 @@ struct FailedPcscf
 {
     Optional<PcscfFqdnAvp>                                                  pcscfFqdn;
     Repeated<PcscfIpAddressAvp, 0, std::numeric_limits<std::size_t>::max()> pcscfIpAddress;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>            avps;
 };
 
 using FailedPcscfAvp = Avp<664, 10415, FailedPcscf, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct IdentityWithEmergencyRegistration
 {
-    Required<UserNameAvp>                                        userName;
-    Required<PublicIdentityAvp>                                  publicIdentity;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<UserNameAvp>       userName;
+    Required<PublicIdentityAvp> publicIdentity;
 };
 
 using IdentityWithEmergencyRegistrationAvp =
@@ -222,36 +215,33 @@ using IdentityWithEmergencyRegistrationAvp =
 
 struct PCscfSubscriptionInfo
 {
-    Required<CallIdSipHeaderAvp>                                 callIdSipHeader;
-    Required<FromSipHeaderAvp>                                   fromSipHeader;
-    Required<ToSipHeaderAvp>                                     toSipHeader;
-    Required<ContactAvp>                                         contact;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<CallIdSipHeaderAvp> callIdSipHeader;
+    Required<FromSipHeaderAvp>   fromSipHeader;
+    Required<ToSipHeaderAvp>     toSipHeader;
+    Required<ContactAvp>         contact;
 };
 
 using PCscfSubscriptionInfoAvp = Avp<660, 10415, PCscfSubscriptionInfo, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct SubscriptionInfo
 {
-    Required<CallIdSipHeaderAvp>                                 callIdSipHeader;
-    Required<FromSipHeaderAvp>                                   fromSipHeader;
-    Required<ToSipHeaderAvp>                                     toSipHeader;
-    Required<RecordRouteAvp>                                     recordRoute;
-    Required<ContactAvp>                                         contact;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<CallIdSipHeaderAvp> callIdSipHeader;
+    Required<FromSipHeaderAvp>   fromSipHeader;
+    Required<ToSipHeaderAvp>     toSipHeader;
+    Required<RecordRouteAvp>     recordRoute;
+    Required<ContactAvp>         contact;
 };
 
 using SubscriptionInfoAvp = Avp<642, 10415, SubscriptionInfo, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct RestorationInfo
 {
-    Required<PathAvp>                                            path;
-    Required<ContactAvp>                                         contact;
-    Optional<InitialCseqSequenceNumberAvp>                       initialCseqSequenceNumber;
-    Optional<CallIdSipHeaderAvp>                                 callIdSipHeader;
-    Optional<SubscriptionInfoAvp>                                subscriptionInfo;
-    Optional<PCscfSubscriptionInfoAvp>                           pCscfSubscriptionInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<PathAvp>                      path;
+    Required<ContactAvp>                   contact;
+    Optional<InitialCseqSequenceNumberAvp> initialCseqSequenceNumber;
+    Optional<CallIdSipHeaderAvp>           callIdSipHeader;
+    Optional<SubscriptionInfoAvp>          subscriptionInfo;
+    Optional<PCscfSubscriptionInfoAvp>     pCscfSubscriptionInfo;
 };
 
 using RestorationInfoAvp = Avp<649, 10415, RestorationInfo, AvpFlag::None, AvpFlag::Mandatory>;
@@ -262,20 +252,18 @@ struct ScscfRestorationInfo
     Repeated<RestorationInfoAvp, 1, std::numeric_limits<std::size_t>::max()> restorationInfo;
     Optional<RegistrationTimeOutAvp>                                         registrationTimeOut;
     Optional<SipAuthenticationSchemeAvp>                                     sipAuthenticationScheme;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>             avps;
 };
 
 using ScscfRestorationInfoAvp = Avp<639, 10415, ScscfRestorationInfo, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct SipDigestAuthenticate
 {
-    Required<DigestRealmAvp>                                     digestRealm;
-    Optional<DigestAlgorithmAvp>                                 digestAlgorithm;
-    Required<DigestQopAvp>                                       digestQop;
-    Required<DigestHa1Avp>                                       digestHa1;
-    Optional<AlternateDigestAlgorithmAvp>                        alternateDigestAlgorithm;
-    Optional<AlternateDigestHa1Avp>                              alternateDigestHa1;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<DigestRealmAvp>              digestRealm;
+    Optional<DigestAlgorithmAvp>          digestAlgorithm;
+    Required<DigestQopAvp>                digestQop;
+    Required<DigestHa1Avp>                digestHa1;
+    Optional<AlternateDigestAlgorithmAvp> alternateDigestAlgorithm;
+    Optional<AlternateDigestHa1Avp>       alternateDigestHa1;
 };
 
 using SipDigestAuthenticateAvp = Avp<635, 10415, SipDigestAuthenticate, AvpFlag::None, AvpFlag::Mandatory>;
@@ -294,7 +282,6 @@ struct SipAuthDataItem
     Optional<FramedIpv6PrefixAvp>                                           framedIpv6Prefix;
     Optional<FramedInterfaceIdAvp>                                          framedInterfaceId;
     Repeated<LineIdentifierAvp, 0, std::numeric_limits<std::size_t>::max()> lineIdentifier;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>            avps;
 };
 
 using SipAuthDataItemAvp = Avp<612, 10415, SipAuthDataItem, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -304,7 +291,6 @@ struct ServerCapabilities
     Repeated<MandatoryCapabilityAvp, 0, std::numeric_limits<std::size_t>::max()> mandatoryCapability;
     Repeated<OptionalCapabilityAvp, 0, std::numeric_limits<std::size_t>::max()>  optionalCapability;
     Repeated<ServerNameAvp, 0, std::numeric_limits<std::size_t>::max()>          serverName;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                 avps;
 };
 
 using ServerCapabilitiesAvp = Avp<603, 10415, ServerCapabilities, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -314,17 +300,15 @@ struct SupportedApplications
     Repeated<AuthApplicationIdAvp, 0, std::numeric_limits<std::size_t>::max()>           authApplicationId;
     Repeated<AcctApplicationIdAvp, 0, std::numeric_limits<std::size_t>::max()>           acctApplicationId;
     Repeated<VendorSpecificApplicationIdAvp, 0, std::numeric_limits<std::size_t>::max()> vendorSpecificApplicationId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                         avps;
 };
 
 using SupportedApplicationsAvp = Avp<631, 10415, SupportedApplications, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct SupportedFeatures
 {
-    Required<VendorIdAvp>                                        vendorId;
-    Required<FeatureListIdAvp>                                   featureListId;
-    Required<FeatureListAvp>                                     featureList;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<VendorIdAvp>      vendorId;
+    Required<FeatureListIdAvp> featureListId;
+    Required<FeatureListAvp>   featureList;
 };
 
 using SupportedFeaturesAvp = Avp<628, 10415, SupportedFeatures, AvpFlag::None, AvpFlag::None>;

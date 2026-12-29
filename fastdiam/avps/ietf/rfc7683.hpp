@@ -30,22 +30,20 @@ using OcReportType             = Avp<626, 0, OcReportType, AvpFlag::None, AvpFla
 
 struct OcOlr
 {
-    Required<OcSequenceNumberAvp>                                ocSequenceNumber;
-    Required<OcReportTypeAvp>                                    ocReportType;
-    Optional<OcReductionPercentageAvp>                           ocReductionPercentage;
-    Optional<OcValidityDurationAvp>                              ocValidityDuration;
-    Optional<SourceidAvp>                                        sourceid;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<OcSequenceNumberAvp>      ocSequenceNumber;
+    Required<OcReportTypeAvp>          ocReportType;
+    Optional<OcReductionPercentageAvp> ocReductionPercentage;
+    Optional<OcValidityDurationAvp>    ocValidityDuration;
+    Optional<SourceidAvp>              sourceid;
 };
 
 using OcOlrAvp = Avp<623, 0, OcOlr, AvpFlag::None, AvpFlag::None>;
 
 struct OcSupportedFeatures
 {
-    Optional<OcFeatureVectorAvp>                                 ocFeatureVector;
-    Optional<SourceidAvp>                                        sourceid;
-    Optional<OcPeerAlgoAvp>                                      ocPeerAlgo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<OcFeatureVectorAvp> ocFeatureVector;
+    Optional<SourceidAvp>        sourceid;
+    Optional<OcPeerAlgoAvp>      ocPeerAlgo;
 };
 
 using OcSupportedFeaturesAvp = Avp<621, 0, OcSupportedFeatures, AvpFlag::None, AvpFlag::None>;

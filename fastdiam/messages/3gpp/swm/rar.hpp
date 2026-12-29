@@ -16,16 +16,15 @@ namespace swm
 {
 struct ReAuthRequestData
 {
-    Required<SessionIdAvp>                                       sessionId;
-    Optional<DrmpAvp>                                            drmp;
-    Required<OriginHostAvp>                                      originHost;
-    Required<OriginRealmAvp>                                     originRealm;
-    Required<DestinationRealmAvp>                                destinationRealm;
-    Required<DestinationHostAvp>                                 destinationHost;
-    Required<AuthApplicationIdAvp>                               authApplicationId;
-    Required<ReAuthRequestTypeAvp>                               reAuthRequestType;
-    Optional<UserNameAvp>                                        userName;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> extraAvps;
+    Required<SessionIdAvp>         sessionId;
+    Optional<DrmpAvp>              drmp;
+    Required<OriginHostAvp>        originHost;
+    Required<OriginRealmAvp>       originRealm;
+    Required<DestinationRealmAvp>  destinationRealm;
+    Required<DestinationHostAvp>   destinationHost;
+    Required<AuthApplicationIdAvp> authApplicationId;
+    Required<ReAuthRequestTypeAvp> reAuthRequestType;
+    Optional<UserNameAvp>          userName;
 };
 
 using ReAuthRequest = Message<ReAuthRequestData, ApplicationId<16777264>, 258, MessageType::Request>;

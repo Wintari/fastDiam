@@ -37,7 +37,6 @@ struct DiameterEapRequestData
     Optional<OcSupportedFeaturesAvp>                                           ocSupportedFeatures;
     Optional<TerminalInformationAvp>                                           terminalInformation;
     Optional<HighPriorityAccessInfoAvp>                                        highPriorityAccessInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using DiameterEapRequest = Message<DiameterEapRequestData, ApplicationId<16777264>, 268, MessageType::Request>;

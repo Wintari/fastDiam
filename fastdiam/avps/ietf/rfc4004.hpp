@@ -19,9 +19,8 @@ using MipHomeAgentAddressAvp = Avp<334, 0, Address, AvpFlag::None, AvpFlag::None
 
 struct MipHomeAgentHost
 {
-    Required<DestinationRealmAvp>                                destinationRealm;
-    Required<DestinationHostAvp>                                 destinationHost;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<DestinationRealmAvp> destinationRealm;
+    Required<DestinationHostAvp>  destinationHost;
 };
 
 using MipHomeAgentHostAvp = Avp<348, 0, MipHomeAgentHost, AvpFlag::None, AvpFlag::None>;

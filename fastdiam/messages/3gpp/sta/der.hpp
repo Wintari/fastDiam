@@ -51,7 +51,6 @@ struct DiameterEapRequestData
     Optional<ErpRkRequestAvp>                                                  erpRkRequest;
     Optional<AnTrustedAvp>                                                     anTrusted;
     Optional<TwanS2aFailureCauseAvp>                                           twanS2aFailureCause;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               extraAvps;
 };
 
 using DiameterEapRequest = Message<DiameterEapRequestData, ApplicationId<16777250>, 268, MessageType::Request>;

@@ -698,7 +698,6 @@ struct CommunicationPatternSet
     Optional<ReferenceIdValidityTimeAvp>                                                referenceIdValidityTime;
     Optional<TrafficProfileAvp>                                                         trafficProfile;
     Optional<BatteryIndicatorAvp>                                                       batteryIndicator;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                        avps;
 };
 
 using CommunicationPatternSetAvp = Avp<3114, 10415, CommunicationPatternSet, AvpFlag::None, AvpFlag::None>;
@@ -713,18 +712,16 @@ struct AeseCommunicationPattern
                                                                                      scefReferenceIdForDeletionExt;
     Repeated<CommunicationPatternSetAvp, 0, std::numeric_limits<std::size_t>::max()> communicationPatternSet;
     Optional<MtcProviderInfoAvp>                                                     mtcProviderInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                     avps;
 };
 
 using AeseCommunicationPatternAvp = Avp<3113, 10415, AeseCommunicationPattern, AvpFlag::None, AvpFlag::None>;
 
 struct Ambr
 {
-    Required<MaxRequestedBandwidthUlAvp>                         maxRequestedBandwidthUl;
-    Required<MaxRequestedBandwidthDlAvp>                         maxRequestedBandwidthDl;
-    Optional<ExtendedMaxRequestedBwUlAvp>                        extendedMaxRequestedBwUl;
-    Optional<ExtendedMaxRequestedBwDlAvp>                        extendedMaxRequestedBwDl;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<MaxRequestedBandwidthUlAvp>  maxRequestedBandwidthUl;
+    Required<MaxRequestedBandwidthDlAvp>  maxRequestedBandwidthDl;
+    Optional<ExtendedMaxRequestedBwUlAvp> extendedMaxRequestedBwUl;
+    Optional<ExtendedMaxRequestedBwDlAvp> extendedMaxRequestedBwDl;
 };
 
 using AmbrAvp = Avp<1435, 10415, Ambr, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -740,28 +737,25 @@ using AllocationRetentionPriorityAvp = Avp<1034, 10415, AllocationRetentionPrior
 
 struct EpsSubscribedQosProfile
 {
-    Required<QosClassIdentifierAvp>                              qosClassIdentifier;
-    Required<AllocationRetentionPriorityAvp>                     allocationRetentionPriority;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<QosClassIdentifierAvp>          qosClassIdentifier;
+    Required<AllocationRetentionPriorityAvp> allocationRetentionPriority;
 };
 
 using EpsSubscribedQosProfileAvp = Avp<1431, 10415, EpsSubscribedQosProfile, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct SpecificApnInfo
 {
-    Required<ServiceSelectionAvp>                                serviceSelection;
-    Required<Mip6AgentInfoAvp>                                   mip6AgentInfo;
-    Optional<VisitedNetworkIdentifierAvp>                        visitedNetworkIdentifier;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<ServiceSelectionAvp>         serviceSelection;
+    Required<Mip6AgentInfoAvp>            mip6AgentInfo;
+    Optional<VisitedNetworkIdentifierAvp> visitedNetworkIdentifier;
 };
 
 using SpecificApnInfoAvp = Avp<1472, 10415, SpecificApnInfo, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct WlanOffloadability
 {
-    Optional<WlanOffloadabilityEutranAvp>                        wlanOffloadabilityEutran;
-    Optional<WlanOffloadabilityUtranAvp>                         wlanOffloadabilityUtran;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<WlanOffloadabilityEutranAvp> wlanOffloadabilityEutran;
+    Optional<WlanOffloadabilityUtranAvp>  wlanOffloadabilityUtran;
 };
 
 using WlanOffloadabilityAvp = Avp<1667, 10415, WlanOffloadability, AvpFlag::None, AvpFlag::None>;
@@ -795,7 +789,6 @@ struct ApnConfiguration
     Optional<RdsIndicatorAvp>                                                rdsIndicator;
     Optional<Interworking5gsIndicatorAvp>                                    interworking5gsIndicator;
     Optional<EthernetPdnTypeIndicatorAvp>                                    ethernetPdnTypeIndicator;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>             avps;
 };
 
 using ApnConfigurationAvp = Avp<1430, 10415, ApnConfiguration, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -807,7 +800,6 @@ struct ApnConfigurationProfile
     Optional<ThirdContextIdentifierAvp>                                       thirdContextIdentifier;
     Required<AllApnConfigurationsIncludedIndicatorAvp>                        allApnConfigurationsIncludedIndicator;
     Repeated<ApnConfigurationAvp, 1, std::numeric_limits<std::size_t>::max()> apnConfiguration;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>              avps;
 };
 
 using ApnConfigurationProfileAvp = Avp<1429, 10415, ApnConfigurationProfile, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -819,16 +811,14 @@ struct ActiveApn
     Optional<Mip6AgentInfoAvp>                                               mip6AgentInfo;
     Optional<VisitedNetworkIdentifierAvp>                                    visitedNetworkIdentifier;
     Repeated<SpecificApnInfoAvp, 0, std::numeric_limits<std::size_t>::max()> specificApnInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>             avps;
 };
 
 using ActiveApnAvp = Avp<1612, 10415, ActiveApn, AvpFlag::None, AvpFlag::None>;
 
 struct AdjacentAccessRestrictionData
 {
-    Required<VisitedPlmnIdAvp>                                   visitedPlmnId;
-    Required<AccessRestrictionDataAvp>                           accessRestrictionData;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<VisitedPlmnIdAvp>         visitedPlmnId;
+    Required<AccessRestrictionDataAvp> accessRestrictionData;
 };
 
 using AdjacentAccessRestrictionDataAvp = Avp<1673, 10415, AdjacentAccessRestrictionData, AvpFlag::None, AvpFlag::None>;
@@ -836,7 +826,6 @@ using AdjacentAccessRestrictionDataAvp = Avp<1673, 10415, AdjacentAccessRestrict
 struct AdjacentPlmns
 {
     Repeated<VisitedPlmnIdAvp, 1, std::numeric_limits<std::size_t>::max()> visitedPlmnId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>           avps;
 };
 
 using AdjacentPlmnsAvp = Avp<1672, 10415, AdjacentPlmns, AvpFlag::None, AvpFlag::None>;
@@ -849,43 +838,39 @@ struct AreaScope
     Repeated<LocationAreaIdentityAvp, 0, std::numeric_limits<std::size_t>::max()>     locationAreaIdentity;
     Repeated<TrackingAreaIdentityAvp, 0, std::numeric_limits<std::size_t>::max()>     trackingAreaIdentity;
     Repeated<NrCellGlobalIdentityAvp, 0, std::numeric_limits<std::size_t>::max()>     nrCellGlobalIdentity;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                      avps;
 };
 
 using AreaScopeAvp = Avp<1624, 10415, AreaScope, AvpFlag::None, AvpFlag::None>;
 
 struct EUtranVector
 {
-    Optional<ItemNumberAvp>                                      itemNumber;
-    Required<RandAvp>                                            rand;
-    Required<XresAvp>                                            xres;
-    Required<AutnAvp>                                            autn;
-    Required<KasmeAvp>                                           kasme;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<ItemNumberAvp> itemNumber;
+    Required<RandAvp>       rand;
+    Required<XresAvp>       xres;
+    Required<AutnAvp>       autn;
+    Required<KasmeAvp>      kasme;
 };
 
 using EUtranVectorAvp = Avp<1414, 10415, EUtranVector, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct UtranVector
 {
-    Optional<ItemNumberAvp>                                      itemNumber;
-    Required<RandAvp>                                            rand;
-    Required<XresAvp>                                            xres;
-    Required<AutnAvp>                                            autn;
-    Required<ConfidentialityKeyAvp>                              confidentialityKey;
-    Required<IntegrityKeyAvp>                                    integrityKey;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<ItemNumberAvp>         itemNumber;
+    Required<RandAvp>               rand;
+    Required<XresAvp>               xres;
+    Required<AutnAvp>               autn;
+    Required<ConfidentialityKeyAvp> confidentialityKey;
+    Required<IntegrityKeyAvp>       integrityKey;
 };
 
 using UtranVectorAvp = Avp<1415, 10415, UtranVector, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct GeranVector
 {
-    Optional<ItemNumberAvp>                                      itemNumber;
-    Required<RandAvp>                                            rand;
-    Required<SresAvp>                                            sres;
-    Required<KcAvp>                                              kc;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<ItemNumberAvp> itemNumber;
+    Required<RandAvp>       rand;
+    Required<SresAvp>       sres;
+    Required<KcAvp>         kc;
 };
 
 using GeranVectorAvp = Avp<1416, 10415, GeranVector, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -895,7 +880,6 @@ struct AuthenticationInfo
     Repeated<EUtranVectorAvp, 0, std::numeric_limits<std::size_t>::max()> eUtranVector;
     Repeated<UtranVectorAvp, 0, std::numeric_limits<std::size_t>::max()>  utranVector;
     Repeated<GeranVectorAvp, 0, std::numeric_limits<std::size_t>::max()>  geranVector;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>          avps;
 };
 
 using AuthenticationInfoAvp = Avp<1413, 10415, AuthenticationInfo, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -906,90 +890,81 @@ struct CsgSubscriptionData
     Optional<ExpirationDateAvp>                                               expirationDate;
     Repeated<ServiceSelectionAvp, 0, std::numeric_limits<std::size_t>::max()> serviceSelection;
     Optional<VisitedPlmnIdAvp>                                                visitedPlmnId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>              avps;
 };
 
 using CsgSubscriptionDataAvp = Avp<1436, 10415, CsgSubscriptionData, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct CallBarringInfo
 {
-    Required<SsCodeAvp>                                          ssCode;
-    Required<SsStatusAvp>                                        ssStatus;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<SsCodeAvp>   ssCode;
+    Required<SsStatusAvp> ssStatus;
 };
 
 using CallBarringInfoAvp = Avp<1488, 10415, CallBarringInfo, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct MmeLocationInformation
 {
-    Optional<EUtranCellGlobalIdentityAvp>                        eUtranCellGlobalIdentity;
-    Optional<TrackingAreaIdentityAvp>                            trackingAreaIdentity;
-    Optional<GeographicalInformationAvp>                         geographicalInformation;
-    Optional<GeodeticInformationAvp>                             geodeticInformation;
-    Optional<CurrentLocationRetrievedAvp>                        currentLocationRetrieved;
-    Optional<AgeOfLocationInformationAvp>                        ageOfLocationInformation;
-    Optional<UserCsgInformationAvp>                              userCsgInformation;
-    Optional<EnodebIdAvp>                                        enodebId;
-    Optional<ExtendedEnodebIdAvp>                                extendedEnodebId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<EUtranCellGlobalIdentityAvp> eUtranCellGlobalIdentity;
+    Optional<TrackingAreaIdentityAvp>     trackingAreaIdentity;
+    Optional<GeographicalInformationAvp>  geographicalInformation;
+    Optional<GeodeticInformationAvp>      geodeticInformation;
+    Optional<CurrentLocationRetrievedAvp> currentLocationRetrieved;
+    Optional<AgeOfLocationInformationAvp> ageOfLocationInformation;
+    Optional<UserCsgInformationAvp>       userCsgInformation;
+    Optional<EnodebIdAvp>                 enodebId;
+    Optional<ExtendedEnodebIdAvp>         extendedEnodebId;
 };
 
 using MmeLocationInformationAvp = Avp<1600, 10415, MmeLocationInformation, AvpFlag::None, AvpFlag::None>;
 
 struct SgsnLocationInformation
 {
-    Optional<CellGlobalIdentityAvp>                              cellGlobalIdentity;
-    Optional<LocationAreaIdentityAvp>                            locationAreaIdentity;
-    Optional<ServiceAreaIdentityAvp>                             serviceAreaIdentity;
-    Optional<RoutingAreaIdentityAvp>                             routingAreaIdentity;
-    Optional<GeographicalInformationAvp>                         geographicalInformation;
-    Optional<GeodeticInformationAvp>                             geodeticInformation;
-    Optional<CurrentLocationRetrievedAvp>                        currentLocationRetrieved;
-    Optional<AgeOfLocationInformationAvp>                        ageOfLocationInformation;
-    Optional<UserCsgInformationAvp>                              userCsgInformation;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<CellGlobalIdentityAvp>       cellGlobalIdentity;
+    Optional<LocationAreaIdentityAvp>     locationAreaIdentity;
+    Optional<ServiceAreaIdentityAvp>      serviceAreaIdentity;
+    Optional<RoutingAreaIdentityAvp>      routingAreaIdentity;
+    Optional<GeographicalInformationAvp>  geographicalInformation;
+    Optional<GeodeticInformationAvp>      geodeticInformation;
+    Optional<CurrentLocationRetrievedAvp> currentLocationRetrieved;
+    Optional<AgeOfLocationInformationAvp> ageOfLocationInformation;
+    Optional<UserCsgInformationAvp>       userCsgInformation;
 };
 
 using SgsnLocationInformationAvp = Avp<1601, 10415, SgsnLocationInformation, AvpFlag::None, AvpFlag::None>;
 
 struct EpsLocationInformation
 {
-    Optional<MmeLocationInformationAvp>                          mmeLocationInformation;
-    Optional<SgsnLocationInformationAvp>                         sgsnLocationInformation;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<MmeLocationInformationAvp>  mmeLocationInformation;
+    Optional<SgsnLocationInformationAvp> sgsnLocationInformation;
 };
 
 using EpsLocationInformationAvp = Avp<1496, 10415, EpsLocationInformation, AvpFlag::None, AvpFlag::None>;
 
 struct MmeUserState
 {
-    Optional<UserStateAvp>                                       userState;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<UserStateAvp> userState;
 };
 
 using MmeUserStateAvp = Avp<1497, 10415, MmeUserState, AvpFlag::None, AvpFlag::None>;
 
 struct SgsnUserState
 {
-    Optional<UserStateAvp>                                       userState;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<UserStateAvp> userState;
 };
 
 using SgsnUserStateAvp = Avp<1498, 10415, SgsnUserState, AvpFlag::None, AvpFlag::None>;
 
 struct EpsUserState
 {
-    Optional<MmeUserStateAvp>                                    mmeUserState;
-    Optional<SgsnUserStateAvp>                                   sgsnUserState;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<MmeUserStateAvp>  mmeUserState;
+    Optional<SgsnUserStateAvp> sgsnUserState;
 };
 
 using EpsUserStateAvp = Avp<1495, 10415, EpsUserState, AvpFlag::None, AvpFlag::None>;
 
 struct EmergencyInfo
 {
-    Optional<Mip6AgentInfoAvp>                                   mip6AgentInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<Mip6AgentInfoAvp> mip6AgentInfo;
 };
 
 using EmergencyInfoAvp = Avp<1687, 10415, EmergencyInfo, AvpFlag::None, AvpFlag::None>;
@@ -997,79 +972,72 @@ using EmergencyInfoAvp = Avp<1687, 10415, EmergencyInfo, AvpFlag::None, AvpFlag:
 struct EquivalentPlmnList
 {
     Repeated<VisitedPlmnIdAvp, 1, std::numeric_limits<std::size_t>::max()> visitedPlmnId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>           avps;
 };
 
 using EquivalentPlmnListAvp = Avp<1637, 10415, EquivalentPlmnList, AvpFlag::None, AvpFlag::None>;
 
 struct ExternalClient
 {
-    Required<ClientIdentityAvp>                                  clientIdentity;
-    Optional<GmlcRestrictionAvp>                                 gmlcRestriction;
-    Optional<NotificationToUeUserAvp>                            notificationToUeUser;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<ClientIdentityAvp>       clientIdentity;
+    Optional<GmlcRestrictionAvp>      gmlcRestriction;
+    Optional<NotificationToUeUserAvp> notificationToUeUser;
 };
 
 using ExternalClientAvp = Avp<1479, 10415, ExternalClient, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct PdpContext
 {
-    Required<ContextIdentifierAvp>                               contextIdentifier;
-    Required<PdpTypeAvp>                                         pdpType;
-    Optional<PdpAddressAvp>                                      pdpAddress;
-    Required<QosSubscribedAvp>                                   qosSubscribed;
-    Optional<VplmnDynamicAddressAllowedAvp>                      vplmnDynamicAddressAllowed;
-    Required<ServiceSelectionAvp>                                serviceSelection;
-    Optional<Avp3gppChargingCharacteristicsAvp>                  avp3gppChargingCharacteristics;
-    Optional<ExtPdpTypeAvp>                                      extPdpType;
-    Optional<ExtPdpAddressAvp>                                   extPdpAddress;
-    Optional<AmbrAvp>                                            ambr;
-    Optional<ApnOiReplacementAvp>                                apnOiReplacement;
-    Optional<SiptoPermissionAvp>                                 siptoPermission;
-    Optional<LipaPermissionAvp>                                  lipaPermission;
-    Optional<RestorationPriorityAvp>                             restorationPriority;
-    Optional<SiptoLocalNetworkPermissionAvp>                     siptoLocalNetworkPermission;
-    Optional<NonIpDataDeliveryMechanismAvp>                      nonIpDataDeliveryMechanism;
-    Optional<ScefIdAvp>                                          scefId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<ContextIdentifierAvp>              contextIdentifier;
+    Required<PdpTypeAvp>                        pdpType;
+    Optional<PdpAddressAvp>                     pdpAddress;
+    Required<QosSubscribedAvp>                  qosSubscribed;
+    Optional<VplmnDynamicAddressAllowedAvp>     vplmnDynamicAddressAllowed;
+    Required<ServiceSelectionAvp>               serviceSelection;
+    Optional<Avp3gppChargingCharacteristicsAvp> avp3gppChargingCharacteristics;
+    Optional<ExtPdpTypeAvp>                     extPdpType;
+    Optional<ExtPdpAddressAvp>                  extPdpAddress;
+    Optional<AmbrAvp>                           ambr;
+    Optional<ApnOiReplacementAvp>               apnOiReplacement;
+    Optional<SiptoPermissionAvp>                siptoPermission;
+    Optional<LipaPermissionAvp>                 lipaPermission;
+    Optional<RestorationPriorityAvp>            restorationPriority;
+    Optional<SiptoLocalNetworkPermissionAvp>    siptoLocalNetworkPermission;
+    Optional<NonIpDataDeliveryMechanismAvp>     nonIpDataDeliveryMechanism;
+    Optional<ScefIdAvp>                         scefId;
 };
 
 using PdpContextAvp = Avp<1469, 10415, PdpContext, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct GprsSubscriptionData
 {
-    Required<CompleteDataListIncludedIndicatorAvp>               completeDataListIncludedIndicator;
-    Repeated<PdpContextAvp, 1, 50>                               pdpContext;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<CompleteDataListIncludedIndicatorAvp> completeDataListIncludedIndicator;
+    Repeated<PdpContextAvp, 1, 50>                 pdpContext;
 };
 
 using GprsSubscriptionDataAvp = Avp<1467, 10415, GprsSubscriptionData, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct ImsiGroupId
 {
-    Required<GroupServiceIdAvp>                                  groupServiceId;
-    Required<GroupPlmnIdAvp>                                     groupPlmnId;
-    Required<LocalGroupIdAvp>                                    localGroupId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<GroupServiceIdAvp> groupServiceId;
+    Required<GroupPlmnIdAvp>    groupPlmnId;
+    Required<LocalGroupIdAvp>   localGroupId;
 };
 
 using ImsiGroupIdAvp = Avp<1675, 10415, ImsiGroupId, AvpFlag::None, AvpFlag::None>;
 
 struct EdrxCycleLength
 {
-    Required<RatTypeAvp>                                         ratType;
-    Required<EdrxCycleLengthValueAvp>                            edrxCycleLengthValue;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<RatTypeAvp>              ratType;
+    Required<EdrxCycleLengthValueAvp> edrxCycleLengthValue;
 };
 
 using EdrxCycleLengthAvp = Avp<1691, 10415, EdrxCycleLength, AvpFlag::None, AvpFlag::None>;
 
 struct ServiceType
 {
-    Required<ServicetypeidentityAvp>                             servicetypeidentity;
-    Optional<GmlcRestrictionAvp>                                 gmlcRestriction;
-    Optional<NotificationToUeUserAvp>                            notificationToUeUser;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<ServicetypeidentityAvp>  servicetypeidentity;
+    Optional<GmlcRestrictionAvp>      gmlcRestriction;
+    Optional<NotificationToUeUserAvp> notificationToUeUser;
 };
 
 using ServiceTypeAvp = Avp<1483, 10415, ServiceType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1082,16 +1050,14 @@ struct LcsPrivacyexception
     Repeated<ExternalClientAvp, 0, std::numeric_limits<std::size_t>::max()> externalClient;
     Repeated<PlmnClientAvp, 0, std::numeric_limits<std::size_t>::max()>     plmnClient;
     Repeated<ServiceTypeAvp, 0, std::numeric_limits<std::size_t>::max()>    serviceType;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>            avps;
 };
 
 using LcsPrivacyexceptionAvp = Avp<1475, 10415, LcsPrivacyexception, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct MoLr
 {
-    Required<SsCodeAvp>                                          ssCode;
-    Required<SsStatusAvp>                                        ssStatus;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<SsCodeAvp>   ssCode;
+    Required<SsStatusAvp> ssStatus;
 };
 
 using MoLrAvp = Avp<1485, 10415, MoLr, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1101,25 +1067,22 @@ struct LcsInfo
     Repeated<GmlcNumberAvp, 0, std::numeric_limits<std::size_t>::max()>          gmlcNumber;
     Repeated<LcsPrivacyexceptionAvp, 0, std::numeric_limits<std::size_t>::max()> lcsPrivacyexception;
     Repeated<MoLrAvp, 0, std::numeric_limits<std::size_t>::max()>                moLr;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                 avps;
 };
 
 using LcsInfoAvp = Avp<1473, 10415, LcsInfo, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct LocalTimeZone
 {
-    Required<TimeZoneAvp>                                        timeZone;
-    Required<DaylightSavingTimeAvp>                              daylightSavingTime;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<TimeZoneAvp>           timeZone;
+    Required<DaylightSavingTimeAvp> daylightSavingTime;
 };
 
 using LocalTimeZoneAvp = Avp<1649, 10415, LocalTimeZone, AvpFlag::None, AvpFlag::None>;
 
 struct MbsfnArea
 {
-    Optional<MbsfnAreaIdAvp>                                     mbsfnAreaId;
-    Optional<CarrierFrequencyAvp>                                carrierFrequency;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<MbsfnAreaIdAvp>      mbsfnAreaId;
+    Optional<CarrierFrequencyAvp> carrierFrequency;
 };
 
 using MbsfnAreaAvp = Avp<1694, 10415, MbsfnArea, AvpFlag::None, AvpFlag::None>;
@@ -1159,16 +1122,14 @@ struct MdtConfigurationNr
     Optional<PositioningMethodAvp>                                             positioningMethod;
     Repeated<SensorMeasurementAvp, 0, std::numeric_limits<std::size_t>::max()> sensorMeasurement;
     Repeated<MdtAllowedPlmnIdAvp, 0, std::numeric_limits<std::size_t>::max()>  mdtAllowedPlmnId;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               avps;
 };
 
 using MdtConfigurationNrAvp = Avp<1720, 10415, MdtConfigurationNr, AvpFlag::None, AvpFlag::None>;
 
 struct UeReachabilityConfiguration
 {
-    Optional<ReachabilityTypeAvp>                                reachabilityType;
-    Optional<MaximumResponseTimeAvp>                             maximumResponseTime;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<ReachabilityTypeAvp>    reachabilityType;
+    Optional<MaximumResponseTimeAvp> maximumResponseTime;
 };
 
 using UeReachabilityConfigurationAvp = Avp<3129, 10415, UeReachabilityConfiguration, AvpFlag::None, AvpFlag::None>;
@@ -1181,17 +1142,16 @@ struct MonitoringEventConfiguration
     Required<MonitoringTypeAvp>                                                         monitoringType;
     Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletion;
     Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()>
-                                                                 scefReferenceIdForDeletionExt;
-    Optional<MaximumNumberOfReportsAvp>                          maximumNumberOfReports;
-    Optional<MonitoringDurationAvp>                              monitoringDuration;
-    Optional<ChargedPartyAvp>                                    chargedParty;
-    Optional<UeReachabilityConfigurationAvp>                     ueReachabilityConfiguration;
-    Optional<LocationInformationConfigurationAvp>                locationInformationConfiguration;
-    Optional<ScefRealmAvp>                                       scefRealm;
-    Optional<ExternalIdentifierAvp>                              externalIdentifier;
-    Optional<MtcProviderInfoAvp>                                 mtcProviderInfo;
-    Optional<PdnConnectivityStatusConfigurationAvp>              pdnConnectivityStatusConfiguration;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+                                                    scefReferenceIdForDeletionExt;
+    Optional<MaximumNumberOfReportsAvp>             maximumNumberOfReports;
+    Optional<MonitoringDurationAvp>                 monitoringDuration;
+    Optional<ChargedPartyAvp>                       chargedParty;
+    Optional<UeReachabilityConfigurationAvp>        ueReachabilityConfiguration;
+    Optional<LocationInformationConfigurationAvp>   locationInformationConfiguration;
+    Optional<ScefRealmAvp>                          scefRealm;
+    Optional<ExternalIdentifierAvp>                 externalIdentifier;
+    Optional<MtcProviderInfoAvp>                    mtcProviderInfo;
+    Optional<PdnConnectivityStatusConfigurationAvp> pdnConnectivityStatusConfiguration;
 };
 
 using MonitoringEventConfigurationAvp = Avp<3122, 10415, MonitoringEventConfiguration, AvpFlag::None, AvpFlag::None>;
@@ -1209,24 +1169,22 @@ struct MonitoringEventReport
     Optional<IdleStatusIndicationAvp>                                                    idleStatusIndication;
     Optional<MaximumUeAvailabilityTimeAvp>                                               maximumUeAvailabilityTime;
     Repeated<PdnConnectivityStatusReportAvp, 0, std::numeric_limits<std::size_t>::max()> pdnConnectivityStatusReport;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>                         avps;
 };
 
 using MonitoringEventReportAvp = Avp<3123, 10415, MonitoringEventReport, AvpFlag::None, AvpFlag::None>;
 
 struct TraceData
 {
-    Required<TraceReferenceAvp>                                  traceReference;
-    Required<TraceDepthAvp>                                      traceDepth;
-    Required<TraceNeTypeListAvp>                                 traceNeTypeList;
-    Optional<TraceInterfaceListAvp>                              traceInterfaceList;
-    Required<TraceEventListAvp>                                  traceEventList;
-    Optional<OmcIdAvp>                                           omcId;
-    Required<TraceCollectionEntityAvp>                           traceCollectionEntity;
-    Optional<MdtConfigurationAvp>                                mdtConfiguration;
-    Optional<MdtConfigurationNrAvp>                              mdtConfigurationNr;
-    Optional<TraceReportingConsumerUriAvp>                       traceReportingConsumerUri;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<TraceReferenceAvp>            traceReference;
+    Required<TraceDepthAvp>                traceDepth;
+    Required<TraceNeTypeListAvp>           traceNeTypeList;
+    Optional<TraceInterfaceListAvp>        traceInterfaceList;
+    Required<TraceEventListAvp>            traceEventList;
+    Optional<OmcIdAvp>                     omcId;
+    Required<TraceCollectionEntityAvp>     traceCollectionEntity;
+    Optional<MdtConfigurationAvp>          mdtConfiguration;
+    Optional<MdtConfigurationNrAvp>        mdtConfigurationNr;
+    Optional<TraceReportingConsumerUriAvp> traceReportingConsumerUri;
 };
 
 using TraceDataAvp = Avp<1458, 10415, TraceData, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1241,37 +1199,33 @@ using Pc5FlowBitratesAvp = Avp<1714, 10415, Pc5FlowBitrates, AvpFlag::None, AvpF
 
 struct Pc5QosFlow
 {
-    Required<Avp5qiAvp>                                          avp5qi;
-    Optional<Pc5FlowBitratesAvp>                                 pc5FlowBitrates;
-    Optional<Pc5RangeAvp>                                        pc5Range;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<Avp5qiAvp>          avp5qi;
+    Optional<Pc5FlowBitratesAvp> pc5FlowBitrates;
+    Optional<Pc5RangeAvp>        pc5Range;
 };
 
 using Pc5QosFlowAvp = Avp<1712, 10415, Pc5QosFlow, AvpFlag::None, AvpFlag::None>;
 
 struct PagingTimeWindow
 {
-    Required<OperationModeAvp>                                   operationMode;
-    Required<PagingTimeWindowLengthAvp>                          pagingTimeWindowLength;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<OperationModeAvp>          operationMode;
+    Required<PagingTimeWindowLengthAvp> pagingTimeWindowLength;
 };
 
 using PagingTimeWindowAvp = Avp<1701, 10415, PagingTimeWindow, AvpFlag::None, AvpFlag::None>;
 
 struct ProseSubscriptionData
 {
-    Required<ProsePermissionAvp>                                 prosePermission;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<ProsePermissionAvp> prosePermission;
 };
 
 using ProseSubscriptionDataAvp = Avp<3701, 10415, ProseSubscriptionData, AvpFlag::None, AvpFlag::None>;
 
 struct RequestedEutranAuthenticationInfo
 {
-    Optional<NumberOfRequestedVectorsAvp>                        numberOfRequestedVectors;
-    Optional<ImmediateResponsePreferredAvp>                      immediateResponsePreferred;
-    Optional<ReSynchronizationInfoAvp>                           reSynchronizationInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<NumberOfRequestedVectorsAvp>   numberOfRequestedVectors;
+    Optional<ImmediateResponsePreferredAvp> immediateResponsePreferred;
+    Optional<ReSynchronizationInfoAvp>      reSynchronizationInfo;
 };
 
 using RequestedEutranAuthenticationInfoAvp =
@@ -1279,10 +1233,9 @@ using RequestedEutranAuthenticationInfoAvp =
 
 struct RequestedUtranGeranAuthenticationInfo
 {
-    Optional<NumberOfRequestedVectorsAvp>                        numberOfRequestedVectors;
-    Optional<ImmediateResponsePreferredAvp>                      immediateResponsePreferred;
-    Optional<ReSynchronizationInfoAvp>                           reSynchronizationInfo;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<NumberOfRequestedVectorsAvp>   numberOfRequestedVectors;
+    Optional<ImmediateResponsePreferredAvp> immediateResponsePreferred;
+    Optional<ReSynchronizationInfoAvp>      reSynchronizationInfo;
 };
 
 using RequestedUtranGeranAuthenticationInfoAvp =
@@ -1291,16 +1244,14 @@ using RequestedUtranGeranAuthenticationInfoAvp =
 struct TeleserviceList
 {
     Repeated<TsCodeAvp, 1, std::numeric_limits<std::size_t>::max()> tsCode;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>    avps;
 };
 
 using TeleserviceListAvp = Avp<1486, 10415, TeleserviceList, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct V2xSubscriptionData
 {
-    Optional<V2xPermissionAvp>                                   v2xPermission;
-    Optional<UePc5AmbrAvp>                                       uePc5Ambr;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<V2xPermissionAvp> v2xPermission;
+    Optional<UePc5AmbrAvp>     uePc5Ambr;
 };
 
 using V2xSubscriptionDataAvp = Avp<1688, 10415, V2xSubscriptionData, AvpFlag::None, AvpFlag::None>;
@@ -1309,17 +1260,15 @@ struct UePc5Qos
 {
     Repeated<Pc5QosFlowAvp, 1, std::numeric_limits<std::size_t>::max()> pc5QosFlow;
     Optional<Pc5LinkAmbrAvp>                                            pc5LinkAmbr;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>        avps;
 };
 
 using UePc5QosAvp = Avp<1711, 10415, UePc5Qos, AvpFlag::None, AvpFlag::None>;
 
 struct V2xSubscriptionDataNr
 {
-    Optional<V2xPermissionAvp>                                   v2xPermission;
-    Optional<UePc5AmbrAvp>                                       uePc5Ambr;
-    Optional<UePc5QosAvp>                                        uePc5Qos;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<V2xPermissionAvp> v2xPermission;
+    Optional<UePc5AmbrAvp>     uePc5Ambr;
+    Optional<UePc5QosAvp>      uePc5Qos;
 };
 
 using V2xSubscriptionDataNrAvp = Avp<1710, 10415, V2xSubscriptionDataNr, AvpFlag::None, AvpFlag::None>;
@@ -1376,7 +1325,6 @@ struct SubscriptionData
     Repeated<PagingTimeWindowAvp, 0, std::numeric_limits<std::size_t>::max()> pagingTimeWindow;
     Optional<SubscribedArpiAvp>                                               subscribedArpi;
     Optional<IabOperationPermissionAvp>                                       iabOperationPermission;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>              avps;
 };
 
 using SubscriptionDataAvp = Avp<1400, 10415, SubscriptionData, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1389,34 +1337,30 @@ struct SubscriptionDataDeletion
     Optional<TraceReferenceAvp>                                                traceReference;
     Repeated<TsCodeAvp, 0, std::numeric_limits<std::size_t>::max()>            tsCode;
     Repeated<SsCodeAvp, 0, std::numeric_limits<std::size_t>::max()>            ssCode;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>               avps;
 };
 
 using SubscriptionDataDeletionAvp = Avp<1685, 10415, SubscriptionDataDeletion, AvpFlag::None, AvpFlag::None>;
 
 struct SupportedServices
 {
-    Optional<SupportedMonitoringEventsAvp>                       supportedMonitoringEvents;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<SupportedMonitoringEventsAvp> supportedMonitoringEvents;
 };
 
 using SupportedServicesAvp = Avp<3143, 10415, SupportedServices, AvpFlag::None, AvpFlag::None>;
 
 struct TerminalInformation
 {
-    Optional<ImeiAvp>                                            imei;
-    Optional<Avp3gpp2MeidAvp>                                    avp3gpp2Meid;
-    Optional<SoftwareVersionAvp>                                 softwareVersion;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Optional<ImeiAvp>            imei;
+    Optional<Avp3gpp2MeidAvp>    avp3gpp2Meid;
+    Optional<SoftwareVersionAvp> softwareVersion;
 };
 
 using TerminalInformationAvp = Avp<1401, 10415, TerminalInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct VplmnCsgSubscriptionData
 {
-    Required<CsgIdAvp>                                           csgId;
-    Optional<ExpirationDateAvp>                                  expirationDate;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> avps;
+    Required<CsgIdAvp>          csgId;
+    Optional<ExpirationDateAvp> expirationDate;
 };
 
 using VplmnCsgSubscriptionDataAvp = Avp<1641, 10415, VplmnCsgSubscriptionData, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1424,7 +1368,6 @@ using VplmnCsgSubscriptionDataAvp = Avp<1641, 10415, VplmnCsgSubscriptionData, A
 struct EdrxRelatedRat
 {
     Repeated<RatTypeAvp, 1, std::numeric_limits<std::size_t>::max()> ratType;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()>     avps;
 };
 
 using EdrxRelatedRatAvp = Avp<1705, 10415, EdrxRelatedRat, AvpFlag::None, AvpFlag::None>;

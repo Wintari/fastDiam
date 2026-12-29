@@ -16,12 +16,11 @@ namespace sta
 {
 struct ReAuthAnswerData
 {
-    Required<SessionIdAvp>                                       sessionId;
-    Optional<DrmpAvp>                                            drmp;
-    Required<ResultCodeAvp>                                      resultCode;
-    Required<OriginHostAvp>                                      originHost;
-    Required<OriginRealmAvp>                                     originRealm;
-    Repeated<RawAvp, 0, std::numeric_limits<std::size_t>::max()> extraAvps;
+    Required<SessionIdAvp>   sessionId;
+    Optional<DrmpAvp>        drmp;
+    Required<ResultCodeAvp>  resultCode;
+    Required<OriginHostAvp>  originHost;
+    Required<OriginRealmAvp> originRealm;
 };
 
 using ReAuthAnswer = Message<ReAuthAnswerData, ApplicationId<16777250>, 258, MessageType::Answer>;
