@@ -4,17 +4,6 @@
 #ifndef FASTDIAM_AVPS_ETSI_COMMON_HPP
 #define FASTDIAM_AVPS_ETSI_COMMON_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-
-}
 
 #endif

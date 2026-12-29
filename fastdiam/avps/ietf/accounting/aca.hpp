@@ -4,17 +4,6 @@
 #ifndef FASTDIAM_AVPS_IETF_ACCOUNTING_ACA_HPP
 #define FASTDIAM_AVPS_IETF_ACCOUNTING_ACA_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/ietf/accounting/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-
-}
 
 #endif
