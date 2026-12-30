@@ -156,7 +156,7 @@ TEST(MaterializationOomTests, All)
     auto           wire = makeHeaderOnlyMessage();
     OneBlockSource controlSource;
     auto           control = fastdiam::decodeMessage<RequiredOomMessage>(wire, controlSource);
-    if (control.hasValue() or control.error()->as<fastdiam::MissingRequiredAvpError>() == nullptr)
+    if (not control.second or control.second->as<fastdiam::MissingRequiredAvpError>() == nullptr)
     {
         FAIL() << "legacy exit code " << 5;
     }
@@ -164,7 +164,7 @@ TEST(MaterializationOomTests, All)
     OneBlockSource failingSource;
     armAlignedNothrowFailure(0);
     auto failed = fastdiam::decodeMessage<RequiredOomMessage>(wire, failingSource);
-    if (failed.hasValue() or failed.error()->as<fastdiam::OutOfMemoryError>() == nullptr or alignedNothrowFailureArmed)
+    if (not failed.second or failed.second->as<fastdiam::OutOfMemoryError>() == nullptr or alignedNothrowFailureArmed)
     {
         FAIL() << "legacy exit code " << 6;
     }

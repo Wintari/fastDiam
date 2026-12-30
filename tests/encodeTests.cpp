@@ -175,11 +175,11 @@ TEST(EncodeTests, All)
     }
 
     auto decoded = fastdiam::decodeMessage<TestMessage>(wire);
-    if (not decoded.hasValue())
+    if (decoded.second)
     {
         FAIL() << "legacy exit code " << 6;
     }
-    const auto& result = decoded.value();
+    const auto& result = decoded.first;
     if (result->id.get() != 7U or result->label.get().view() != "hello" or result->name.exists() or
         result->numbers.size() != 2U or result->numbers.front()->get() != 1U or not result->nested.exists() or
         result->nested->value.get() != 42U or result->address.get().family() != fastdiam::AddressFamily::Ipv4 or
@@ -193,15 +193,14 @@ TEST(EncodeTests, All)
     }
 
     auto routed = fastdiam::decode<TestRegistry>(wire);
-    if (not routed.hasValue() or routed.value()->as<TestMessage>() == nullptr or
-        routed.value()->as<OtherMessage>() != nullptr)
+    if (routed.second or routed.first->as<TestMessage>() == nullptr or routed.first->as<OtherMessage>() != nullptr)
     {
         FAIL() << "legacy exit code " << 9;
     }
 
     yautils::allocators::BlockAllocator<4096, 4096, 1024> blockPool;
     auto                                                  blockRouted = fastdiam::decode<TestRegistry>(wire, blockPool);
-    if (not blockRouted.hasValue() or blockRouted.value()->as<TestMessage>() == nullptr)
+    if (blockRouted.second or blockRouted.first->as<TestMessage>() == nullptr)
     {
         FAIL() << "legacy exit code " << 23;
     }
@@ -209,7 +208,7 @@ TEST(EncodeTests, All)
     auto unknownWire = wire;
     store24(std::span(unknownWire).subspan(5, 3), 317U);
     auto unknown = fastdiam::decode<TestRegistry>(unknownWire);
-    if (unknown.hasValue() or unknown.error()->as<fastdiam::UnknownMessageTypeError>() == nullptr)
+    if (not unknown.second or unknown.second->as<fastdiam::UnknownMessageTypeError>() == nullptr)
     {
         FAIL() << "legacy exit code " << 10;
     }
@@ -243,13 +242,13 @@ TEST(EncodeTests, All)
     {
         FAIL() << "legacy exit code " << 19;
     }
-    if (not fastdiam::decode<TestRegistry>(mustNotWire).hasValue())
+    if (fastdiam::decode<TestRegistry>(mustNotWire).second)
     {
         FAIL() << "legacy exit code " << 20;
     }
     mustNotWire[24]    = std::byte {0x40};
     auto mustNotResult = fastdiam::decode<TestRegistry>(mustNotWire);
-    if (mustNotResult.hasValue() or mustNotResult.error()->as<fastdiam::InvalidAvpFlagsError>() == nullptr)
+    if (not mustNotResult.second or mustNotResult.second->as<fastdiam::InvalidAvpFlagsError>() == nullptr)
     {
         FAIL() << "legacy exit code " << 21;
     }
@@ -272,11 +271,11 @@ TEST(EncodeTests, All)
         FAIL() << "legacy exit code " << 23;
     }
     auto largeDecoded = fastdiam::decodeMessage<TestMessage>(largeWire);
-    if (not largeDecoded.hasValue())
+    if (largeDecoded.second)
     {
         FAIL() << "legacy exit code " << 24;
     }
-    if (largeDecoded.value()->label.get().view() != std::string_view(largeText))
+    if (largeDecoded.first->label.get().view() != std::string_view(largeText))
     {
         FAIL() << "legacy exit code " << 25;
     }
@@ -293,11 +292,11 @@ TEST(EncodeTests, All)
         FAIL() << "legacy exit code " << 27;
     }
     auto requiredGroupedDecoded = fastdiam::decodeMessage<RequiredGroupedMessage>(requiredGroupedWire);
-    if (not requiredGroupedDecoded.hasValue())
+    if (requiredGroupedDecoded.second)
     {
         FAIL() << "legacy exit code " << 28;
     }
-    if (requiredGroupedDecoded.value()->group->leaf->value.get() != 0U)
+    if (requiredGroupedDecoded.first->group->leaf->value.get() != 0U)
     {
         FAIL() << "legacy exit code " << 29;
     }
@@ -305,11 +304,11 @@ TEST(EncodeTests, All)
     std::vector<std::byte> missingRequiredGroupWire(requiredGroupedWire.begin(), requiredGroupedWire.begin() + 20);
     store24(std::span(missingRequiredGroupWire).subspan(1, 3), 20U);
     auto missingRequiredGroup = fastdiam::decodeMessage<RequiredGroupedMessage>(missingRequiredGroupWire);
-    if (missingRequiredGroup.hasValue())
+    if (not missingRequiredGroup.second)
     {
         FAIL() << "legacy exit code " << 35;
     }
-    auto* missingRequiredGroupError = missingRequiredGroup.error()->as<fastdiam::MissingRequiredAvpError>();
+    auto* missingRequiredGroupError = missingRequiredGroup.second->as<fastdiam::MissingRequiredAvpError>();
     if (missingRequiredGroupError == nullptr or missingRequiredGroupError->missing().code() != 59U)
     {
         FAIL() << "legacy exit code " << 36;
@@ -336,7 +335,7 @@ TEST(EncodeTests, All)
     {
         FAIL() << "legacy exit code " << 33;
     }
-    if (not fastdiam::decodeMessage<OptionalGroupedMessage>(optionalGroupedWire).hasValue())
+    if (fastdiam::decodeMessage<OptionalGroupedMessage>(optionalGroupedWire).second)
     {
         FAIL() << "legacy exit code " << 34;
     }
