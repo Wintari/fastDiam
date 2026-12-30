@@ -20,7 +20,7 @@
 - PXY metadata в типе сообщения и проверка P-бита: `proxiableAllowed` следует из CCF; отказ при P=1 там, где PXY не предусмотрен.
 - RFC 6733 §7.2 generic error answer: общий `fastdiam::common::ErrorAnswerData` и full-name error-тип (`Answer` → `Error`) для каждого Answer-binding (E=1, тот же code/app-id).
 - V-бит AVP проверяется по vendor: V=1 с Vendor-ID 0 отклоняется; encoder выводит V из vendor.
-- Ошибки через `expected`-подобный результат; сборка с `-fno-exceptions -fno-rtti`.
+- Ошибки разбора — типизированный `Error`; `decodeMessage`/`decode<Registry>` возвращают `std::pair{message, error}` (на успехе `error == nullptr`). Сборка с `-fno-exceptions -fno-rtti`.
 - Воспроизводимый генератор с `--check` и `--strict-registry`.
 
 ## Покрытие
@@ -90,7 +90,7 @@ fastdiam/
 - TS 29.234 V11.2.0: покрыты только Wx/Pr; RTR/RTA добавлены по exact-copy Cx §6.4.4 с исключением Public-Identity; недостающие RFC4005 prerequisites добавлены в rfc4005.md; `Charging-Characteristics` приведён к Integer32.
 - RFC 6733: `Inband-Security-Id` имеет MUST M; `Proxy-Info` CCF содержит `*[ AVP ]`; source citations первых 18 AVP и 3 групп исправлены. V-бит с Vendor-ID 0 отклоняется; P-бит проверяется по PXY metadata.
 - RFC 6733 §7.2: generic `answer-message` генерируется в header парного Answer с полным именем `Answer` → `Error` на каждый Answer-binding; пользователь добавляет нужный error-тип в MessageRegistry явно.
-- Строгий контракт Rel-18: wildcard `*[ AVP ]` проверяется в грамматике, но не создаёт полей в Data. Неизвестный mandatory AVP даёт `UnknownMandatoryAvpError`; неизвестный optional — игнорируется.
+- Толерантный разбор: неизвестный mandatory AVP сохраняется как первая `UnknownMandatoryAvpError`, но разбор продолжается до конца; известные поля до/после доступны при ошибке. Сохраняется только первая ошибка, последующие игнорируются. Wildcard `*[ AVP ]` не создаёт typed-полей в Data; неизвестный optional по-прежнему игнорируется/wildcard. Остальные AVP-ошибки завершают скан; невалидный framing — тоже.
 - `Failed-AVP` (279) и `QoS-Parameters` (576) — wildcard-only AVP: их payload моделируется как raw `OctetString` (`view()` → span), а не как Grouped Data-структура. На wire они остаются Grouped TLV. `FailedAvpAvp::ValueType` и `QosParametersAvp::ValueType` равны `OctetString`.
 
 ## Сборка

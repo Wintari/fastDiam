@@ -161,8 +161,8 @@ TEST(MessageTests, PxyMetadataAndValidation)
     ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
     wire[4]      = static_cast<std::byte>(wire[4] | std::byte {0x40});
     auto decoded = fastdiam::decodeMessage<AnyApplicationMessage>(wire);
-    ASSERT_FALSE(decoded.hasValue());
-    EXPECT_NE(decoded.error()->as<fastdiam::InvalidHeaderFlagsError>(), nullptr);
+    ASSERT_FALSE(not decoded.second);
+    EXPECT_NE(decoded.second->as<fastdiam::InvalidHeaderFlagsError>(), nullptr);
     EXPECT_FALSE(AnyApplicationMessage::createWithApplicationId(0xCAFEBABEU, 1U, 2U, true));
     EXPECT_TRUE(TestMessageA::create(1U, 2U, true));
 }
@@ -175,9 +175,9 @@ TEST(MessageTests, AnyApplicationIdRegistry)
     std::vector<std::byte> wire(fastdiam::encodedSize(*message));
     ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
     auto decoded = fastdiam::decode<Registry>(wire);
-    ASSERT_TRUE(decoded.hasValue());
-    EXPECT_EQ(decoded.value()->applicationId(), 0xCAFEBABEU);
-    EXPECT_NE(decoded.value()->as<AnyApplicationMessage>(), nullptr);
+    ASSERT_TRUE(not decoded.second);
+    EXPECT_EQ(decoded.first->applicationId(), 0xCAFEBABEU);
+    EXPECT_NE(decoded.first->as<AnyApplicationMessage>(), nullptr);
 }
 
 TEST(MessageTests, RawAvpWildcard)
@@ -195,8 +195,8 @@ TEST(MessageTests, RawAvpWildcard)
     std::vector<std::byte> wire(fastdiam::encodedSize(*message));
     ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
     auto decoded = fastdiam::decode<Registry>(wire);
-    ASSERT_TRUE(decoded.hasValue());
-    auto* decodedMessage = decoded.value()->as<AnyApplicationMessage>();
+    ASSERT_TRUE(not decoded.second);
+    auto* decodedMessage = decoded.first->as<AnyApplicationMessage>();
     ASSERT_NE(decodedMessage, nullptr);
     ASSERT_EQ(decodedMessage->extraAvps.size(), 1U);
     const auto& decodedRaw = *decodedMessage->extraAvps.begin();
@@ -222,8 +222,8 @@ TEST(MessageTests, RawAvpWildcardRejectsMandatory)
     std::vector<std::byte> wire(fastdiam::encodedSize(*message));
     ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
     auto decoded = fastdiam::decode<Registry>(wire);
-    ASSERT_FALSE(decoded.hasValue());
-    auto* error = decoded.error()->as<fastdiam::UnknownMandatoryAvpError>();
+    ASSERT_FALSE(not decoded.second);
+    auto* error = decoded.second->as<fastdiam::UnknownMandatoryAvpError>();
     ASSERT_NE(error, nullptr);
     EXPECT_EQ(error->avp().key().code(), 999U);
 }

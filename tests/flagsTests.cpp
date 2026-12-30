@@ -1,6 +1,6 @@
+#include <fastdiam/core/bitMask.hpp>
 #include <fastdiam/core/decode.hpp>
 #include <fastdiam/core/encode.hpp>
-#include <fastdiam/core/bitMask.hpp>
 #include <fastdiam/core/message.hpp>
 #include <gtest/gtest.h>
 
@@ -85,8 +85,8 @@ TEST(FlagsTests, MessageCodecAndArrowAccess)
     std::vector<std::byte> wire(fastdiam::encodedSize(*message));
     ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
     auto decoded = fastdiam::decodeMessage<FlagsMessage>(wire);
-    ASSERT_TRUE(decoded.hasValue());
-    const auto& result = decoded.value();
+    ASSERT_TRUE(not decoded.second);
+    const auto& result = decoded.first;
     ASSERT_TRUE(result->flags->get(TestFlags::Bit0));
     ASSERT_TRUE(result->flags->get(TestFlags::Bit3));
     EXPECT_EQ(result->flags->value(), 0x9U);

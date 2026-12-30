@@ -170,9 +170,9 @@ TEST(DecodeTests, FailedAvpRawOctetString)
     ASSERT_EQ(fastdiam::encode(*message, wire), size);
 
     const auto decoded = fastdiam::decodeMessage<fastdiam::s6a::UpdateLocationAnswer>(wire);
-    ASSERT_TRUE(decoded.hasValue());
-    ASSERT_TRUE(decoded.value()->failedAvp.exists());
-    const auto payload = decoded.value()->failedAvp->view();
+    ASSERT_TRUE(not decoded.second);
+    ASSERT_TRUE(decoded.first->failedAvp.exists());
+    const auto payload = decoded.first->failedAvp->view();
     ASSERT_EQ(payload.size(), originalAvp.size());
     EXPECT_TRUE(std::equal(payload.begin(), payload.end(), originalAvp.begin()));
 }
@@ -190,9 +190,9 @@ TEST(DecodeTests, GeneratedErrorAnswerRoundTrip)
     std::vector<std::byte> wire(size);
     ASSERT_EQ(fastdiam::encode(*message, wire), size);
     auto decoded = fastdiam::decode<Registry>(wire);
-    ASSERT_TRUE(decoded.hasValue());
-    EXPECT_NE(decoded.value()->as<fastdiam::common::CapabilitiesExchangeError>(), nullptr);
-    EXPECT_TRUE(decoded.value()->hasFlag(fastdiam::CommandFlag::Error));
+    ASSERT_TRUE(not decoded.second);
+    EXPECT_NE(decoded.first->as<fastdiam::common::CapabilitiesExchangeError>(), nullptr);
+    EXPECT_TRUE(decoded.first->hasFlag(fastdiam::CommandFlag::Error));
 }
 
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
