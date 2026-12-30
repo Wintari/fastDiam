@@ -4,25 +4,6 @@
 #ifndef FASTDIAM_AVPS_3GPP_CX_RTR_HPP
 #define FASTDIAM_AVPS_3GPP_CX_RTR_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/3gpp/cx/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/bitMask.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
-enum class RtrFlags : std::uint32_t
-{
-    ReferenceLocationInformationChange = 1U << 0,  // Reference Location Information change
-};
-
-using RtrFlagsAvp = Avp<659, 10415, BitMask<RtrFlags>, AvpFlag::None, AvpFlag::Mandatory>;
-
-}  // namespace fastdiam
 
 #endif

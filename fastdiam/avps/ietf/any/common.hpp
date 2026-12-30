@@ -14,22 +14,9 @@
 
 namespace fastdiam
 {
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class RedirectHostUsage : std::uint32_t
-{
-    DontCache           = 0,  // DONT_CACHE
-    AllSession          = 1,  // ALL_SESSION
-    AllRealm            = 2,  // ALL_REALM
-    RealmAndApplication = 3,  // REALM_AND_APPLICATION
-    AllApplication      = 4,  // ALL_APPLICATION
-    AllHost             = 5,  // ALL_HOST
-    AllUser             = 6,  // ALL_USER
-};
 
-using ClassAvp                = Avp<25, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RedirectMaxCacheTimeAvp = Avp<262, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RedirectHostUsageAvp    = Avp<261, 0, RedirectHostUsage, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ClassAvp = Avp<25, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
-}  // namespace fastdiam
+}
 
 #endif
