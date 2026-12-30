@@ -16,6 +16,12 @@
 namespace fastdiam
 {
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class SfProvisionalIndication : std::uint32_t
+{
+    ProvisionalUlr = 0,  // PROVISIONAL_ULR
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class SmsRegisterRequest : std::uint32_t
 {
     SmsRegistrationRequired     = 0,  // SMS_REGISTRATION_REQUIRED
@@ -26,24 +32,27 @@ enum class SmsRegisterRequest : std::uint32_t
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class UlrFlags : std::uint32_t
 {
-    SingleRegistrationIndication        = 1U << 0,   // Single-Registration-Indication
-    S6aS6dIndicator                     = 1U << 1,   // S6a/S6d-Indicator
-    SkipSubscriberData                  = 1U << 2,   // Skip Subscriber Data
-    GprsSubscriptionDataIndicator       = 1U << 3,   // GPRS-Subscription-Data-Indicator
-    NodeTypeIndicator                   = 1U << 4,   // Node-Type-Indicator
-    InitialAttachIndicator              = 1U << 5,   // Initial-Attach-Indicator
-    PsLcsNotSupportedByUe               = 1U << 6,   // PS-LCS-Not-Supported-By-UE
-    SmsOnlyIndication                   = 1U << 7,   // SMS-Only-Indication
-    DualRegistration5gIndicator         = 1U << 8,   // Dual-Registration-5G-Indicator
-    InterPlmnInterMmeHandover           = 1U << 9,   // Inter-PLMN-inter-MME handover
-    IntraPlmnInterMmeHandover           = 1U << 10,  // Intra-PLMN-inter-MME handover
-    PdnContextSyncUpWithUdmNotRequested = 1U << 11,  // PDN Context Sync Up With UDM not requested
+    SingleRegistrationIndication          = 1U << 0,   // Single-Registration-Indication
+    S6aS6dIndicator                       = 1U << 1,   // S6a/S6d-Indicator
+    SkipSubscriberData                    = 1U << 2,   // Skip Subscriber Data
+    GprsSubscriptionDataIndicator         = 1U << 3,   // GPRS-Subscription-Data-Indicator
+    NodeTypeIndicator                     = 1U << 4,   // Node-Type-Indicator
+    InitialAttachIndicator                = 1U << 5,   // Initial-Attach-Indicator
+    PsLcsNotSupportedByUe                 = 1U << 6,   // PS-LCS-Not-Supported-By-UE
+    SmsOnlyIndication                     = 1U << 7,   // SMS-Only-Indication
+    DualRegistration5gIndicator           = 1U << 8,   // Dual-Registration-5G-Indicator
+    InterPlmnInterMmeHandover             = 1U << 9,   // Inter-PLMN-inter-MME handover
+    IntraPlmnInterMmeHandover             = 1U << 10,  // Intra-PLMN-inter-MME handover
+    PdnContextSyncUpWithUdmNotRequested   = 1U << 11,  // PDN Context Sync Up With UDM not requested
+    DisasterRoamingServiceInEpsIndication = 1U << 12,  // Disaster-Roaming-service-in-EPS-Indication
 };
 
-using CoupledNodeDiameterIdAvp = Avp<1666, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
-using SgsMmeIdentityAvp        = Avp<1664, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
-using UlrFlagsAvp              = Avp<1405, 10415, BitMask<UlrFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SmsRegisterRequestAvp    = Avp<1648, 10415, SmsRegisterRequest, AvpFlag::None, AvpFlag::None>;
+using CoupledNodeDiameterIdAvp   = Avp<1666, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
+using SfUlrTimestampAvp          = Avp<1729, 10415, Time, AvpFlag::None, AvpFlag::None>;
+using SgsMmeIdentityAvp          = Avp<1664, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
+using UlrFlagsAvp                = Avp<1405, 10415, BitMask<UlrFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SfProvisionalIndicationAvp = Avp<1730, 10415, SfProvisionalIndication, AvpFlag::None, AvpFlag::None>;
+using SmsRegisterRequestAvp      = Avp<1648, 10415, SmsRegisterRequest, AvpFlag::None, AvpFlag::None>;
 
 struct AdjacentPlmns
 {

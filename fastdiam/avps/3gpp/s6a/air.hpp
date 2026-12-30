@@ -18,7 +18,8 @@ namespace fastdiam
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class AirFlags : std::uint32_t
 {
-    SendUeUsageType = 1U << 0,  // Send UE Usage Type
+    SendUeUsageType                       = 1U << 0,  // Send UE Usage Type
+    DisasterRoamingServiceInEpsIndication = 1U << 1,  // Disaster-Roaming-service-in-EPS-Indication
 };
 
 using AirFlagsAvp                   = Avp<1679, 10415, BitMask<AirFlags>, AvpFlag::None, AvpFlag::None>;
