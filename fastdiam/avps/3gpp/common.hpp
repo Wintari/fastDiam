@@ -530,6 +530,13 @@ enum class NotificationToUeUser : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class OcRegTimerExt : std::uint32_t
+{
+    False = 0,  // FALSE
+    True  = 1,  // TRUE
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class OcReportType : std::uint32_t
 {
     HostReport  = 0,  // HOST_REPORT
@@ -1396,6 +1403,7 @@ using NodeTypeAvp                   = Avp<3153, 10415, NodeType, AvpFlag::Mandat
 using NonIpDataDeliveryMechanismAvp = Avp<1682, 10415, NonIpDataDeliveryMechanism, AvpFlag::None, AvpFlag::None>;
 using NonIpPdnTypeIndicatorAvp      = Avp<1681, 10415, NonIpPdnTypeIndicator, AvpFlag::None, AvpFlag::None>;
 using NotificationToUeUserAvp       = Avp<1478, 10415, NotificationToUeUser, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using OcRegTimerExtAvp              = Avp<667, 10415, OcRegTimerExt, AvpFlag::None, AvpFlag::Mandatory>;
 using OcReportTypeAvp               = Avp<626, 0, OcReportType, AvpFlag::None, AvpFlag::None>;
 using OperationModeAvp              = Avp<1702, 10415, OperationMode, AvpFlag::None, AvpFlag::None>;
 using Pc5RatTypeAvp                 = Avp<4604, 10415, Pc5RatType, AvpFlag::None, AvpFlag::Mandatory>;
@@ -2402,6 +2410,7 @@ struct OcOlr
     Optional<OcReductionPercentageAvp> ocReductionPercentage;
     Optional<OcValidityDurationAvp>    ocValidityDuration;
     Optional<SourceidAvp>              sourceid;
+    Optional<OcRegTimerExtAvp>         ocRegTimerExt;
 };
 
 using OcOlrAvp = Avp<623, 0, OcOlr, AvpFlag::None, AvpFlag::None>;
