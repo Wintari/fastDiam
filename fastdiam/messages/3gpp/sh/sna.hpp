@@ -36,7 +36,7 @@ struct SubscribeNotificationsAnswerData
 };
 
 using SubscribeNotificationsAnswer =
-    Message<SubscribeNotificationsAnswerData, ApplicationId<16777217>, 308, MessageType::Answer>;
+    Message<SubscribeNotificationsAnswerData, ApplicationId<16777217>, 308, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sh
 

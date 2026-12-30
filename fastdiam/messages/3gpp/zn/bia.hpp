@@ -32,7 +32,8 @@ struct BootstrappingInfoAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using BootstrappingInfoAnswer = Message<BootstrappingInfoAnswerData, ApplicationId<16777220>, 310, MessageType::Answer>;
+using BootstrappingInfoAnswer =
+    Message<BootstrappingInfoAnswerData, ApplicationId<16777220>, 310, MessageType::Answer, true>;
 
 }  // namespace fastdiam::zn
 

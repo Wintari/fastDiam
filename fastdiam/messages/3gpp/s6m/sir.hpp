@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/s6m/sir.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6m
 {
@@ -33,7 +34,10 @@ struct SubscriberInformationRequestData
 };
 
 using SubscriberInformationRequest =
-    Message<SubscriberInformationRequestData, ApplicationId<16777310>, 8388641, MessageType::Request>;
+    Message<SubscriberInformationRequestData, ApplicationId<16777310>, 8388641, MessageType::Request, true>;
+
+using SirErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777310>, 8388641, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6m
 

@@ -19,10 +19,10 @@
 #include <yautils/expected.hpp>
 
 #include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/bitMask.hpp>
 #include <fastdiam/core/decoder/avpFrameMeta.hpp>
 #include <fastdiam/core/decoder/avpSchema.hpp>
 #include <fastdiam/core/error.hpp>
-#include <fastdiam/core/bitMask.hpp>
 #include <fastdiam/core/message.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
@@ -100,7 +100,7 @@ struct AvpValueDecoder<BitMask<EnumT>>
     [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
                                          const AvpFrameMeta&         avp,
                                          yautils::allocators::Arena* arena,
-                                         BitMask<EnumT>&               out) noexcept
+                                         BitMask<EnumT>&             out) noexcept
     {
         if (avp.value().size() != sizeof(Underlying)) [[unlikely]]
         {
@@ -561,6 +561,17 @@ struct AvpDecoder
                     frameError =
                         invalidAvpLengthError(header, remaining, arena, dataOffset + offset, key, flags, avpLength);
                     break;
+                }
+                if (hasVendor and vendor == 0U) [[unlikely]]
+                {
+                    const auto avp = AvpFrameMeta {code,
+                                                   vendor,
+                                                   flags,
+                                                   avpLength,
+                                                   paddedLength,
+                                                   bytes.subspan(offset + headerSize, avpLength - headerSize),
+                                                   dataOffset + offset};
+                    return InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
                 }
 
                 const auto* field      = Schema::table.find(avpKey(code, vendor));

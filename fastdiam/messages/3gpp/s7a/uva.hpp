@@ -32,7 +32,7 @@ struct UpdateVcsgLocationAnswerData
 };
 
 using UpdateVcsgLocationAnswer =
-    Message<UpdateVcsgLocationAnswerData, ApplicationId<16777308>, 8388638, MessageType::Answer>;
+    Message<UpdateVcsgLocationAnswerData, ApplicationId<16777308>, 8388638, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s7a
 

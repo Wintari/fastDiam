@@ -22,7 +22,7 @@ struct ReAuthAnswerData
     Optional<UserNameAvp>    userName;
 };
 
-using ReAuthAnswer = Message<ReAuthAnswerData, ApplicationId<16777264>, 258, MessageType::Answer>;
+using ReAuthAnswer = Message<ReAuthAnswerData, ApplicationId<16777264>, 258, MessageType::Answer, true>;
 
 }  // namespace fastdiam::swm
 

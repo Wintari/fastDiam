@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/s7a/idr.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s7a
 {
@@ -32,7 +33,10 @@ struct InsertSubscriberDataRequestData
 };
 
 using InsertSubscriberDataRequest =
-    Message<InsertSubscriberDataRequestData, ApplicationId<16777308>, 319, MessageType::Request>;
+    Message<InsertSubscriberDataRequestData, ApplicationId<16777308>, 319, MessageType::Request, true>;
+
+using IdrErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777308>, 319, MessageType::Error, true>;
 
 }  // namespace fastdiam::s7a
 

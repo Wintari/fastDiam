@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/cx/uar.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::cx
 {
@@ -34,7 +35,10 @@ struct UserAuthorizationRequestData
 };
 
 using UserAuthorizationRequest =
-    Message<UserAuthorizationRequestData, ApplicationId<16777216>, 300, MessageType::Request>;
+    Message<UserAuthorizationRequestData, ApplicationId<16777216>, 300, MessageType::Request, true>;
+
+using UarErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777216>, 300, MessageType::Error, true>;
 
 }  // namespace fastdiam::cx
 

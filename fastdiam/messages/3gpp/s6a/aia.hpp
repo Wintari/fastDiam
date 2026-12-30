@@ -35,7 +35,7 @@ struct AuthenticationInformationAnswerData
 };
 
 using AuthenticationInformationAnswer =
-    Message<AuthenticationInformationAnswerData, ApplicationId<16777251>, 318, MessageType::Answer>;
+    Message<AuthenticationInformationAnswerData, ApplicationId<16777251>, 318, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6a
 

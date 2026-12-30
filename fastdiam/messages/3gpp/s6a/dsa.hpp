@@ -30,7 +30,7 @@ struct DeleteSubscriberDataAnswerData
 };
 
 using DeleteSubscriberDataAnswer =
-    Message<DeleteSubscriberDataAnswerData, ApplicationId<16777251>, 320, MessageType::Answer>;
+    Message<DeleteSubscriberDataAnswerData, ApplicationId<16777251>, 320, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6a
 

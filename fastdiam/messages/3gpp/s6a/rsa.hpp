@@ -28,7 +28,7 @@ struct ResetAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ResetAnswer = Message<ResetAnswerData, ApplicationId<16777251>, 322, MessageType::Answer>;
+using ResetAnswer = Message<ResetAnswerData, ApplicationId<16777251>, 322, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6a
 

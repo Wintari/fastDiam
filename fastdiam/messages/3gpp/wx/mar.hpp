@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/wx/mar.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::wx
 {
@@ -30,7 +31,11 @@ struct MultimediaAuthRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using MultimediaAuthRequest = Message<MultimediaAuthRequestData, ApplicationId<16777219>, 303, MessageType::Request>;
+using MultimediaAuthRequest =
+    Message<MultimediaAuthRequestData, ApplicationId<16777219>, 303, MessageType::Request, false>;
+
+using MarErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777219>, 303, MessageType::Error, true>;
 
 }  // namespace fastdiam::wx
 

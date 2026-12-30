@@ -97,6 +97,23 @@ void appendAvp(std::vector<std::byte>& out, std::uint32_t code, std::uint8_t fla
     std::ranges::copy(value, out.begin() + static_cast<std::ptrdiff_t>(oldSize + 8));
 }
 
+void appendVendorAvp(std::vector<std::byte>&       out,
+                     std::uint32_t                 code,
+                     std::uint8_t                  flags,
+                     std::uint32_t                 vendor,
+                     const std::vector<std::byte>& value)
+{
+    const auto length  = static_cast<std::uint32_t>(12U + value.size());
+    const auto padded  = static_cast<std::size_t>((length + 3U) & ~std::uint32_t {3U});
+    const auto oldSize = out.size();
+    out.resize(oldSize + padded, std::byte {});
+    store32(std::span(out).subspan(oldSize, 4), code);
+    out[oldSize + 4] = static_cast<std::byte>(flags);
+    store24(std::span(out).subspan(oldSize + 5, 3), length);
+    store32(std::span(out).subspan(oldSize + 8, 4), vendor);
+    std::ranges::copy(value, out.begin() + static_cast<std::ptrdiff_t>(oldSize + 12));
+}
+
 std::vector<std::byte> makeNested(std::uint32_t value, std::string_view textValue, bool withText)
 {
     std::vector<std::byte> result;
@@ -516,6 +533,15 @@ TEST(AvpDecoderTests, UnboundedRepeatedAcceptsMultiple)
     ASSERT_TRUE(result.hasValue());
     EXPECT_EQ(result.value()->id.get(), 7U);
     EXPECT_EQ(result.value()->values.size(), 6U);
+}
+
+TEST(AvpDecoderTests, VendorFlagRequiresVendorId)
+{
+    auto data = makeData();
+    appendVendorAvp(data, 12U, static_cast<std::uint8_t>(fastdiam::AvpFlag::Vendor), 0U, text("bad"));
+    auto result = fastdiam::decodeMessage<TestMessage>(makeWire(data));
+    ASSERT_FALSE(result.hasValue());
+    EXPECT_NE(result.error()->as<fastdiam::InvalidAvpFlagsError>(), nullptr);
 }
 
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)

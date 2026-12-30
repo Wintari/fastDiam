@@ -30,7 +30,8 @@ struct SessionTerminationAnswerData
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>    proxyInfo;
 };
 
-using SessionTerminationAnswer = Message<SessionTerminationAnswerData, AnyApplicationId, 275, MessageType::Answer>;
+using SessionTerminationAnswer =
+    Message<SessionTerminationAnswerData, AnyApplicationId, 275, MessageType::Answer, true>;
 
 }  // namespace fastdiam::any
 

@@ -34,7 +34,7 @@ struct AnyApplicationData
 }  // namespace fastdiam
 
 using TestMessageA = fastdiam::
-    Message<fastdiam::TestMessageDataA, fastdiam::ApplicationId<16777251U>, 316U, fastdiam::MessageType::Request>;
+    Message<fastdiam::TestMessageDataA, fastdiam::ApplicationId<16777251U>, 316U, fastdiam::MessageType::Request, true>;
 using TestMessageB = fastdiam::
     Message<fastdiam::TestMessageDataB, fastdiam::ApplicationId<16777251U>, 316U, fastdiam::MessageType::Answer>;
 using TestMessageError = fastdiam::
@@ -51,6 +51,7 @@ static_assert(fastdiam::MessageInfo<TestMessageA>::kind == fastdiam::MessageType
 static_assert(fastdiam::MessageInfo<TestMessageA>::isRequest);
 static_assert(not fastdiam::MessageInfo<TestMessageA>::isError);
 static_assert(fastdiam::MessageInfo<TestMessageError>::isError);
+static_assert(fastdiam::MessageInfo<TestMessageA>::proxiableAllowed);
 static_assert(std::has_virtual_destructor_v<fastdiam::BaseMessage>);
 static_assert(std::derived_from<TestMessageA, fastdiam::BaseMessage>);
 static_assert(std::derived_from<TestMessageA, fastdiam::TestMessageDataA>);
@@ -149,6 +150,21 @@ TEST(MessageTests, AnyApplicationId)
     EXPECT_NE(message->as<AnyApplicationMessage>(), nullptr);
     EXPECT_FALSE(message->as<TestMessageA>() != nullptr);
     EXPECT_TRUE(fastdiam::MessageInfo<AnyApplicationMessage>::matches(*message));
+}
+
+TEST(MessageTests, PxyMetadataAndValidation)
+{
+    static_assert(not fastdiam::MessageInfo<AnyApplicationMessage>::proxiableAllowed);
+    auto message = AnyApplicationMessage::createWithApplicationId(0xCAFEBABEU, 1U, 2U);
+    ASSERT_TRUE(message);
+    std::vector<std::byte> wire(fastdiam::encodedSize(*message));
+    ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
+    wire[4]      = static_cast<std::byte>(wire[4] | std::byte {0x40});
+    auto decoded = fastdiam::decodeMessage<AnyApplicationMessage>(wire);
+    ASSERT_FALSE(decoded.hasValue());
+    EXPECT_NE(decoded.error()->as<fastdiam::InvalidHeaderFlagsError>(), nullptr);
+    EXPECT_FALSE(AnyApplicationMessage::createWithApplicationId(0xCAFEBABEU, 1U, 2U, true));
+    EXPECT_TRUE(TestMessageA::create(1U, 2U, true));
 }
 
 TEST(MessageTests, AnyApplicationIdRegistry)

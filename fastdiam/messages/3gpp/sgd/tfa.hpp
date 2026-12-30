@@ -35,7 +35,7 @@ struct MtForwardShortMessageAnswerData
 };
 
 using MtForwardShortMessageAnswer =
-    Message<MtForwardShortMessageAnswerData, ApplicationId<16777313>, 8388646, MessageType::Answer>;
+    Message<MtForwardShortMessageAnswerData, ApplicationId<16777313>, 8388646, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sgd
 

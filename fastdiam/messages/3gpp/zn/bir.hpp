@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/zn/bir.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::zn
 {
@@ -30,7 +31,10 @@ struct BootstrappingInfoRequestData
 };
 
 using BootstrappingInfoRequest =
-    Message<BootstrappingInfoRequestData, ApplicationId<16777220>, 310, MessageType::Request>;
+    Message<BootstrappingInfoRequestData, ApplicationId<16777220>, 310, MessageType::Request, true>;
+
+using BirErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777220>, 310, MessageType::Error, true>;
 
 }  // namespace fastdiam::zn
 

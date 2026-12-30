@@ -43,7 +43,7 @@ struct ConfigurationInformationAnswerData
 };
 
 using ConfigurationInformationAnswer =
-    Message<ConfigurationInformationAnswerData, ApplicationId<16777345>, 8388718, MessageType::Answer>;
+    Message<ConfigurationInformationAnswerData, ApplicationId<16777345>, 8388718, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6t
 

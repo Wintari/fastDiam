@@ -33,7 +33,7 @@ struct SubscriberInformationAnswerData
 };
 
 using SubscriberInformationAnswer =
-    Message<SubscriberInformationAnswerData, ApplicationId<16777310>, 8388641, MessageType::Answer>;
+    Message<SubscriberInformationAnswerData, ApplicationId<16777310>, 8388641, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6m
 

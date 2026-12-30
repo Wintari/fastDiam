@@ -21,7 +21,7 @@ struct ReAuthAnswerData
     Required<OriginRealmAvp> originRealm;
 };
 
-using ReAuthAnswer = Message<ReAuthAnswerData, ApplicationId<16777250>, 258, MessageType::Answer>;
+using ReAuthAnswer = Message<ReAuthAnswerData, ApplicationId<16777250>, 258, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sta
 

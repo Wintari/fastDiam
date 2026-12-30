@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/s13/ecr.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s13
 {
@@ -28,7 +29,11 @@ struct MeIdentityCheckRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using MeIdentityCheckRequest = Message<MeIdentityCheckRequestData, ApplicationId<16777252>, 324, MessageType::Request>;
+using MeIdentityCheckRequest =
+    Message<MeIdentityCheckRequestData, ApplicationId<16777252>, 324, MessageType::Request, true>;
+
+using EcrErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777252>, 324, MessageType::Error, true>;
 
 }  // namespace fastdiam::s13
 

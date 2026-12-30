@@ -58,7 +58,7 @@ struct DiameterEapAnswerData
     Optional<ErpRealmAvp>                                                      erpRealm;
 };
 
-using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777250>, 268, MessageType::Answer>;
+using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777250>, 268, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sta
 

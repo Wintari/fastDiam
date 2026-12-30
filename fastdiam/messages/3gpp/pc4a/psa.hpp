@@ -31,7 +31,7 @@ struct ProseInitialLocationInformationAnswerData
 };
 
 using ProseInitialLocationInformationAnswer =
-    Message<ProseInitialLocationInformationAnswerData, ApplicationId<16777336>, 8388713, MessageType::Answer>;
+    Message<ProseInitialLocationInformationAnswerData, ApplicationId<16777336>, 8388713, MessageType::Answer, true>;
 
 }  // namespace fastdiam::pc4a
 

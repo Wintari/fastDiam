@@ -32,7 +32,7 @@ struct MoForwardShortMessageAnswerData
 };
 
 using MoForwardShortMessageAnswer =
-    Message<MoForwardShortMessageAnswerData, ApplicationId<16777313>, 8388645, MessageType::Answer>;
+    Message<MoForwardShortMessageAnswerData, ApplicationId<16777313>, 8388645, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sgd
 

@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/ietf/common/cer.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::common
 {
@@ -29,7 +30,9 @@ struct CapabilitiesExchangeRequestData
 };
 
 using CapabilitiesExchangeRequest =
-    Message<CapabilitiesExchangeRequestData, ApplicationId<0>, 257, MessageType::Request>;
+    Message<CapabilitiesExchangeRequestData, ApplicationId<0>, 257, MessageType::Request, false>;
+
+using CerErrorAnswer = Message<::fastdiam::common::ErrorAnswerData, ApplicationId<0>, 257, MessageType::Error, true>;
 
 }  // namespace fastdiam::common
 

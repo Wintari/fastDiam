@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/sh/pnr.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sh
 {
@@ -33,7 +34,10 @@ struct PushNotificationRequestData
 };
 
 using PushNotificationRequest =
-    Message<PushNotificationRequestData, ApplicationId<16777217>, 309, MessageType::Request>;
+    Message<PushNotificationRequestData, ApplicationId<16777217>, 309, MessageType::Request, true>;
+
+using PnrErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777217>, 309, MessageType::Error, true>;
 
 }  // namespace fastdiam::sh
 

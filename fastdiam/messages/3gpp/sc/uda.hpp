@@ -27,7 +27,7 @@ struct UserDataAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using UserDataAnswer = Message<UserDataAnswerData, ApplicationId<16777363>, 306, MessageType::Answer>;
+using UserDataAnswer = Message<UserDataAnswerData, ApplicationId<16777363>, 306, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sc
 

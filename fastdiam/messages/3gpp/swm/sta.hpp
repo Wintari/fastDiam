@@ -25,7 +25,7 @@ struct SessionTerminationAnswerData
 };
 
 using SessionTerminationAnswer =
-    Message<SessionTerminationAnswerData, ApplicationId<16777264>, 275, MessageType::Answer>;
+    Message<SessionTerminationAnswerData, ApplicationId<16777264>, 275, MessageType::Answer, true>;
 
 }  // namespace fastdiam::swm
 

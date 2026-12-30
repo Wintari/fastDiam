@@ -35,7 +35,7 @@ struct AaAnswerData
     Optional<MipSessionKeyAvp>                                                 mipSessionKey;
 };
 
-using AaAnswer = Message<AaAnswerData, ApplicationId<16777272>, 265, MessageType::Answer>;
+using AaAnswer = Message<AaAnswerData, ApplicationId<16777272>, 265, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6b
 

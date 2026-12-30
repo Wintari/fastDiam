@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/pr/aar.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::pr
 {
@@ -34,7 +35,10 @@ struct AaRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using AaRequest = Message<AaRequestData, ApplicationId<16777230>, 265, MessageType::Request>;
+using AaRequest = Message<AaRequestData, ApplicationId<16777230>, 265, MessageType::Request, true>;
+
+using AarErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777230>, 265, MessageType::Error, true>;
 
 }  // namespace fastdiam::pr
 

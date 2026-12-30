@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/s6t/cir.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6t
 {
@@ -36,7 +37,10 @@ struct ConfigurationInformationRequestData
 };
 
 using ConfigurationInformationRequest =
-    Message<ConfigurationInformationRequestData, ApplicationId<16777345>, 8388718, MessageType::Request>;
+    Message<ConfigurationInformationRequestData, ApplicationId<16777345>, 8388718, MessageType::Request, true>;
+
+using CirErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777345>, 8388718, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6t
 

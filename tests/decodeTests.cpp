@@ -3,6 +3,7 @@
 #include <fastdiam/core/encode.hpp>
 #include <fastdiam/core/error.hpp>
 #include <fastdiam/messages/3gpp/s6a/ula.hpp>
+#include <fastdiam/messages/ietf/common/cer.hpp>
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -174,6 +175,24 @@ TEST(DecodeTests, FailedAvpRawOctetString)
     const auto payload = decoded.value()->failedAvp->view();
     ASSERT_EQ(payload.size(), originalAvp.size());
     EXPECT_TRUE(std::equal(payload.begin(), payload.end(), originalAvp.begin()));
+}
+
+TEST(DecodeTests, GeneratedErrorAnswerRoundTrip)
+{
+    using Registry = fastdiam::MessageRegistry<fastdiam::common::CerErrorAnswer>;
+    auto message   = fastdiam::common::CerErrorAnswer::create(0x11223344U, 0x55667788U);
+    ASSERT_TRUE(message);
+    message->originHost         = fastdiam::DiameterIdentity {"hss.example.com"};
+    message->originRealm        = fastdiam::DiameterIdentity {"example.com"};
+    message->resultCode         = 3001U;
+    message->errorMessage       = fastdiam::UTF8String {"bad request"};
+    const auto             size = fastdiam::encodedSize(*message);
+    std::vector<std::byte> wire(size);
+    ASSERT_EQ(fastdiam::encode(*message, wire), size);
+    auto decoded = fastdiam::decode<Registry>(wire);
+    ASSERT_TRUE(decoded.hasValue());
+    EXPECT_NE(decoded.value()->as<fastdiam::common::CerErrorAnswer>(), nullptr);
+    EXPECT_TRUE(decoded.value()->hasFlag(fastdiam::CommandFlag::Error));
 }
 
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)

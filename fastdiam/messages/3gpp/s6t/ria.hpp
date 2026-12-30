@@ -29,7 +29,7 @@ struct ReportingInformationAnswerData
 };
 
 using ReportingInformationAnswer =
-    Message<ReportingInformationAnswerData, ApplicationId<16777345>, 8388719, MessageType::Answer>;
+    Message<ReportingInformationAnswerData, ApplicationId<16777345>, 8388719, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6t
 
