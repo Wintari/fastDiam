@@ -21,11 +21,10 @@ enum class TfrFlags : std::uint32_t
     MoreMessagesToSend = 1U << 0,  // More-Messages-To-Send
 };
 
-using MaximumRetransmissionTimeAvp = Avp<3330, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
-using SmDeliveryStartTimeAvp       = Avp<3307, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SmDeliveryTimerAvp           = Avp<3306, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SmsGmscAddressAvp            = Avp<3332, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using TfrFlagsAvp                  = Avp<3302, 10415, BitMask<TfrFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SmDeliveryStartTimeAvp = Avp<3307, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SmDeliveryTimerAvp     = Avp<3306, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SmsGmscAddressAvp      = Avp<3332, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using TfrFlagsAvp            = Avp<3302, 10415, BitMask<TfrFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

@@ -4,28 +4,6 @@
 #ifndef FASTDIAM_AVPS_3GPP_S6T_RIA_HPP
 #define FASTDIAM_AVPS_3GPP_S6T_RIA_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/3gpp/s6t/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-
-struct MonitoringEventReportStatus
-{
-    Required<ScefReferenceIdAvp>        scefReferenceId;
-    Optional<ScefReferenceIdExtAvp>     scefReferenceIdExt;
-    Required<ScefIdAvp>                 scefId;
-    Optional<ResultCodeAvp>             resultCode;
-    Optional<ExperimentalResultCodeAvp> experimentalResultCode;
-};
-
-using MonitoringEventReportStatusAvp = Avp<3171, 10415, MonitoringEventReportStatus, AvpFlag::None, AvpFlag::Mandatory>;
-
-}  // namespace fastdiam
 
 #endif
