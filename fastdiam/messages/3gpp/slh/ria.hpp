@@ -35,7 +35,7 @@ struct LcsRoutingInfoAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>           routeRecord;
 };
 
-using LcsRoutingInfoAnswer = Message<LcsRoutingInfoAnswerData, ApplicationId<16777291>, CommandCode<8388622>, MessageType::Answer, true>;
+using LcsRoutingInfoAnswer = Message<LcsRoutingInfoAnswerData, ApplicationId<16777291>, CommandCode<8388622>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::slh
 

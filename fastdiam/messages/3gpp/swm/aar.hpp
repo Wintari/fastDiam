@@ -29,7 +29,7 @@ struct AaRequestData
     Optional<HighPriorityAccessInfoAvp> highPriorityAccessInfo;
 };
 
-using AaRequest = Message<AaRequestData, ApplicationId<16777264>, CommandCode<265>, MessageType::Request, true>;
+using AaRequest = Message<AaRequestData, ApplicationId<16777264>, CommandCode<265>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::swm
 

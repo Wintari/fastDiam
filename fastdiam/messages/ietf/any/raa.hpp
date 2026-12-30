@@ -29,7 +29,7 @@ struct ReAuthAnswerData
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>    proxyInfo;
 };
 
-using ReAuthAnswer = Message<ReAuthAnswerData, AnyApplicationId, CommandCode<258>, MessageType::Answer, true>;
+using ReAuthAnswer = Message<ReAuthAnswerData, AnyApplicationId, CommandCode<258>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::any
 

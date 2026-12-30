@@ -21,7 +21,7 @@ struct ReAuthAnswerData
     Required<OriginRealmAvp> originRealm;
 };
 
-using ReAuthAnswer = Message<ReAuthAnswerData, ApplicationId<16777250>, CommandCode<258>, MessageType::Answer, true>;
+using ReAuthAnswer = Message<ReAuthAnswerData, ApplicationId<16777250>, CommandCode<258>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::sta
 

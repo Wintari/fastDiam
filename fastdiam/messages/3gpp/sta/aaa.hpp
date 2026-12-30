@@ -38,7 +38,7 @@ struct AaAnswerData
     Optional<MpsPriorityAvp>                                                  mpsPriority;
 };
 
-using AaAnswer = Message<AaAnswerData, ApplicationId<16777250>, CommandCode<265>, MessageType::Answer, true>;
+using AaAnswer = Message<AaAnswerData, ApplicationId<16777250>, CommandCode<265>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::sta
 

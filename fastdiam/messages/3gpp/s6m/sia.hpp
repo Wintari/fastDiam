@@ -32,7 +32,7 @@ struct SubscriberInformationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using SubscriberInformationAnswer = Message<SubscriberInformationAnswerData, ApplicationId<16777310>, CommandCode<8388641>, MessageType::Answer, true>;
+using SubscriberInformationAnswer = Message<SubscriberInformationAnswerData, ApplicationId<16777310>, CommandCode<8388641>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s6m
 

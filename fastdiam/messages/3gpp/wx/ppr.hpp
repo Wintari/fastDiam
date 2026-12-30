@@ -28,7 +28,7 @@ struct PushProfileRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using PushProfileRequest = Message<PushProfileRequestData, ApplicationId<16777219>, CommandCode<305>, MessageType::Request, false>;
+using PushProfileRequest = Message<PushProfileRequestData, ApplicationId<16777219>, CommandCode<305>, MessageType::Request, ProxiablePolicy::NotAllowed>;
 
 }  // namespace fastdiam::wx
 

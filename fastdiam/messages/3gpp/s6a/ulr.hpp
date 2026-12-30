@@ -47,7 +47,7 @@ struct UpdateLocationRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using UpdateLocationRequest = Message<UpdateLocationRequestData, ApplicationId<16777251>, CommandCode<316>, MessageType::Request, true>;
+using UpdateLocationRequest = Message<UpdateLocationRequestData, ApplicationId<16777251>, CommandCode<316>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s6a
 

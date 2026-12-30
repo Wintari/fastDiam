@@ -28,7 +28,7 @@ struct ErrorAnswerData
 };
 
 using ErrorAnswer =
-    Message<ErrorAnswerData, AnyApplicationId, AnyCommandCode, MessageType::Error, true>;
+    Message<ErrorAnswerData, AnyApplicationId, AnyCommandCode, MessageType::Error, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::any
 

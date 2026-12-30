@@ -27,6 +27,12 @@ enum class MessageType : std::uint8_t
     Error,
 };
 
+enum class ProxiablePolicy : std::uint8_t
+{
+    NotAllowed,
+    Allowed,
+};
+
 template <class MessageT>
 struct MessageInfo;
 
@@ -74,12 +80,16 @@ struct CommandCodeInfo<AnyCommandCode>
 template <class DataT,
           class ApplicationIdT,
           class CommandCodeT,
-          MessageType kindValue,
-          bool        proxiableAllowedValue = false>
+          MessageType     messageType,
+          ProxiablePolicy proxiablePolicy = ProxiablePolicy::NotAllowed>
 class Message;
 
-template <class DataT, class ApplicationIdT, class CommandCodeT, MessageType kindValue, bool proxiableAllowedValue>
-struct MessageInfo<Message<DataT, ApplicationIdT, CommandCodeT, kindValue, proxiableAllowedValue>>
+template <class DataT,
+          class ApplicationIdT,
+          class CommandCodeT,
+          MessageType     messageType,
+          ProxiablePolicy proxiablePolicy>
+struct MessageInfo<Message<DataT, ApplicationIdT, CommandCodeT, messageType, proxiablePolicy>>
     : CommandCodeInfo<CommandCodeT>
 {
     using DataType          = DataT;
@@ -102,10 +112,10 @@ struct MessageInfo<Message<DataT, ApplicationIdT, CommandCodeT, kindValue, proxi
     }();
     static_assert(CommandCodeTraits::hasFixedCommandCode or not hasFixedApplicationId,
                   "AnyCommandCode messages must use AnyApplicationId");
-    static constexpr MessageType kind             = kindValue;
-    static constexpr bool        isRequest        = kindValue == MessageType::Request;
-    static constexpr bool        isError          = kindValue == MessageType::Error;
-    static constexpr bool        proxiableAllowed = proxiableAllowedValue;
+    static constexpr MessageType kind             = messageType;
+    static constexpr bool        isRequest        = messageType == MessageType::Request;
+    static constexpr bool        isError          = messageType == MessageType::Error;
+    static constexpr bool        proxiableAllowed = proxiablePolicy == ProxiablePolicy::Allowed;
 
     [[nodiscard]] static constexpr bool matches(const DiamHeader& header) noexcept
     {
@@ -134,7 +144,7 @@ class BaseMessage;
 class MessageDeleter
 {
 public:
-    explicit MessageDeleter(ArenaPtr arenaValue) noexcept : arena(std::move(arenaValue)) {}
+    explicit MessageDeleter(ArenaPtr arena) noexcept : arena(std::move(arena)) {}
 
     void operator()(BaseMessage* message) noexcept;
 
@@ -175,14 +185,14 @@ public:
     virtual ~BaseMessage() noexcept = default;
 
 protected:
-    BaseMessage(const DiamHeader& headerValue, ArenaPtr arenaValue) noexcept
-        : DiamHeader(headerValue)
-        , yautils::intrusive::RefCounted<BaseMessage, MessageDeleter>(MessageDeleter {std::move(arenaValue)})
+    BaseMessage(const DiamHeader& header, ArenaPtr arena) noexcept
+        : DiamHeader(header)
+        , yautils::intrusive::RefCounted<BaseMessage, MessageDeleter>(MessageDeleter {std::move(arena)})
     {
     }
 
     // Attach ownership to a freshly constructed Message whose arena was only borrowed during validation.
-    void adoptArena(ArenaPtr arenaValue) noexcept { this->deleter = MessageDeleter {std::move(arenaValue)}; }
+    void adoptArena(ArenaPtr arena) noexcept { this->deleter = MessageDeleter {std::move(arena)}; }
 };
 
 inline void MessageDeleter::operator()(BaseMessage* message) noexcept
@@ -192,63 +202,67 @@ inline void MessageDeleter::operator()(BaseMessage* message) noexcept
 
 using BaseMessagePtr = yautils::intrusive::Ptr<BaseMessage>;
 
-template <class DataT, class ApplicationIdT, class CommandCodeT, MessageType kindValue, bool proxiableAllowedValue>
+template <class DataT,
+          class ApplicationIdT,
+          class CommandCodeT,
+          MessageType     messageType,
+          ProxiablePolicy proxiablePolicy>
 class Message final : public BaseMessage, public DataT
 {
 public:
     using DataType = DataT;
 
-    [[nodiscard]] static MessagePtr<Message> create(const DiamHeader& headerValue, ArenaPtr arenaValue = {}) noexcept
+    [[nodiscard]] static MessagePtr<Message> create(const DiamHeader& header, ArenaPtr arena = {}) noexcept
     {
-        if (not MessageInfo<Message>::matches(headerValue)) [[unlikely]]
+        if (not MessageInfo<Message>::matches(header)) [[unlikely]]
         {
             return {};
         }
-        if (not MessageInfo<Message>::proxiableAllowed and headerValue.hasFlag(CommandFlag::Proxiable)) [[unlikely]]
+        if (not MessageInfo<Message>::proxiableAllowed and header.hasFlag(CommandFlag::Proxiable)) [[unlikely]]
         {
             return {};
         }
-        if (not arenaValue)
+        if (not arena)
         {
-            arenaValue = yautils::allocators::Arena::create();
-            if (not arenaValue) [[unlikely]]
+            arena = yautils::allocators::Arena::create();
+            if (not arena) [[unlikely]]
             {
                 return {};
             }
         }
-        auto* arena   = arenaValue.get();
-        auto* storage = arenaValue->allocate(sizeof(Message), alignof(Message));
+        auto* arenaRaw = arena.get();
+        auto* storage  = arenaRaw->allocate(sizeof(Message), alignof(Message));
         if (storage == nullptr) [[unlikely]]
         {
             return {};
         }
-        auto* created = ::new(static_cast<void*>(storage)) Message(headerValue, std::move(arenaValue), arena);
+        auto*               created = ::new(static_cast<void*>(storage)) Message(header, arena);
         MessagePtr<Message> result(created);
         if (not details::requiredGroupedFieldsMaterialized(static_cast<const DataT&>(*result))) [[unlikely]]
         {
             return {};
         }
+        result->adoptArena(std::move(arena));
         return result;
     }
 
-    // Low-level fast path: borrows arenaValue and steals its ownership only on success.
-    [[nodiscard]] static MessagePtr<Message> createFromBorrowedArena(const DiamHeader& headerValue,
-                                                                     ArenaPtr&         arenaValue) noexcept
+    // Low-level fast path: borrows arena and steals its ownership only on success.
+    [[nodiscard]] static MessagePtr<Message> createFromBorrowedArena(const DiamHeader& header, ArenaPtr& arena) noexcept
     {
-        assert(arenaValue);
-        auto* arena   = arenaValue.get();
-        auto* storage = arenaValue->allocate(sizeof(Message), alignof(Message));
+        assert(arena);
+        auto* arenaRaw = arena.get();
+        auto* storage  = arenaRaw->allocate(sizeof(Message), alignof(Message));
         if (storage == nullptr) [[unlikely]]
         {
             return {};
         }
-        auto* created = ::new(static_cast<void*>(storage)) Message(headerValue, ArenaPtr {}, arena);
+        auto* created = ::new(static_cast<void*>(storage)) Message(header, arena);
         if (not details::requiredGroupedFieldsMaterialized(static_cast<const DataT&>(*created))) [[unlikely]]
         {
             MessagePtr<Message> cleanup(created);
             return {};
         }
-        created->adoptArena(std::move(arenaValue));
+        created->adoptArena(std::move(arena));
         return MessagePtr<Message>(created);
     }
 
@@ -256,7 +270,7 @@ public:
                                                     std::uint32_t endToEndId,
                                                     bool          proxiable     = false,
                                                     bool          retransmitted = false,
-                                                    ArenaPtr      arenaValue    = {}) noexcept
+                                                    ArenaPtr      arena         = {}) noexcept
     {
         static_assert(MessageInfo<Message>::hasFixedApplicationId,
                       "AnyApplicationId messages require createWithApplicationId()");
@@ -266,35 +280,35 @@ public:
                                        endToEndId,
                                        proxiable,
                                        retransmitted,
-                                       std::move(arenaValue));
+                                       std::move(arena));
     }
 
-    [[nodiscard]] static MessagePtr<Message> createWithApplicationId(std::uint32_t applicationIdValue,
+    [[nodiscard]] static MessagePtr<Message> createWithApplicationId(std::uint32_t applicationId,
                                                                      std::uint32_t hopByHopId,
                                                                      std::uint32_t endToEndId,
                                                                      bool          proxiable     = false,
                                                                      bool          retransmitted = false,
-                                                                     ArenaPtr      arenaValue    = {}) noexcept
+                                                                     ArenaPtr      arena         = {}) noexcept
     {
         static_assert(MessageInfo<Message>::hasFixedCommandCode,
                       "AnyCommandCode messages require createWithApplicationIdAndCommandCode()");
         using Info = MessageInfo<Message>;
-        return createWithApplicationIdAndCommandCode(applicationIdValue,
+        return createWithApplicationIdAndCommandCode(applicationId,
                                                      Info::commandCode,
                                                      hopByHopId,
                                                      endToEndId,
                                                      proxiable,
                                                      retransmitted,
-                                                     std::move(arenaValue));
+                                                     std::move(arena));
     }
 
-    [[nodiscard]] static MessagePtr<Message> createWithApplicationIdAndCommandCode(std::uint32_t applicationIdValue,
-                                                                                   std::uint32_t commandCodeValue,
+    [[nodiscard]] static MessagePtr<Message> createWithApplicationIdAndCommandCode(std::uint32_t applicationId,
+                                                                                   std::uint32_t commandCode,
                                                                                    std::uint32_t hopByHopId,
                                                                                    std::uint32_t endToEndId,
                                                                                    bool          proxiable     = false,
                                                                                    bool          retransmitted = false,
-                                                                                   ArenaPtr arenaValue = {}) noexcept
+                                                                                   ArenaPtr      arena = {}) noexcept
     {
         using Info = MessageInfo<Message>;
 
@@ -308,12 +322,12 @@ public:
         }
         if constexpr (Info::hasFixedCommandCode)
         {
-            if (commandCodeValue != Info::commandCode) [[unlikely]]
+            if (commandCode != Info::commandCode) [[unlikely]]
             {
                 return {};
             }
         }
-        else if (commandCodeValue > 0xFFFFFFU) [[unlikely]]
+        else if (commandCode > 0xFFFFFFU) [[unlikely]]
         {
             return {};
         }
@@ -339,23 +353,21 @@ public:
         const DiamHeader header {
             diameterVersion,
             flags,
-            commandCodeValue,
-            applicationIdValue,
+            commandCode,
+            applicationId,
             hopByHopId,
             endToEndId,
         };
 
-        return Message::create(header, std::move(arenaValue));
+        return Message::create(header, std::move(arena));
     }
 
 private:
-    Message(const DiamHeader& headerValue, ArenaPtr arenaValue, yautils::allocators::Arena* arena) noexcept
-        : BaseMessage(headerValue, std::move(arenaValue))
-        , DataT()
+    Message(const DiamHeader& header, ArenaPtr& arena) noexcept : BaseMessage(header, ArenaPtr {}), DataT()
     {
-        assert(MessageInfo<Message>::matches(headerValue));
-        assert(arena != nullptr);
-        static_cast<void>(details::bindArenaToData(static_cast<DataT&>(*this), arena));
+        assert(MessageInfo<Message>::matches(header));
+        assert(arena);
+        static_cast<void>(details::bindArenaToData(static_cast<DataT&>(*this), arena.get()));
     }
 };
 

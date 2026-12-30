@@ -31,7 +31,7 @@ struct MoForwardShortMessageAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using MoForwardShortMessageAnswer = Message<MoForwardShortMessageAnswerData, ApplicationId<16777313>, CommandCode<8388645>, MessageType::Answer, true>;
+using MoForwardShortMessageAnswer = Message<MoForwardShortMessageAnswerData, ApplicationId<16777313>, CommandCode<8388645>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::sgd
 

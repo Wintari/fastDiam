@@ -28,7 +28,7 @@ struct CancelVcsgLocationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using CancelVcsgLocationAnswer = Message<CancelVcsgLocationAnswerData, ApplicationId<16777308>, CommandCode<8388642>, MessageType::Answer, true>;
+using CancelVcsgLocationAnswer = Message<CancelVcsgLocationAnswerData, ApplicationId<16777308>, CommandCode<8388642>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s7a
 

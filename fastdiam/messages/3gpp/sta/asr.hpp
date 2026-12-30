@@ -25,7 +25,7 @@ struct AbortSessionRequestData
     Optional<AuthSessionStateAvp>  authSessionState;
 };
 
-using AbortSessionRequest = Message<AbortSessionRequestData, ApplicationId<16777250>, CommandCode<274>, MessageType::Request, true>;
+using AbortSessionRequest = Message<AbortSessionRequestData, ApplicationId<16777250>, CommandCode<274>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::sta
 

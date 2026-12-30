@@ -29,7 +29,7 @@ struct BootstrappingInfoRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>          routeRecord;
 };
 
-using BootstrappingInfoRequest = Message<BootstrappingInfoRequestData, ApplicationId<16777220>, CommandCode<310>, MessageType::Request, true>;
+using BootstrappingInfoRequest = Message<BootstrappingInfoRequestData, ApplicationId<16777220>, CommandCode<310>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::zn
 

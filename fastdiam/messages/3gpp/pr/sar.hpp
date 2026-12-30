@@ -28,7 +28,7 @@ struct ServerAssignmentRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using ServerAssignmentRequest = Message<ServerAssignmentRequestData, ApplicationId<16777230>, CommandCode<301>, MessageType::Request, true>;
+using ServerAssignmentRequest = Message<ServerAssignmentRequestData, ApplicationId<16777230>, CommandCode<301>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::pr
 

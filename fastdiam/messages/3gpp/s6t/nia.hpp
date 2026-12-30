@@ -33,7 +33,7 @@ struct NiddInformationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>         routeRecord;
 };
 
-using NiddInformationAnswer = Message<NiddInformationAnswerData, ApplicationId<16777345>, CommandCode<8388726>, MessageType::Answer, true>;
+using NiddInformationAnswer = Message<NiddInformationAnswerData, ApplicationId<16777345>, CommandCode<8388726>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s6t
 

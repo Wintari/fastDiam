@@ -31,7 +31,7 @@ struct ResetRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ResetRequest = Message<ResetRequestData, ApplicationId<16777308>, CommandCode<322>, MessageType::Request, true>;
+using ResetRequest = Message<ResetRequestData, ApplicationId<16777308>, CommandCode<322>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s7a
 

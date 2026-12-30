@@ -41,7 +41,7 @@ struct NotifyRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>                 routeRecord;
 };
 
-using NotifyRequest = Message<NotifyRequestData, ApplicationId<16777251>, CommandCode<323>, MessageType::Request, true>;
+using NotifyRequest = Message<NotifyRequestData, ApplicationId<16777251>, CommandCode<323>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s6a
 

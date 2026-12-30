@@ -33,7 +33,7 @@ struct AlertServiceCentreRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using AlertServiceCentreRequest = Message<AlertServiceCentreRequestData, ApplicationId<16777312>, CommandCode<8388648>, MessageType::Request, true>;
+using AlertServiceCentreRequest = Message<AlertServiceCentreRequestData, ApplicationId<16777312>, CommandCode<8388648>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s6c
 

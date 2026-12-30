@@ -31,7 +31,7 @@ struct UpdateVcsgLocationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>              routeRecord;
 };
 
-using UpdateVcsgLocationAnswer = Message<UpdateVcsgLocationAnswerData, ApplicationId<16777308>, CommandCode<8388638>, MessageType::Answer, true>;
+using UpdateVcsgLocationAnswer = Message<UpdateVcsgLocationAnswerData, ApplicationId<16777308>, CommandCode<8388638>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s7a
 

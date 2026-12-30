@@ -26,7 +26,7 @@ struct SessionTerminationRequestData
     Optional<OcSupportedFeaturesAvp> ocSupportedFeatures;
 };
 
-using SessionTerminationRequest = Message<SessionTerminationRequestData, ApplicationId<16777250>, CommandCode<275>, MessageType::Request, true>;
+using SessionTerminationRequest = Message<SessionTerminationRequestData, ApplicationId<16777250>, CommandCode<275>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::sta
 

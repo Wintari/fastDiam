@@ -28,7 +28,7 @@ struct PushProfileRequestData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
 };
 
-using PushProfileRequest = Message<PushProfileRequestData, ApplicationId<16777265>, CommandCode<305>, MessageType::Request, true>;
+using PushProfileRequest = Message<PushProfileRequestData, ApplicationId<16777265>, CommandCode<305>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::swx
 
