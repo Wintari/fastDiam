@@ -19,7 +19,7 @@ struct DisconnectPeerRequestData
     Required<DisconnectCauseAvp> disconnectCause;
 };
 
-using DisconnectPeerRequest = Message<DisconnectPeerRequestData, ApplicationId<0>, 282, MessageType::Request, false>;
+using DisconnectPeerRequest = Message<DisconnectPeerRequestData, ApplicationId<0>, CommandCode<282>, MessageType::Request, false>;
 
 }  // namespace fastdiam::common
 

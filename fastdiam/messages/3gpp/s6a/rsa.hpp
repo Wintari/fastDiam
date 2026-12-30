@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6a/rsa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6a
 {
@@ -29,9 +28,7 @@ struct ResetAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ResetAnswer = Message<ResetAnswerData, ApplicationId<16777251>, 322, MessageType::Answer, true>;
-
-using ResetError = Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777251>, 322, MessageType::Error, true>;
+using ResetAnswer = Message<ResetAnswerData, ApplicationId<16777251>, CommandCode<322>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6a
 

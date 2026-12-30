@@ -40,15 +40,13 @@ enum class DerFlags : std::uint32_t
     ErpReAuthentication           = 1U << 6,  // ERP-Re-Authentication
 };
 
-using CallingStationIdAvp = Avp<31, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DerFlagsAvp         = Avp<1520, 10415, BitMask<DerFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using FullNetworkNameAvp  = Avp<1516, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using ShortNetworkNameAvp = Avp<1517, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using TwagCpAddressAvp    = Avp<1531, 10415, Address, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using ImeiCheckInVplmnResultAvp =
-    Avp<1540, 10415, ImeiCheckInVplmnResult, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using TransportAccessTypeAvp =
-    Avp<1519, 10415, TransportAccessType, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using CallingStationIdAvp       = Avp<31, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DerFlagsAvp               = Avp<1520, 10415, BitMask<DerFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using FullNetworkNameAvp        = Avp<1516, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ShortNetworkNameAvp       = Avp<1517, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwagCpAddressAvp          = Avp<1531, 10415, Address, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ImeiCheckInVplmnResultAvp = Avp<1540, 10415, ImeiCheckInVplmnResult, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TransportAccessTypeAvp    = Avp<1519, 10415, TransportAccessType, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 
 struct ErpRkRequest
 {

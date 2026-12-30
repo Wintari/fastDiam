@@ -33,15 +33,24 @@ struct AnyApplicationData
 };
 }  // namespace fastdiam
 
-using TestMessageA = fastdiam::
-    Message<fastdiam::TestMessageDataA, fastdiam::ApplicationId<16777251U>, 316U, fastdiam::MessageType::Request, true>;
-using TestMessageB = fastdiam::
-    Message<fastdiam::TestMessageDataB, fastdiam::ApplicationId<16777251U>, 316U, fastdiam::MessageType::Answer>;
-using TestMessageError = fastdiam::
-    Message<fastdiam::TestMessageDataError, fastdiam::ApplicationId<16777251U>, 316U, fastdiam::MessageType::Error>;
+using TestMessageA     = fastdiam::Message<fastdiam::TestMessageDataA,
+                                           fastdiam::ApplicationId<16777251U>,
+                                           fastdiam::CommandCode<316U>,
+                                           fastdiam::MessageType::Request,
+                                           true>;
+using TestMessageB     = fastdiam::Message<fastdiam::TestMessageDataB,
+                                           fastdiam::ApplicationId<16777251U>,
+                                           fastdiam::CommandCode<316U>,
+                                           fastdiam::MessageType::Answer>;
+using TestMessageError = fastdiam::Message<fastdiam::TestMessageDataError,
+                                           fastdiam::ApplicationId<16777251U>,
+                                           fastdiam::CommandCode<316U>,
+                                           fastdiam::MessageType::Error>;
 
-using AnyApplicationMessage =
-    fastdiam::Message<fastdiam::AnyApplicationData, fastdiam::AnyApplicationId, 258U, fastdiam::MessageType::Request>;
+using AnyApplicationMessage = fastdiam::Message<fastdiam::AnyApplicationData,
+                                                fastdiam::AnyApplicationId,
+                                                fastdiam::CommandCode<258U>,
+                                                fastdiam::MessageType::Request>;
 static_assert(not fastdiam::MessageInfo<AnyApplicationMessage>::hasFixedApplicationId);
 static_assert(std::same_as<TestMessageA::DataType, fastdiam::TestMessageDataA>);
 static_assert(std::same_as<fastdiam::MessageInfo<TestMessageA>::DataType, fastdiam::TestMessageDataA>);

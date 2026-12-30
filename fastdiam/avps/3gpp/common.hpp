@@ -300,9 +300,8 @@ enum class GmlcRestriction : std::uint32_t
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class GroupServiceId : std::uint32_t
 {
-    GroupSpecificNasLevelCongestionControl = 1,  // Group specific NAS level congestion control
-    GroupSpecificMonitoringOfNumberOfUesPresentInAGeographicalArea =
-        2,  // Group specific Monitoring of Number of UEs present in a geographical area
+    GroupSpecificNasLevelCongestionControl                         = 1,  // Group specific NAS level congestion control
+    GroupSpecificMonitoringOfNumberOfUesPresentInAGeographicalArea = 2,  // Group specific Monitoring of Number of UEs present in a geographical area
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
@@ -462,19 +461,18 @@ enum class MeasurementPeriodUmts : std::uint32_t
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class MonitoringType : std::uint32_t
 {
-    LossOfConnectivity                    = 0,  // LOSS_OF_CONNECTIVITY
-    UeReachability                        = 1,  // UE_REACHABILITY
-    LocationReporting                     = 2,  // LOCATION_REPORTING
-    ChangeOfImsiImeiSvAssociation         = 3,  // CHANGE_OF_IMSI_IMEI(SV)_ASSOCIATION
-    RoamingStatus                         = 4,  // ROAMING_STATUS
-    CommunicationFailure                  = 5,  // COMMUNICATION_FAILURE
-    AvailabilityAfterDdnFailure           = 6,  // AVAILABILITY_AFTER_DDN_FAILURE
-    NumberOfUesPresentInAGeographicalArea = 7,  // NUMBER_OF_UES_PRESENT_IN_A_GEOGRAPHICAL_AREA
-    UeReachabilityAndIdleStatusIndication = 8,  // UE_REACHABILITY_AND_IDLE_STATUS_INDICATION
-    AvailabilityAfterDdnFailureAndIdleStatusIndication =
-        9,                       // AVAILABILITY_AFTER_DDN_FAILURE_AND_IDLE_STATUS_INDICATION
-    PdnConnectivityStatus = 10,  // PDN_CONNECTIVITY_STATUS
-    SatSfOperationInfo    = 11,  // SAT_SF_OPERATION_INFO
+    LossOfConnectivity                                 = 0,   // LOSS_OF_CONNECTIVITY
+    UeReachability                                     = 1,   // UE_REACHABILITY
+    LocationReporting                                  = 2,   // LOCATION_REPORTING
+    ChangeOfImsiImeiSvAssociation                      = 3,   // CHANGE_OF_IMSI_IMEI(SV)_ASSOCIATION
+    RoamingStatus                                      = 4,   // ROAMING_STATUS
+    CommunicationFailure                               = 5,   // COMMUNICATION_FAILURE
+    AvailabilityAfterDdnFailure                        = 6,   // AVAILABILITY_AFTER_DDN_FAILURE
+    NumberOfUesPresentInAGeographicalArea              = 7,   // NUMBER_OF_UES_PRESENT_IN_A_GEOGRAPHICAL_AREA
+    UeReachabilityAndIdleStatusIndication              = 8,   // UE_REACHABILITY_AND_IDLE_STATUS_INDICATION
+    AvailabilityAfterDdnFailureAndIdleStatusIndication = 9,   // AVAILABILITY_AFTER_DDN_FAILURE_AND_IDLE_STATUS_INDICATION
+    PdnConnectivityStatus                              = 10,  // PDN_CONNECTIVITY_STATUS
+    SatSfOperationInfo                                 = 11,  // SAT_SF_OPERATION_INFO
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
@@ -1031,14 +1029,12 @@ enum class IdrFlags : std::uint32_t
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class PlmnRatUsageControl : std::uint32_t
 {
-    RestrictionToGeranAccess  = 1U << 0,  // Restriction to GERAN access subjected to the serving PLMN operator policy
-    RestrictionToUtranAccess  = 1U << 1,  // Restriction to UTRAN access subjected to the serving PLMN operator policy
-    RestrictionToEUtranAccess = 1U << 2,  // Restriction to E-UTRAN access subjected to the serving PLMN operator policy
-    RestrictionToNrAccess     = 1U << 3,  // Restriction to NR access subjected to the serving PLMN operator policy
-    RestrictionToEUtranOverSatelliteAccess = 1U
-        << 4,  // Restriction to E-UTRAN over satellite access subjected to the serving PLMN operator policy
-    RestrictionToNrOverSatelliteAccess = 1U
-        << 5,  // Restriction to NR over satellite access subjected to the serving PLMN operator policy
+    RestrictionToGeranAccess               = 1U << 0,  // Restriction to GERAN access subjected to the serving PLMN operator policy
+    RestrictionToUtranAccess               = 1U << 1,  // Restriction to UTRAN access subjected to the serving PLMN operator policy
+    RestrictionToEUtranAccess              = 1U << 2,  // Restriction to E-UTRAN access subjected to the serving PLMN operator policy
+    RestrictionToNrAccess                  = 1U << 3,  // Restriction to NR access subjected to the serving PLMN operator policy
+    RestrictionToEUtranOverSatelliteAccess = 1U << 4,  // Restriction to E-UTRAN over satellite access subjected to the serving PLMN operator policy
+    RestrictionToNrOverSatelliteAccess     = 1U << 5,  // Restriction to NR over satellite access subjected to the serving PLMN operator policy
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
@@ -1087,371 +1083,363 @@ enum class SubscriptionDataFlags : std::uint32_t
     StoreForwardSatelliteOperationAllowedIndication = 1U << 6,  // Store-Forward-Satellite-Operation-Allowed-Indication
 };
 
-using AMsisdnAvp                = Avp<1643, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using AaaFailureIndicationAvp   = Avp<1518, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using AbsentUserDiagnosticSmAvp = Avp<3322, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AbsoluteEndFractionalSecondsAvp   = Avp<569, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using AbsoluteEndTimeAvp                = Avp<568, 0, Time, AvpFlag::None, AvpFlag::None>;
-using AbsoluteStartFractionalSecondsAvp = Avp<567, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using AbsoluteStartTimeAvp              = Avp<566, 0, Time, AvpFlag::None, AvpFlag::None>;
-using AccessRestrictionDataAvp          = Avp<1426, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ActiveTimeAvp                     = Avp<4324, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using AdditionalContextIdentifierAvp    = Avp<1683, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using AgeOfLocationInformationAvp       = Avp<1611, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using AlternateDigestAlgorithmAvp       = Avp<662, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using AlternateDigestHa1Avp             = Avp<663, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using AnidAvp             = Avp<1504, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
-using ApnOiReplacementAvp = Avp<1427, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AuthenticationInformationSimAvp = Avp<301, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AuthorizationInformationSimAvp  = Avp<302, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AuthorizedDiscoveryRangeAvp     = Avp<3708, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using Avp3gpp2MeidAvp                 = Avp<1471, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using Avp3gppAaaServerNameAvp =
-    Avp<318, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
-using Avp3gppChargingCharacteristicsAvp       = Avp<13, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
-using Avp3gppWlanApnIdAvp                     = Avp<100, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using Avp5qiAvp                               = Avp<1713, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
-using BatteryIndicatorAvp                     = Avp<3185, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using BootstrapinfocreationtimeAvp            = Avp<408, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using BroadcastLocationAssistanceDataTypesAvp = Avp<1700, 10415, Unsigned64, AvpFlag::None, AvpFlag::None>;
-using BssidAvp                                = Avp<2716, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CVidEndAvp                              = Avp<556, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using CVidStartAvp                            = Avp<555, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using CarrierFrequencyAvp                     = Avp<1696, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using CellGlobalIdentityAvp                   = Avp<1604, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using ChargedPartyAvp                         = Avp<857, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
-using ClassifierIdAvp                         = Avp<512, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using ClientIdentityAvp                       = Avp<1480, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CollectionPeriodM7NrAvp                 = Avp<1724, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using CommunicationDurationTimeAvp            = Avp<3116, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ConfidentialityKeyAvp                   = Avp<625, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using ContextIdentifierAvp                    = Avp<1423, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CoreNetworkRestrictionsAvp              = Avp<1704, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using CsgIdAvp                                = Avp<1437, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DayOfMonthMaskAvp                       = Avp<564, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using DayOfWeekMaskAvp                        = Avp<563, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using DestinationSipUriAvp                    = Avp<3327, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using DigestAlgorithmAvp                      = Avp<111, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DigestHa1Avp                            = Avp<121, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DigestQopAvp                            = Avp<110, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DigestRealmAvp                          = Avp<104, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DlBufferingSuggestedPacketCountAvp      = Avp<1674, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
-using DsaFlagsAvp                 = Avp<1422, 10415, BitMask<DsaFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DsrFlagsAvp                 = Avp<1421, 10415, BitMask<DsrFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using EUtranCellGlobalIdentityAvp = Avp<1602, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using EapMasterSessionKeyAvp      = Avp<464, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using EapPayloadAvp               = Avp<462, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using EdrxCycleLengthValueAvp     = Avp<1692, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using EmergencyServicesAvp       = Avp<1538, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using EnodebIdAvp                = Avp<4008, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using EthEtherTypeAvp            = Avp<550, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using EthSapAvp                  = Avp<551, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using Eui64AddressAvp            = Avp<527, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using Eui64AddressMaskPatternAvp = Avp<529, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using EventThresholdEvent1fAvp   = Avp<1661, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
-using EventThresholdEvent1iAvp   = Avp<1662, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
-using EventThresholdRsrpAvp      = Avp<1629, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using EventThresholdRsrqAvp      = Avp<1630, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using EventThresholdSinrAvp      = Avp<1721, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ExperimentalResultCodeAvp  = Avp<298, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ExpirationDateAvp          = Avp<1439, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ExtPdpAddressAvp           = Avp<1621, 10415, Address, AvpFlag::None, AvpFlag::None>;
-using ExtPdpTypeAvp              = Avp<1620, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using ExtendedEnodebIdAvp        = Avp<4013, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using ExtendedMaxRequestedBwDlAvp = Avp<554, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ExtendedMaxRequestedBwUlAvp = Avp<555, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ExternalIdentifierAvp       = Avp<3111, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using FeatureListAvp              = Avp<630, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using FeatureListIdAvp            = Avp<629, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using FilterRulePrecedenceAvp     = Avp<510, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using FramedInterfaceIdAvp        = Avp<96, 0, Unsigned64, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using FramedIpAddressAvp          = Avp<8, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using FramedIpv6PrefixAvp         = Avp<97, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using GaaServiceIdentifierAvp     = Avp<403, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using GbaUsersecsettingsAvp       = Avp<400, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using GeodeticInformationAvp      = Avp<1609, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using GeographicalInformationAvp  = Avp<1608, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using GmlcAddressAvp              = Avp<2405, 10415, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using GmlcNumberAvp               = Avp<1474, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using GroupPlmnIdAvp              = Avp<1677, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using GuaranteedFlowBitratesAvp   = Avp<1715, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
-using HessidAvp                  = Avp<1525, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using HighPriorityAccessInfoAvp  = Avp<1542, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using HighUserPriorityAvp        = Avp<559, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using HplmnOdbAvp                = Avp<1418, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using HssIdAvp                   = Avp<3325, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using IdaFlagsAvp                = Avp<1441, 10415, BitMask<IdaFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using IdleStatusTimestampAvp     = Avp<4323, 10415, Time, AvpFlag::None, AvpFlag::None>;
-using IdrFlagsAvp                = Avp<1490, 10415, BitMask<IdrFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ImeiAvp                    = Avp<1402, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ImeiChangeAvp              = Avp<3141, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using IntegrityKeyAvp            = Avp<626, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using IpAddressAvp               = Avp<518, 0, Address, AvpFlag::None, AvpFlag::None>;
-using IpAddressEndAvp            = Avp<521, 0, Address, AvpFlag::None, AvpFlag::None>;
-using IpAddressStartAvp          = Avp<520, 0, Address, AvpFlag::None, AvpFlag::None>;
-using IpBitMaskWidthAvp          = Avp<523, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using IpOptionValueAvp           = Avp<539, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using IpSmGwNameAvp              = Avp<3101, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using IpSmGwNumberAvp            = Avp<3100, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using IpSmGwRealmAvp             = Avp<3112, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using KeyExpirytimeAvp           = Avp<404, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using LastUeActivityTimeAvp      = Avp<1494, 10415, Time, AvpFlag::None, AvpFlag::None>;
-using LcsCapabilitiesSetsAvp     = Avp<2404, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using LineIdentifierAvp          = Avp<500, 13019, OctetString, AvpFlag::None, AvpFlag::None>;
-using ListOfMeasurementsAvp      = Avp<1625, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using LmsiAvp                    = Avp<2400, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using LoadValueAvp               = Avp<652, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
-using LocalGroupIdAvp            = Avp<1678, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using LocationAreaIdentityAvp    = Avp<1606, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using LocationDataAvp            = Avp<128, 0, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using LocationInformationAvp     = Avp<127, 0, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using LogicalAccessIdAvp         = Avp<302, 13019, OctetString, AvpFlag::None, AvpFlag::None>;
-using LowUserPriorityAvp         = Avp<558, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using MacAddressAvp              = Avp<524, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using MacAddressMaskPatternAvp   = Avp<526, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using MaxRequestedBandwidthDlAvp = Avp<515, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using MaxRequestedBandwidthUlAvp = Avp<516, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using MaximumDetectionTimeAvp    = Avp<3131, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MaximumFlowBitratesAvp     = Avp<1716, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
-using MaximumLatencyAvp          = Avp<3133, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MaximumNumberOfReportsAvp  = Avp<3128, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MaximumResponseTimeAvp     = Avp<3134, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MaximumUeAvailabilityTimeAvp = Avp<3329, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
-using MbsfnAreaIdAvp               = Avp<1695, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using MdtAllowedPlmnIdAvp          = Avp<1671, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using MeKeyMaterialAvp             = Avp<405, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MeasurementQuantityAvp       = Avp<1660, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using Mip6FeatureVectorAvp         = Avp<124, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
-using Mip6HomeLinkPrefixAvp        = Avp<125, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using MipHomeAgentAddressAvp       = Avp<334, 0, Address, AvpFlag::None, AvpFlag::None>;
-using MmeNameAvp                   = Avp<2402, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MmeNumberForMtSmsAvp         = Avp<1645, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using MmeRealmAvp                  = Avp<2408, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
-using MobileNodeIdentifierAvp  = Avp<506, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
-using MonitoringDurationAvp    = Avp<3130, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MonthOfYearMaskAvp       = Avp<565, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using MpsPriorityAvp           = Avp<1616, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using MscNumberAvp             = Avp<2403, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MsisdnAvp                = Avp<701, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MtcProviderIdAvp         = Avp<3179, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using NafIdAvp                 = Avp<402, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using NrCellGlobalIdentityAvp  = Avp<1726, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using OcFeatureVectorAvp       = Avp<622, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
-using OcPeerAlgoAvp            = Avp<648, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
-using OcReductionPercentageAvp = Avp<627, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using OcSequenceNumberAvp      = Avp<624, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
-using OcValidityDurationAvp    = Avp<625, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using OmcIdAvp                 = Avp<1466, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using OperatorDeterminedBarringAvp = Avp<1425, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using OperatorNameAvp              = Avp<126, 0, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using OriginatingSipUriAvp         = Avp<3326, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using PagingTimeWindowLengthAvp    = Avp<1703, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using Pc5LinkAmbrAvp               = Avp<1718, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
-using Pc5RangeAvp                  = Avp<1717, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
-using PdpAddressAvp                = Avp<1227, 10415, Address, AvpFlag::None, AvpFlag::None>;
-using PdpTypeAvp                   = Avp<1470, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PeriodicTimeAvp              = Avp<3117, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PlmnRatUsageControlAvp       = Avp<1728, 10415, BitMask<PlmnRatUsageControl>, AvpFlag::None, AvpFlag::None>;
-using PortAvp                      = Avp<530, 0, Integer32, AvpFlag::None, AvpFlag::None>;
-using PortEndAvp                   = Avp<533, 0, Integer32, AvpFlag::None, AvpFlag::None>;
-using PortStartAvp                 = Avp<532, 0, Integer32, AvpFlag::None, AvpFlag::None>;
-using PositioningMethodAvp         = Avp<1659, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using PreferredDataModeAvp         = Avp<1686, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using PrimaryChargingCollectionFunctionNameAvp = Avp<621, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PriorityLevelAvp                         = Avp<1046, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ProseDirectAllowedAvp = Avp<3704, 10415, BitMask<ProseDirectAllowed>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ProsePermissionAvp    = Avp<3702, 10415, BitMask<ProsePermission>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PublicIdentityAvp     = Avp<601, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using QosParametersAvp      = Avp<576, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using QosProfileIdAvp       = Avp<573, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using QosSubscribedAvp      = Avp<1404, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RatFrequencySelectionPriorityIdAvp = Avp<1440, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ReachabilityCauseAvp               = Avp<4325, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ReachabilityTypeAvp                = Avp<3132, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ReasonInfoAvp                      = Avp<617, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ReferenceIdValidityTimeAvp         = Avp<3148, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RegionalSubscriptionZoneCodeAvp    = Avp<1446, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ReportingTriggerAvp                = Avp<1626, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ResetIdAvp                         = Avp<1670, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using RestorationPriorityAvp             = Avp<1663, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using RoutingAreaIdentityAvp             = Avp<1605, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using RtrFlagsAvp                        = Avp<659, 10415, BitMask<RtrFlags>, AvpFlag::None, AvpFlag::Mandatory>;
-using SVidEndAvp                         = Avp<554, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using SVidStartAvp                       = Avp<553, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ScAddressAvp                       = Avp<3300, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ScefIdAvp                          = Avp<3125, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ScefRealmAvp                       = Avp<1684, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
-using ScefReferenceIdAvp                 = Avp<3124, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ScefReferenceIdExtAvp              = Avp<3186, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
-using ScefReferenceIdForDeletionAvp      = Avp<3126, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ScefReferenceIdForDeletionExtAvp   = Avp<3187, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
-using SecondaryChargingCollectionFunctionNameAvp = Avp<622, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SequenceNumberAvp                          = Avp<716, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ServedPartyIpAddressAvp                    = Avp<848, 10415, Address, AvpFlag::None, AvpFlag::None>;
-using ServerNameAvp                              = Avp<602, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ServiceAreaIdentityAvp                     = Avp<1607, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using ServiceGapTimeAvp                          = Avp<1698, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ServiceIndicationAvp                       = Avp<704, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ServiceResultCodeAvp                       = Avp<3147, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ServiceSelectionAvp                        = Avp<493, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ServicetypeidentityAvp                     = Avp<1484, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SessionTimeoutAvp                          = Avp<27, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SgsnNameAvp                 = Avp<2409, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
-using SgsnNumberAvp               = Avp<1489, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SgsnRealmAvp                = Avp<2410, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
-using ShUserDataAvp               = Avp<702, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SipAuthenticateAvp          = Avp<609, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SipAuthenticationContextAvp = Avp<611, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SipAuthenticationSchemeAvp  = Avp<608, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SipAuthorizationAvp         = Avp<610, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SipItemNumberAvp            = Avp<613, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SipNumberAuthItemsAvp       = Avp<607, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SmRpSmeaAvp                 = Avp<3309, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SoftwareVersionAvp          = Avp<1403, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SourceidAvp                 = Avp<649, 0, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
-using SsCodeAvp                   = Avp<1476, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SsStatusAvp                 = Avp<1477, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SsidAvp           = Avp<1524, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using StnSrAvp          = Avp<1433, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SubscribedArpiAvp = Avp<1708, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using SubscribedPeriodicRauTauTimerAvp = Avp<1619, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using SubscriptionDataFlagsAvp         = Avp<1654, 10415, BitMask<SubscriptionDataFlags>, AvpFlag::None, AvpFlag::None>;
-using SubscriptionIdDataAvp            = Avp<444, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SupportedMonitoringEventsAvp     = Avp<3144, 10415, Unsigned64, AvpFlag::None, AvpFlag::None>;
-using TcpFlagTypeAvp                   = Avp<544, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using TcpOptionValueAvp                = Avp<542, 0, OctetString, AvpFlag::None, AvpFlag::None>;
-using ThirdContextIdentifierAvp        = Avp<1719, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using TimeOfDayEndAvp                  = Avp<562, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using TimeOfDayStartAvp                = Avp<561, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using TimeZoneAvp                      = Avp<1642, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
-using TimezoneOffsetAvp                = Avp<571, 0, Integer32, AvpFlag::None, AvpFlag::None>;
-using TraceCollectionEntityAvp         = Avp<1452, 10415, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TraceEventListAvp                = Avp<1465, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TraceInterfaceListAvp            = Avp<1464, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TraceNeTypeListAvp               = Avp<1463, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TraceReferenceAvp                = Avp<1459, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TraceReportingConsumerUriAvp     = Avp<1727, 10415, DiameterURI, AvpFlag::None, AvpFlag::None>;
-using TrackingAreaIdentityAvp          = Avp<1603, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using TsCodeAvp                        = Avp<1487, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using UeLocalIpAddressAvp              = Avp<2805, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
-using UePc5AmbrAvp                     = Avp<1693, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using UeUsageTypeAvp                   = Avp<1680, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using UiccKeyMaterialAvp               = Avp<406, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using UserIdAvp                        = Avp<1444, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
-using UserLocationInfoTimeAvp          = Avp<2812, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
-using V2xPermissionAvp                 = Avp<1689, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using VisitedNetworkIdentifierAvp      = Avp<600, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using VisitedPlmnIdAvp                 = Avp<1407, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using WildcardedPublicIdentityAvp      = Avp<634, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using WlanOffloadabilityEutranAvp      = Avp<1668, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using WlanOffloadabilityUtranAvp       = Avp<1669, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using AccuracyAvp                      = Avp<3137, 10415, Accuracy, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AerialUeSubscriptionInformationAvp =
-    Avp<1699, 10415, AerialUeSubscriptionInformation, AvpFlag::None, AvpFlag::None>;
-using AllApnConfigurationsIncludedIndicatorAvp =
-    Avp<1428, 10415, AllApnConfigurationsIncludedIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AnTrustedAvp        = Avp<1503, 10415, AnTrusted, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
-using AssociationTypeAvp  = Avp<3138, 10415, AssociationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AuthRequestTypeAvp  = Avp<274, 0, AuthRequestType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AuthSessionStateAvp = Avp<277, 0, AuthSessionState, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AuthenticationMethodAvp    = Avp<300, 10415, AuthenticationMethod, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CancellationTypeAvp        = Avp<1420, 10415, CancellationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CollectionPeriodM6NrAvp    = Avp<1723, 10415, CollectionPeriodM6Nr, AvpFlag::None, AvpFlag::None>;
-using CollectionPeriodRrmLteAvp  = Avp<1657, 10415, CollectionPeriodRrmLte, AvpFlag::None, AvpFlag::None>;
-using CollectionPeriodRrmNrAvp   = Avp<1722, 10415, CollectionPeriodRrmNr, AvpFlag::None, AvpFlag::None>;
-using CollectionPeriodRrmUmtsAvp = Avp<1658, 10415, CollectionPeriodRrmUmts, AvpFlag::None, AvpFlag::None>;
-using CompleteDataListIncludedIndicatorAvp =
-    Avp<1468, 10415, CompleteDataListIncludedIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CsgAccessModeAvp            = Avp<2317, 10415, CsgAccessMode, AvpFlag::None, AvpFlag::None>;
-using CsgMembershipIndicationAvp  = Avp<2318, 10415, CsgMembershipIndication, AvpFlag::None, AvpFlag::None>;
-using CurrentLocationRetrievedAvp = Avp<1610, 10415, CurrentLocationRetrieved, AvpFlag::None, AvpFlag::None>;
-using DataReferenceAvp            = Avp<703, 10415, DataReference, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DaylightSavingTimeAvp       = Avp<1650, 10415, DaylightSavingTime, AvpFlag::None, AvpFlag::None>;
-using DiffservCodePointAvp        = Avp<535, 0, DiffservCodePoint, AvpFlag::None, AvpFlag::None>;
-using DirectionAvp                = Avp<514, 0, Direction, AvpFlag::None, AvpFlag::None>;
-using DrmpAvp                     = Avp<301, 0, Drmp, AvpFlag::None, AvpFlag::None>;
-using ErrorDiagnosticAvp          = Avp<1614, 10415, ErrorDiagnostic, AvpFlag::None, AvpFlag::None>;
-using EthernetPdnTypeIndicatorAvp = Avp<1707, 10415, EthernetPdnTypeIndicator, AvpFlag::None, AvpFlag::None>;
-using EventHandlingAvp            = Avp<3149, 10415, EventHandling, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using FragmentationFlagAvp        = Avp<536, 0, FragmentationFlag, AvpFlag::None, AvpFlag::None>;
-using GbaTypeAvp                  = Avp<410, 10415, GbaType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using GbaUAwarenessIndicatorAvp   = Avp<407, 10415, GbaUAwarenessIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using GmlcRestrictionAvp          = Avp<1481, 10415, GmlcRestriction, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using GroupServiceIdAvp           = Avp<1676, 10415, GroupServiceId, AvpFlag::None, AvpFlag::None>;
-using IabOperationPermissionAvp   = Avp<1709, 10415, IabOperationPermission, AvpFlag::None, AvpFlag::None>;
-using IcmpCodeAvp                 = Avp<547, 0, IcmpCode, AvpFlag::None, AvpFlag::None>;
-using IcmpTypeNumberAvp           = Avp<546, 0, IcmpTypeNumber, AvpFlag::None, AvpFlag::None>;
-using IcsIndicatorAvp             = Avp<1491, 10415, IcsIndicator, AvpFlag::None, AvpFlag::None>;
-using ImsVoiceOverPsSessionsSupportedAvp =
-    Avp<1492, 10415, ImsVoiceOverPsSessionsSupported, AvpFlag::None, AvpFlag::None>;
-using Interworking5gsIndicatorAvp   = Avp<1706, 10415, Interworking5gsIndicator, AvpFlag::None, AvpFlag::None>;
-using IpOptionTypeAvp               = Avp<538, 0, IpOptionType, AvpFlag::None, AvpFlag::None>;
-using IpSmGwSbiSupportIndicatorAvp  = Avp<3348, 10415, IpSmGwSbiSupportIndicator, AvpFlag::None, AvpFlag::Mandatory>;
-using JobTypeAvp                    = Avp<1623, 10415, JobType, AvpFlag::None, AvpFlag::None>;
-using LipaPermissionAvp             = Avp<1618, 10415, LipaPermission, AvpFlag::None, AvpFlag::None>;
-using LoadTypeAvp                   = Avp<651, 0, LoadType, AvpFlag::None, AvpFlag::None>;
-using LoggingDurationAvp            = Avp<1632, 10415, LoggingDuration, AvpFlag::None, AvpFlag::None>;
-using LoggingIntervalAvp            = Avp<1631, 10415, LoggingInterval, AvpFlag::None, AvpFlag::None>;
-using LossOfConnectivityReasonAvp   = Avp<3162, 10415, LossOfConnectivityReason, AvpFlag::None, AvpFlag::Mandatory>;
-using MdtUserConsentAvp             = Avp<1634, 10415, MdtUserConsent, AvpFlag::None, AvpFlag::None>;
-using MeasurementPeriodLteAvp       = Avp<1655, 10415, MeasurementPeriodLte, AvpFlag::None, AvpFlag::None>;
-using MeasurementPeriodUmtsAvp      = Avp<1656, 10415, MeasurementPeriodUmts, AvpFlag::None, AvpFlag::None>;
-using MonitoringTypeAvp             = Avp<3127, 10415, MonitoringType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MonteLocationTypeAvp          = Avp<3136, 10415, MonteLocationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using NegatedAvp                    = Avp<517, 0, Negated, AvpFlag::None, AvpFlag::None>;
-using NetworkAccessModeAvp          = Avp<1417, 10415, NetworkAccessMode, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using NodeTypeAvp                   = Avp<3153, 10415, NodeType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using NonIpDataDeliveryMechanismAvp = Avp<1682, 10415, NonIpDataDeliveryMechanism, AvpFlag::None, AvpFlag::None>;
-using NonIpPdnTypeIndicatorAvp      = Avp<1681, 10415, NonIpPdnTypeIndicator, AvpFlag::None, AvpFlag::None>;
-using NotificationToUeUserAvp       = Avp<1478, 10415, NotificationToUeUser, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using OcRegTimerExtAvp              = Avp<667, 10415, OcRegTimerExt, AvpFlag::None, AvpFlag::Mandatory>;
-using OcReportTypeAvp               = Avp<626, 0, OcReportType, AvpFlag::None, AvpFlag::None>;
-using OperationModeAvp              = Avp<1702, 10415, OperationMode, AvpFlag::None, AvpFlag::None>;
-using Pc5RatTypeAvp                 = Avp<4604, 10415, Pc5RatType, AvpFlag::None, AvpFlag::Mandatory>;
-using PdnConnectionContinuityAvp    = Avp<1690, 10415, PdnConnectionContinuity, AvpFlag::None, AvpFlag::None>;
-using PdnConnectivityStatusTypeAvp  = Avp<3182, 10415, PdnConnectivityStatusType, AvpFlag::None, AvpFlag::Mandatory>;
-using PdnGwAllocationTypeAvp        = Avp<1438, 10415, PdnGwAllocationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PdnTypeAvp                    = Avp<1456, 10415, PdnType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PeriodicCommunicationIndicatorAvp =
-    Avp<3115, 10415, PeriodicCommunicationIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PlmnClientAvp              = Avp<1482, 10415, PlmnClient, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PlmnIdRequestedAvp         = Avp<3172, 10415, PlmnIdRequested, AvpFlag::None, AvpFlag::Mandatory>;
-using PreEmptionCapabilityAvp    = Avp<1047, 10415, PreEmptionCapability, AvpFlag::None, AvpFlag::None>;
-using PreEmptionVulnerabilityAvp = Avp<1048, 10415, PreEmptionVulnerability, AvpFlag::None, AvpFlag::None>;
-using ProtocolAvp                = Avp<513, 0, Protocol, AvpFlag::None, AvpFlag::None>;
-using QosClassIdentifierAvp      = Avp<1028, 10415, QosClassIdentifier, AvpFlag::None, AvpFlag::None>;
-using QosSemanticsAvp            = Avp<575, 0, QosSemantics, AvpFlag::None, AvpFlag::None>;
-using RatTypeAvp                 = Avp<1032, 10415, RatType, AvpFlag::None, AvpFlag::None>;
-using RdsIndicatorAvp            = Avp<1697, 10415, RdsIndicator, AvpFlag::None, AvpFlag::None>;
-using ReachabilityInformationAvp = Avp<3140, 10415, ReachabilityInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ReasonCodeAvp              = Avp<616, 10415, ReasonCode, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RelayNodeIndicatorAvp      = Avp<1633, 10415, RelayNodeIndicator, AvpFlag::None, AvpFlag::None>;
-using ReportAmountAvp            = Avp<1628, 10415, ReportAmount, AvpFlag::None, AvpFlag::None>;
-using ReportIntervalAvp          = Avp<1627, 10415, ReportInterval, AvpFlag::None, AvpFlag::None>;
-using RoamingInformationAvp      = Avp<3139, 10415, RoamingInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RoamingRestrictedDueToUnsupportedFeatureAvp =
-    Avp<1457, 10415, RoamingRestrictedDueToUnsupportedFeature, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SensorMeasurementAvp           = Avp<1725, 10415, SensorMeasurement, AvpFlag::None, AvpFlag::None>;
-using ServerAssignmentTypeAvp        = Avp<614, 10415, ServerAssignmentType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SessionPriorityAvp             = Avp<650, 10415, SessionPriority, AvpFlag::None, AvpFlag::Mandatory>;
-using SiptoLocalNetworkPermissionAvp = Avp<1665, 10415, SiptoLocalNetworkPermission, AvpFlag::None, AvpFlag::None>;
-using SiptoPermissionAvp             = Avp<1613, 10415, SiptoPermission, AvpFlag::None, AvpFlag::None>;
-using SmDeliveryCauseAvp             = Avp<3321, 10415, SmDeliveryCause, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using StationaryIndicationAvp        = Avp<3119, 10415, StationaryIndication, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SubscribedVsrvccAvp            = Avp<1636, 10415, SubscribedVsrvcc, AvpFlag::None, AvpFlag::None>;
-using SubscriberStatusAvp            = Avp<1424, 10415, SubscriberStatus, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SubscriptionIdTypeAvp          = Avp<450, 0, SubscriptionIdType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TcpOptionTypeAvp               = Avp<541, 0, TcpOptionType, AvpFlag::None, AvpFlag::None>;
-using TimezoneFlagAvp                = Avp<570, 0, TimezoneFlag, AvpFlag::None, AvpFlag::None>;
-using TraceDepthAvp                  = Avp<1462, 10415, TraceDepth, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TrafficProfileAvp              = Avp<3183, 10415, TrafficProfile, AvpFlag::None, AvpFlag::Mandatory>;
-using TreatmentActionAvp             = Avp<572, 0, TreatmentAction, AvpFlag::None, AvpFlag::None>;
-using TypeOfExternalIdentifierAvp    = Avp<3168, 10415, TypeOfExternalIdentifier, AvpFlag::None, AvpFlag::Mandatory>;
-using UseAssignedAddressAvp          = Avp<534, 0, UseAssignedAddress, AvpFlag::None, AvpFlag::None>;
-using UserStateAvp                   = Avp<1499, 10415, UserState, AvpFlag::None, AvpFlag::None>;
-using VplmnDynamicAddressAllowedAvp =
-    Avp<1432, 10415, VplmnDynamicAddressAllowed, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using VplmnLipaAllowedAvp = Avp<1617, 10415, VplmnLipaAllowed, AvpFlag::None, AvpFlag::None>;
+using AMsisdnAvp                                  = Avp<1643, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using AaaFailureIndicationAvp                     = Avp<1518, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using AbsentUserDiagnosticSmAvp                   = Avp<3322, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AbsoluteEndFractionalSecondsAvp             = Avp<569, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using AbsoluteEndTimeAvp                          = Avp<568, 0, Time, AvpFlag::None, AvpFlag::None>;
+using AbsoluteStartFractionalSecondsAvp           = Avp<567, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using AbsoluteStartTimeAvp                        = Avp<566, 0, Time, AvpFlag::None, AvpFlag::None>;
+using AccessRestrictionDataAvp                    = Avp<1426, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ActiveTimeAvp                               = Avp<4324, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using AdditionalContextIdentifierAvp              = Avp<1683, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using AgeOfLocationInformationAvp                 = Avp<1611, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using AlternateDigestAlgorithmAvp                 = Avp<662, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using AlternateDigestHa1Avp                       = Avp<663, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using AnidAvp                                     = Avp<1504, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ApnOiReplacementAvp                         = Avp<1427, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AuthenticationInformationSimAvp             = Avp<301, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AuthorizationInformationSimAvp              = Avp<302, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AuthorizedDiscoveryRangeAvp                 = Avp<3708, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using Avp3gpp2MeidAvp                             = Avp<1471, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using Avp3gppAaaServerNameAvp                     = Avp<318, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using Avp3gppChargingCharacteristicsAvp           = Avp<13, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
+using Avp3gppWlanApnIdAvp                         = Avp<100, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using Avp5qiAvp                                   = Avp<1713, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
+using BatteryIndicatorAvp                         = Avp<3185, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using BootstrapinfocreationtimeAvp                = Avp<408, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using BroadcastLocationAssistanceDataTypesAvp     = Avp<1700, 10415, Unsigned64, AvpFlag::None, AvpFlag::None>;
+using BssidAvp                                    = Avp<2716, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using CVidEndAvp                                  = Avp<556, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using CVidStartAvp                                = Avp<555, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using CarrierFrequencyAvp                         = Avp<1696, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using CellGlobalIdentityAvp                       = Avp<1604, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using ChargedPartyAvp                             = Avp<857, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
+using ClassifierIdAvp                             = Avp<512, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using ClientIdentityAvp                           = Avp<1480, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using CollectionPeriodM7NrAvp                     = Avp<1724, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using CommunicationDurationTimeAvp                = Avp<3116, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ConfidentialityKeyAvp                       = Avp<625, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using ContextIdentifierAvp                        = Avp<1423, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using CoreNetworkRestrictionsAvp                  = Avp<1704, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using CsgIdAvp                                    = Avp<1437, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DayOfMonthMaskAvp                           = Avp<564, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using DayOfWeekMaskAvp                            = Avp<563, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using DestinationSipUriAvp                        = Avp<3327, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using DigestAlgorithmAvp                          = Avp<111, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DigestHa1Avp                                = Avp<121, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DigestQopAvp                                = Avp<110, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DigestRealmAvp                              = Avp<104, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DlBufferingSuggestedPacketCountAvp          = Avp<1674, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
+using DsaFlagsAvp                                 = Avp<1422, 10415, BitMask<DsaFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DsrFlagsAvp                                 = Avp<1421, 10415, BitMask<DsrFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using EUtranCellGlobalIdentityAvp                 = Avp<1602, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using EapMasterSessionKeyAvp                      = Avp<464, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using EapPayloadAvp                               = Avp<462, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using EdrxCycleLengthValueAvp                     = Avp<1692, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using EmergencyServicesAvp                        = Avp<1538, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using EnodebIdAvp                                 = Avp<4008, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using EthEtherTypeAvp                             = Avp<550, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using EthSapAvp                                   = Avp<551, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using Eui64AddressAvp                             = Avp<527, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using Eui64AddressMaskPatternAvp                  = Avp<529, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using EventThresholdEvent1fAvp                    = Avp<1661, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
+using EventThresholdEvent1iAvp                    = Avp<1662, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
+using EventThresholdRsrpAvp                       = Avp<1629, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using EventThresholdRsrqAvp                       = Avp<1630, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using EventThresholdSinrAvp                       = Avp<1721, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using ExperimentalResultCodeAvp                   = Avp<298, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ExpirationDateAvp                           = Avp<1439, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ExtPdpAddressAvp                            = Avp<1621, 10415, Address, AvpFlag::None, AvpFlag::None>;
+using ExtPdpTypeAvp                               = Avp<1620, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using ExtendedEnodebIdAvp                         = Avp<4013, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using ExtendedMaxRequestedBwDlAvp                 = Avp<554, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using ExtendedMaxRequestedBwUlAvp                 = Avp<555, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using ExternalIdentifierAvp                       = Avp<3111, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using FeatureListAvp                              = Avp<630, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using FeatureListIdAvp                            = Avp<629, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using FilterRulePrecedenceAvp                     = Avp<510, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using FramedInterfaceIdAvp                        = Avp<96, 0, Unsigned64, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using FramedIpAddressAvp                          = Avp<8, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using FramedIpv6PrefixAvp                         = Avp<97, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GaaServiceIdentifierAvp                     = Avp<403, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GbaUsersecsettingsAvp                       = Avp<400, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GeodeticInformationAvp                      = Avp<1609, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using GeographicalInformationAvp                  = Avp<1608, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using GmlcAddressAvp                              = Avp<2405, 10415, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GmlcNumberAvp                               = Avp<1474, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GroupPlmnIdAvp                              = Avp<1677, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using GuaranteedFlowBitratesAvp                   = Avp<1715, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
+using HessidAvp                                   = Avp<1525, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using HighPriorityAccessInfoAvp                   = Avp<1542, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using HighUserPriorityAvp                         = Avp<559, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using HplmnOdbAvp                                 = Avp<1418, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using HssIdAvp                                    = Avp<3325, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using IdaFlagsAvp                                 = Avp<1441, 10415, BitMask<IdaFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using IdleStatusTimestampAvp                      = Avp<4323, 10415, Time, AvpFlag::None, AvpFlag::None>;
+using IdrFlagsAvp                                 = Avp<1490, 10415, BitMask<IdrFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ImeiAvp                                     = Avp<1402, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ImeiChangeAvp                               = Avp<3141, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using IntegrityKeyAvp                             = Avp<626, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using IpAddressAvp                                = Avp<518, 0, Address, AvpFlag::None, AvpFlag::None>;
+using IpAddressEndAvp                             = Avp<521, 0, Address, AvpFlag::None, AvpFlag::None>;
+using IpAddressStartAvp                           = Avp<520, 0, Address, AvpFlag::None, AvpFlag::None>;
+using IpBitMaskWidthAvp                           = Avp<523, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using IpOptionValueAvp                            = Avp<539, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using IpSmGwNameAvp                               = Avp<3101, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using IpSmGwNumberAvp                             = Avp<3100, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using IpSmGwRealmAvp                              = Avp<3112, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using KeyExpirytimeAvp                            = Avp<404, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using LastUeActivityTimeAvp                       = Avp<1494, 10415, Time, AvpFlag::None, AvpFlag::None>;
+using LcsCapabilitiesSetsAvp                      = Avp<2404, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using LineIdentifierAvp                           = Avp<500, 13019, OctetString, AvpFlag::None, AvpFlag::None>;
+using ListOfMeasurementsAvp                       = Avp<1625, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using LmsiAvp                                     = Avp<2400, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using LoadValueAvp                                = Avp<652, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
+using LocalGroupIdAvp                             = Avp<1678, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using LocationAreaIdentityAvp                     = Avp<1606, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using LocationDataAvp                             = Avp<128, 0, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using LocationInformationAvp                      = Avp<127, 0, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using LogicalAccessIdAvp                          = Avp<302, 13019, OctetString, AvpFlag::None, AvpFlag::None>;
+using LowUserPriorityAvp                          = Avp<558, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using MacAddressAvp                               = Avp<524, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using MacAddressMaskPatternAvp                    = Avp<526, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using MaxRequestedBandwidthDlAvp                  = Avp<515, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using MaxRequestedBandwidthUlAvp                  = Avp<516, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using MaximumDetectionTimeAvp                     = Avp<3131, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MaximumFlowBitratesAvp                      = Avp<1716, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
+using MaximumLatencyAvp                           = Avp<3133, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MaximumNumberOfReportsAvp                   = Avp<3128, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MaximumResponseTimeAvp                      = Avp<3134, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MaximumUeAvailabilityTimeAvp                = Avp<3329, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
+using MbsfnAreaIdAvp                              = Avp<1695, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using MdtAllowedPlmnIdAvp                         = Avp<1671, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using MeKeyMaterialAvp                            = Avp<405, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MeasurementQuantityAvp                      = Avp<1660, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using Mip6FeatureVectorAvp                        = Avp<124, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
+using Mip6HomeLinkPrefixAvp                       = Avp<125, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using MipHomeAgentAddressAvp                      = Avp<334, 0, Address, AvpFlag::None, AvpFlag::None>;
+using MmeNameAvp                                  = Avp<2402, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MmeNumberForMtSmsAvp                        = Avp<1645, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using MmeRealmAvp                                 = Avp<2408, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using MobileNodeIdentifierAvp                     = Avp<506, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using MonitoringDurationAvp                       = Avp<3130, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MonthOfYearMaskAvp                          = Avp<565, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using MpsPriorityAvp                              = Avp<1616, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using MscNumberAvp                                = Avp<2403, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MsisdnAvp                                   = Avp<701, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MtcProviderIdAvp                            = Avp<3179, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using NafIdAvp                                    = Avp<402, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using NrCellGlobalIdentityAvp                     = Avp<1726, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using OcFeatureVectorAvp                          = Avp<622, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
+using OcPeerAlgoAvp                               = Avp<648, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
+using OcReductionPercentageAvp                    = Avp<627, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using OcSequenceNumberAvp                         = Avp<624, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
+using OcValidityDurationAvp                       = Avp<625, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using OmcIdAvp                                    = Avp<1466, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using OperatorDeterminedBarringAvp                = Avp<1425, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using OperatorNameAvp                             = Avp<126, 0, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using OriginatingSipUriAvp                        = Avp<3326, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using PagingTimeWindowLengthAvp                   = Avp<1703, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using Pc5LinkAmbrAvp                              = Avp<1718, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
+using Pc5RangeAvp                                 = Avp<1717, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
+using PdpAddressAvp                               = Avp<1227, 10415, Address, AvpFlag::None, AvpFlag::None>;
+using PdpTypeAvp                                  = Avp<1470, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PeriodicTimeAvp                             = Avp<3117, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PlmnRatUsageControlAvp                      = Avp<1728, 10415, BitMask<PlmnRatUsageControl>, AvpFlag::None, AvpFlag::None>;
+using PortAvp                                     = Avp<530, 0, Integer32, AvpFlag::None, AvpFlag::None>;
+using PortEndAvp                                  = Avp<533, 0, Integer32, AvpFlag::None, AvpFlag::None>;
+using PortStartAvp                                = Avp<532, 0, Integer32, AvpFlag::None, AvpFlag::None>;
+using PositioningMethodAvp                        = Avp<1659, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using PreferredDataModeAvp                        = Avp<1686, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using PrimaryChargingCollectionFunctionNameAvp    = Avp<621, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PriorityLevelAvp                            = Avp<1046, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using ProseDirectAllowedAvp                       = Avp<3704, 10415, BitMask<ProseDirectAllowed>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ProsePermissionAvp                          = Avp<3702, 10415, BitMask<ProsePermission>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PublicIdentityAvp                           = Avp<601, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using QosParametersAvp                            = Avp<576, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using QosProfileIdAvp                             = Avp<573, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using QosSubscribedAvp                            = Avp<1404, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RatFrequencySelectionPriorityIdAvp          = Avp<1440, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReachabilityCauseAvp                        = Avp<4325, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using ReachabilityTypeAvp                         = Avp<3132, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReasonInfoAvp                               = Avp<617, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReferenceIdValidityTimeAvp                  = Avp<3148, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RegionalSubscriptionZoneCodeAvp             = Avp<1446, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReportingTriggerAvp                         = Avp<1626, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using ResetIdAvp                                  = Avp<1670, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using RestorationPriorityAvp                      = Avp<1663, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using RoutingAreaIdentityAvp                      = Avp<1605, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using RtrFlagsAvp                                 = Avp<659, 10415, BitMask<RtrFlags>, AvpFlag::None, AvpFlag::Mandatory>;
+using SVidEndAvp                                  = Avp<554, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using SVidStartAvp                                = Avp<553, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using ScAddressAvp                                = Avp<3300, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ScefIdAvp                                   = Avp<3125, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ScefRealmAvp                                = Avp<1684, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
+using ScefReferenceIdAvp                          = Avp<3124, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ScefReferenceIdExtAvp                       = Avp<3186, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
+using ScefReferenceIdForDeletionAvp               = Avp<3126, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ScefReferenceIdForDeletionExtAvp            = Avp<3187, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
+using SecondaryChargingCollectionFunctionNameAvp  = Avp<622, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SequenceNumberAvp                           = Avp<716, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using ServedPartyIpAddressAvp                     = Avp<848, 10415, Address, AvpFlag::None, AvpFlag::None>;
+using ServerNameAvp                               = Avp<602, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ServiceAreaIdentityAvp                      = Avp<1607, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using ServiceGapTimeAvp                           = Avp<1698, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using ServiceIndicationAvp                        = Avp<704, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ServiceResultCodeAvp                        = Avp<3147, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ServiceSelectionAvp                         = Avp<493, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ServicetypeidentityAvp                      = Avp<1484, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SessionTimeoutAvp                           = Avp<27, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SgsnNameAvp                                 = Avp<2409, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using SgsnNumberAvp                               = Avp<1489, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SgsnRealmAvp                                = Avp<2410, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using ShUserDataAvp                               = Avp<702, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipAuthenticateAvp                          = Avp<609, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipAuthenticationContextAvp                 = Avp<611, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipAuthenticationSchemeAvp                  = Avp<608, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipAuthorizationAvp                         = Avp<610, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipItemNumberAvp                            = Avp<613, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SipNumberAuthItemsAvp                       = Avp<607, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SmRpSmeaAvp                                 = Avp<3309, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SoftwareVersionAvp                          = Avp<1403, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SourceidAvp                                 = Avp<649, 0, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
+using SsCodeAvp                                   = Avp<1476, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SsStatusAvp                                 = Avp<1477, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SsidAvp                                     = Avp<1524, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using StnSrAvp                                    = Avp<1433, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SubscribedArpiAvp                           = Avp<1708, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using SubscribedPeriodicRauTauTimerAvp            = Avp<1619, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using SubscriptionDataFlagsAvp                    = Avp<1654, 10415, BitMask<SubscriptionDataFlags>, AvpFlag::None, AvpFlag::None>;
+using SubscriptionIdDataAvp                       = Avp<444, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SupportedMonitoringEventsAvp                = Avp<3144, 10415, Unsigned64, AvpFlag::None, AvpFlag::None>;
+using TcpFlagTypeAvp                              = Avp<544, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using TcpOptionValueAvp                           = Avp<542, 0, OctetString, AvpFlag::None, AvpFlag::None>;
+using ThirdContextIdentifierAvp                   = Avp<1719, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using TimeOfDayEndAvp                             = Avp<562, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using TimeOfDayStartAvp                           = Avp<561, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using TimeZoneAvp                                 = Avp<1642, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
+using TimezoneOffsetAvp                           = Avp<571, 0, Integer32, AvpFlag::None, AvpFlag::None>;
+using TraceCollectionEntityAvp                    = Avp<1452, 10415, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using TraceEventListAvp                           = Avp<1465, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using TraceInterfaceListAvp                       = Avp<1464, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using TraceNeTypeListAvp                          = Avp<1463, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using TraceReferenceAvp                           = Avp<1459, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using TraceReportingConsumerUriAvp                = Avp<1727, 10415, DiameterURI, AvpFlag::None, AvpFlag::None>;
+using TrackingAreaIdentityAvp                     = Avp<1603, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using TsCodeAvp                                   = Avp<1487, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using UeLocalIpAddressAvp                         = Avp<2805, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
+using UePc5AmbrAvp                                = Avp<1693, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using UeUsageTypeAvp                              = Avp<1680, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using UiccKeyMaterialAvp                          = Avp<406, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using UserIdAvp                                   = Avp<1444, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
+using UserLocationInfoTimeAvp                     = Avp<2812, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
+using V2xPermissionAvp                            = Avp<1689, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using VisitedNetworkIdentifierAvp                 = Avp<600, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using VisitedPlmnIdAvp                            = Avp<1407, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using WildcardedPublicIdentityAvp                 = Avp<634, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using WlanOffloadabilityEutranAvp                 = Avp<1668, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using WlanOffloadabilityUtranAvp                  = Avp<1669, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using AccuracyAvp                                 = Avp<3137, 10415, Accuracy, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AerialUeSubscriptionInformationAvp          = Avp<1699, 10415, AerialUeSubscriptionInformation, AvpFlag::None, AvpFlag::None>;
+using AllApnConfigurationsIncludedIndicatorAvp    = Avp<1428, 10415, AllApnConfigurationsIncludedIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AnTrustedAvp                                = Avp<1503, 10415, AnTrusted, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using AssociationTypeAvp                          = Avp<3138, 10415, AssociationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AuthRequestTypeAvp                          = Avp<274, 0, AuthRequestType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AuthSessionStateAvp                         = Avp<277, 0, AuthSessionState, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AuthenticationMethodAvp                     = Avp<300, 10415, AuthenticationMethod, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using CancellationTypeAvp                         = Avp<1420, 10415, CancellationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using CollectionPeriodM6NrAvp                     = Avp<1723, 10415, CollectionPeriodM6Nr, AvpFlag::None, AvpFlag::None>;
+using CollectionPeriodRrmLteAvp                   = Avp<1657, 10415, CollectionPeriodRrmLte, AvpFlag::None, AvpFlag::None>;
+using CollectionPeriodRrmNrAvp                    = Avp<1722, 10415, CollectionPeriodRrmNr, AvpFlag::None, AvpFlag::None>;
+using CollectionPeriodRrmUmtsAvp                  = Avp<1658, 10415, CollectionPeriodRrmUmts, AvpFlag::None, AvpFlag::None>;
+using CompleteDataListIncludedIndicatorAvp        = Avp<1468, 10415, CompleteDataListIncludedIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using CsgAccessModeAvp                            = Avp<2317, 10415, CsgAccessMode, AvpFlag::None, AvpFlag::None>;
+using CsgMembershipIndicationAvp                  = Avp<2318, 10415, CsgMembershipIndication, AvpFlag::None, AvpFlag::None>;
+using CurrentLocationRetrievedAvp                 = Avp<1610, 10415, CurrentLocationRetrieved, AvpFlag::None, AvpFlag::None>;
+using DataReferenceAvp                            = Avp<703, 10415, DataReference, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DaylightSavingTimeAvp                       = Avp<1650, 10415, DaylightSavingTime, AvpFlag::None, AvpFlag::None>;
+using DiffservCodePointAvp                        = Avp<535, 0, DiffservCodePoint, AvpFlag::None, AvpFlag::None>;
+using DirectionAvp                                = Avp<514, 0, Direction, AvpFlag::None, AvpFlag::None>;
+using DrmpAvp                                     = Avp<301, 0, Drmp, AvpFlag::None, AvpFlag::None>;
+using ErrorDiagnosticAvp                          = Avp<1614, 10415, ErrorDiagnostic, AvpFlag::None, AvpFlag::None>;
+using EthernetPdnTypeIndicatorAvp                 = Avp<1707, 10415, EthernetPdnTypeIndicator, AvpFlag::None, AvpFlag::None>;
+using EventHandlingAvp                            = Avp<3149, 10415, EventHandling, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using FragmentationFlagAvp                        = Avp<536, 0, FragmentationFlag, AvpFlag::None, AvpFlag::None>;
+using GbaTypeAvp                                  = Avp<410, 10415, GbaType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GbaUAwarenessIndicatorAvp                   = Avp<407, 10415, GbaUAwarenessIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GmlcRestrictionAvp                          = Avp<1481, 10415, GmlcRestriction, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GroupServiceIdAvp                           = Avp<1676, 10415, GroupServiceId, AvpFlag::None, AvpFlag::None>;
+using IabOperationPermissionAvp                   = Avp<1709, 10415, IabOperationPermission, AvpFlag::None, AvpFlag::None>;
+using IcmpCodeAvp                                 = Avp<547, 0, IcmpCode, AvpFlag::None, AvpFlag::None>;
+using IcmpTypeNumberAvp                           = Avp<546, 0, IcmpTypeNumber, AvpFlag::None, AvpFlag::None>;
+using IcsIndicatorAvp                             = Avp<1491, 10415, IcsIndicator, AvpFlag::None, AvpFlag::None>;
+using ImsVoiceOverPsSessionsSupportedAvp          = Avp<1492, 10415, ImsVoiceOverPsSessionsSupported, AvpFlag::None, AvpFlag::None>;
+using Interworking5gsIndicatorAvp                 = Avp<1706, 10415, Interworking5gsIndicator, AvpFlag::None, AvpFlag::None>;
+using IpOptionTypeAvp                             = Avp<538, 0, IpOptionType, AvpFlag::None, AvpFlag::None>;
+using IpSmGwSbiSupportIndicatorAvp                = Avp<3348, 10415, IpSmGwSbiSupportIndicator, AvpFlag::None, AvpFlag::Mandatory>;
+using JobTypeAvp                                  = Avp<1623, 10415, JobType, AvpFlag::None, AvpFlag::None>;
+using LipaPermissionAvp                           = Avp<1618, 10415, LipaPermission, AvpFlag::None, AvpFlag::None>;
+using LoadTypeAvp                                 = Avp<651, 0, LoadType, AvpFlag::None, AvpFlag::None>;
+using LoggingDurationAvp                          = Avp<1632, 10415, LoggingDuration, AvpFlag::None, AvpFlag::None>;
+using LoggingIntervalAvp                          = Avp<1631, 10415, LoggingInterval, AvpFlag::None, AvpFlag::None>;
+using LossOfConnectivityReasonAvp                 = Avp<3162, 10415, LossOfConnectivityReason, AvpFlag::None, AvpFlag::Mandatory>;
+using MdtUserConsentAvp                           = Avp<1634, 10415, MdtUserConsent, AvpFlag::None, AvpFlag::None>;
+using MeasurementPeriodLteAvp                     = Avp<1655, 10415, MeasurementPeriodLte, AvpFlag::None, AvpFlag::None>;
+using MeasurementPeriodUmtsAvp                    = Avp<1656, 10415, MeasurementPeriodUmts, AvpFlag::None, AvpFlag::None>;
+using MonitoringTypeAvp                           = Avp<3127, 10415, MonitoringType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MonteLocationTypeAvp                        = Avp<3136, 10415, MonteLocationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using NegatedAvp                                  = Avp<517, 0, Negated, AvpFlag::None, AvpFlag::None>;
+using NetworkAccessModeAvp                        = Avp<1417, 10415, NetworkAccessMode, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using NodeTypeAvp                                 = Avp<3153, 10415, NodeType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using NonIpDataDeliveryMechanismAvp               = Avp<1682, 10415, NonIpDataDeliveryMechanism, AvpFlag::None, AvpFlag::None>;
+using NonIpPdnTypeIndicatorAvp                    = Avp<1681, 10415, NonIpPdnTypeIndicator, AvpFlag::None, AvpFlag::None>;
+using NotificationToUeUserAvp                     = Avp<1478, 10415, NotificationToUeUser, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using OcRegTimerExtAvp                            = Avp<667, 10415, OcRegTimerExt, AvpFlag::None, AvpFlag::Mandatory>;
+using OcReportTypeAvp                             = Avp<626, 0, OcReportType, AvpFlag::None, AvpFlag::None>;
+using OperationModeAvp                            = Avp<1702, 10415, OperationMode, AvpFlag::None, AvpFlag::None>;
+using Pc5RatTypeAvp                               = Avp<4604, 10415, Pc5RatType, AvpFlag::None, AvpFlag::Mandatory>;
+using PdnConnectionContinuityAvp                  = Avp<1690, 10415, PdnConnectionContinuity, AvpFlag::None, AvpFlag::None>;
+using PdnConnectivityStatusTypeAvp                = Avp<3182, 10415, PdnConnectivityStatusType, AvpFlag::None, AvpFlag::Mandatory>;
+using PdnGwAllocationTypeAvp                      = Avp<1438, 10415, PdnGwAllocationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PdnTypeAvp                                  = Avp<1456, 10415, PdnType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PeriodicCommunicationIndicatorAvp           = Avp<3115, 10415, PeriodicCommunicationIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PlmnClientAvp                               = Avp<1482, 10415, PlmnClient, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PlmnIdRequestedAvp                          = Avp<3172, 10415, PlmnIdRequested, AvpFlag::None, AvpFlag::Mandatory>;
+using PreEmptionCapabilityAvp                     = Avp<1047, 10415, PreEmptionCapability, AvpFlag::None, AvpFlag::None>;
+using PreEmptionVulnerabilityAvp                  = Avp<1048, 10415, PreEmptionVulnerability, AvpFlag::None, AvpFlag::None>;
+using ProtocolAvp                                 = Avp<513, 0, Protocol, AvpFlag::None, AvpFlag::None>;
+using QosClassIdentifierAvp                       = Avp<1028, 10415, QosClassIdentifier, AvpFlag::None, AvpFlag::None>;
+using QosSemanticsAvp                             = Avp<575, 0, QosSemantics, AvpFlag::None, AvpFlag::None>;
+using RatTypeAvp                                  = Avp<1032, 10415, RatType, AvpFlag::None, AvpFlag::None>;
+using RdsIndicatorAvp                             = Avp<1697, 10415, RdsIndicator, AvpFlag::None, AvpFlag::None>;
+using ReachabilityInformationAvp                  = Avp<3140, 10415, ReachabilityInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReasonCodeAvp                               = Avp<616, 10415, ReasonCode, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RelayNodeIndicatorAvp                       = Avp<1633, 10415, RelayNodeIndicator, AvpFlag::None, AvpFlag::None>;
+using ReportAmountAvp                             = Avp<1628, 10415, ReportAmount, AvpFlag::None, AvpFlag::None>;
+using ReportIntervalAvp                           = Avp<1627, 10415, ReportInterval, AvpFlag::None, AvpFlag::None>;
+using RoamingInformationAvp                       = Avp<3139, 10415, RoamingInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RoamingRestrictedDueToUnsupportedFeatureAvp = Avp<1457, 10415, RoamingRestrictedDueToUnsupportedFeature, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SensorMeasurementAvp                        = Avp<1725, 10415, SensorMeasurement, AvpFlag::None, AvpFlag::None>;
+using ServerAssignmentTypeAvp                     = Avp<614, 10415, ServerAssignmentType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SessionPriorityAvp                          = Avp<650, 10415, SessionPriority, AvpFlag::None, AvpFlag::Mandatory>;
+using SiptoLocalNetworkPermissionAvp              = Avp<1665, 10415, SiptoLocalNetworkPermission, AvpFlag::None, AvpFlag::None>;
+using SiptoPermissionAvp                          = Avp<1613, 10415, SiptoPermission, AvpFlag::None, AvpFlag::None>;
+using SmDeliveryCauseAvp                          = Avp<3321, 10415, SmDeliveryCause, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using StationaryIndicationAvp                     = Avp<3119, 10415, StationaryIndication, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SubscribedVsrvccAvp                         = Avp<1636, 10415, SubscribedVsrvcc, AvpFlag::None, AvpFlag::None>;
+using SubscriberStatusAvp                         = Avp<1424, 10415, SubscriberStatus, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SubscriptionIdTypeAvp                       = Avp<450, 0, SubscriptionIdType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using TcpOptionTypeAvp                            = Avp<541, 0, TcpOptionType, AvpFlag::None, AvpFlag::None>;
+using TimezoneFlagAvp                             = Avp<570, 0, TimezoneFlag, AvpFlag::None, AvpFlag::None>;
+using TraceDepthAvp                               = Avp<1462, 10415, TraceDepth, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using TrafficProfileAvp                           = Avp<3183, 10415, TrafficProfile, AvpFlag::None, AvpFlag::Mandatory>;
+using TreatmentActionAvp                          = Avp<572, 0, TreatmentAction, AvpFlag::None, AvpFlag::None>;
+using TypeOfExternalIdentifierAvp                 = Avp<3168, 10415, TypeOfExternalIdentifier, AvpFlag::None, AvpFlag::Mandatory>;
+using UseAssignedAddressAvp                       = Avp<534, 0, UseAssignedAddress, AvpFlag::None, AvpFlag::None>;
+using UserStateAvp                                = Avp<1499, 10415, UserState, AvpFlag::None, AvpFlag::None>;
+using VplmnDynamicAddressAllowedAvp               = Avp<1432, 10415, VplmnDynamicAddressAllowed, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using VplmnLipaAllowedAvp                         = Avp<1617, 10415, VplmnLipaAllowed, AvpFlag::None, AvpFlag::None>;
 
 struct ScheduledCommunicationTime
 {
@@ -1460,8 +1448,7 @@ struct ScheduledCommunicationTime
     Optional<TimeOfDayEndAvp>   timeOfDayEnd;
 };
 
-using ScheduledCommunicationTimeAvp =
-    Avp<3118, 10415, ScheduledCommunicationTime, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ScheduledCommunicationTimeAvp = Avp<3118, 10415, ScheduledCommunicationTime, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct CommunicationPatternSet
 {
@@ -1486,14 +1473,13 @@ using MtcProviderInfoAvp = Avp<3178, 10415, MtcProviderInfo, AvpFlag::None, AvpF
 
 struct AeseCommunicationPattern
 {
-    Optional<ScefReferenceIdAvp>                                                        scefReferenceId;
-    Optional<ScefReferenceIdExtAvp>                                                     scefReferenceIdExt;
-    Required<ScefIdAvp>                                                                 scefId;
-    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletion;
-    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()>
-                                                                                     scefReferenceIdForDeletionExt;
-    Repeated<CommunicationPatternSetAvp, 0, std::numeric_limits<std::size_t>::max()> communicationPatternSet;
-    Optional<MtcProviderInfoAvp>                                                     mtcProviderInfo;
+    Optional<ScefReferenceIdAvp>                                                           scefReferenceId;
+    Optional<ScefReferenceIdExtAvp>                                                        scefReferenceIdExt;
+    Required<ScefIdAvp>                                                                    scefId;
+    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()>    scefReferenceIdForDeletion;
+    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletionExt;
+    Repeated<CommunicationPatternSetAvp, 0, std::numeric_limits<std::size_t>::max()>       communicationPatternSet;
+    Optional<MtcProviderInfoAvp>                                                           mtcProviderInfo;
 };
 
 using AeseCommunicationPatternAvp = Avp<3113, 10415, AeseCommunicationPattern, AvpFlag::None, AvpFlag::None>;
@@ -1838,8 +1824,7 @@ struct AccessNetworkInfo
     Optional<LogicalAccessIdAvp>     logicalAccessId;
 };
 
-using AccessNetworkInfoAvp =
-    Avp<1526, 10415, AccessNetworkInfo, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using AccessNetworkInfoAvp = Avp<1526, 10415, AccessNetworkInfo, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 
 struct ActiveApn
 {
@@ -2126,8 +2111,7 @@ struct IdentityWithEmergencyRegistration
     Required<PublicIdentityAvp> publicIdentity;
 };
 
-using IdentityWithEmergencyRegistrationAvp =
-    Avp<651, 10415, IdentityWithEmergencyRegistration, AvpFlag::None, AvpFlag::Mandatory>;
+using IdentityWithEmergencyRegistrationAvp = Avp<651, 10415, IdentityWithEmergencyRegistration, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct IncludeIdentifiers
 {
@@ -2199,8 +2183,7 @@ struct LocationInformationConfiguration
     Optional<PeriodicTimeAvp>      periodicTime;
 };
 
-using LocationInformationConfigurationAvp =
-    Avp<3135, 10415, LocationInformationConfiguration, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using LocationInformationConfigurationAvp = Avp<3135, 10415, LocationInformationConfiguration, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct MbsfnArea
 {
@@ -2281,8 +2264,7 @@ struct MonitoringEventConfigStatus
     Optional<ScefIdAvp>                                                    scefId;
 };
 
-using MonitoringEventConfigStatusAvp =
-    Avp<3142, 10415, MonitoringEventConfigStatus, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MonitoringEventConfigStatusAvp = Avp<3142, 10415, MonitoringEventConfigStatus, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct UeReachabilityConfiguration
 {
@@ -2299,33 +2281,31 @@ struct PdnConnectivityStatusConfiguration
     Optional<ServiceSelectionAvp> serviceSelection;
 };
 
-using PdnConnectivityStatusConfigurationAvp =
-    Avp<3180, 10415, PdnConnectivityStatusConfiguration, AvpFlag::None, AvpFlag::Mandatory>;
+using PdnConnectivityStatusConfigurationAvp = Avp<3180, 10415, PdnConnectivityStatusConfiguration, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct MonitoringEventConfiguration
 {
-    Optional<ScefReferenceIdAvp>                                                        scefReferenceId;
-    Optional<ScefReferenceIdExtAvp>                                                     scefReferenceIdExt;
-    Required<ScefIdAvp>                                                                 scefId;
-    Required<MonitoringTypeAvp>                                                         monitoringType;
-    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletion;
-    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()>
-                                                    scefReferenceIdForDeletionExt;
-    Optional<MaximumNumberOfReportsAvp>             maximumNumberOfReports;
-    Optional<MonitoringDurationAvp>                 monitoringDuration;
-    Optional<ChargedPartyAvp>                       chargedParty;
-    Optional<MaximumDetectionTimeAvp>               maximumDetectionTime;
-    Optional<UeReachabilityConfigurationAvp>        ueReachabilityConfiguration;
-    Optional<LocationInformationConfigurationAvp>   locationInformationConfiguration;
-    Optional<AssociationTypeAvp>                    associationType;
-    Optional<DlBufferingSuggestedPacketCountAvp>    dlBufferingSuggestedPacketCount;
-    Optional<PlmnIdRequestedAvp>                    plmnIdRequested;
-    Optional<MtcProviderInfoAvp>                    mtcProviderInfo;
-    Optional<PdnConnectivityStatusConfigurationAvp> pdnConnectivityStatusConfiguration;
-    Optional<ExcludeIdentifiersAvp>                 excludeIdentifiers;
-    Optional<IncludeIdentifiersAvp>                 includeIdentifiers;
-    Optional<ScefRealmAvp>                          scefRealm;
-    Optional<ExternalIdentifierAvp>                 externalIdentifier;
+    Optional<ScefReferenceIdAvp>                                                           scefReferenceId;
+    Optional<ScefReferenceIdExtAvp>                                                        scefReferenceIdExt;
+    Required<ScefIdAvp>                                                                    scefId;
+    Required<MonitoringTypeAvp>                                                            monitoringType;
+    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()>    scefReferenceIdForDeletion;
+    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletionExt;
+    Optional<MaximumNumberOfReportsAvp>                                                    maximumNumberOfReports;
+    Optional<MonitoringDurationAvp>                                                        monitoringDuration;
+    Optional<ChargedPartyAvp>                                                              chargedParty;
+    Optional<MaximumDetectionTimeAvp>                                                      maximumDetectionTime;
+    Optional<UeReachabilityConfigurationAvp>                                               ueReachabilityConfiguration;
+    Optional<LocationInformationConfigurationAvp>                                          locationInformationConfiguration;
+    Optional<AssociationTypeAvp>                                                           associationType;
+    Optional<DlBufferingSuggestedPacketCountAvp>                                           dlBufferingSuggestedPacketCount;
+    Optional<PlmnIdRequestedAvp>                                                           plmnIdRequested;
+    Optional<MtcProviderInfoAvp>                                                           mtcProviderInfo;
+    Optional<PdnConnectivityStatusConfigurationAvp>                                        pdnConnectivityStatusConfiguration;
+    Optional<ExcludeIdentifiersAvp>                                                        excludeIdentifiers;
+    Optional<IncludeIdentifiersAvp>                                                        includeIdentifiers;
+    Optional<ScefRealmAvp>                                                                 scefRealm;
+    Optional<ExternalIdentifierAvp>                                                        externalIdentifier;
 };
 
 using MonitoringEventConfigurationAvp = Avp<3122, 10415, MonitoringEventConfiguration, AvpFlag::None, AvpFlag::None>;
@@ -2546,8 +2526,7 @@ struct SmsfNon3gppSmDeliveryOutcome
     Optional<AbsentUserDiagnosticSmAvp> absentUserDiagnosticSm;
 };
 
-using SmsfNon3gppSmDeliveryOutcomeAvp =
-    Avp<3337, 10415, SmsfNon3gppSmDeliveryOutcome, AvpFlag::None, AvpFlag::Mandatory>;
+using SmsfNon3gppSmDeliveryOutcomeAvp = Avp<3337, 10415, SmsfNon3gppSmDeliveryOutcome, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct SmDeliveryOutcome
 {
@@ -2633,57 +2612,56 @@ using V2xSubscriptionDataNrAvp = Avp<1710, 10415, V2xSubscriptionDataNr, AvpFlag
 
 struct SubscriptionData
 {
-    Optional<SubscriberStatusAvp>                                                subscriberStatus;
-    Optional<MsisdnAvp>                                                          msisdn;
-    Optional<AMsisdnAvp>                                                         aMsisdn;
-    Optional<StnSrAvp>                                                           stnSr;
-    Optional<IcsIndicatorAvp>                                                    icsIndicator;
-    Optional<NetworkAccessModeAvp>                                               networkAccessMode;
-    Optional<OperatorDeterminedBarringAvp>                                       operatorDeterminedBarring;
-    Optional<HplmnOdbAvp>                                                        hplmnOdb;
-    Repeated<RegionalSubscriptionZoneCodeAvp, 0, 10>                             regionalSubscriptionZoneCode;
-    Optional<AccessRestrictionDataAvp>                                           accessRestrictionData;
-    Optional<ApnOiReplacementAvp>                                                apnOiReplacement;
-    Optional<LcsInfoAvp>                                                         lcsInfo;
-    Optional<TeleserviceListAvp>                                                 teleserviceList;
-    Repeated<CallBarringInfoAvp, 0, std::numeric_limits<std::size_t>::max()>     callBarringInfo;
-    Optional<Avp3gppChargingCharacteristicsAvp>                                  avp3gppChargingCharacteristics;
-    Optional<AmbrAvp>                                                            ambr;
-    Optional<ApnConfigurationProfileAvp>                                         apnConfigurationProfile;
-    Optional<RatFrequencySelectionPriorityIdAvp>                                 ratFrequencySelectionPriorityId;
-    Optional<TraceDataAvp>                                                       traceData;
-    Optional<GprsSubscriptionDataAvp>                                            gprsSubscriptionData;
-    Repeated<CsgSubscriptionDataAvp, 0, std::numeric_limits<std::size_t>::max()> csgSubscriptionData;
-    Optional<RoamingRestrictedDueToUnsupportedFeatureAvp> roamingRestrictedDueToUnsupportedFeature;
-    Optional<SubscribedPeriodicRauTauTimerAvp>            subscribedPeriodicRauTauTimer;
-    Optional<MpsPriorityAvp>                              mpsPriority;
-    Optional<VplmnLipaAllowedAvp>                         vplmnLipaAllowed;
-    Optional<RelayNodeIndicatorAvp>                       relayNodeIndicator;
-    Optional<MdtUserConsentAvp>                           mdtUserConsent;
-    Optional<SubscribedVsrvccAvp>                         subscribedVsrvcc;
-    Optional<ProseSubscriptionDataAvp>                    proseSubscriptionData;
-    Optional<SubscriptionDataFlagsAvp>                    subscriptionDataFlags;
-    Repeated<AdjacentAccessRestrictionDataAvp, 0, std::numeric_limits<std::size_t>::max()>
-                                                                                      adjacentAccessRestrictionData;
-    Optional<DlBufferingSuggestedPacketCountAvp>                                      dlBufferingSuggestedPacketCount;
-    Repeated<ImsiGroupIdAvp, 0, std::numeric_limits<std::size_t>::max()>              imsiGroupId;
-    Optional<UeUsageTypeAvp>                                                          ueUsageType;
-    Repeated<AeseCommunicationPatternAvp, 0, std::numeric_limits<std::size_t>::max()> aeseCommunicationPattern;
-    Repeated<MonitoringEventConfigurationAvp, 0, std::numeric_limits<std::size_t>::max()> monitoringEventConfiguration;
-    Optional<EmergencyInfoAvp>                                                            emergencyInfo;
-    Optional<V2xSubscriptionDataAvp>                                                      v2xSubscriptionData;
-    Optional<V2xSubscriptionDataNrAvp>                                                    v2xSubscriptionDataNr;
-    Repeated<EdrxCycleLengthAvp, 0, std::numeric_limits<std::size_t>::max()>              edrxCycleLength;
-    Optional<ExternalIdentifierAvp>                                                       externalIdentifier;
-    Optional<ActiveTimeAvp>                                                               activeTime;
-    Optional<ServiceGapTimeAvp>                                                           serviceGapTime;
-    Optional<BroadcastLocationAssistanceDataTypesAvp>                         broadcastLocationAssistanceDataTypes;
-    Optional<AerialUeSubscriptionInformationAvp>                              aerialUeSubscriptionInformation;
-    Optional<CoreNetworkRestrictionsAvp>                                      coreNetworkRestrictions;
-    Repeated<PagingTimeWindowAvp, 0, std::numeric_limits<std::size_t>::max()> pagingTimeWindow;
-    Optional<SubscribedArpiAvp>                                               subscribedArpi;
-    Optional<PlmnRatUsageControlAvp>                                          plmnRatUsageControl;
-    Optional<IabOperationPermissionAvp>                                       iabOperationPermission;
+    Optional<SubscriberStatusAvp>                                                          subscriberStatus;
+    Optional<MsisdnAvp>                                                                    msisdn;
+    Optional<AMsisdnAvp>                                                                   aMsisdn;
+    Optional<StnSrAvp>                                                                     stnSr;
+    Optional<IcsIndicatorAvp>                                                              icsIndicator;
+    Optional<NetworkAccessModeAvp>                                                         networkAccessMode;
+    Optional<OperatorDeterminedBarringAvp>                                                 operatorDeterminedBarring;
+    Optional<HplmnOdbAvp>                                                                  hplmnOdb;
+    Repeated<RegionalSubscriptionZoneCodeAvp, 0, 10>                                       regionalSubscriptionZoneCode;
+    Optional<AccessRestrictionDataAvp>                                                     accessRestrictionData;
+    Optional<ApnOiReplacementAvp>                                                          apnOiReplacement;
+    Optional<LcsInfoAvp>                                                                   lcsInfo;
+    Optional<TeleserviceListAvp>                                                           teleserviceList;
+    Repeated<CallBarringInfoAvp, 0, std::numeric_limits<std::size_t>::max()>               callBarringInfo;
+    Optional<Avp3gppChargingCharacteristicsAvp>                                            avp3gppChargingCharacteristics;
+    Optional<AmbrAvp>                                                                      ambr;
+    Optional<ApnConfigurationProfileAvp>                                                   apnConfigurationProfile;
+    Optional<RatFrequencySelectionPriorityIdAvp>                                           ratFrequencySelectionPriorityId;
+    Optional<TraceDataAvp>                                                                 traceData;
+    Optional<GprsSubscriptionDataAvp>                                                      gprsSubscriptionData;
+    Repeated<CsgSubscriptionDataAvp, 0, std::numeric_limits<std::size_t>::max()>           csgSubscriptionData;
+    Optional<RoamingRestrictedDueToUnsupportedFeatureAvp>                                  roamingRestrictedDueToUnsupportedFeature;
+    Optional<SubscribedPeriodicRauTauTimerAvp>                                             subscribedPeriodicRauTauTimer;
+    Optional<MpsPriorityAvp>                                                               mpsPriority;
+    Optional<VplmnLipaAllowedAvp>                                                          vplmnLipaAllowed;
+    Optional<RelayNodeIndicatorAvp>                                                        relayNodeIndicator;
+    Optional<MdtUserConsentAvp>                                                            mdtUserConsent;
+    Optional<SubscribedVsrvccAvp>                                                          subscribedVsrvcc;
+    Optional<ProseSubscriptionDataAvp>                                                     proseSubscriptionData;
+    Optional<SubscriptionDataFlagsAvp>                                                     subscriptionDataFlags;
+    Repeated<AdjacentAccessRestrictionDataAvp, 0, std::numeric_limits<std::size_t>::max()> adjacentAccessRestrictionData;
+    Optional<DlBufferingSuggestedPacketCountAvp>                                           dlBufferingSuggestedPacketCount;
+    Repeated<ImsiGroupIdAvp, 0, std::numeric_limits<std::size_t>::max()>                   imsiGroupId;
+    Optional<UeUsageTypeAvp>                                                               ueUsageType;
+    Repeated<AeseCommunicationPatternAvp, 0, std::numeric_limits<std::size_t>::max()>      aeseCommunicationPattern;
+    Repeated<MonitoringEventConfigurationAvp, 0, std::numeric_limits<std::size_t>::max()>  monitoringEventConfiguration;
+    Optional<EmergencyInfoAvp>                                                             emergencyInfo;
+    Optional<V2xSubscriptionDataAvp>                                                       v2xSubscriptionData;
+    Optional<V2xSubscriptionDataNrAvp>                                                     v2xSubscriptionDataNr;
+    Repeated<EdrxCycleLengthAvp, 0, std::numeric_limits<std::size_t>::max()>               edrxCycleLength;
+    Optional<ExternalIdentifierAvp>                                                        externalIdentifier;
+    Optional<ActiveTimeAvp>                                                                activeTime;
+    Optional<ServiceGapTimeAvp>                                                            serviceGapTime;
+    Optional<BroadcastLocationAssistanceDataTypesAvp>                                      broadcastLocationAssistanceDataTypes;
+    Optional<AerialUeSubscriptionInformationAvp>                                           aerialUeSubscriptionInformation;
+    Optional<CoreNetworkRestrictionsAvp>                                                   coreNetworkRestrictions;
+    Repeated<PagingTimeWindowAvp, 0, std::numeric_limits<std::size_t>::max()>              pagingTimeWindow;
+    Optional<SubscribedArpiAvp>                                                            subscribedArpi;
+    Optional<PlmnRatUsageControlAvp>                                                       plmnRatUsageControl;
+    Optional<IabOperationPermissionAvp>                                                    iabOperationPermission;
 };
 
 using SubscriptionDataAvp = Avp<1400, 10415, SubscriptionData, AvpFlag::Mandatory, AvpFlag::Mandatory>;

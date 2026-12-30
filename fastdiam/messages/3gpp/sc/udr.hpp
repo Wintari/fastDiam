@@ -28,7 +28,7 @@ struct UserDataRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using UserDataRequest = Message<UserDataRequestData, ApplicationId<16777363>, 306, MessageType::Request, true>;
+using UserDataRequest = Message<UserDataRequestData, ApplicationId<16777363>, CommandCode<306>, MessageType::Request, true>;
 
 }  // namespace fastdiam::sc
 

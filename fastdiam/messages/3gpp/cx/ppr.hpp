@@ -32,7 +32,7 @@ struct PushProfileRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using PushProfileRequest = Message<PushProfileRequestData, ApplicationId<16777216>, 305, MessageType::Request, true>;
+using PushProfileRequest = Message<PushProfileRequestData, ApplicationId<16777216>, CommandCode<305>, MessageType::Request, true>;
 
 }  // namespace fastdiam::cx
 

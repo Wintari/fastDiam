@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/sta/aaa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sta
 {
@@ -39,9 +38,7 @@ struct AaAnswerData
     Optional<MpsPriorityAvp>                                                  mpsPriority;
 };
 
-using AaAnswer = Message<AaAnswerData, ApplicationId<16777250>, 265, MessageType::Answer, true>;
-
-using AaError = Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777250>, 265, MessageType::Error, true>;
+using AaAnswer = Message<AaAnswerData, ApplicationId<16777250>, CommandCode<265>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sta
 

@@ -29,8 +29,7 @@ struct LcsRoutingInfoRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using LcsRoutingInfoRequest =
-    Message<LcsRoutingInfoRequestData, ApplicationId<16777291>, 8388622, MessageType::Request, true>;
+using LcsRoutingInfoRequest = Message<LcsRoutingInfoRequestData, ApplicationId<16777291>, CommandCode<8388622>, MessageType::Request, true>;
 
 }  // namespace fastdiam::slh
 

@@ -35,12 +35,11 @@ enum class SarFlags : std::uint32_t
     PCscfRestorationIndication = 1U << 0,  // P-CSCF Restoration Indication
 };
 
-using PcscfFqdnAvp      = Avp<665, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
-using PcscfIpAddressAvp = Avp<666, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
-using SarFlagsAvp       = Avp<655, 10415, BitMask<SarFlags>, AvpFlag::None, AvpFlag::Mandatory>;
-using MultipleRegistrationIndicationAvp =
-    Avp<648, 10415, MultipleRegistrationIndication, AvpFlag::None, AvpFlag::Mandatory>;
-using UserDataAlreadyAvailableAvp = Avp<624, 10415, UserDataAlreadyAvailable, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PcscfFqdnAvp                      = Avp<665, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using PcscfIpAddressAvp                 = Avp<666, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
+using SarFlagsAvp                       = Avp<655, 10415, BitMask<SarFlags>, AvpFlag::None, AvpFlag::Mandatory>;
+using MultipleRegistrationIndicationAvp = Avp<648, 10415, MultipleRegistrationIndication, AvpFlag::None, AvpFlag::Mandatory>;
+using UserDataAlreadyAvailableAvp       = Avp<624, 10415, UserDataAlreadyAvailable, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct FailedPcscf
 {

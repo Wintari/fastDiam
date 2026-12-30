@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/sh/pna.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sh
 {
@@ -29,11 +28,7 @@ struct PushNotificationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using PushNotificationAnswer =
-    Message<PushNotificationAnswerData, ApplicationId<16777217>, 309, MessageType::Answer, true>;
-
-using PushNotificationError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777217>, 309, MessageType::Error, true>;
+using PushNotificationAnswer = Message<PushNotificationAnswerData, ApplicationId<16777217>, CommandCode<309>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sh
 

@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6m/sia.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6m
 {
@@ -33,11 +32,7 @@ struct SubscriberInformationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using SubscriberInformationAnswer =
-    Message<SubscriberInformationAnswerData, ApplicationId<16777310>, 8388641, MessageType::Answer, true>;
-
-using SubscriberInformationError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777310>, 8388641, MessageType::Error, true>;
+using SubscriberInformationAnswer = Message<SubscriberInformationAnswerData, ApplicationId<16777310>, CommandCode<8388641>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6m
 

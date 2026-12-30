@@ -32,7 +32,8 @@ struct FlagsData
         wide;
 };
 
-using FlagsMessage = fastdiam::Message<FlagsData, fastdiam::ApplicationId<1U>, 999U, fastdiam::MessageType::Request>;
+using FlagsMessage = fastdiam::
+    Message<FlagsData, fastdiam::ApplicationId<1U>, fastdiam::CommandCode<999U>, fastdiam::MessageType::Request>;
 }  // namespace
 
 static_assert(std::is_trivially_copyable_v<fastdiam::BitMask<TestFlags>>);

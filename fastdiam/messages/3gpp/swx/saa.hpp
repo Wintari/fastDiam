@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/swx/saa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::swx
 {
@@ -32,11 +31,7 @@ struct ServerAssignmentAnswerData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
 };
 
-using ServerAssignmentAnswer =
-    Message<ServerAssignmentAnswerData, ApplicationId<16777265>, 301, MessageType::Answer, true>;
-
-using ServerAssignmentError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777265>, 301, MessageType::Error, true>;
+using ServerAssignmentAnswer = Message<ServerAssignmentAnswerData, ApplicationId<16777265>, CommandCode<301>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::swx
 

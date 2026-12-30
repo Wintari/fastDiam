@@ -42,24 +42,51 @@ struct AnyApplicationId
     static constexpr bool hasFixedApplicationId = false;
 };
 
+template <std::uint32_t Id>
+struct CommandCode
+{
+    static constexpr std::uint32_t value               = Id;
+    static constexpr bool          hasFixedCommandCode = true;
+};
+
+struct AnyCommandCode
+{
+    static constexpr bool hasFixedCommandCode = false;
+};
+
+template <class CommandCodeT>
+struct CommandCodeInfo;
+
+template <std::uint32_t Id>
+struct CommandCodeInfo<CommandCode<Id>>
+{
+    static constexpr bool          hasFixedCommandCode = true;
+    static constexpr std::uint32_t commandCode         = Id;
+    static_assert(Id <= 0xFFFFFFU, "Diameter command code must fit in 24 bits");
+};
+
+template <>
+struct CommandCodeInfo<AnyCommandCode>
+{
+    static constexpr bool hasFixedCommandCode = false;
+};
+
 template <class DataT,
           class ApplicationIdT,
-          std::uint32_t commandCodeValue,
-          MessageType   kindValue,
-          bool          proxiableAllowedValue = false>
+          class CommandCodeT,
+          MessageType kindValue,
+          bool        proxiableAllowedValue = false>
 class Message;
 
-template <class DataT,
-          class ApplicationIdT,
-          std::uint32_t commandCodeValue,
-          MessageType   kindValue,
-          bool          proxiableAllowedValue>
-struct MessageInfo<Message<DataT, ApplicationIdT, commandCodeValue, kindValue, proxiableAllowedValue>>
+template <class DataT, class ApplicationIdT, class CommandCodeT, MessageType kindValue, bool proxiableAllowedValue>
+struct MessageInfo<Message<DataT, ApplicationIdT, CommandCodeT, kindValue, proxiableAllowedValue>>
+    : CommandCodeInfo<CommandCodeT>
 {
-    using DataType = DataT;
+    using DataType          = DataT;
+    using CommandCodeTraits = CommandCodeInfo<CommandCodeT>;
 
     static_assert(requires { ApplicationIdT::hasFixedApplicationId; });
-    static_assert(commandCodeValue <= 0xFFFFFFU, "Diameter command code must fit in 24 bits");
+    static_assert(requires { CommandCodeT::hasFixedCommandCode; });
 
     static constexpr bool          hasFixedApplicationId = ApplicationIdT::hasFixedApplicationId;
     static constexpr std::uint32_t applicationId         = []() consteval
@@ -73,11 +100,12 @@ struct MessageInfo<Message<DataT, ApplicationIdT, commandCodeValue, kindValue, p
             return std::uint32_t {0};
         }
     }();
-    static constexpr std::uint32_t commandCode      = commandCodeValue;
-    static constexpr MessageType   kind             = kindValue;
-    static constexpr bool          isRequest        = kindValue == MessageType::Request;
-    static constexpr bool          isError          = kindValue == MessageType::Error;
-    static constexpr bool          proxiableAllowed = proxiableAllowedValue;
+    static_assert(CommandCodeTraits::hasFixedCommandCode or not hasFixedApplicationId,
+                  "AnyCommandCode messages must use AnyApplicationId");
+    static constexpr MessageType kind             = kindValue;
+    static constexpr bool        isRequest        = kindValue == MessageType::Request;
+    static constexpr bool        isError          = kindValue == MessageType::Error;
+    static constexpr bool        proxiableAllowed = proxiableAllowedValue;
 
     [[nodiscard]] static constexpr bool matches(const DiamHeader& header) noexcept
     {
@@ -88,8 +116,14 @@ struct MessageInfo<Message<DataT, ApplicationIdT, commandCodeValue, kindValue, p
                 return false;
             }
         }
-        return header.commandCode() == commandCode and header.hasFlag(CommandFlag::Request) == isRequest and
-               header.hasFlag(CommandFlag::Error) == isError;
+        if constexpr (CommandCodeTraits::hasFixedCommandCode)
+        {
+            if (header.commandCode() != CommandCodeTraits::commandCode)
+            {
+                return false;
+            }
+        }
+        return header.hasFlag(CommandFlag::Request) == isRequest and header.hasFlag(CommandFlag::Error) == isError;
     }
 };
 
@@ -158,17 +192,11 @@ inline void MessageDeleter::operator()(BaseMessage* message) noexcept
 
 using BaseMessagePtr = yautils::intrusive::Ptr<BaseMessage>;
 
-template <class DataT,
-          class ApplicationIdT,
-          std::uint32_t commandCodeArg,
-          MessageType   kindValue,
-          bool          proxiableAllowedValue>
+template <class DataT, class ApplicationIdT, class CommandCodeT, MessageType kindValue, bool proxiableAllowedValue>
 class Message final : public BaseMessage, public DataT
 {
 public:
     using DataType = DataT;
-
-    static_assert(commandCodeArg <= 0xFFFFFFU, "Diameter command code must fit in 24 bits");
 
     [[nodiscard]] static MessagePtr<Message> create(const DiamHeader& headerValue, ArenaPtr arenaValue = {}) noexcept
     {
@@ -248,6 +276,26 @@ public:
                                                                      bool          retransmitted = false,
                                                                      ArenaPtr      arenaValue    = {}) noexcept
     {
+        static_assert(MessageInfo<Message>::hasFixedCommandCode,
+                      "AnyCommandCode messages require createWithApplicationIdAndCommandCode()");
+        using Info = MessageInfo<Message>;
+        return createWithApplicationIdAndCommandCode(applicationIdValue,
+                                                     Info::commandCode,
+                                                     hopByHopId,
+                                                     endToEndId,
+                                                     proxiable,
+                                                     retransmitted,
+                                                     std::move(arenaValue));
+    }
+
+    [[nodiscard]] static MessagePtr<Message> createWithApplicationIdAndCommandCode(std::uint32_t applicationIdValue,
+                                                                                   std::uint32_t commandCodeValue,
+                                                                                   std::uint32_t hopByHopId,
+                                                                                   std::uint32_t endToEndId,
+                                                                                   bool          proxiable     = false,
+                                                                                   bool          retransmitted = false,
+                                                                                   ArenaPtr arenaValue = {}) noexcept
+    {
         using Info = MessageInfo<Message>;
 
         if (retransmitted and Info::kind != MessageType::Request) [[unlikely]]
@@ -255,6 +303,17 @@ public:
             return {};
         }
         if (proxiable and not Info::proxiableAllowed) [[unlikely]]
+        {
+            return {};
+        }
+        if constexpr (Info::hasFixedCommandCode)
+        {
+            if (commandCodeValue != Info::commandCode) [[unlikely]]
+            {
+                return {};
+            }
+        }
+        else if (commandCodeValue > 0xFFFFFFU) [[unlikely]]
         {
             return {};
         }
@@ -280,7 +339,7 @@ public:
         const DiamHeader header {
             diameterVersion,
             flags,
-            Info::commandCode,
+            commandCodeValue,
             applicationIdValue,
             hopByHopId,
             endToEndId,

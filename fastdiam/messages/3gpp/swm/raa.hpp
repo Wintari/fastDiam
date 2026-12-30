@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/swm/raa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::swm
 {
@@ -23,10 +22,7 @@ struct ReAuthAnswerData
     Optional<UserNameAvp>    userName;
 };
 
-using ReAuthAnswer = Message<ReAuthAnswerData, ApplicationId<16777264>, 258, MessageType::Answer, true>;
-
-using ReAuthError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777264>, 258, MessageType::Error, true>;
+using ReAuthAnswer = Message<ReAuthAnswerData, ApplicationId<16777264>, CommandCode<258>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::swm
 

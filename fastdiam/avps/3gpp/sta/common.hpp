@@ -39,15 +39,13 @@ enum class ConnectivityFlags : std::uint32_t
     InitialAttachIndicator = 1U << 0,  // Initial-Attach-Indicator
 };
 
-using ConnectivityFlagsAvp =
-    Avp<1529, 10415, BitMask<ConnectivityFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using ErpRealmAvp           = Avp<619, 0, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
-using SmBackOffTimerAvp     = Avp<1534, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using TwagUpAddressAvp      = Avp<1532, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using TwanConnectionModeAvp = Avp<1527, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using TwanPcoAvp            = Avp<1530, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using TwanS2aFailureCauseAvp =
-    Avp<1533, 10415, TwanS2aFailureCause, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ConnectivityFlagsAvp   = Avp<1529, 10415, BitMask<ConnectivityFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ErpRealmAvp            = Avp<619, 0, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using SmBackOffTimerAvp      = Avp<1534, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwagUpAddressAvp       = Avp<1532, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwanConnectionModeAvp  = Avp<1527, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwanPcoAvp             = Avp<1530, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwanS2aFailureCauseAvp = Avp<1533, 10415, TwanS2aFailureCause, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 
 struct TwanConnectivityParameters
 {
@@ -61,8 +59,7 @@ struct TwanConnectivityParameters
     Optional<SmBackOffTimerAvp>             smBackOffTimer;
 };
 
-using TwanConnectivityParametersAvp =
-    Avp<1528, 10415, TwanConnectivityParameters, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwanConnectivityParametersAvp = Avp<1528, 10415, TwanConnectivityParameters, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 
 }  // namespace fastdiam
 

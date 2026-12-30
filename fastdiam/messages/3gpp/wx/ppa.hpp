@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/wx/ppa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::wx
 {
@@ -26,10 +25,7 @@ struct PushProfileAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using PushProfileAnswer = Message<PushProfileAnswerData, ApplicationId<16777219>, 305, MessageType::Answer, false>;
-
-using PushProfileError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777219>, 305, MessageType::Error, true>;
+using PushProfileAnswer = Message<PushProfileAnswerData, ApplicationId<16777219>, CommandCode<305>, MessageType::Answer, false>;
 
 }  // namespace fastdiam::wx
 

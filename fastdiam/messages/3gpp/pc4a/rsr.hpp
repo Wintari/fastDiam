@@ -28,7 +28,7 @@ struct ResetRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ResetRequest = Message<ResetRequestData, ApplicationId<16777336>, 322, MessageType::Request, true>;
+using ResetRequest = Message<ResetRequestData, ApplicationId<16777336>, CommandCode<322>, MessageType::Request, true>;
 
 }  // namespace fastdiam::pc4a
 

@@ -36,8 +36,7 @@ struct AssociatedRegisteredIdentities
     Repeated<UserNameAvp, 0, std::numeric_limits<std::size_t>::max()> userName;
 };
 
-using AssociatedRegisteredIdentitiesAvp =
-    Avp<647, 10415, AssociatedRegisteredIdentities, AvpFlag::None, AvpFlag::Mandatory>;
+using AssociatedRegisteredIdentitiesAvp = Avp<647, 10415, AssociatedRegisteredIdentities, AvpFlag::None, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

@@ -9,41 +9,36 @@
 
 #include <fastdiam/avps/3gpp/s7a/ida.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s7a
 {
 struct InsertSubscriberDataAnswerData
 {
-    Required<SessionIdAvp>                                                         sessionId;
-    Optional<DrmpAvp>                                                              drmp;
-    Optional<VendorSpecificApplicationIdAvp>                                       vendorSpecificApplicationId;
-    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()>     supportedFeatures;
-    Optional<ResultCodeAvp>                                                        resultCode;
-    Optional<ExperimentalResultAvp>                                                experimentalResult;
-    Required<AuthSessionStateAvp>                                                  authSessionState;
-    Required<OriginHostAvp>                                                        originHost;
-    Required<OriginRealmAvp>                                                       originRealm;
-    Optional<ImsVoiceOverPsSessionsSupportedAvp>                                   imsVoiceOverPsSessionsSupported;
-    Optional<LastUeActivityTimeAvp>                                                lastUeActivityTime;
-    Optional<RatTypeAvp>                                                           ratType;
-    Optional<IdaFlagsAvp>                                                          idaFlags;
-    Optional<EpsUserStateAvp>                                                      epsUserState;
-    Optional<EpsLocationInformationAvp>                                            epsLocationInformation;
-    Optional<LocalTimeZoneAvp>                                                     localTimeZone;
-    Optional<SupportedServicesAvp>                                                 supportedServices;
-    Repeated<MonitoringEventReportAvp, 0, std::numeric_limits<std::size_t>::max()> monitoringEventReport;
+    Required<SessionIdAvp>                                                               sessionId;
+    Optional<DrmpAvp>                                                                    drmp;
+    Optional<VendorSpecificApplicationIdAvp>                                             vendorSpecificApplicationId;
+    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()>           supportedFeatures;
+    Optional<ResultCodeAvp>                                                              resultCode;
+    Optional<ExperimentalResultAvp>                                                      experimentalResult;
+    Required<AuthSessionStateAvp>                                                        authSessionState;
+    Required<OriginHostAvp>                                                              originHost;
+    Required<OriginRealmAvp>                                                             originRealm;
+    Optional<ImsVoiceOverPsSessionsSupportedAvp>                                         imsVoiceOverPsSessionsSupported;
+    Optional<LastUeActivityTimeAvp>                                                      lastUeActivityTime;
+    Optional<RatTypeAvp>                                                                 ratType;
+    Optional<IdaFlagsAvp>                                                                idaFlags;
+    Optional<EpsUserStateAvp>                                                            epsUserState;
+    Optional<EpsLocationInformationAvp>                                                  epsLocationInformation;
+    Optional<LocalTimeZoneAvp>                                                           localTimeZone;
+    Optional<SupportedServicesAvp>                                                       supportedServices;
+    Repeated<MonitoringEventReportAvp, 0, std::numeric_limits<std::size_t>::max()>       monitoringEventReport;
     Repeated<MonitoringEventConfigStatusAvp, 0, std::numeric_limits<std::size_t>::max()> monitoringEventConfigStatus;
     Optional<FailedAvpAvp>                                                               failedAvp;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>                   proxyInfo;
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>                 routeRecord;
 };
 
-using InsertSubscriberDataAnswer =
-    Message<InsertSubscriberDataAnswerData, ApplicationId<16777308>, 319, MessageType::Answer, true>;
-
-using InsertSubscriberDataError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777308>, 319, MessageType::Error, true>;
+using InsertSubscriberDataAnswer = Message<InsertSubscriberDataAnswerData, ApplicationId<16777308>, CommandCode<319>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s7a
 

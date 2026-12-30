@@ -32,8 +32,7 @@ struct PushNotificationRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using PushNotificationRequest =
-    Message<PushNotificationRequestData, ApplicationId<16777217>, 309, MessageType::Request, true>;
+using PushNotificationRequest = Message<PushNotificationRequestData, ApplicationId<16777217>, CommandCode<309>, MessageType::Request, true>;
 
 }  // namespace fastdiam::sh
 

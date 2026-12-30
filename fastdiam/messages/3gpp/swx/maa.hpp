@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/swx/maa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::swx
 {
@@ -33,10 +32,7 @@ struct MultimediaAuthAnswerData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
 };
 
-using MultimediaAuthAnswer = Message<MultimediaAuthAnswerData, ApplicationId<16777265>, 303, MessageType::Answer, true>;
-
-using MultimediaAuthError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777265>, 303, MessageType::Error, true>;
+using MultimediaAuthAnswer = Message<MultimediaAuthAnswerData, ApplicationId<16777265>, CommandCode<303>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::swx
 

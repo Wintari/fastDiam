@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6a/ula.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6a
 {
@@ -36,10 +35,7 @@ struct UpdateLocationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using UpdateLocationAnswer = Message<UpdateLocationAnswerData, ApplicationId<16777251>, 316, MessageType::Answer, true>;
-
-using UpdateLocationError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777251>, 316, MessageType::Error, true>;
+using UpdateLocationAnswer = Message<UpdateLocationAnswerData, ApplicationId<16777251>, CommandCode<316>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6a
 

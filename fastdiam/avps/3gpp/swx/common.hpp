@@ -43,14 +43,11 @@ enum class AccessAuthorizationFlags : std::uint32_t
     NswoAccessAuthorization = 1U << 1,  // NSWO-Access-Authorization
 };
 
-using AccessAuthorizationFlagsAvp =
-    Avp<1511, 10415, BitMask<AccessAuthorizationFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using TwanDefaultApnContextIdAvp = Avp<1512, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using ErpAuthorizationAvp = Avp<1541, 10415, ErpAuthorization, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using Non3gppIpAccessAvp =
-    Avp<1501, 10415, Non3gppIpAccess, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
-using Non3gppIpAccessApnAvp =
-    Avp<1502, 10415, Non3gppIpAccessApn, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using AccessAuthorizationFlagsAvp = Avp<1511, 10415, BitMask<AccessAuthorizationFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using TwanDefaultApnContextIdAvp  = Avp<1512, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using ErpAuthorizationAvp         = Avp<1541, 10415, ErpAuthorization, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using Non3gppIpAccessAvp          = Avp<1501, 10415, Non3gppIpAccess, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using Non3gppIpAccessApnAvp       = Avp<1502, 10415, Non3gppIpAccessApn, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
 
 struct TwanAccessInfo
 {
@@ -83,8 +80,7 @@ struct Non3gppUserData
     Optional<MpsPriorityAvp>                                                  mpsPriority;
 };
 
-using Non3gppUserDataAvp =
-    Avp<1500, 10415, Non3gppUserData, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
+using Non3gppUserDataAvp = Avp<1500, 10415, Non3gppUserData, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
 
 }  // namespace fastdiam
 

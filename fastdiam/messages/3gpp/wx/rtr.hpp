@@ -29,8 +29,7 @@ struct RegistrationTerminationRequestData
     Optional<RtrFlagsAvp>                                                      rtrFlags;
 };
 
-using RegistrationTerminationRequest =
-    Message<RegistrationTerminationRequestData, ApplicationId<16777219>, 304, MessageType::Request, true>;
+using RegistrationTerminationRequest = Message<RegistrationTerminationRequestData, ApplicationId<16777219>, CommandCode<304>, MessageType::Request, true>;
 
 }  // namespace fastdiam::wx
 

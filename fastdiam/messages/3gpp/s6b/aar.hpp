@@ -34,7 +34,7 @@ struct AaRequestData
     Optional<MipMnHaSpiAvp>                                                    mipMnHaSpi;
 };
 
-using AaRequest = Message<AaRequestData, ApplicationId<16777272>, 265, MessageType::Request, true>;
+using AaRequest = Message<AaRequestData, ApplicationId<16777272>, CommandCode<265>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6b
 

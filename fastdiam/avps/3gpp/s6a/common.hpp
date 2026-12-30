@@ -28,9 +28,8 @@ enum class UeSrvccCapability : std::uint32_t
     UeSrvccSupported    = 1,  // UE-SRVCC-SUPPORTED
 };
 
-using HomogeneousSupportOfImsVoiceOverPsSessionsAvp =
-    Avp<1493, 10415, HomogeneousSupportOfImsVoiceOverPsSessions, AvpFlag::None, AvpFlag::None>;
-using UeSrvccCapabilityAvp = Avp<1615, 10415, UeSrvccCapability, AvpFlag::None, AvpFlag::None>;
+using HomogeneousSupportOfImsVoiceOverPsSessionsAvp = Avp<1493, 10415, HomogeneousSupportOfImsVoiceOverPsSessions, AvpFlag::None, AvpFlag::None>;
+using UeSrvccCapabilityAvp                          = Avp<1615, 10415, UeSrvccCapability, AvpFlag::None, AvpFlag::None>;
 
 }  // namespace fastdiam
 

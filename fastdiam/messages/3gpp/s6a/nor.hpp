@@ -14,34 +14,34 @@ namespace fastdiam::s6a
 {
 struct NotifyRequestData
 {
-    Required<SessionIdAvp>                                                     sessionId;
-    Optional<VendorSpecificApplicationIdAvp>                                   vendorSpecificApplicationId;
-    Optional<DrmpAvp>                                                          drmp;
-    Required<AuthSessionStateAvp>                                              authSessionState;
-    Required<OriginHostAvp>                                                    originHost;
-    Required<OriginRealmAvp>                                                   originRealm;
-    Optional<DestinationHostAvp>                                               destinationHost;
-    Required<DestinationRealmAvp>                                              destinationRealm;
-    Required<UserNameAvp>                                                      userName;
-    Optional<OcSupportedFeaturesAvp>                                           ocSupportedFeatures;
-    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
-    Optional<TerminalInformationAvp>                                           terminalInformation;
-    Optional<Mip6AgentInfoAvp>                                                 mip6AgentInfo;
-    Optional<VisitedNetworkIdentifierAvp>                                      visitedNetworkIdentifier;
-    Optional<ContextIdentifierAvp>                                             contextIdentifier;
-    Optional<ServiceSelectionAvp>                                              serviceSelection;
-    Optional<AlertReasonAvp>                                                   alertReason;
-    Optional<UeSrvccCapabilityAvp>                                             ueSrvccCapability;
-    Optional<NorFlagsAvp>                                                      norFlags;
-    Optional<HomogeneousSupportOfImsVoiceOverPsSessionsAvp> homogeneousSupportOfImsVoiceOverPsSessions;
-    Optional<MaximumUeAvailabilityTimeAvp>                  maximumUeAvailabilityTime;
+    Required<SessionIdAvp>                                                               sessionId;
+    Optional<VendorSpecificApplicationIdAvp>                                             vendorSpecificApplicationId;
+    Optional<DrmpAvp>                                                                    drmp;
+    Required<AuthSessionStateAvp>                                                        authSessionState;
+    Required<OriginHostAvp>                                                              originHost;
+    Required<OriginRealmAvp>                                                             originRealm;
+    Optional<DestinationHostAvp>                                                         destinationHost;
+    Required<DestinationRealmAvp>                                                        destinationRealm;
+    Required<UserNameAvp>                                                                userName;
+    Optional<OcSupportedFeaturesAvp>                                                     ocSupportedFeatures;
+    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()>           supportedFeatures;
+    Optional<TerminalInformationAvp>                                                     terminalInformation;
+    Optional<Mip6AgentInfoAvp>                                                           mip6AgentInfo;
+    Optional<VisitedNetworkIdentifierAvp>                                                visitedNetworkIdentifier;
+    Optional<ContextIdentifierAvp>                                                       contextIdentifier;
+    Optional<ServiceSelectionAvp>                                                        serviceSelection;
+    Optional<AlertReasonAvp>                                                             alertReason;
+    Optional<UeSrvccCapabilityAvp>                                                       ueSrvccCapability;
+    Optional<NorFlagsAvp>                                                                norFlags;
+    Optional<HomogeneousSupportOfImsVoiceOverPsSessionsAvp>                              homogeneousSupportOfImsVoiceOverPsSessions;
+    Optional<MaximumUeAvailabilityTimeAvp>                                               maximumUeAvailabilityTime;
     Repeated<MonitoringEventConfigStatusAvp, 0, std::numeric_limits<std::size_t>::max()> monitoringEventConfigStatus;
     Optional<EmergencyServicesAvp>                                                       emergencyServices;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>                   proxyInfo;
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>                 routeRecord;
 };
 
-using NotifyRequest = Message<NotifyRequestData, ApplicationId<16777251>, 323, MessageType::Request, true>;
+using NotifyRequest = Message<NotifyRequestData, ApplicationId<16777251>, CommandCode<323>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6a
 

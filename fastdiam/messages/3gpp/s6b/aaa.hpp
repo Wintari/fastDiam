@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6b/aaa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6b
 {
@@ -36,9 +35,7 @@ struct AaAnswerData
     Optional<MipSessionKeyAvp>                                                 mipSessionKey;
 };
 
-using AaAnswer = Message<AaAnswerData, ApplicationId<16777272>, 265, MessageType::Answer, true>;
-
-using AaError = Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777272>, 265, MessageType::Error, true>;
+using AaAnswer = Message<AaAnswerData, ApplicationId<16777272>, CommandCode<265>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6b
 

@@ -3,6 +3,7 @@
 #include <fastdiam/core/encode.hpp>
 #include <fastdiam/core/error.hpp>
 #include <fastdiam/messages/3gpp/s6a/ula.hpp>
+#include <fastdiam/messages/ietf/any/errorAnswer.hpp>
 #include <fastdiam/messages/ietf/common/cea.hpp>
 #include <gtest/gtest.h>
 
@@ -179,8 +180,9 @@ TEST(DecodeTests, FailedAvpRawOctetString)
 
 TEST(DecodeTests, GeneratedErrorAnswerRoundTrip)
 {
-    using Registry = fastdiam::MessageRegistry<fastdiam::common::CapabilitiesExchangeError>;
-    auto message   = fastdiam::common::CapabilitiesExchangeError::create(0x11223344U, 0x55667788U);
+    using Registry = fastdiam::MessageRegistry<fastdiam::any::ErrorAnswer>;
+    auto message =
+        fastdiam::any::ErrorAnswer::createWithApplicationIdAndCommandCode(0U, 257U, 0x11223344U, 0x55667788U);
     ASSERT_TRUE(message);
     message->originHost         = fastdiam::DiameterIdentity {"hss.example.com"};
     message->originRealm        = fastdiam::DiameterIdentity {"example.com"};
@@ -191,7 +193,7 @@ TEST(DecodeTests, GeneratedErrorAnswerRoundTrip)
     ASSERT_EQ(fastdiam::encode(*message, wire), size);
     auto decoded = fastdiam::decode<Registry>(wire);
     ASSERT_TRUE(not decoded.second);
-    EXPECT_NE(decoded.first->as<fastdiam::common::CapabilitiesExchangeError>(), nullptr);
+    EXPECT_NE(decoded.first->as<fastdiam::any::ErrorAnswer>(), nullptr);
     EXPECT_TRUE(decoded.first->hasFlag(fastdiam::CommandFlag::Error));
 }
 

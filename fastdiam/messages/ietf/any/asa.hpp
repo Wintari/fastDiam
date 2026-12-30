@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/ietf/any/asa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::any
 {
@@ -30,9 +29,7 @@ struct AbortSessionAnswerData
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>    proxyInfo;
 };
 
-using AbortSessionAnswer = Message<AbortSessionAnswerData, AnyApplicationId, 274, MessageType::Answer, true>;
-
-using AbortSessionError = Message<::fastdiam::common::ErrorAnswerData, AnyApplicationId, 274, MessageType::Error, true>;
+using AbortSessionAnswer = Message<AbortSessionAnswerData, AnyApplicationId, CommandCode<274>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::any
 

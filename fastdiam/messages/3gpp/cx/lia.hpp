@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/cx/lia.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::cx
 {
@@ -36,10 +35,7 @@ struct LocationInfoAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using LocationInfoAnswer = Message<LocationInfoAnswerData, ApplicationId<16777216>, 302, MessageType::Answer, true>;
-
-using LocationInfoError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777216>, 302, MessageType::Error, true>;
+using LocationInfoAnswer = Message<LocationInfoAnswerData, ApplicationId<16777216>, CommandCode<302>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::cx
 

@@ -25,8 +25,7 @@ struct SessionTerminationRequestData
     Optional<OcSupportedFeaturesAvp> ocSupportedFeatures;
 };
 
-using SessionTerminationRequest =
-    Message<SessionTerminationRequestData, ApplicationId<16777272>, 275, MessageType::Request, true>;
+using SessionTerminationRequest = Message<SessionTerminationRequestData, ApplicationId<16777272>, CommandCode<275>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6b
 

@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/ietf/common/cea.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::common
 {
@@ -32,11 +31,7 @@ struct CapabilitiesExchangeAnswerData
     Optional<FirmwareRevisionAvp>                                                        firmwareRevision;
 };
 
-using CapabilitiesExchangeAnswer =
-    Message<CapabilitiesExchangeAnswerData, ApplicationId<0>, 257, MessageType::Answer, false>;
-
-using CapabilitiesExchangeError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<0>, 257, MessageType::Error, true>;
+using CapabilitiesExchangeAnswer = Message<CapabilitiesExchangeAnswerData, ApplicationId<0>, CommandCode<257>, MessageType::Answer, false>;
 
 }  // namespace fastdiam::common
 

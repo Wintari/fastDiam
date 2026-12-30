@@ -31,8 +31,7 @@ struct InsertSubscriberDataRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using InsertSubscriberDataRequest =
-    Message<InsertSubscriberDataRequestData, ApplicationId<16777251>, 319, MessageType::Request, true>;
+using InsertSubscriberDataRequest = Message<InsertSubscriberDataRequestData, ApplicationId<16777251>, CommandCode<319>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6a
 

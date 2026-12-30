@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6b/dea.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6b
 {
@@ -36,10 +35,7 @@ struct DiameterEapAnswerData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
 };
 
-using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777272>, 268, MessageType::Answer, true>;
-
-using DiameterEapError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777272>, 268, MessageType::Error, true>;
+using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777272>, CommandCode<268>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6b
 

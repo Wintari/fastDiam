@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/zn/bia.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::zn
 {
@@ -33,11 +32,7 @@ struct BootstrappingInfoAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using BootstrappingInfoAnswer =
-    Message<BootstrappingInfoAnswerData, ApplicationId<16777220>, 310, MessageType::Answer, true>;
-
-using BootstrappingInfoError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777220>, 310, MessageType::Error, true>;
+using BootstrappingInfoAnswer = Message<BootstrappingInfoAnswerData, ApplicationId<16777220>, CommandCode<310>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::zn
 

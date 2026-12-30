@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/swx/rta.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::swx
 {
@@ -26,11 +25,7 @@ struct RegistrationTerminationAnswerData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
 };
 
-using RegistrationTerminationAnswer =
-    Message<RegistrationTerminationAnswerData, ApplicationId<16777265>, 304, MessageType::Answer, true>;
-
-using RegistrationTerminationError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777265>, 304, MessageType::Error, true>;
+using RegistrationTerminationAnswer = Message<RegistrationTerminationAnswerData, ApplicationId<16777265>, CommandCode<304>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::swx
 

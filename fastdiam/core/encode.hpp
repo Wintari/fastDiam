@@ -14,10 +14,10 @@
 #include <type_traits>
 
 #include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/bitMask.hpp>
 #include <fastdiam/core/decoder/avpFrameMeta.hpp>
 #include <fastdiam/core/decoder/avpSchema.hpp>
 #include <fastdiam/core/error.hpp>
-#include <fastdiam/core/bitMask.hpp>
 #include <fastdiam/core/message.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 

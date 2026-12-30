@@ -32,8 +32,7 @@ struct ReportingInformationRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>           routeRecord;
 };
 
-using ReportingInformationRequest =
-    Message<ReportingInformationRequestData, ApplicationId<16777345>, 8388719, MessageType::Request, true>;
+using ReportingInformationRequest = Message<ReportingInformationRequestData, ApplicationId<16777345>, CommandCode<8388719>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6t
 

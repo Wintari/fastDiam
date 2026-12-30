@@ -37,13 +37,12 @@ using ToSipHeaderAvp                        = Avp<645, 10415, OctetString, AvpFl
 using UserDataAvp                           = Avp<606, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using WebrtcAuthenticationFunctionNameAvp   = Avp<657, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using WebrtcWebServerFunctionNameAvp        = Avp<658, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using UserAuthorizationTypeAvp = Avp<623, 10415, UserAuthorizationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using UserAuthorizationTypeAvp              = Avp<623, 10415, UserAuthorizationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct AllowedWafWwsfIdentities
 {
-    Repeated<WebrtcAuthenticationFunctionNameAvp, 0, std::numeric_limits<std::size_t>::max()>
-        webrtcAuthenticationFunctionName;
-    Repeated<WebrtcWebServerFunctionNameAvp, 0, std::numeric_limits<std::size_t>::max()> webrtcWebServerFunctionName;
+    Repeated<WebrtcAuthenticationFunctionNameAvp, 0, std::numeric_limits<std::size_t>::max()> webrtcAuthenticationFunctionName;
+    Repeated<WebrtcWebServerFunctionNameAvp, 0, std::numeric_limits<std::size_t>::max()>      webrtcWebServerFunctionName;
 };
 
 using AllowedWafWwsfIdentitiesAvp = Avp<656, 10415, AllowedWafWwsfIdentities, AvpFlag::None, AvpFlag::Mandatory>;

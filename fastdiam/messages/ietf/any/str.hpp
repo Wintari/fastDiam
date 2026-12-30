@@ -28,8 +28,7 @@ struct SessionTerminationRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using SessionTerminationRequest =
-    Message<SessionTerminationRequestData, AnyApplicationId, 275, MessageType::Request, true>;
+using SessionTerminationRequest = Message<SessionTerminationRequestData, AnyApplicationId, CommandCode<275>, MessageType::Request, true>;
 
 }  // namespace fastdiam::any
 

@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/sc/uda.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sc
 {
@@ -28,10 +27,7 @@ struct UserDataAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using UserDataAnswer = Message<UserDataAnswerData, ApplicationId<16777363>, 306, MessageType::Answer, true>;
-
-using UserDataError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777363>, 306, MessageType::Error, true>;
+using UserDataAnswer = Message<UserDataAnswerData, ApplicationId<16777363>, CommandCode<306>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sc
 

@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s7a/uva.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s7a
 {
@@ -32,11 +31,7 @@ struct UpdateVcsgLocationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>              routeRecord;
 };
 
-using UpdateVcsgLocationAnswer =
-    Message<UpdateVcsgLocationAnswerData, ApplicationId<16777308>, 8388638, MessageType::Answer, true>;
-
-using UpdateVcsgLocationError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777308>, 8388638, MessageType::Error, true>;
+using UpdateVcsgLocationAnswer = Message<UpdateVcsgLocationAnswerData, ApplicationId<16777308>, CommandCode<8388638>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s7a
 
