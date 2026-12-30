@@ -474,6 +474,7 @@ enum class MonitoringType : std::uint32_t
     AvailabilityAfterDdnFailureAndIdleStatusIndication =
         9,                       // AVAILABILITY_AFTER_DDN_FAILURE_AND_IDLE_STATUS_INDICATION
     PdnConnectivityStatus = 10,  // PDN_CONNECTIVITY_STATUS
+    SatSfOperationInfo    = 11,  // SAT_SF_OPERATION_INFO
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum

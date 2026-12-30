@@ -60,7 +60,8 @@ struct SuggestedNetworkConfiguration
     Optional<MtcProviderInfoAvp>                                                        mtcProviderInfo;
     Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletion;
     Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()>
-        scefReferenceIdForDeletionExt;
+                             scefReferenceIdForDeletionExt;
+    Optional<MpsPriorityAvp> mpsPriority;
 };
 
 using SuggestedNetworkConfigurationAvp =
