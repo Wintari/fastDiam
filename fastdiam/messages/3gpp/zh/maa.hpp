@@ -25,6 +25,7 @@ struct MultimediaAuthAnswerData
     Optional<PublicIdentityAvp>                                          publicIdentity;
     Optional<SipAuthDataItemAvp>                                         sipAuthDataItem;
     Optional<GbaUsersecsettingsAvp>                                      gbaUsersecsettings;
+    Optional<Sha256IndicationAvp>                                        sha256Indication;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>   proxyInfo;
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
