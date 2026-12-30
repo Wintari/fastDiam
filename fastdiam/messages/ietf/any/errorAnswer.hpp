@@ -27,7 +27,8 @@ struct ErrorAnswerData
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()> proxyInfo;
 };
 
-using ErrorAnswer = Message<ErrorAnswerData, AnyApplicationId, AnyCommandCode, MessageType::Error, true>;
+using ErrorAnswer =
+    Message<ErrorAnswerData, AnyApplicationId, AnyCommandCode, MessageType::Error, true>;
 
 }  // namespace fastdiam::any
 

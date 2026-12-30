@@ -26,8 +26,7 @@ struct AbortSessionRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using AbortSessionRequest =
-    Message<AbortSessionRequestData, AnyApplicationId, CommandCode<274>, MessageType::Request, true>;
+using AbortSessionRequest = Message<AbortSessionRequestData, AnyApplicationId, CommandCode<274>, MessageType::Request, true>;
 
 }  // namespace fastdiam::any
 

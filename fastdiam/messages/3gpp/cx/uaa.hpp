@@ -33,8 +33,7 @@ struct UserAuthorizationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using UserAuthorizationAnswer =
-    Message<UserAuthorizationAnswerData, ApplicationId<16777216>, CommandCode<300>, MessageType::Answer, true>;
+using UserAuthorizationAnswer = Message<UserAuthorizationAnswerData, ApplicationId<16777216>, CommandCode<300>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::cx
 

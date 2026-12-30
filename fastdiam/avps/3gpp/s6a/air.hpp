@@ -34,8 +34,7 @@ struct RequestedEutranAuthenticationInfo
     Optional<ReSynchronizationInfoAvp>      reSynchronizationInfo;
 };
 
-using RequestedEutranAuthenticationInfoAvp =
-    Avp<1408, 10415, RequestedEutranAuthenticationInfo, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RequestedEutranAuthenticationInfoAvp = Avp<1408, 10415, RequestedEutranAuthenticationInfo, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct RequestedUtranGeranAuthenticationInfo
 {
@@ -44,8 +43,7 @@ struct RequestedUtranGeranAuthenticationInfo
     Optional<ReSynchronizationInfoAvp>      reSynchronizationInfo;
 };
 
-using RequestedUtranGeranAuthenticationInfoAvp =
-    Avp<1409, 10415, RequestedUtranGeranAuthenticationInfo, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RequestedUtranGeranAuthenticationInfoAvp = Avp<1409, 10415, RequestedUtranGeranAuthenticationInfo, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

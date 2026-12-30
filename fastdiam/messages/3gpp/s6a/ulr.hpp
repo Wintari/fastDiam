@@ -31,24 +31,23 @@ struct UpdateLocationRequestData
     Optional<UeSrvccCapabilityAvp>                                             ueSrvccCapability;
     Required<VisitedPlmnIdAvp>                                                 visitedPlmnId;
     Optional<SgsnNumberAvp>                                                    sgsnNumber;
-    Optional<HomogeneousSupportOfImsVoiceOverPsSessionsAvp>              homogeneousSupportOfImsVoiceOverPsSessions;
-    Optional<GmlcAddressAvp>                                             gmlcAddress;
-    Repeated<ActiveApnAvp, 0, std::numeric_limits<std::size_t>::max()>   activeApn;
-    Optional<EquivalentPlmnListAvp>                                      equivalentPlmnList;
-    Optional<MmeNumberForMtSmsAvp>                                       mmeNumberForMtSms;
-    Optional<SmsRegisterRequestAvp>                                      smsRegisterRequest;
-    Optional<SgsMmeIdentityAvp>                                          sgsMmeIdentity;
-    Optional<CoupledNodeDiameterIdAvp>                                   coupledNodeDiameterId;
-    Optional<AdjacentPlmnsAvp>                                           adjacentPlmns;
-    Optional<SupportedServicesAvp>                                       supportedServices;
-    Optional<SfUlrTimestampAvp>                                          sfUlrTimestamp;
-    Optional<SfProvisionalIndicationAvp>                                 sfProvisionalIndication;
-    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>   proxyInfo;
-    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
+    Optional<HomogeneousSupportOfImsVoiceOverPsSessionsAvp>                    homogeneousSupportOfImsVoiceOverPsSessions;
+    Optional<GmlcAddressAvp>                                                   gmlcAddress;
+    Repeated<ActiveApnAvp, 0, std::numeric_limits<std::size_t>::max()>         activeApn;
+    Optional<EquivalentPlmnListAvp>                                            equivalentPlmnList;
+    Optional<MmeNumberForMtSmsAvp>                                             mmeNumberForMtSms;
+    Optional<SmsRegisterRequestAvp>                                            smsRegisterRequest;
+    Optional<SgsMmeIdentityAvp>                                                sgsMmeIdentity;
+    Optional<CoupledNodeDiameterIdAvp>                                         coupledNodeDiameterId;
+    Optional<AdjacentPlmnsAvp>                                                 adjacentPlmns;
+    Optional<SupportedServicesAvp>                                             supportedServices;
+    Optional<SfUlrTimestampAvp>                                                sfUlrTimestamp;
+    Optional<SfProvisionalIndicationAvp>                                       sfProvisionalIndication;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using UpdateLocationRequest =
-    Message<UpdateLocationRequestData, ApplicationId<16777251>, CommandCode<316>, MessageType::Request, true>;
+using UpdateLocationRequest = Message<UpdateLocationRequestData, ApplicationId<16777251>, CommandCode<316>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6a
 

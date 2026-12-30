@@ -116,6 +116,7 @@ python generator/generate.py --check --strict-registry
 python -m unittest discover -s generator -p "test_*.py"
 ```
 
+- `runClangFormat.py` проверяет только рукописные C++ файлы. Generated-заголовки форматирует генератор с `ColumnLimit: 0` (без переноса длинных строк) и в проверку форматирования не входят.
 - `cpp_utils` подтягивается через `FetchContent` с закреплённым commit. Для офлайн-сборки: `-DFETCHCONTENT_SOURCE_DIR_CPP_UTILS=<path>`.
 - При `BUILD_TESTING` подключается GoogleTest `v1.18.0`.
 - Сгенерированные заголовки коммитятся, но вручную не редактируются; `--check` ловит расхождение с генератором.

@@ -26,11 +26,11 @@ enum class MwdStatus : std::uint32_t
     Mnr5gn3gSet          = 1U << 5,  // MNR5GN3G-Set
 };
 
-using MmeAbsentUserDiagnosticSmAvp      = Avp<3313, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MscAbsentUserDiagnosticSmAvp      = Avp<3314, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MwdStatusAvp                      = Avp<3312, 10415, BitMask<MwdStatus>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SgsnAbsentUserDiagnosticSmAvp     = Avp<3315, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using Smsf3gppAbsentUserDiagnosticSmAvp = Avp<3334, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using MmeAbsentUserDiagnosticSmAvp         = Avp<3313, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MscAbsentUserDiagnosticSmAvp         = Avp<3314, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MwdStatusAvp                         = Avp<3312, 10415, BitMask<MwdStatus>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SgsnAbsentUserDiagnosticSmAvp        = Avp<3315, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using Smsf3gppAbsentUserDiagnosticSmAvp    = Avp<3334, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using SmsfNon3gppAbsentUserDiagnosticSmAvp = Avp<3335, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam

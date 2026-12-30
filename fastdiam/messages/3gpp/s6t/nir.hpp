@@ -33,8 +33,7 @@ struct NiddInformationRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>         routeRecord;
 };
 
-using NiddInformationRequest =
-    Message<NiddInformationRequestData, ApplicationId<16777345>, CommandCode<8388726>, MessageType::Request, true>;
+using NiddInformationRequest = Message<NiddInformationRequestData, ApplicationId<16777345>, CommandCode<8388726>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6t
 

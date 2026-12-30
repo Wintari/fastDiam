@@ -33,8 +33,7 @@ struct GbaPushInfoAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using GbaPushInfoAnswer =
-    Message<GbaPushInfoAnswerData, ApplicationId<16777268>, CommandCode<312>, MessageType::Answer, true>;
+using GbaPushInfoAnswer = Message<GbaPushInfoAnswerData, ApplicationId<16777268>, CommandCode<312>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::zpn
 

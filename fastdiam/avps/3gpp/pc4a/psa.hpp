@@ -23,8 +23,7 @@ struct ProseInitialLocationInformation
     Optional<AgeOfLocationInformationAvp> ageOfLocationInformation;
 };
 
-using ProseInitialLocationInformationAvp =
-    Avp<3707, 10415, ProseInitialLocationInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ProseInitialLocationInformationAvp = Avp<3707, 10415, ProseInitialLocationInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

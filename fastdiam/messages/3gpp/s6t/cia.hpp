@@ -14,39 +14,34 @@ namespace fastdiam::s6t
 {
 struct ConfigurationInformationAnswerData
 {
-    Required<SessionIdAvp>                                                               sessionId;
-    Optional<DrmpAvp>                                                                    drmp;
-    Optional<ResultCodeAvp>                                                              resultCode;
-    Optional<ExperimentalResultAvp>                                                      experimentalResult;
-    Required<AuthSessionStateAvp>                                                        authSessionState;
-    Required<OriginHostAvp>                                                              originHost;
-    Required<OriginRealmAvp>                                                             originRealm;
-    Optional<OcSupportedFeaturesAvp>                                                     ocSupportedFeatures;
-    Optional<OcOlrAvp>                                                                   ocOlr;
-    Repeated<LoadAvp, 0, std::numeric_limits<std::size_t>::max()>                        load;
-    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()>           supportedFeatures;
-    Optional<UserIdentifierAvp>                                                          userIdentifier;
-    Optional<NumberOfUesAvp>                                                             numberOfUes;
-    Repeated<MonitoringEventReportAvp, 0, std::numeric_limits<std::size_t>::max()>       monitoringEventReport;
-    Repeated<MonitoringEventConfigStatusAvp, 0, std::numeric_limits<std::size_t>::max()> monitoringEventConfigStatus;
-    Repeated<AeseCommunicationPatternConfigStatusAvp, 0, std::numeric_limits<std::size_t>::max()>
-                                                                               aeseCommunicationPatternConfigStatus;
-    Repeated<SupportedServicesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedServices;
-    Optional<S6tHssCauseAvp>                                                   s6tHssCause;
-    Optional<EnhancedCoverageRestrictionDataAvp>                               enhancedCoverageRestrictionData;
-    Optional<CiaFlagsAvp>                                                      ciaFlags;
-    Repeated<ImsiGroupIdAvp, 0, std::numeric_limits<std::size_t>::max()>       imsiGroupId;
-    Optional<FailedAvpAvp>                                                     failedAvp;
-    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
-    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
-    Optional<SuggestedNetworkConfigurationAvp>                                 suggestedNetworkConfiguration;
+    Required<SessionIdAvp>                                                                        sessionId;
+    Optional<DrmpAvp>                                                                             drmp;
+    Optional<ResultCodeAvp>                                                                       resultCode;
+    Optional<ExperimentalResultAvp>                                                               experimentalResult;
+    Required<AuthSessionStateAvp>                                                                 authSessionState;
+    Required<OriginHostAvp>                                                                       originHost;
+    Required<OriginRealmAvp>                                                                      originRealm;
+    Optional<OcSupportedFeaturesAvp>                                                              ocSupportedFeatures;
+    Optional<OcOlrAvp>                                                                            ocOlr;
+    Repeated<LoadAvp, 0, std::numeric_limits<std::size_t>::max()>                                 load;
+    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()>                    supportedFeatures;
+    Optional<UserIdentifierAvp>                                                                   userIdentifier;
+    Optional<NumberOfUesAvp>                                                                      numberOfUes;
+    Repeated<MonitoringEventReportAvp, 0, std::numeric_limits<std::size_t>::max()>                monitoringEventReport;
+    Repeated<MonitoringEventConfigStatusAvp, 0, std::numeric_limits<std::size_t>::max()>          monitoringEventConfigStatus;
+    Repeated<AeseCommunicationPatternConfigStatusAvp, 0, std::numeric_limits<std::size_t>::max()> aeseCommunicationPatternConfigStatus;
+    Repeated<SupportedServicesAvp, 0, std::numeric_limits<std::size_t>::max()>                    supportedServices;
+    Optional<S6tHssCauseAvp>                                                                      s6tHssCause;
+    Optional<EnhancedCoverageRestrictionDataAvp>                                                  enhancedCoverageRestrictionData;
+    Optional<CiaFlagsAvp>                                                                         ciaFlags;
+    Repeated<ImsiGroupIdAvp, 0, std::numeric_limits<std::size_t>::max()>                          imsiGroupId;
+    Optional<FailedAvpAvp>                                                                        failedAvp;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>                            proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>                          routeRecord;
+    Optional<SuggestedNetworkConfigurationAvp>                                                    suggestedNetworkConfiguration;
 };
 
-using ConfigurationInformationAnswer = Message<ConfigurationInformationAnswerData,
-                                               ApplicationId<16777345>,
-                                               CommandCode<8388718>,
-                                               MessageType::Answer,
-                                               true>;
+using ConfigurationInformationAnswer = Message<ConfigurationInformationAnswerData, ApplicationId<16777345>, CommandCode<8388718>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6t
 

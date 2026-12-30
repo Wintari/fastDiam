@@ -34,8 +34,7 @@ struct ShUserDataAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ShUserDataAnswer =
-    Message<ShUserDataAnswerData, ApplicationId<16777217>, CommandCode<306>, MessageType::Answer, true>;
+using ShUserDataAnswer = Message<ShUserDataAnswerData, ApplicationId<16777217>, CommandCode<306>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sh
 

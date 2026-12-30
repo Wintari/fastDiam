@@ -17,36 +17,35 @@ namespace fastdiam
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class TunnelMediumType : std::uint32_t
 {
-    Ipv4IpVersion4    = 1,  // IPv4 (IP version 4)
-    Ipv6IpVersion6    = 2,  // IPv6 (IP version 6)
-    Nsap              = 3,  // NSAP
-    Hdlc8BitMultidrop = 4,  // HDLC (8-bit multidrop)
-    Bbn1822           = 5,  // BBN 1822
-    EightZeroTwoIncludesAll802MediaPlusEthernetCanonicalFormat =
-        6,                              // 802 (includes all 802 media plus Ethernet "canonical format")
-    E163Pots                     = 7,   // E.163 (POTS)
-    E164SmdsFrameRelayAtm        = 8,   // E.164 (SMDS, Frame Relay, ATM)
-    F69Telex                     = 9,   // F.69 (Telex)
-    X121X25FrameRelay            = 10,  // X.121 (X.25, Frame Relay)
-    Ipx                          = 11,  // IPX
-    Appletalk                    = 12,  // Appletalk
-    DecnetIv                     = 13,  // Decnet IV
-    BanyanVines                  = 14,  // Banyan Vines
-    E164WithNsapFormatSubaddress = 15,  // E.164 with NSAP format subaddress
+    Ipv4IpVersion4                                             = 1,   // IPv4 (IP version 4)
+    Ipv6IpVersion6                                             = 2,   // IPv6 (IP version 6)
+    Nsap                                                       = 3,   // NSAP
+    Hdlc8BitMultidrop                                          = 4,   // HDLC (8-bit multidrop)
+    Bbn1822                                                    = 5,   // BBN 1822
+    EightZeroTwoIncludesAll802MediaPlusEthernetCanonicalFormat = 6,   // 802 (includes all 802 media plus Ethernet "canonical format")
+    E163Pots                                                   = 7,   // E.163 (POTS)
+    E164SmdsFrameRelayAtm                                      = 8,   // E.164 (SMDS, Frame Relay, ATM)
+    F69Telex                                                   = 9,   // F.69 (Telex)
+    X121X25FrameRelay                                          = 10,  // X.121 (X.25, Frame Relay)
+    Ipx                                                        = 11,  // IPX
+    Appletalk                                                  = 12,  // Appletalk
+    DecnetIv                                                   = 13,  // Decnet IV
+    BanyanVines                                                = 14,  // Banyan Vines
+    E164WithNsapFormatSubaddress                               = 15,  // E.164 with NSAP format subaddress
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class TunnelType : std::uint32_t
 {
-    PointToPointTunnelingProtocolPptp                = 1,  // Point-to-Point Tunneling Protocol (PPTP)
-    LayerTwoForwardingL2f                            = 2,  // Layer Two Forwarding (L2F)
-    LayerTwoTunnelingProtocolL2tp                    = 3,  // Layer Two Tunneling Protocol (L2TP)
-    AscendTunnelManagementProtocolAtmp               = 4,  // Ascend Tunnel Management Protocol (ATMP)
-    VirtualTunnelingProtocolVtp                      = 5,  // Virtual Tunneling Protocol (VTP)
-    IpAuthenticationHeaderInTheTunnelModeAh          = 6,  // IP Authentication Header in the Tunnel-mode (AH)
-    IpInIpEncapsulationIpIp                          = 7,  // IP-in-IP Encapsulation (IP-IP)
-    MinimalIpInIpEncapsulationMinIpIp                = 8,  // Minimal IP-in-IP Encapsulation (MIN-IP-IP)
-    IpEncapsulatingSecurityPayloadInTheTunnelModeEsp = 9,  // IP Encapsulating Security Payload in the Tunnel-mode (ESP)
+    PointToPointTunnelingProtocolPptp                = 1,   // Point-to-Point Tunneling Protocol (PPTP)
+    LayerTwoForwardingL2f                            = 2,   // Layer Two Forwarding (L2F)
+    LayerTwoTunnelingProtocolL2tp                    = 3,   // Layer Two Tunneling Protocol (L2TP)
+    AscendTunnelManagementProtocolAtmp               = 4,   // Ascend Tunnel Management Protocol (ATMP)
+    VirtualTunnelingProtocolVtp                      = 5,   // Virtual Tunneling Protocol (VTP)
+    IpAuthenticationHeaderInTheTunnelModeAh          = 6,   // IP Authentication Header in the Tunnel-mode (AH)
+    IpInIpEncapsulationIpIp                          = 7,   // IP-in-IP Encapsulation (IP-IP)
+    MinimalIpInIpEncapsulationMinIpIp                = 8,   // Minimal IP-in-IP Encapsulation (MIN-IP-IP)
+    IpEncapsulatingSecurityPayloadInTheTunnelModeEsp = 9,   // IP Encapsulating Security Payload in the Tunnel-mode (ESP)
     GenericRouteEncapsulationGre                     = 10,  // Generic Route Encapsulation (GRE)
     BayDialVirtualServicesDvs                        = 11,  // Bay Dial Virtual Services (DVS)
     IpInIpTunneling                                  = 12,  // IP-in-IP Tunneling

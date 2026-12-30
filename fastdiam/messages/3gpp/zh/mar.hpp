@@ -29,8 +29,7 @@ struct MultimediaAuthRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using MultimediaAuthRequest =
-    Message<MultimediaAuthRequestData, ApplicationId<16777221>, CommandCode<303>, MessageType::Request, true>;
+using MultimediaAuthRequest = Message<MultimediaAuthRequestData, ApplicationId<16777221>, CommandCode<303>, MessageType::Request, true>;
 
 }  // namespace fastdiam::zh
 

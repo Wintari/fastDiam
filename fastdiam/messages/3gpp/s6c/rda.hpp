@@ -33,8 +33,7 @@ struct ReportSmDeliveryStatusAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ReportSmDeliveryStatusAnswer =
-    Message<ReportSmDeliveryStatusAnswerData, ApplicationId<16777312>, CommandCode<8388649>, MessageType::Answer, true>;
+using ReportSmDeliveryStatusAnswer = Message<ReportSmDeliveryStatusAnswerData, ApplicationId<16777312>, CommandCode<8388649>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6c
 

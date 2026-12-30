@@ -27,8 +27,7 @@ struct RegistrationTerminationRequestData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
 };
 
-using RegistrationTerminationRequest =
-    Message<RegistrationTerminationRequestData, ApplicationId<16777265>, CommandCode<304>, MessageType::Request, true>;
+using RegistrationTerminationRequest = Message<RegistrationTerminationRequestData, ApplicationId<16777265>, CommandCode<304>, MessageType::Request, true>;
 
 }  // namespace fastdiam::swx
 

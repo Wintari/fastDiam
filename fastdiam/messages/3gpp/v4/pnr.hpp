@@ -31,8 +31,7 @@ struct ProseNotifyRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ProseNotifyRequest =
-    Message<ProseNotifyRequestData, ApplicationId<16777355>, CommandCode<8388666>, MessageType::Request, true>;
+using ProseNotifyRequest = Message<ProseNotifyRequestData, ApplicationId<16777355>, CommandCode<8388666>, MessageType::Request, true>;
 
 }  // namespace fastdiam::v4
 

@@ -35,8 +35,7 @@ struct AccountingRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using AccountingRequest =
-    Message<AccountingRequestData, AnyApplicationId, CommandCode<271>, MessageType::Request, true>;
+using AccountingRequest = Message<AccountingRequestData, AnyApplicationId, CommandCode<271>, MessageType::Request, true>;
 
 }  // namespace fastdiam::any
 

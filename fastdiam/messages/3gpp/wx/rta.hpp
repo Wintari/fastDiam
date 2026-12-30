@@ -14,25 +14,23 @@ namespace fastdiam::wx
 {
 struct RegistrationTerminationAnswerData
 {
-    Required<SessionIdAvp>                                                     sessionId;
-    Optional<DrmpAvp>                                                          drmp;
-    Required<VendorSpecificApplicationIdAvp>                                   vendorSpecificApplicationId;
-    Optional<ResultCodeAvp>                                                    resultCode;
-    Optional<ExperimentalResultAvp>                                            experimentalResult;
-    Required<AuthSessionStateAvp>                                              authSessionState;
-    Required<OriginHostAvp>                                                    originHost;
-    Required<OriginRealmAvp>                                                   originRealm;
-    Optional<AssociatedIdentitiesAvp>                                          associatedIdentities;
-    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
-    Repeated<IdentityWithEmergencyRegistrationAvp, 0, std::numeric_limits<std::size_t>::max()>
-                                                                         identityWithEmergencyRegistration;
-    Optional<FailedAvpAvp>                                               failedAvp;
-    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>   proxyInfo;
-    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
+    Required<SessionIdAvp>                                                                     sessionId;
+    Optional<DrmpAvp>                                                                          drmp;
+    Required<VendorSpecificApplicationIdAvp>                                                   vendorSpecificApplicationId;
+    Optional<ResultCodeAvp>                                                                    resultCode;
+    Optional<ExperimentalResultAvp>                                                            experimentalResult;
+    Required<AuthSessionStateAvp>                                                              authSessionState;
+    Required<OriginHostAvp>                                                                    originHost;
+    Required<OriginRealmAvp>                                                                   originRealm;
+    Optional<AssociatedIdentitiesAvp>                                                          associatedIdentities;
+    Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()>                 supportedFeatures;
+    Repeated<IdentityWithEmergencyRegistrationAvp, 0, std::numeric_limits<std::size_t>::max()> identityWithEmergencyRegistration;
+    Optional<FailedAvpAvp>                                                                     failedAvp;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>                         proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>                       routeRecord;
 };
 
-using RegistrationTerminationAnswer =
-    Message<RegistrationTerminationAnswerData, ApplicationId<16777219>, CommandCode<304>, MessageType::Answer, true>;
+using RegistrationTerminationAnswer = Message<RegistrationTerminationAnswerData, ApplicationId<16777219>, CommandCode<304>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::wx
 

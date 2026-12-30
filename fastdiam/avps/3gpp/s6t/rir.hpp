@@ -30,40 +30,38 @@ using RirFlagsAvp           = Avp<3167, 10415, BitMask<RirFlags>, AvpFlag::None,
 
 struct UpdatedNetworkConfiguration
 {
-    Required<ScefIdAvp>                                                                 scefId;
-    Optional<ScefReferenceIdAvp>                                                        scefReferenceId;
-    Optional<ScefReferenceIdExtAvp>                                                     scefReferenceIdExt;
-    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletion;
-    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()>
-                                                 scefReferenceIdForDeletionExt;
-    Optional<SubscribedPeriodicRauTauTimerAvp>   subscribedPeriodicRauTauTimer;
-    Optional<ActiveTimeAvp>                      activeTime;
-    Optional<DlBufferingSuggestedPacketCountAvp> dlBufferingSuggestedPacketCount;
+    Required<ScefIdAvp>                                                                    scefId;
+    Optional<ScefReferenceIdAvp>                                                           scefReferenceId;
+    Optional<ScefReferenceIdExtAvp>                                                        scefReferenceIdExt;
+    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()>    scefReferenceIdForDeletion;
+    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletionExt;
+    Optional<SubscribedPeriodicRauTauTimerAvp>                                             subscribedPeriodicRauTauTimer;
+    Optional<ActiveTimeAvp>                                                                activeTime;
+    Optional<DlBufferingSuggestedPacketCountAvp>                                           dlBufferingSuggestedPacketCount;
 };
 
 using UpdatedNetworkConfigurationAvp = Avp<3184, 10415, UpdatedNetworkConfiguration, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct GroupReportItem
 {
-    Required<UserIdentifierAvp>                                                         userIdentifier;
-    Optional<VisitedPlmnIdAvp>                                                          visitedPlmnId;
-    Optional<RoamingInformationAvp>                                                     roamingInformation;
-    Optional<ImeiChangeAvp>                                                             imeiChange;
-    Optional<ReachabilityInformationAvp>                                                reachabilityInformation;
-    Optional<MaximumUeAvailabilityTimeAvp>                                              maximumUeAvailabilityTime;
-    Optional<EpsLocationInformationAvp>                                                 epsLocationInformation;
-    Optional<MonitoringTypeAvp>                                                         monitoringType;
-    Repeated<ServiceReportAvp, 0, std::numeric_limits<std::size_t>::max()>              serviceReport;
-    Optional<S6tHssCauseAvp>                                                            s6tHssCause;
-    Optional<IdleStatusIndicationAvp>                                                   idleStatusIndication;
-    Optional<ReportingTimeStampAvp>                                                     reportingTimeStamp;
-    Optional<UpdatedNetworkConfigurationAvp>                                            updatedNetworkConfiguration;
-    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletion;
-    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()>
-                                                                                         scefReferenceIdForDeletionExt;
-    Optional<EventHandlingAvp>                                                           eventHandling;
-    Optional<LossOfConnectivityReasonAvp>                                                lossOfConnectivityReason;
-    Repeated<PdnConnectivityStatusReportAvp, 0, std::numeric_limits<std::size_t>::max()> pdnConnectivityStatusReport;
+    Required<UserIdentifierAvp>                                                            userIdentifier;
+    Optional<VisitedPlmnIdAvp>                                                             visitedPlmnId;
+    Optional<RoamingInformationAvp>                                                        roamingInformation;
+    Optional<ImeiChangeAvp>                                                                imeiChange;
+    Optional<ReachabilityInformationAvp>                                                   reachabilityInformation;
+    Optional<MaximumUeAvailabilityTimeAvp>                                                 maximumUeAvailabilityTime;
+    Optional<EpsLocationInformationAvp>                                                    epsLocationInformation;
+    Optional<MonitoringTypeAvp>                                                            monitoringType;
+    Repeated<ServiceReportAvp, 0, std::numeric_limits<std::size_t>::max()>                 serviceReport;
+    Optional<S6tHssCauseAvp>                                                               s6tHssCause;
+    Optional<IdleStatusIndicationAvp>                                                      idleStatusIndication;
+    Optional<ReportingTimeStampAvp>                                                        reportingTimeStamp;
+    Optional<UpdatedNetworkConfigurationAvp>                                               updatedNetworkConfiguration;
+    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()>    scefReferenceIdForDeletion;
+    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletionExt;
+    Optional<EventHandlingAvp>                                                             eventHandling;
+    Optional<LossOfConnectivityReasonAvp>                                                  lossOfConnectivityReason;
+    Repeated<PdnConnectivityStatusReportAvp, 0, std::numeric_limits<std::size_t>::max()>   pdnConnectivityStatusReport;
 };
 
 using GroupReportItemAvp = Avp<3166, 10415, GroupReportItem, AvpFlag::None, AvpFlag::Mandatory>;

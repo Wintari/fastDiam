@@ -26,8 +26,7 @@ struct SessionTerminationRequestData
     Optional<OcSupportedFeaturesAvp> ocSupportedFeatures;
 };
 
-using SessionTerminationRequest =
-    Message<SessionTerminationRequestData, ApplicationId<16777264>, CommandCode<275>, MessageType::Request, true>;
+using SessionTerminationRequest = Message<SessionTerminationRequestData, ApplicationId<16777264>, CommandCode<275>, MessageType::Request, true>;
 
 }  // namespace fastdiam::swm
 

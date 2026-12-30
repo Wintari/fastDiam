@@ -39,8 +39,7 @@ struct AeseCommunicationPatternConfigStatus
     Optional<AeseErrorReportAvp>    aeseErrorReport;
 };
 
-using AeseCommunicationPatternConfigStatusAvp =
-    Avp<3120, 10415, AeseCommunicationPatternConfigStatus, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AeseCommunicationPatternConfigStatusAvp = Avp<3120, 10415, AeseCommunicationPatternConfigStatus, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct EnhancedCoverageRestrictionData
 {
@@ -48,8 +47,7 @@ struct EnhancedCoverageRestrictionData
     Optional<VisitedPlmnIdAvp>               visitedPlmnId;
 };
 
-using EnhancedCoverageRestrictionDataAvp =
-    Avp<3156, 10415, EnhancedCoverageRestrictionData, AvpFlag::None, AvpFlag::Mandatory>;
+using EnhancedCoverageRestrictionDataAvp = Avp<3156, 10415, EnhancedCoverageRestrictionData, AvpFlag::None, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

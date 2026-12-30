@@ -42,8 +42,7 @@ struct SendRoutingInfoForSmAnswerData
     Optional<MpsPriorityAvp>                                                   mpsPriority;
 };
 
-using SendRoutingInfoForSmAnswer =
-    Message<SendRoutingInfoForSmAnswerData, ApplicationId<16777312>, CommandCode<8388647>, MessageType::Answer, true>;
+using SendRoutingInfoForSmAnswer = Message<SendRoutingInfoForSmAnswerData, ApplicationId<16777312>, CommandCode<8388647>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6c
 

@@ -35,8 +35,7 @@ struct LocationInfoAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using LocationInfoAnswer =
-    Message<LocationInfoAnswerData, ApplicationId<16777216>, CommandCode<302>, MessageType::Answer, true>;
+using LocationInfoAnswer = Message<LocationInfoAnswerData, ApplicationId<16777216>, CommandCode<302>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::cx
 

@@ -33,11 +33,7 @@ struct AuthenticationInformationRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using AuthenticationInformationRequest = Message<AuthenticationInformationRequestData,
-                                                 ApplicationId<16777251>,
-                                                 CommandCode<318>,
-                                                 MessageType::Request,
-                                                 true>;
+using AuthenticationInformationRequest = Message<AuthenticationInformationRequestData, ApplicationId<16777251>, CommandCode<318>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6a
 

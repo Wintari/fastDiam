@@ -37,8 +37,7 @@ struct DiameterEapRequestData
     Optional<HighPriorityAccessInfoAvp>                                        highPriorityAccessInfo;
 };
 
-using DiameterEapRequest =
-    Message<DiameterEapRequestData, ApplicationId<16777264>, CommandCode<268>, MessageType::Request, true>;
+using DiameterEapRequest = Message<DiameterEapRequestData, ApplicationId<16777264>, CommandCode<268>, MessageType::Request, true>;
 
 }  // namespace fastdiam::swm
 

@@ -51,21 +51,19 @@ using GroupUserIdentifierAvp = Avp<3177, 10415, GroupUserIdentifier, AvpFlag::No
 
 struct SuggestedNetworkConfiguration
 {
-    Required<ScefReferenceIdAvp>                                                        scefReferenceId;
-    Optional<ScefReferenceIdExtAvp>                                                     scefReferenceIdExt;
-    Required<ScefIdAvp>                                                                 scefId;
-    Optional<SubscribedPeriodicRauTauTimerAvp>                                          subscribedPeriodicRauTauTimer;
-    Optional<ActiveTimeAvp>                                                             activeTime;
-    Optional<DlBufferingSuggestedPacketCountAvp>                                        dlBufferingSuggestedPacketCount;
-    Optional<MtcProviderInfoAvp>                                                        mtcProviderInfo;
-    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletion;
-    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()>
-                             scefReferenceIdForDeletionExt;
-    Optional<MpsPriorityAvp> mpsPriority;
+    Required<ScefReferenceIdAvp>                                                           scefReferenceId;
+    Optional<ScefReferenceIdExtAvp>                                                        scefReferenceIdExt;
+    Required<ScefIdAvp>                                                                    scefId;
+    Optional<SubscribedPeriodicRauTauTimerAvp>                                             subscribedPeriodicRauTauTimer;
+    Optional<ActiveTimeAvp>                                                                activeTime;
+    Optional<DlBufferingSuggestedPacketCountAvp>                                           dlBufferingSuggestedPacketCount;
+    Optional<MtcProviderInfoAvp>                                                           mtcProviderInfo;
+    Repeated<ScefReferenceIdForDeletionAvp, 0, std::numeric_limits<std::size_t>::max()>    scefReferenceIdForDeletion;
+    Repeated<ScefReferenceIdForDeletionExtAvp, 0, std::numeric_limits<std::size_t>::max()> scefReferenceIdForDeletionExt;
+    Optional<MpsPriorityAvp>                                                               mpsPriority;
 };
 
-using SuggestedNetworkConfigurationAvp =
-    Avp<3170, 10415, SuggestedNetworkConfiguration, AvpFlag::None, AvpFlag::Mandatory>;
+using SuggestedNetworkConfigurationAvp = Avp<3170, 10415, SuggestedNetworkConfiguration, AvpFlag::None, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

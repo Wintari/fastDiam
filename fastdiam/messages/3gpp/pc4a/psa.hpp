@@ -30,11 +30,7 @@ struct ProseInitialLocationInformationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ProseInitialLocationInformationAnswer = Message<ProseInitialLocationInformationAnswerData,
-                                                      ApplicationId<16777336>,
-                                                      CommandCode<8388713>,
-                                                      MessageType::Answer,
-                                                      true>;
+using ProseInitialLocationInformationAnswer = Message<ProseInitialLocationInformationAnswerData, ApplicationId<16777336>, CommandCode<8388713>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::pc4a
 

@@ -21,7 +21,7 @@ enum class DerS6bFlags : std::uint32_t
     InitialAttachIndicator = 1U << 0,  // Initial-Attach-Indicator
 };
 
-using DerS6bFlagsAvp = Avp<1523, 10415, BitMask<DerS6bFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using DerS6bFlagsAvp      = Avp<1523, 10415, BitMask<DerS6bFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using MipCareofAddressAvp = Avp<487, 0, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam

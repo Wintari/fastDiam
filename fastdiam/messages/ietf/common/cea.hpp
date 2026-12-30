@@ -31,8 +31,7 @@ struct CapabilitiesExchangeAnswerData
     Optional<FirmwareRevisionAvp>                                                        firmwareRevision;
 };
 
-using CapabilitiesExchangeAnswer =
-    Message<CapabilitiesExchangeAnswerData, ApplicationId<0>, CommandCode<257>, MessageType::Answer, false>;
+using CapabilitiesExchangeAnswer = Message<CapabilitiesExchangeAnswerData, ApplicationId<0>, CommandCode<257>, MessageType::Answer, false>;
 
 }  // namespace fastdiam::common
 

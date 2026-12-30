@@ -28,8 +28,7 @@ struct ServerAssignmentAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using ServerAssignmentAnswer =
-    Message<ServerAssignmentAnswerData, ApplicationId<16777219>, CommandCode<301>, MessageType::Answer, false>;
+using ServerAssignmentAnswer = Message<ServerAssignmentAnswerData, ApplicationId<16777219>, CommandCode<301>, MessageType::Answer, false>;
 
 }  // namespace fastdiam::wx
 

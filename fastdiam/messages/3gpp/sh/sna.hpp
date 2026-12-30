@@ -35,8 +35,7 @@ struct SubscribeNotificationsAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using SubscribeNotificationsAnswer =
-    Message<SubscribeNotificationsAnswerData, ApplicationId<16777217>, CommandCode<308>, MessageType::Answer, true>;
+using SubscribeNotificationsAnswer = Message<SubscribeNotificationsAnswerData, ApplicationId<16777217>, CommandCode<308>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sh
 

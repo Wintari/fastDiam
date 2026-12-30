@@ -26,10 +26,9 @@ enum class SmEnumeratedDeliveryFailureCause : std::uint32_t
     UserNotScUser          = 6,  // USER_NOT_SC-USER
 };
 
-using SmDiagnosticInfoAvp = Avp<3305, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SmRpUiAvp           = Avp<3301, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SmEnumeratedDeliveryFailureCauseAvp =
-    Avp<3304, 10415, SmEnumeratedDeliveryFailureCause, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SmDiagnosticInfoAvp                 = Avp<3305, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SmRpUiAvp                           = Avp<3301, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SmEnumeratedDeliveryFailureCauseAvp = Avp<3304, 10415, SmEnumeratedDeliveryFailureCause, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct SmDeliveryFailureCause
 {

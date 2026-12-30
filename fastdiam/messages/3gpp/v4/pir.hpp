@@ -29,11 +29,7 @@ struct ProseSubscriberInformationRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ProseSubscriberInformationRequest = Message<ProseSubscriberInformationRequestData,
-                                                  ApplicationId<16777355>,
-                                                  CommandCode<8388664>,
-                                                  MessageType::Request,
-                                                  true>;
+using ProseSubscriberInformationRequest = Message<ProseSubscriberInformationRequestData, ApplicationId<16777355>, CommandCode<8388664>, MessageType::Request, true>;
 
 }  // namespace fastdiam::v4
 

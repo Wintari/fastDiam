@@ -31,8 +31,7 @@ struct NiddAuthorizationResponse
     Optional<GrantedValidityTimeAvp> grantedValidityTime;
 };
 
-using NiddAuthorizationResponseAvp =
-    Avp<3151, 10415, NiddAuthorizationResponse, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using NiddAuthorizationResponseAvp = Avp<3151, 10415, NiddAuthorizationResponse, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 
