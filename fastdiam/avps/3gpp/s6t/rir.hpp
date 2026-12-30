@@ -25,8 +25,7 @@ enum class RirFlags : std::uint32_t
     AllSuggestedNetworkConfigurationCancelled = 1U << 4,  // All-Suggested-Network-Configuration-Cancelled
 };
 
-using ReportingTimeStampAvp = Avp<3175, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
-using RirFlagsAvp           = Avp<3167, 10415, BitMask<RirFlags>, AvpFlag::None, AvpFlag::Mandatory>;
+using RirFlagsAvp = Avp<3167, 10415, BitMask<RirFlags>, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct UpdatedNetworkConfiguration
 {

@@ -4,19 +4,6 @@
 #ifndef FASTDIAM_AVPS_3GPP_SGD_TFA_HPP
 #define FASTDIAM_AVPS_3GPP_SGD_TFA_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/3gpp/sgd/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-
-using RequestedRetransmissionTimeAvp = Avp<3331, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
-
-}
 
 #endif
