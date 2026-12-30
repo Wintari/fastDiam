@@ -500,20 +500,6 @@ struct ScannedAvp
     std::uint8_t   flags;
 };
 
-[[gnu::always_inline, gnu::cold]] inline void recordFirstError(ErrorPtr& firstError, ErrorPtr error) noexcept
-{
-    if (not firstError and error)
-    {
-        firstError = std::move(error);
-    }
-}
-
-[[gnu::always_inline, gnu::cold]] inline ErrorPtr returnFirstError(ErrorPtr& firstError, ErrorPtr error) noexcept
-{
-    recordFirstError(firstError, std::move(error));
-    return std::move(firstError);
-}
-
 template <class DataT>
 struct AvpDecoder
 {
@@ -528,7 +514,7 @@ struct AvpDecoder
     {
         typename Schema::Mask seenMask {};
         std::size_t           offset = 0;
-        ErrorPtr              firstError;
+        ErrorPtr              error;
 
         constexpr std::size_t scanCapacity = fieldCount == 0 ? 1 : fieldCount;
         auto* const scanned = bytes.empty()
@@ -586,9 +572,11 @@ struct AvpDecoder
                                                    paddedLength,
                                                    bytes.subspan(offset + headerSize, avpLength - headerSize),
                                                    dataOffset + offset};
-                    return returnFirstError(
-                        firstError,
-                        InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena)));
+                    if (not error)
+                    {
+                        error = InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+                    }
+                    return error;
                 }
 
                 const auto* field      = Schema::table.find(avpKey(code, vendor));
@@ -620,50 +608,61 @@ struct AvpDecoder
                         if ((avp.flags() & fieldValue.flagsMask) != (fieldValue.flags & fieldValue.flagsMask))
                             [[unlikely]]
                         {
-                            return returnFirstError(
-                                firstError,
-                                InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena)));
+                            if (not error)
+                            {
+                                error = InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+                            }
+                            return error;
                         }
                         if (not fieldValue.isRepeated and (seenMask & (std::uint64_t {1} << fieldValue.index)) != 0)
                             [[unlikely]]
                         {
-                            return returnFirstError(firstError,
-                                                    AvpOccursTooManyTimesError::create(header,
-                                                                                       avpContextFromView(avp),
-                                                                                       1U,
-                                                                                       ArenaPtr(arena)));
-                        }
-                        auto error = dispatchFieldIndex(fieldValue.index, data, header, avp, arena, seenMask);
-                        if (error) [[unlikely]]
-                        {
-                            if (error->template as<UnknownMandatoryAvpError>() != nullptr)
+                            if (not error)
                             {
-                                recordFirstError(firstError, std::move(error));
+                                error = AvpOccursTooManyTimesError::create(header,
+                                                                           avpContextFromView(avp),
+                                                                           1U,
+                                                                           ArenaPtr(arena));
                             }
-                            else
+                            return error;
+                        }
+                        auto dispatchError = dispatchFieldIndex(fieldValue.index, data, header, avp, arena, seenMask);
+                        if (dispatchError) [[unlikely]]
+                        {
+                            const bool isUnknownMandatory =
+                                dispatchError->errorCode() == ErrorCode::UnknownMandatoryAvp;
+                            if (not error)
                             {
-                                return returnFirstError(firstError, std::move(error));
+                                error = std::move(dispatchError);
+                            }
+                            if (not isUnknownMandatory)
+                            {
+                                return error;
                             }
                         }
                     }
                     else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
                     {
-                        recordFirstError(
-                            firstError,
-                            UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena)));
+                        if (not error)
+                        {
+                            error = UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+                        }
                     }
                     else if constexpr (Schema::hasWildcard)
                     {
-                        auto error = dispatchFieldIndex(Schema::wildcardIndex, data, header, avp, arena, seenMask);
-                        if (error) [[unlikely]]
+                        auto dispatchError =
+                            dispatchFieldIndex(Schema::wildcardIndex, data, header, avp, arena, seenMask);
+                        if (dispatchError) [[unlikely]]
                         {
-                            if (error->template as<UnknownMandatoryAvpError>() != nullptr)
+                            const bool isUnknownMandatory =
+                                dispatchError->errorCode() == ErrorCode::UnknownMandatoryAvp;
+                            if (not error)
                             {
-                                recordFirstError(firstError, std::move(error));
+                                error = std::move(dispatchError);
                             }
-                            else
+                            if (not isUnknownMandatory)
                             {
-                                return returnFirstError(firstError, std::move(error));
+                                return error;
                             }
                         }
                     }
@@ -688,47 +687,57 @@ struct AvpDecoder
                     const auto& field = entry.field;
                     if ((avp.flags() & field.flagsMask) != (field.flags & field.flagsMask)) [[unlikely]]
                     {
-                        return returnFirstError(
-                            firstError,
-                            InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena)));
+                        if (not error)
+                        {
+                            error = InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+                        }
+                        return error;
                     }
                     if (not field.isRepeated and (seenMask & (std::uint64_t {1} << field.index)) != 0) [[unlikely]]
                     {
-                        return returnFirstError(
-                            firstError,
-                            AvpOccursTooManyTimesError::create(header, avpContextFromView(avp), 1U, ArenaPtr(arena)));
-                    }
-                    auto error = dispatchFieldIndex(field.index, data, header, avp, arena, seenMask);
-                    if (error) [[unlikely]]
-                    {
-                        if (error->template as<UnknownMandatoryAvpError>() != nullptr)
+                        if (not error)
                         {
-                            recordFirstError(firstError, std::move(error));
+                            error = AvpOccursTooManyTimesError::create(header,
+                                                                       avpContextFromView(avp),
+                                                                       1U,
+                                                                       ArenaPtr(arena));
                         }
-                        else
+                        return error;
+                    }
+                    auto dispatchError = dispatchFieldIndex(field.index, data, header, avp, arena, seenMask);
+                    if (dispatchError) [[unlikely]]
+                    {
+                        const bool isUnknownMandatory = dispatchError->errorCode() == ErrorCode::UnknownMandatoryAvp;
+                        if (not error)
                         {
-                            return returnFirstError(firstError, std::move(error));
+                            error = std::move(dispatchError);
+                        }
+                        if (not isUnknownMandatory)
+                        {
+                            return error;
                         }
                     }
                 }
                 else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
                 {
-                    recordFirstError(
-                        firstError,
-                        UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena)));
+                    if (not error)
+                    {
+                        error = UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+                    }
                 }
                 else if constexpr (Schema::hasWildcard)
                 {
-                    auto error = dispatchFieldIndex(Schema::wildcardIndex, data, header, avp, arena, seenMask);
-                    if (error) [[unlikely]]
+                    auto dispatchError = dispatchFieldIndex(Schema::wildcardIndex, data, header, avp, arena, seenMask);
+                    if (dispatchError) [[unlikely]]
                     {
-                        if (error->template as<UnknownMandatoryAvpError>() != nullptr)
+                        const bool isUnknownMandatory = dispatchError->errorCode() == ErrorCode::UnknownMandatoryAvp;
+                        if (not error)
                         {
-                            recordFirstError(firstError, std::move(error));
+                            error = std::move(dispatchError);
                         }
-                        else
+                        if (not isUnknownMandatory)
                         {
-                            return returnFirstError(firstError, std::move(error));
+                            return error;
                         }
                     }
                 }
@@ -736,13 +745,17 @@ struct AvpDecoder
 
             if (frameError) [[unlikely]]
             {
-                return returnFirstError(firstError, std::move(frameError));
+                if (not error)
+                {
+                    error = std::move(frameError);
+                }
+                return error;
             }
         }
 
-        if (firstError) [[unlikely]]
+        if (error) [[unlikely]]
         {
-            return firstError;
+            return error;
         }
 
         const auto missing = Schema::requiredMask & ~seenMask;
