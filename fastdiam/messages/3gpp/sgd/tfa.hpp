@@ -30,6 +30,7 @@ struct MtForwardShortMessageAnswerData
     Optional<RequestedRetransmissionTimeAvp>                                   requestedRetransmissionTime;
     Optional<UserIdentifierAvp>                                                userIdentifier;
     Optional<EpsLocationInformationAvp>                                        epsLocationInformation;
+    Optional<NrCellGlobalIdentityAvp>                                          nrCellGlobalIdentity;
     Optional<FailedAvpAvp>                                                     failedAvp;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;

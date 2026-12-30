@@ -27,9 +27,11 @@ struct MoForwardShortMessageRequestData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
     Required<UserIdentifierAvp>                                                userIdentifier;
     Optional<EpsLocationInformationAvp>                                        epsLocationInformation;
+    Optional<NrCellGlobalIdentityAvp>                                          nrCellGlobalIdentity;
     Required<SmRpUiAvp>                                                        smRpUi;
     Optional<SmsmiCorrelationIdAvp>                                            smsmiCorrelationId;
     Optional<SmDeliveryOutcomeAvp>                                             smDeliveryOutcome;
+    Optional<MpsPriorityAvp>                                                   mpsPriority;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };

@@ -28,6 +28,10 @@ struct ReportSmDeliveryStatusRequestData
     Required<ScAddressAvp>                                                     scAddress;
     Required<SmDeliveryOutcomeAvp>                                             smDeliveryOutcome;
     Optional<RdrFlagsAvp>                                                      rdrFlags;
+    Optional<ServingNodeAvp>                                                   servingNode;
+    Optional<AdditionalServingNodeAvp>                                         additionalServingNode;
+    Optional<Smsf3gppAddressAvp>                                               smsf3gppAddress;
+    Optional<SmsfNon3gppAddressAvp>                                            smsfNon3gppAddress;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
