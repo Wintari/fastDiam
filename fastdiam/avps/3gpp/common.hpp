@@ -170,6 +170,37 @@ enum class CurrentLocationRetrieved : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class DataReference : std::uint32_t
+{
+    RepositoryData                    = 0,   // RepositoryData
+    ImsPublicIdentity                 = 10,  // IMSPublicIdentity
+    ImsUserState                      = 11,  // IMSUserState
+    SCscfName                         = 12,  // S-CSCFName
+    InitialFilterCriteria             = 13,  // InitialFilterCriteria
+    LocationInformation               = 14,  // LocationInformation
+    UserState                         = 15,  // UserState
+    ChargingInformation               = 16,  // ChargingInformation
+    Msisdn                            = 17,  // MSISDN
+    PsiActivation                     = 18,  // PSIActivation
+    Dsai                              = 19,  // DSAI
+    ServiceLevelTraceInfo             = 21,  // ServiceLevelTraceInfo
+    IpAddressSecureBindingInformation = 22,  // IPAddressSecureBindingInformation
+    ServicePriorityLevel              = 23,  // ServicePriorityLevel
+    SmsRegistrationInfo               = 24,  // SMSRegistrationInfo
+    UeReachabilityForIp               = 25,  // UEReachabilityForIP
+    TadsInformation                   = 26,  // TADSinformation
+    StnSr                             = 27,  // STN-SR
+    UeSrvccCapability                 = 28,  // UE-SRVCC-Capability
+    ExtendedPriority                  = 29,  // ExtendedPriority
+    Csrn                              = 30,  // CSRN
+    ReferenceLocationInformation      = 31,  // ReferenceLocationInformation
+    Imsi                              = 32,  // IMSI
+    ImsPrivateUserIdentity            = 33,  // IMSPrivateUserIdentity
+    Imeisv                            = 34,  // IMEISV
+    Ue5gSrvccCapability               = 35,  // UE-5G-SRVCC-Capability
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class DaylightSavingTime : std::uint32_t
 {
     NoAdjustment           = 0,  // NO_ADJUSTMENT
@@ -1229,10 +1260,12 @@ using ScefReferenceIdExtAvp              = Avp<3186, 10415, Unsigned64, AvpFlag:
 using ScefReferenceIdForDeletionAvp      = Avp<3126, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ScefReferenceIdForDeletionExtAvp   = Avp<3187, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
 using SecondaryChargingCollectionFunctionNameAvp = Avp<622, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SequenceNumberAvp                          = Avp<716, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using ServedPartyIpAddressAvp                    = Avp<848, 10415, Address, AvpFlag::None, AvpFlag::None>;
 using ServerNameAvp                              = Avp<602, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ServiceAreaIdentityAvp                     = Avp<1607, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using ServiceGapTimeAvp                          = Avp<1698, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using ServiceIndicationAvp                       = Avp<704, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ServiceResultCodeAvp                       = Avp<3147, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ServiceSelectionAvp                        = Avp<493, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ServicetypeidentityAvp                     = Avp<1484, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1240,6 +1273,7 @@ using SessionTimeoutAvp                          = Avp<27, 0, Unsigned32, AvpFla
 using SgsnNameAvp                 = Avp<2409, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
 using SgsnNumberAvp               = Avp<1489, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SgsnRealmAvp                = Avp<2410, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using ShUserDataAvp               = Avp<702, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SipAuthenticateAvp          = Avp<609, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SipAuthenticationContextAvp = Avp<611, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SipAuthenticationSchemeAvp  = Avp<608, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1305,6 +1339,7 @@ using CompleteDataListIncludedIndicatorAvp =
 using CsgAccessModeAvp            = Avp<2317, 10415, CsgAccessMode, AvpFlag::None, AvpFlag::None>;
 using CsgMembershipIndicationAvp  = Avp<2318, 10415, CsgMembershipIndication, AvpFlag::None, AvpFlag::None>;
 using CurrentLocationRetrievedAvp = Avp<1610, 10415, CurrentLocationRetrieved, AvpFlag::None, AvpFlag::None>;
+using DataReferenceAvp            = Avp<703, 10415, DataReference, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using DaylightSavingTimeAvp       = Avp<1650, 10415, DaylightSavingTime, AvpFlag::None, AvpFlag::None>;
 using DiffservCodePointAvp        = Avp<535, 0, DiffservCodePoint, AvpFlag::None, AvpFlag::None>;
 using DirectionAvp                = Avp<514, 0, Direction, AvpFlag::None, AvpFlag::None>;
@@ -2426,6 +2461,14 @@ struct QosCapability
 
 using QosCapabilityAvp = Avp<578, 0, QosCapability, AvpFlag::None, AvpFlag::None>;
 
+struct RepositoryDataId
+{
+    Required<ServiceIndicationAvp> serviceIndication;
+    Required<SequenceNumberAvp>    sequenceNumber;
+};
+
+using RepositoryDataIdAvp = Avp<715, 10415, RepositoryDataId, AvpFlag::None, AvpFlag::Mandatory>;
+
 struct SgsnSmDeliveryOutcome
 {
     Optional<SmDeliveryCauseAvp>        smDeliveryCause;
@@ -2650,6 +2693,15 @@ struct SupportedServices
 };
 
 using SupportedServicesAvp = Avp<3143, 10415, SupportedServices, AvpFlag::None, AvpFlag::None>;
+
+struct UserIdentity
+{
+    Optional<PublicIdentityAvp>     publicIdentity;
+    Optional<MsisdnAvp>             msisdn;
+    Optional<ExternalIdentifierAvp> externalIdentifier;
+};
+
+using UserIdentityAvp = Avp<700, 10415, UserIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct EdrxRelatedRat
 {
