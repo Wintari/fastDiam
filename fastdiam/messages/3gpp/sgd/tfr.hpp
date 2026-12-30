@@ -34,6 +34,7 @@ struct MtForwardShortMessageRequestData
     Optional<SmDeliveryStartTimeAvp>                                           smDeliveryStartTime;
     Optional<MaximumRetransmissionTimeAvp>                                     maximumRetransmissionTime;
     Optional<SmsGmscAddressAvp>                                                smsGmscAddress;
+    Optional<MpsPriorityAvp>                                                   mpsPriority;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };

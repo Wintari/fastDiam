@@ -40,6 +40,7 @@ struct SendRoutingInfoForSmAnswerData
     Optional<FailedAvpAvp>                                                     failedAvp;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>         proxyInfo;
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
+    Optional<MpsPriorityAvp>                                                   mpsPriority;
 };
 
 using SendRoutingInfoForSmAnswer =

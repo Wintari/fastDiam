@@ -4,6 +4,60 @@
 #ifndef FASTDIAM_AVPS_3GPP_S6C_COMMON_HPP
 #define FASTDIAM_AVPS_3GPP_S6C_COMMON_HPP
 
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+
 #include <fastdiam/avps/3gpp/common.hpp>
+#include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/wireTypes.hpp>
+
+namespace fastdiam
+{
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class Smsf3gppSbiSupportIndicator : std::uint32_t
+{
+    NotSupportSbi = 0,  // NOT_SUPPORT_SBI
+    SupportSbi    = 1,  // SUPPORT_SBI
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class SmsfNon3gppSbiSupportIndicator : std::uint32_t
+{
+    NotSupportSbi = 0,  // NOT_SUPPORT_SBI
+    SupportSbi    = 1,  // SUPPORT_SBI
+};
+
+using Smsf3gppNameAvp                = Avp<3340, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using Smsf3gppNumberAvp              = Avp<3338, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using Smsf3gppRealmAvp               = Avp<3342, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using SmsfNon3gppNameAvp             = Avp<3341, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using SmsfNon3gppNumberAvp           = Avp<3339, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using SmsfNon3gppRealmAvp            = Avp<3343, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using Smsf3gppSbiSupportIndicatorAvp = Avp<3346, 10415, Smsf3gppSbiSupportIndicator, AvpFlag::None, AvpFlag::Mandatory>;
+using SmsfNon3gppSbiSupportIndicatorAvp =
+    Avp<3347, 10415, SmsfNon3gppSbiSupportIndicator, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct Smsf3gppAddress
+{
+    Optional<Smsf3gppNumberAvp>              smsf3gppNumber;
+    Optional<Smsf3gppNameAvp>                smsf3gppName;
+    Optional<Smsf3gppRealmAvp>               smsf3gppRealm;
+    Optional<Smsf3gppSbiSupportIndicatorAvp> smsf3gppSbiSupportIndicator;
+};
+
+using Smsf3gppAddressAvp = Avp<3344, 10415, Smsf3gppAddress, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct SmsfNon3gppAddress
+{
+    Optional<SmsfNon3gppNumberAvp>              smsfNon3gppNumber;
+    Optional<SmsfNon3gppNameAvp>                smsfNon3gppName;
+    Optional<SmsfNon3gppRealmAvp>               smsfNon3gppRealm;
+    Optional<SmsfNon3gppSbiSupportIndicatorAvp> smsfNon3gppSbiSupportIndicator;
+};
+
+using SmsfNon3gppAddressAvp = Avp<3345, 10415, SmsfNon3gppAddress, AvpFlag::None, AvpFlag::Mandatory>;
+
+}  // namespace fastdiam
 
 #endif
