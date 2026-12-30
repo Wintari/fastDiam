@@ -61,16 +61,14 @@ template <class MessageT>
         decodeBytes = std::span<const std::byte>(copiedPayload, payload.size());
     }
 
-    auto error = decodeAvpFields(static_cast<MessageInfo<MessageT>::DataType&>(*messageResult),
-                                 header,
-                                 decodeBytes,
-                                 diamHeaderSize,
-                                 arenaPointer);
-    if (error) [[unlikely]]
-    {
-        return {std::move(messageResult), std::move(error)};
-    }
-    return {std::move(messageResult), {}};
+    ErrorPtr error;
+    static_cast<void>(decodeAvpFields(static_cast<MessageInfo<MessageT>::DataType&>(*messageResult),
+                                      header,
+                                      decodeBytes,
+                                      diamHeaderSize,
+                                      arenaPointer,
+                                      error));
+    return {std::move(messageResult), std::move(error)};
 }
 
 [[nodiscard]] constexpr std::uint64_t messageRouteKey(std::uint32_t applicationId,

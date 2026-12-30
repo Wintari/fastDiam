@@ -642,3 +642,20 @@ TEST(AvpDecoderTests, NestedUnknownMandatoryIsRecoverable)
     EXPECT_EQ(message->name.value()->view(), "after");
     EXPECT_EQ(message->numbers.size(), 1U);
 }
+
+TEST(AvpDecoderTests, ContinuesAfterInvalidValue)
+{
+    std::vector<std::byte> data;
+    appendAvp(data, 11U, 0U, std::vector<std::byte> {std::byte {0}, std::byte {1}});
+    appendAvp(data, 12U, 0U, text("alice"));
+    appendAvp(data, 13U, 0U, u32(5U));
+    appendAvp(data, 13U, 0U, u32(6U));
+
+    auto [message, error] = fastdiam::decodeMessage<TestMessage>(makeWire(data));
+    ASSERT_TRUE(message);
+    ASSERT_TRUE(error);
+    EXPECT_NE(error->as<fastdiam::InvalidAvpValueError>(), nullptr);
+    ASSERT_TRUE(message->name.exists());
+    EXPECT_EQ(message->name.value()->view(), "alice");
+    EXPECT_EQ(message->numbers.size(), 2U);
+}
