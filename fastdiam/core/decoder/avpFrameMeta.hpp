@@ -87,44 +87,44 @@ class AvpFrameMeta
 {
 public:
     constexpr AvpFrameMeta() noexcept = default;
-    constexpr AvpFrameMeta(std::uint32_t              codeValue,
-                           std::uint32_t              vendorValue,
-                           std::uint8_t               flagsValue,
-                           std::uint32_t              lengthValue,
-                           std::size_t                paddedLengthValue,
-                           std::span<const std::byte> valueValue,
-                           std::size_t                offsetValue) noexcept
-        : valueValue(valueValue)
-        , paddedLengthValue(paddedLengthValue)
-        , offsetValue(offsetValue)
-        , codeValue(codeValue)
-        , vendorValue(vendorValue)
-        , lengthValue(lengthValue)
-        , flagsValue(flagsValue)
+    constexpr AvpFrameMeta(std::uint32_t              code,
+                           std::uint32_t              vendor,
+                           std::uint8_t               flags,
+                           std::uint32_t              length,
+                           std::size_t                paddedLength,
+                           std::span<const std::byte> payload,
+                           std::size_t                offset) noexcept
+        : payload(payload)
+        , paddedLength(paddedLength)
+        , offset(offset)
+        , code(code)
+        , vendor(vendor)
+        , length(length)
+        , flags(flags)
     {
     }
 
-    [[nodiscard]] constexpr std::uint32_t              getCode() const noexcept { return codeValue; }
-    [[nodiscard]] constexpr std::uint32_t              getVendor() const noexcept { return vendorValue; }
-    [[nodiscard]] constexpr std::uint8_t               getFlags() const noexcept { return flagsValue; }
-    [[nodiscard]] constexpr std::uint32_t              getLength() const noexcept { return lengthValue; }
-    [[nodiscard]] constexpr std::size_t                getPaddedLength() const noexcept { return paddedLengthValue; }
-    [[nodiscard]] constexpr std::span<const std::byte> value() const noexcept { return valueValue; }
-    [[nodiscard]] constexpr std::size_t                getOffset() const noexcept { return offsetValue; }
+    [[nodiscard]] constexpr std::uint32_t              getCode() const noexcept { return code; }
+    [[nodiscard]] constexpr std::uint32_t              getVendor() const noexcept { return vendor; }
+    [[nodiscard]] constexpr std::uint8_t               getFlags() const noexcept { return flags; }
+    [[nodiscard]] constexpr std::uint32_t              getLength() const noexcept { return length; }
+    [[nodiscard]] constexpr std::size_t                getPaddedLength() const noexcept { return paddedLength; }
+    [[nodiscard]] constexpr std::span<const std::byte> value() const noexcept { return payload; }
+    [[nodiscard]] constexpr std::size_t                getOffset() const noexcept { return offset; }
 
     [[nodiscard]] constexpr bool hasFlag(AvpFlag flag) const noexcept
     {
-        return (flagsValue & static_cast<std::uint8_t>(flag)) != 0;
+        return (flags & static_cast<std::uint8_t>(flag)) != 0;
     }
 
 private:
-    std::span<const std::byte> valueValue;
-    std::size_t                paddedLengthValue = 0;
-    std::size_t                offsetValue       = 0;
-    std::uint32_t              codeValue         = 0;
-    std::uint32_t              vendorValue       = 0;
-    std::uint32_t              lengthValue       = 0;
-    std::uint8_t               flagsValue        = 0;
+    std::span<const std::byte> payload;
+    std::size_t                paddedLength = 0;
+    std::size_t                offset       = 0;
+    std::uint32_t              code         = 0;
+    std::uint32_t              vendor       = 0;
+    std::uint32_t              length       = 0;
+    std::uint8_t               flags        = 0;
 };
 
 [[nodiscard]] inline AvpContext avpContextFromView(const AvpFrameMeta& avp) noexcept

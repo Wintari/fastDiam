@@ -84,10 +84,10 @@ struct AvpTargetDecoder<RawAvp>
         static_cast<void>(header);
         static_cast<void>(arena);
         static_cast<void>(error);
-        target.avpCode    = view.getCode();
-        target.vendorId   = view.getVendor();
-        target.flagsValue = view.getFlags();
-        target.value      = view.value();
+        target.avpCode  = view.getCode();
+        target.vendorId = view.getVendor();
+        target.avpFlags = view.getFlags();
+        target.value    = view.value();
         return;
     }
 };
@@ -148,24 +148,23 @@ struct FieldDecoder<Optional<AvpT>>
     }
 };
 
-template <class AvpT, std::size_t minValue, std::size_t maxValue>
-struct FieldDecoder<Repeated<AvpT, minValue, maxValue>>
+template <class AvpT, std::size_t min, std::size_t max>
+struct FieldDecoder<Repeated<AvpT, min, max>>
 {
-    static void decode(Repeated<AvpT, minValue, maxValue>& field,
-                       const DiamHeader&                   header,
-                       const AvpFrameMeta&                 view,
-                       yautils::allocators::Arena*         arena,
-                       ErrorPtr&                           error) noexcept
+    static void decode(Repeated<AvpT, min, max>&   field,
+                       const DiamHeader&           header,
+                       const AvpFrameMeta&         view,
+                       yautils::allocators::Arena* arena,
+                       ErrorPtr&                   error) noexcept
     {
         // Unlimited repeated has no runtime max check: generated max is size_t::max.
-        if constexpr (maxValue != std::numeric_limits<std::size_t>::max())
+        if constexpr (max != std::numeric_limits<std::size_t>::max())
         {
-            if (field.size() >= maxValue) [[unlikely]]
+            if (field.size() >= max) [[unlikely]]
             {
                 if (not error)
                 {
-                    error =
-                        AvpOccursTooManyTimesError::create(header, avpContextFromView(view), maxValue, ArenaPtr(arena));
+                    error = AvpOccursTooManyTimesError::create(header, avpContextFromView(view), max, ArenaPtr(arena));
                 }
                 return;
             }
@@ -436,10 +435,10 @@ struct AvpDecoder
                     continue;
                 }
 
-                const auto* field      = Schema::table.find(avpKey(code, vendor));
-                const auto  fieldValue = field == nullptr ? AvpFieldLookup {0xFFU, 0, 0, false, false} : *field;
+                const auto* field       = Schema::table.find(avpKey(code, vendor));
+                const auto  fieldLookup = field == nullptr ? AvpFieldLookup {0xFFU, 0, 0, false, false} : *field;
 
-                if (fieldValue.index != 0xFFU and fieldValue.isGrouped)
+                if (fieldLookup.index != 0xFFU and fieldLookup.isGrouped)
                 {
                     ::new(static_cast<void*>(scanned + count))
                         ScannedAvp {static_cast<std::uint32_t>(dataOffset + offset),
@@ -447,7 +446,7 @@ struct AvpDecoder
                                     code,
                                     vendor,
                                     avpLength,
-                                    fieldValue,
+                                    fieldLookup,
                                     flags};
                     ++count;
                 }
@@ -460,7 +459,7 @@ struct AvpDecoder
                                                    paddedLength,
                                                    bytes.subspan(offset + headerSize, avpLength - headerSize),
                                                    dataOffset + offset};
-                    handleAvp(data, header, avp, fieldValue, arena, seenMask, error);
+                    handleAvp(data, header, avp, fieldLookup, arena, seenMask, error);
                 }
                 offset += paddedLength;
             }

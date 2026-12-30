@@ -15,15 +15,15 @@ class UnsupportedVersionError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue, ArenaPtr arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header, ArenaPtr arena = {}) noexcept
     {
-        return Error::createInArena<UnsupportedVersionError>(std::move(arenaValue), headerValue);
+        return Error::createInArena<UnsupportedVersionError>(std::move(arena), header);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::UnsupportedVersion;
+    static constexpr ErrorCode errorCode = ErrorCode::UnsupportedVersion;
 
 private:
-    explicit UnsupportedVersionError(const DiamHeader& headerValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), 0)
+    explicit UnsupportedVersionError(const DiamHeader& header, ArenaPtr arena) noexcept
+        : Error(errorCode, header, std::move(arena), 0)
     {
     }
 };
@@ -33,32 +33,29 @@ class InvalidMessageLengthError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue,
-                                         std::uint32_t     declaredLengthValue,
-                                         std::size_t       actualLengthValue,
-                                         ArenaPtr          arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header,
+                                         std::uint32_t     declaredLength,
+                                         std::size_t       actualLength,
+                                         ArenaPtr          arena = {}) noexcept
     {
-        return Error::createInArena<InvalidMessageLengthError>(std::move(arenaValue),
-                                                               headerValue,
-                                                               declaredLengthValue,
-                                                               actualLengthValue);
+        return Error::createInArena<InvalidMessageLengthError>(std::move(arena), header, declaredLength, actualLength);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::InvalidMessageLength;
+    static constexpr ErrorCode errorCode = ErrorCode::InvalidMessageLength;
 
-    [[nodiscard]] std::uint32_t getDeclaredLength() const noexcept { return declaredLengthValue; }
-    [[nodiscard]] std::size_t   getActualLength() const noexcept { return actualLengthValue; }
+    [[nodiscard]] std::uint32_t getDeclaredLength() const noexcept { return declaredLength; }
+    [[nodiscard]] std::size_t   getActualLength() const noexcept { return actualLength; }
 
 private:
-    std::size_t   actualLengthValue   = 0;
-    std::uint32_t declaredLengthValue = 0;
+    std::size_t   actualLength   = 0;
+    std::uint32_t declaredLength = 0;
 
-    InvalidMessageLengthError(const DiamHeader& headerValue,
-                              std::uint32_t     declaredLengthValue,
-                              std::size_t       actualLengthValue,
-                              ArenaPtr          arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), 0)
-        , actualLengthValue(actualLengthValue)
-        , declaredLengthValue(declaredLengthValue)
+    InvalidMessageLengthError(const DiamHeader& header,
+                              std::uint32_t     declaredLength,
+                              std::size_t       actualLength,
+                              ArenaPtr          arena) noexcept
+        : Error(errorCode, header, std::move(arena), 0)
+        , actualLength(actualLength)
+        , declaredLength(declaredLength)
     {
     }
 };
@@ -68,15 +65,15 @@ class InvalidHeaderFlagsError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue, ArenaPtr arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header, ArenaPtr arena = {}) noexcept
     {
-        return Error::createInArena<InvalidHeaderFlagsError>(std::move(arenaValue), headerValue);
+        return Error::createInArena<InvalidHeaderFlagsError>(std::move(arena), header);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::InvalidHeaderFlags;
+    static constexpr ErrorCode errorCode = ErrorCode::InvalidHeaderFlags;
 
 private:
-    explicit InvalidHeaderFlagsError(const DiamHeader& headerValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), 0)
+    explicit InvalidHeaderFlagsError(const DiamHeader& header, ArenaPtr arena) noexcept
+        : Error(errorCode, header, std::move(arena), 0)
     {
     }
 };
@@ -86,15 +83,15 @@ class UnknownMessageTypeError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue, ArenaPtr arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header, ArenaPtr arena = {}) noexcept
     {
-        return Error::createInArena<UnknownMessageTypeError>(std::move(arenaValue), headerValue);
+        return Error::createInArena<UnknownMessageTypeError>(std::move(arena), header);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::UnknownMessageType;
+    static constexpr ErrorCode errorCode = ErrorCode::UnknownMessageType;
 
 private:
-    explicit UnknownMessageTypeError(const DiamHeader& headerValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), 0)
+    explicit UnknownMessageTypeError(const DiamHeader& header, ArenaPtr arena) noexcept
+        : Error(errorCode, header, std::move(arena), 0)
     {
     }
 };
@@ -104,22 +101,20 @@ class InvalidAvpLengthError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue,
-                                         const AvpContext& avpValue,
-                                         ArenaPtr          arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header, const AvpContext& avp, ArenaPtr arena = {}) noexcept
     {
-        return Error::createInArena<InvalidAvpLengthError>(std::move(arenaValue), headerValue, avpValue);
+        return Error::createInArena<InvalidAvpLengthError>(std::move(arena), header, avp);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::InvalidAvpLength;
+    static constexpr ErrorCode errorCode = ErrorCode::InvalidAvpLength;
 
-    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avp; }
 
 private:
-    AvpContext avpValue;
+    AvpContext avp;
 
-    InvalidAvpLengthError(const DiamHeader& headerValue, const AvpContext& avpValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
-        , avpValue(avpValue)
+    InvalidAvpLengthError(const DiamHeader& header, const AvpContext& avp, ArenaPtr arena) noexcept
+        : Error(errorCode, header, std::move(arena), avp.getOffset())
+        , avp(avp)
     {
     }
 };
@@ -129,22 +124,20 @@ class InvalidAvpFlagsError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue,
-                                         const AvpContext& avpValue,
-                                         ArenaPtr          arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header, const AvpContext& avp, ArenaPtr arena = {}) noexcept
     {
-        return Error::createInArena<InvalidAvpFlagsError>(std::move(arenaValue), headerValue, avpValue);
+        return Error::createInArena<InvalidAvpFlagsError>(std::move(arena), header, avp);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::InvalidAvpFlags;
+    static constexpr ErrorCode errorCode = ErrorCode::InvalidAvpFlags;
 
-    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avp; }
 
 private:
-    AvpContext avpValue;
+    AvpContext avp;
 
-    InvalidAvpFlagsError(const DiamHeader& headerValue, const AvpContext& avpValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
-        , avpValue(avpValue)
+    InvalidAvpFlagsError(const DiamHeader& header, const AvpContext& avp, ArenaPtr arena) noexcept
+        : Error(errorCode, header, std::move(arena), avp.getOffset())
+        , avp(avp)
     {
     }
 };
@@ -154,22 +147,20 @@ class InvalidAvpValueError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue,
-                                         const AvpContext& avpValue,
-                                         ArenaPtr          arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header, const AvpContext& avp, ArenaPtr arena = {}) noexcept
     {
-        return Error::createInArena<InvalidAvpValueError>(std::move(arenaValue), headerValue, avpValue);
+        return Error::createInArena<InvalidAvpValueError>(std::move(arena), header, avp);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::InvalidAvpValue;
+    static constexpr ErrorCode errorCode = ErrorCode::InvalidAvpValue;
 
-    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avp; }
 
 private:
-    AvpContext avpValue;
+    AvpContext avp;
 
-    InvalidAvpValueError(const DiamHeader& headerValue, const AvpContext& avpValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
-        , avpValue(avpValue)
+    InvalidAvpValueError(const DiamHeader& header, const AvpContext& avp, ArenaPtr arena) noexcept
+        : Error(errorCode, header, std::move(arena), avp.getOffset())
+        , avp(avp)
     {
     }
 };
@@ -179,22 +170,20 @@ class MissingRequiredAvpError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue,
-                                         const AvpKey&     missingValue,
-                                         ArenaPtr          arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header, const AvpKey& missing, ArenaPtr arena = {}) noexcept
     {
-        return Error::createInArena<MissingRequiredAvpError>(std::move(arenaValue), headerValue, missingValue);
+        return Error::createInArena<MissingRequiredAvpError>(std::move(arena), header, missing);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::MissingRequiredAvp;
+    static constexpr ErrorCode errorCode = ErrorCode::MissingRequiredAvp;
 
-    [[nodiscard]] const AvpKey& getMissing() const noexcept { return missingValue; }
+    [[nodiscard]] const AvpKey& getMissing() const noexcept { return missing; }
 
 private:
-    AvpKey missingValue;
+    AvpKey missing;
 
-    MissingRequiredAvpError(const DiamHeader& headerValue, const AvpKey& missingValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), 0)
-        , missingValue(missingValue)
+    MissingRequiredAvpError(const DiamHeader& header, const AvpKey& missing, ArenaPtr arena) noexcept
+        : Error(errorCode, header, std::move(arena), 0)
+        , missing(missing)
     {
     }
 };
@@ -204,22 +193,20 @@ class UnknownMandatoryAvpError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue,
-                                         const AvpContext& avpValue,
-                                         ArenaPtr          arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header, const AvpContext& avp, ArenaPtr arena = {}) noexcept
     {
-        return Error::createInArena<UnknownMandatoryAvpError>(std::move(arenaValue), headerValue, avpValue);
+        return Error::createInArena<UnknownMandatoryAvpError>(std::move(arena), header, avp);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::UnknownMandatoryAvp;
+    static constexpr ErrorCode errorCode = ErrorCode::UnknownMandatoryAvp;
 
-    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avp; }
 
 private:
-    AvpContext avpValue;
+    AvpContext avp;
 
-    UnknownMandatoryAvpError(const DiamHeader& headerValue, const AvpContext& avpValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
-        , avpValue(avpValue)
+    UnknownMandatoryAvpError(const DiamHeader& header, const AvpContext& avp, ArenaPtr arena) noexcept
+        : Error(errorCode, header, std::move(arena), avp.getOffset())
+        , avp(avp)
     {
     }
 };
@@ -229,22 +216,20 @@ class AvpNotAllowedError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue,
-                                         const AvpContext& avpValue,
-                                         ArenaPtr          arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header, const AvpContext& avp, ArenaPtr arena = {}) noexcept
     {
-        return Error::createInArena<AvpNotAllowedError>(std::move(arenaValue), headerValue, avpValue);
+        return Error::createInArena<AvpNotAllowedError>(std::move(arena), header, avp);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::AvpNotAllowed;
+    static constexpr ErrorCode errorCode = ErrorCode::AvpNotAllowed;
 
-    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avp; }
 
 private:
-    AvpContext avpValue;
+    AvpContext avp;
 
-    AvpNotAllowedError(const DiamHeader& headerValue, const AvpContext& avpValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
-        , avpValue(avpValue)
+    AvpNotAllowedError(const DiamHeader& header, const AvpContext& avp, ArenaPtr arena) noexcept
+        : Error(errorCode, header, std::move(arena), avp.getOffset())
+        , avp(avp)
     {
     }
 };
@@ -254,35 +239,32 @@ class AvpOccursTooManyTimesError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue,
-                                         const AvpContext& avpValue,
-                                         std::size_t       maximumValue,
-                                         ArenaPtr          arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header,
+                                         const AvpContext& avp,
+                                         std::size_t       maximum,
+                                         ArenaPtr          arena = {}) noexcept
     {
-        return Error::createInArena<AvpOccursTooManyTimesError>(std::move(arenaValue),
-                                                                headerValue,
-                                                                avpValue,
-                                                                maximumValue);
+        return Error::createInArena<AvpOccursTooManyTimesError>(std::move(arena), header, avp, maximum);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::AvpOccursTooManyTimes;
+    static constexpr ErrorCode errorCode = ErrorCode::AvpOccursTooManyTimes;
 
-    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avp; }
 
 private:
-    std::size_t maximumValue = 0;
-    AvpContext  avpValue;
+    std::size_t maximum = 0;
+    AvpContext  avp;
 
 public:
-    [[nodiscard]] std::size_t getMaximum() const noexcept { return maximumValue; }
+    [[nodiscard]] std::size_t getMaximum() const noexcept { return maximum; }
 
 private:
-    AvpOccursTooManyTimesError(const DiamHeader& headerValue,
-                               const AvpContext& avpValue,
-                               std::size_t       maximumValue,
-                               ArenaPtr          arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
-        , maximumValue(maximumValue)
-        , avpValue(avpValue)
+    AvpOccursTooManyTimesError(const DiamHeader& header,
+                               const AvpContext& avp,
+                               std::size_t       maximum,
+                               ArenaPtr          arena) noexcept
+        : Error(errorCode, header, std::move(arena), avp.getOffset())
+        , maximum(maximum)
+        , avp(avp)
     {
     }
 };
@@ -292,38 +274,34 @@ class AvpOccursTooFewTimesError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue,
-                                         const AvpKey&     keyValue,
-                                         std::size_t       minimumValue,
-                                         std::size_t       actualValue,
-                                         ArenaPtr          arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header,
+                                         const AvpKey&     key,
+                                         std::size_t       minimum,
+                                         std::size_t       actual,
+                                         ArenaPtr          arena = {}) noexcept
     {
-        return Error::createInArena<AvpOccursTooFewTimesError>(std::move(arenaValue),
-                                                               headerValue,
-                                                               keyValue,
-                                                               minimumValue,
-                                                               actualValue);
+        return Error::createInArena<AvpOccursTooFewTimesError>(std::move(arena), header, key, minimum, actual);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::AvpOccursTooFewTimes;
+    static constexpr ErrorCode errorCode = ErrorCode::AvpOccursTooFewTimes;
 
-    [[nodiscard]] const AvpKey& getKey() const noexcept { return keyValue; }
-    [[nodiscard]] std::size_t   getMinimum() const noexcept { return minimumValue; }
-    [[nodiscard]] std::size_t   getActual() const noexcept { return actualValue; }
+    [[nodiscard]] const AvpKey& getKey() const noexcept { return key; }
+    [[nodiscard]] std::size_t   getMinimum() const noexcept { return minimum; }
+    [[nodiscard]] std::size_t   getActual() const noexcept { return actual; }
 
 private:
-    std::size_t minimumValue = 0;
-    std::size_t actualValue  = 0;
-    AvpKey      keyValue;
+    std::size_t minimum = 0;
+    std::size_t actual  = 0;
+    AvpKey      key;
 
-    AvpOccursTooFewTimesError(const DiamHeader& headerValue,
-                              const AvpKey&     keyValue,
-                              std::size_t       minimumValue,
-                              std::size_t       actualValue,
-                              ArenaPtr          arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), 0)
-        , minimumValue(minimumValue)
-        , actualValue(actualValue)
-        , keyValue(keyValue)
+    AvpOccursTooFewTimesError(const DiamHeader& header,
+                              const AvpKey&     key,
+                              std::size_t       minimum,
+                              std::size_t       actual,
+                              ArenaPtr          arena) noexcept
+        : Error(errorCode, header, std::move(arena), 0)
+        , minimum(minimum)
+        , actual(actual)
+        , key(key)
     {
     }
 };
@@ -333,22 +311,20 @@ class InvalidGroupedAvpError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue,
-                                         const AvpContext& avpValue,
-                                         ArenaPtr          arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header, const AvpContext& avp, ArenaPtr arena = {}) noexcept
     {
-        return Error::createInArena<InvalidGroupedAvpError>(std::move(arenaValue), headerValue, avpValue);
+        return Error::createInArena<InvalidGroupedAvpError>(std::move(arena), header, avp);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::InvalidGroupedAvp;
+    static constexpr ErrorCode errorCode = ErrorCode::InvalidGroupedAvp;
 
-    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avp; }
 
 private:
-    AvpContext avpValue;
+    AvpContext avp;
 
-    InvalidGroupedAvpError(const DiamHeader& headerValue, const AvpContext& avpValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
-        , avpValue(avpValue)
+    InvalidGroupedAvpError(const DiamHeader& header, const AvpContext& avp, ArenaPtr arena) noexcept
+        : Error(errorCode, header, std::move(arena), avp.getOffset())
+        , avp(avp)
     {
     }
 };
@@ -358,22 +334,22 @@ class OutOfMemoryError final : public Error
 public:
     friend class Error;
 
-    [[nodiscard]] static ErrorPtr create(const DiamHeader& headerValue,
-                                         std::size_t       requestedBytesValue,
-                                         ArenaPtr          arenaValue = {}) noexcept
+    [[nodiscard]] static ErrorPtr create(const DiamHeader& header,
+                                         std::size_t       requestedBytes,
+                                         ArenaPtr          arena = {}) noexcept
     {
-        return Error::createInArena<OutOfMemoryError>(std::move(arenaValue), headerValue, requestedBytesValue);
+        return Error::createInArena<OutOfMemoryError>(std::move(arena), header, requestedBytes);
     }
-    static constexpr ErrorCode errorCodeValue = ErrorCode::OutOfMemory;
+    static constexpr ErrorCode errorCode = ErrorCode::OutOfMemory;
 
-    [[nodiscard]] std::size_t getRequestedBytes() const noexcept { return requestedBytesValue; }
+    [[nodiscard]] std::size_t getRequestedBytes() const noexcept { return requestedBytes; }
 
 private:
-    std::size_t requestedBytesValue = 0;
+    std::size_t requestedBytes = 0;
 
-    OutOfMemoryError(const DiamHeader& headerValue, std::size_t requestedBytesValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), 0)
-        , requestedBytesValue(requestedBytesValue)
+    OutOfMemoryError(const DiamHeader& header, std::size_t requestedBytes, ArenaPtr arena) noexcept
+        : Error(errorCode, header, std::move(arena), 0)
+        , requestedBytes(requestedBytes)
     {
     }
 };

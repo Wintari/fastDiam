@@ -199,13 +199,12 @@ struct AvpValueDecoder<Address>
         {
             return invalidAvpValue(header, avp, arena);
         }
-        const auto familyValue = static_cast<std::uint16_t>(loadBigEndian<std::uint16_t>(avp.value().first(2)));
-        if ((familyValue == 1 and avp.value().size() != 6) or (familyValue == 2 and avp.value().size() != 18))
-            [[unlikely]]
+        const auto family = static_cast<std::uint16_t>(loadBigEndian<std::uint16_t>(avp.value().first(2)));
+        if ((family == 1 and avp.value().size() != 6) or (family == 2 and avp.value().size() != 18)) [[unlikely]]
         {
             return invalidAvpValue(header, avp, arena);
         }
-        out = Address {static_cast<AddressFamily>(familyValue), avp.value().subspan(2)};
+        out = Address {static_cast<AddressFamily>(family), avp.value().subspan(2)};
         return {};
     }
 };

@@ -182,10 +182,10 @@ TEST(AvpTests, All)
     TestGroupAvp group {};
     ASSERT_TRUE(group.operator->() == nullptr);
     fastdiam::details::bindArenaToField(group, arena.get());
-    auto* groupValue = group.operator->();
-    ASSERT_TRUE(groupValue != nullptr and group.operator->() == groupValue);
-    ASSERT_TRUE(groupValue->first.set(7));
-    ASSERT_TRUE(groupValue->first.get() == 7);
+    auto* groupPtr = group.operator->();
+    ASSERT_TRUE(groupPtr != nullptr and group.operator->() == groupPtr);
+    ASSERT_TRUE(groupPtr->first.set(7));
+    ASSERT_TRUE(groupPtr->first.get() == 7);
 
     TestRepeated repeated {arena.get()};
     ASSERT_TRUE(repeated.empty());

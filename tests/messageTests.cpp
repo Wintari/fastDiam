@@ -198,11 +198,11 @@ TEST(MessageTests, RawAvpWildcard)
     ASSERT_TRUE(message);
     auto* raw = message->extraAvps.emplaceBack();
     ASSERT_NE(raw, nullptr);
-    raw->avpCode    = 999U;
-    raw->vendorId   = 0U;
-    raw->flagsValue = static_cast<std::uint8_t>(fastdiam::AvpFlag::None);
-    const std::array<std::byte, 4> rawValue {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}};
-    raw->value = rawValue;
+    raw->avpCode  = 999U;
+    raw->vendorId = 0U;
+    raw->avpFlags = static_cast<std::uint8_t>(fastdiam::AvpFlag::None);
+    const std::array<std::byte, 4> rawBytes {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}};
+    raw->value = rawBytes;
     std::vector<std::byte> wire(fastdiam::encodedSize(*message));
     ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
     auto decoded = fastdiam::decode<Registry>(wire);
@@ -213,9 +213,9 @@ TEST(MessageTests, RawAvpWildcard)
     const auto& decodedRaw = *decodedMessage->extraAvps.begin();
     EXPECT_EQ(decodedRaw.avpCode, 999U);
     EXPECT_EQ(decodedRaw.vendorId, 0U);
-    EXPECT_EQ(decodedRaw.flagsValue, static_cast<std::uint8_t>(fastdiam::AvpFlag::None));
-    ASSERT_EQ(decodedRaw.value.size(), rawValue.size());
-    EXPECT_TRUE(std::equal(decodedRaw.value.begin(), decodedRaw.value.end(), rawValue.begin()));
+    EXPECT_EQ(decodedRaw.avpFlags, static_cast<std::uint8_t>(fastdiam::AvpFlag::None));
+    ASSERT_EQ(decodedRaw.value.size(), rawBytes.size());
+    EXPECT_TRUE(std::equal(decodedRaw.value.begin(), decodedRaw.value.end(), rawBytes.begin()));
 }
 
 TEST(MessageTests, RawAvpWildcardRejectsMandatory)
@@ -225,11 +225,11 @@ TEST(MessageTests, RawAvpWildcardRejectsMandatory)
     ASSERT_TRUE(message);
     auto* raw = message->extraAvps.emplaceBack();
     ASSERT_NE(raw, nullptr);
-    raw->avpCode    = 999U;
-    raw->vendorId   = 0U;
-    raw->flagsValue = static_cast<std::uint8_t>(fastdiam::AvpFlag::Mandatory);
-    const std::array<std::byte, 4> rawValue {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}};
-    raw->value = rawValue;
+    raw->avpCode  = 999U;
+    raw->vendorId = 0U;
+    raw->avpFlags = static_cast<std::uint8_t>(fastdiam::AvpFlag::Mandatory);
+    const std::array<std::byte, 4> rawBytes {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}};
+    raw->value = rawBytes;
     std::vector<std::byte> wire(fastdiam::encodedSize(*message));
     ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
     auto decoded = fastdiam::decode<Registry>(wire);

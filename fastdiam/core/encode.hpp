@@ -287,7 +287,7 @@ inline std::size_t encodeOneAvp(const RawAvp& avp, std::span<std::byte> out, std
     assert(out.size() >= padded);
     details::storeBigEndian<std::uint32_t>(out.first(4), avp.avpCode);
     const auto flags = static_cast<std::uint8_t>(
-        avp.flagsValue | fieldFlags | (avp.vendorId != 0U ? static_cast<std::uint8_t>(AvpFlag::Vendor) : 0U));
+        avp.avpFlags | fieldFlags | (avp.vendorId != 0U ? static_cast<std::uint8_t>(AvpFlag::Vendor) : 0U));
     out[4] = static_cast<std::byte>(flags);
     details::storeBigEndian<std::uint32_t>(out.subspan(5, 3), static_cast<std::uint32_t>(length));
     if (avp.vendorId != 0U)
@@ -333,10 +333,10 @@ struct FieldEncoder<Optional<AvpT>>
     }
 };
 
-template <class AvpT, std::size_t minValue, std::size_t maxValue>
-struct FieldEncoder<Repeated<AvpT, minValue, maxValue>>
+template <class AvpT, std::size_t min, std::size_t max>
+struct FieldEncoder<Repeated<AvpT, min, max>>
 {
-    [[nodiscard]] static std::size_t encodedSize(const Repeated<AvpT, minValue, maxValue>& field) noexcept
+    [[nodiscard]] static std::size_t encodedSize(const Repeated<AvpT, min, max>& field) noexcept
     {
         return std::accumulate(field.begin(),
                                field.end(),
@@ -344,9 +344,9 @@ struct FieldEncoder<Repeated<AvpT, minValue, maxValue>>
                                [](std::size_t total, const auto& item) { return total + encodedAvpSize(item); });
     }
 
-    static std::size_t encode(const Repeated<AvpT, minValue, maxValue>& field,
-                              std::span<std::byte>                      out,
-                              std::uint8_t                              flags) noexcept
+    static std::size_t encode(const Repeated<AvpT, min, max>& field,
+                              std::span<std::byte>            out,
+                              std::uint8_t                    flags) noexcept
     {
         std::size_t offset = 0;
         for (const auto& item : field)

@@ -148,7 +148,7 @@ template <class Registry>
 
     const auto& header = headerResult.value();
     const auto  kind   = messageTypeFromHeader(header);
-    const auto* route  = Registry::table.find(messageRouteKey(header.getApplicationId(), header.getCommandCode(), kind));
+    const auto* route = Registry::table.find(messageRouteKey(header.getApplicationId(), header.getCommandCode(), kind));
     if (route == nullptr)
     {
         route = Registry::table.find(anyApplicationRouteKey(header.getCommandCode(), kind));

@@ -235,8 +235,8 @@ TEST(AvpValueDecoderTests, All)
 
     TestEnumAvp enumAvp {};
     // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): unknown values must survive
-    const auto unknownValue = static_cast<TestEnum>(999U);
-    ASSERT_TRUE(enumAvp.set(unknownValue));
+    const auto unknown = static_cast<TestEnum>(999U);
+    ASSERT_TRUE(enumAvp.set(unknown));
     if (static_cast<std::uint32_t>(enumAvp.get()) != 999U)
     {
         FAIL() << "legacy exit code " << 23;

@@ -41,51 +41,47 @@ class AvpKey
 {
 public:
     constexpr AvpKey() noexcept = default;
-    constexpr AvpKey(std::uint32_t codeValue, std::uint32_t vendorValue) noexcept
-        : codeValue(codeValue)
-        , vendorValue(vendorValue)
-    {
-    }
+    constexpr AvpKey(std::uint32_t code, std::uint32_t vendor) noexcept : code(code), vendor(vendor) {}
 
-    [[nodiscard]] constexpr std::uint32_t getCode() const noexcept { return codeValue; }
-    [[nodiscard]] constexpr std::uint32_t getVendor() const noexcept { return vendorValue; }
+    [[nodiscard]] constexpr std::uint32_t getCode() const noexcept { return code; }
+    [[nodiscard]] constexpr std::uint32_t getVendor() const noexcept { return vendor; }
 
 private:
-    std::uint32_t codeValue   = 0;
-    std::uint32_t vendorValue = 0;
+    std::uint32_t code   = 0;
+    std::uint32_t vendor = 0;
 };
 
 class AvpContext
 {
 public:
     constexpr AvpContext() noexcept = default;
-    constexpr AvpContext(AvpKey        keyValue,
-                         std::uint8_t  flagsValue,
-                         std::uint32_t declaredLengthValue,
-                         std::uint32_t offsetValue,
-                         std::uint32_t availableBytesValue) noexcept
-        : keyValue(keyValue)
-        , declaredLengthValue(declaredLengthValue)
-        , offsetValue(offsetValue)
-        , availableBytesValue(availableBytesValue)
-        , flagsValue(flagsValue)
+    constexpr AvpContext(AvpKey        key,
+                         std::uint8_t  flags,
+                         std::uint32_t declaredLength,
+                         std::uint32_t offset,
+                         std::uint32_t availableBytes) noexcept
+        : key(key)
+        , declaredLength(declaredLength)
+        , offset(offset)
+        , availableBytes(availableBytes)
+        , flags(flags)
     {
     }
 
-    [[nodiscard]] constexpr const AvpKey& getKey() const noexcept { return keyValue; }
-    [[nodiscard]] constexpr std::uint8_t  getFlags() const noexcept { return flagsValue; }
-    [[nodiscard]] constexpr std::uint32_t getDeclaredLength() const noexcept { return declaredLengthValue; }
-    [[nodiscard]] constexpr std::uint32_t getOffset() const noexcept { return offsetValue; }
+    [[nodiscard]] constexpr const AvpKey& getKey() const noexcept { return key; }
+    [[nodiscard]] constexpr std::uint8_t  getFlags() const noexcept { return flags; }
+    [[nodiscard]] constexpr std::uint32_t getDeclaredLength() const noexcept { return declaredLength; }
+    [[nodiscard]] constexpr std::uint32_t getOffset() const noexcept { return offset; }
     // Bytes available for this AVP from its start: the declared full AVP length for a parsed AVP,
     // or the remaining buffer bytes when the AVP length itself is invalid.
-    [[nodiscard]] constexpr std::uint32_t getAvailableBytes() const noexcept { return availableBytesValue; }
+    [[nodiscard]] constexpr std::uint32_t getAvailableBytes() const noexcept { return availableBytes; }
 
 private:
-    AvpKey        keyValue;
-    std::uint32_t declaredLengthValue = 0;
-    std::uint32_t offsetValue         = 0;
-    std::uint32_t availableBytesValue = 0;
-    std::uint8_t  flagsValue          = 0;
+    AvpKey        key;
+    std::uint32_t declaredLength = 0;
+    std::uint32_t offset         = 0;
+    std::uint32_t availableBytes = 0;
+    std::uint8_t  flags          = 0;
 };
 
 class Error;
@@ -95,7 +91,7 @@ using ErrorPtr = yautils::intrusive::Ptr<Error>;
 class ErrorDeleter
 {
 public:
-    explicit ErrorDeleter(ArenaPtr arenaValue) noexcept : arena(std::move(arenaValue)) {}
+    explicit ErrorDeleter(ArenaPtr arena) noexcept : arena(std::move(arena)) {}
 
     void operator()(Error* error) noexcept;
 
@@ -111,14 +107,14 @@ public:
     Error(Error&&)                 = delete;
     Error& operator=(Error&&)      = delete;
 
-    [[nodiscard]] constexpr ErrorCode   getErrorCode() const noexcept { return codeValue; }
-    [[nodiscard]] constexpr std::size_t getOffset() const noexcept { return offsetValue; }
+    [[nodiscard]] constexpr ErrorCode   getErrorCode() const noexcept { return code; }
+    [[nodiscard]] constexpr std::size_t getOffset() const noexcept { return offset; }
 
     template <class ExactErrorT>
-    requires std::derived_from<ExactErrorT, Error> and requires { ExactErrorT::errorCodeValue; }
+    requires std::derived_from<ExactErrorT, Error> and requires { ExactErrorT::errorCode; }
     [[nodiscard]] ExactErrorT* as() noexcept
     {
-        if (codeValue != ExactErrorT::errorCodeValue)
+        if (code != ExactErrorT::errorCode)
         {
             return nullptr;
         }
@@ -126,10 +122,10 @@ public:
     }
 
     template <class ExactErrorT>
-    requires std::derived_from<ExactErrorT, Error> and requires { ExactErrorT::errorCodeValue; }
+    requires std::derived_from<ExactErrorT, Error> and requires { ExactErrorT::errorCode; }
     [[nodiscard]] const ExactErrorT* as() const noexcept
     {
-        if (codeValue != ExactErrorT::errorCodeValue)
+        if (code != ExactErrorT::errorCode)
         {
             return nullptr;
         }
@@ -139,38 +135,38 @@ public:
     virtual ~Error() noexcept = default;
 
 protected:
-    Error(ErrorCode codeValue, const DiamHeader& headerValue, ArenaPtr arenaValue, std::size_t offsetValue) noexcept
-        : DiamHeader(headerValue)
-        , yautils::intrusive::RefCounted<Error, ErrorDeleter>(ErrorDeleter {std::move(arenaValue)})
-        , offsetValue(offsetValue)
-        , codeValue(codeValue)
+    Error(ErrorCode code, const DiamHeader& header, ArenaPtr arena, std::size_t offset) noexcept
+        : DiamHeader(header)
+        , yautils::intrusive::RefCounted<Error, ErrorDeleter>(ErrorDeleter {std::move(arena)})
+        , offset(offset)
+        , code(code)
     {
     }
 
     template <class ErrorT, class... ArgumentsT>
-    [[nodiscard, gnu::noinline]] static ErrorPtr createInArena(ArenaPtr arenaValue, ArgumentsT&&... arguments) noexcept
+    [[nodiscard, gnu::noinline]] static ErrorPtr createInArena(ArenaPtr arena, ArgumentsT&&... arguments) noexcept
     {
-        if (not arenaValue)
+        if (not arena)
         {
-            arenaValue = yautils::allocators::Arena::create();
-            if (not arenaValue)
+            arena = yautils::allocators::Arena::create();
+            if (not arena)
             {
                 std::terminate();
             }
         }
-        auto* storage = arenaValue->allocate(sizeof(ErrorT), alignof(ErrorT));
+        auto* storage = arena->allocate(sizeof(ErrorT), alignof(ErrorT));
         if (storage == nullptr)
         {
             std::terminate();
         }
         auto* error =
-            ::new(static_cast<void*>(storage)) ErrorT(std::forward<ArgumentsT>(arguments)..., std::move(arenaValue));
+            ::new(static_cast<void*>(storage)) ErrorT(std::forward<ArgumentsT>(arguments)..., std::move(arena));
         return ErrorPtr(error);
     }
 
 private:
-    std::size_t offsetValue = 0;
-    ErrorCode   codeValue {};
+    std::size_t offset = 0;
+    ErrorCode   code {};
 };
 
 inline void ErrorDeleter::operator()(Error* error) noexcept

@@ -140,7 +140,8 @@ TEST(AvpFrameMetaTests, All)
     }
     auto* vendorLengthError = vendorLengthResult.error()->as<fastdiam::InvalidAvpLengthError>();
     if (vendorLengthError == nullptr or vendorLengthError->getAvp().getKey().getCode() != 0x123456U or
-        vendorLengthError->getAvp().getKey().getVendor() != 10415U or vendorLengthError->getAvp().getDeclaredLength() != 11U)
+        vendorLengthError->getAvp().getKey().getVendor() != 10415U or
+        vendorLengthError->getAvp().getDeclaredLength() != 11U)
     {
         FAIL() << "legacy exit code " << 12;
     }
