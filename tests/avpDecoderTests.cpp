@@ -15,10 +15,10 @@
 
 namespace
 {
-constexpr std::uint32_t applicationIdValue = 16777251U;
-constexpr std::uint32_t commandCodeValue   = 316U;
-constexpr std::uint32_t hopByHopValue      = 0x11223344U;
-constexpr std::uint32_t endToEndValue      = 0x55667788U;
+constexpr std::uint32_t applicationId = 16777251U;
+constexpr std::uint32_t commandCode   = 316U;
+constexpr std::uint32_t hopByHop      = 0x11223344U;
+constexpr std::uint32_t endToEnd      = 0x55667788U;
 
 struct NestedData
 {
@@ -42,12 +42,12 @@ struct TestData
 };
 
 using TestMessage  = fastdiam::Message<TestData,
-                                       fastdiam::ApplicationId<applicationIdValue>,
-                                       fastdiam::CommandCode<commandCodeValue>,
+                                       fastdiam::ApplicationId<applicationId>,
+                                       fastdiam::CommandCode<commandCode>,
                                        fastdiam::MessageType::Request>;
 using WrongMessage = fastdiam::Message<TestData,
-                                       fastdiam::ApplicationId<applicationIdValue>,
-                                       fastdiam::CommandCode<commandCodeValue>,
+                                       fastdiam::ApplicationId<applicationId>,
+                                       fastdiam::CommandCode<commandCode>,
                                        fastdiam::MessageType::Answer>;
 
 static_assert(fastdiam::GroupedValue<NestedData>);
@@ -118,21 +118,21 @@ void appendVendorAvp(std::vector<std::byte>&       out,
     std::ranges::copy(value, out.begin() + static_cast<std::ptrdiff_t>(oldSize + 12));
 }
 
-std::vector<std::byte> makeNested(std::uint32_t value, std::string_view textValue, bool withText)
+std::vector<std::byte> makeNested(std::uint32_t value, std::string_view textData, bool withText)
 {
     std::vector<std::byte> result;
     appendAvp(result, 21U, 0U, u32(value));
     if (withText)
     {
-        appendAvp(result, 22U, 0U, text(textValue));
+        appendAvp(result, 22U, 0U, text(textData));
     }
     return result;
 }
 
-std::vector<std::byte> makeData(std::uint32_t idValue = 7U, std::size_t numberCount = 2U, bool withNested = true)
+std::vector<std::byte> makeData(std::uint32_t id = 7U, std::size_t numberCount = 2U, bool withNested = true)
 {
     std::vector<std::byte> result;
-    appendAvp(result, 11U, 0U, u32(idValue));
+    appendAvp(result, 11U, 0U, u32(id));
     appendAvp(result, 12U, 0U, text("alice"));
     for (std::uint32_t index = 0; index < numberCount; ++index)
     {
@@ -154,10 +154,10 @@ std::vector<std::byte> makeWire(const std::vector<std::byte>& data, std::uint8_t
     result[0] = std::byte {1};
     store24(std::span(result).subspan(1, 3), total);
     result[4] = static_cast<std::byte>(flags);
-    store24(std::span(result).subspan(5, 3), commandCodeValue);
-    store32(std::span(result).subspan(8, 4), applicationIdValue);
-    store32(std::span(result).subspan(12, 4), hopByHopValue);
-    store32(std::span(result).subspan(16, 4), endToEndValue);
+    store24(std::span(result).subspan(5, 3), commandCode);
+    store32(std::span(result).subspan(8, 4), applicationId);
+    store32(std::span(result).subspan(12, 4), hopByHop);
+    store32(std::span(result).subspan(16, 4), endToEnd);
     std::ranges::copy(data, result.begin() + 20);
     return result;
 }
@@ -166,14 +166,14 @@ class CountingBlockSource
 public:
     [[nodiscard]] std::size_t blockSize() const noexcept { return decltype(pool)::blockSize(); }
     [[nodiscard]] std::size_t blockAlignment() const noexcept { return decltype(pool)::blockAlignment(); }
-    [[nodiscard]] std::size_t activeBlocks() const noexcept { return activeBlocksValue; }
+    [[nodiscard]] std::size_t getActiveBlocks() const noexcept { return activeBlocks; }
 
     [[nodiscard]] void* allocateBlock() noexcept
     {
         auto* block = pool.allocateBlock();
         if (block != nullptr)
         {
-            ++activeBlocksValue;
+            ++activeBlocks;
         }
         return block;
     }
@@ -182,14 +182,14 @@ public:
     {
         if (block != nullptr)
         {
-            --activeBlocksValue;
+            --activeBlocks;
             pool.releaseBlock(block);
         }
     }
 
 private:
     yautils::allocators::BlockAllocator<4096, 4096, 64> pool;
-    std::size_t                                         activeBlocksValue = 0;
+    std::size_t                                         activeBlocks = 0;
 };
 
 }  // namespace
@@ -282,7 +282,8 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 10;
     }
     auto* missingError = missingResult.second->as<fastdiam::MissingRequiredAvpError>();
-    if (missingError == nullptr or missingError->missing().code() != 11U or missingError->missing().vendor() != 0U)
+    if (missingError == nullptr or missingError->getMissing().getCode() != 11U or
+        missingError->getMissing().getVendor() != 0U)
     {
         FAIL() << "legacy exit code " << 11;
     }
@@ -295,8 +296,8 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 12;
     }
     auto* duplicateError = duplicateResult.second->as<fastdiam::AvpOccursTooManyTimesError>();
-    if (duplicateError == nullptr or duplicateError->maximum() != 1U or duplicateError->avp().key().code() != 12U or
-        duplicateError->avp().availableBytes() != 13U)
+    if (duplicateError == nullptr or duplicateError->getMaximum() != 1U or
+        duplicateError->getAvp().getKey().getCode() != 12U or duplicateError->getAvp().getAvailableBytes() != 13U)
     {
         FAIL() << "legacy exit code " << 13;
     }
@@ -312,7 +313,7 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 14;
     }
     auto* tooManyError = tooManyResult.second->as<fastdiam::AvpOccursTooManyTimesError>();
-    if (tooManyError == nullptr or tooManyError->maximum() != 3U or tooManyError->avp().key().code() != 13U)
+    if (tooManyError == nullptr or tooManyError->getMaximum() != 3U or tooManyError->getAvp().getKey().getCode() != 13U)
     {
         FAIL() << "legacy exit code " << 16;
     }
@@ -323,8 +324,8 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 15;
     }
     auto* tooFewError = tooFewResult.second->as<fastdiam::AvpOccursTooFewTimesError>();
-    if (tooFewError == nullptr or tooFewError->minimum() != 1U or tooFewError->actual() != 0U or
-        tooFewError->key().code() != 13U)
+    if (tooFewError == nullptr or tooFewError->getMinimum() != 1U or tooFewError->getActual() != 0U or
+        tooFewError->getKey().getCode() != 13U)
     {
         FAIL() << "legacy exit code " << 24;
     }
@@ -344,7 +345,7 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 18;
     }
     auto* unknownError = unknownResult.second->as<fastdiam::UnknownMandatoryAvpError>();
-    if (unknownError == nullptr or unknownError->avp().key().code() != 200U)
+    if (unknownError == nullptr or unknownError->getAvp().getKey().getCode() != 200U)
     {
         FAIL() << "legacy exit code " << 19;
     }
@@ -369,7 +370,7 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 21;
     }
     auto* nestedError = nestedResult.second->as<fastdiam::MissingRequiredAvpError>();
-    if (nestedError == nullptr or nestedError->missing().code() != 21U)
+    if (nestedError == nullptr or nestedError->getMissing().getCode() != 21U)
     {
         FAIL() << "legacy exit code " << 22;
     }
@@ -415,7 +416,7 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 30;
     }
     auto* badLengthError = badLengthResult.second->as<fastdiam::InvalidAvpLengthError>();
-    if (badLengthError == nullptr or badLengthError->errorCode() != fastdiam::ErrorCode::InvalidAvpLength)
+    if (badLengthError == nullptr or badLengthError->getErrorCode() != fastdiam::ErrorCode::InvalidAvpLength)
     {
         FAIL() << "legacy exit code " << 31;
     }
@@ -433,7 +434,7 @@ TEST(AvpDecoderTests, All)
             }
             ownedMessage = std::move(lifetimeResult.first);
         }
-        if (source.activeBlocks() == 0 or message->name.value()->view() != "alice" or
+        if (source.getActiveBlocks() == 0 or message->name.value()->view() != "alice" or
             message->nested->text.value()->view() != "inner" or message->nestedList.size() != 2U or
             message->numbers.size() != 2U)
         {
@@ -442,13 +443,13 @@ TEST(AvpDecoderTests, All)
         auto retained = ownedMessage;
         ownedMessage.reset();
         // cppcheck-suppress knownConditionTrueFalse
-        if (source.activeBlocks() == 0 or retained->name.value()->view() != "alice")
+        if (source.getActiveBlocks() == 0 or retained->name.value()->view() != "alice")
         {
             FAIL() << "legacy exit code " << 34;
         }
         retained.reset();
         // cppcheck-suppress knownConditionTrueFalse
-        if (source.activeBlocks() != 0)
+        if (source.getActiveBlocks() != 0)
         {
             FAIL() << "legacy exit code " << 35;
         }
@@ -468,21 +469,22 @@ TEST(AvpDecoderTests, All)
             error = std::move(errorResult.second);
         }
         auto* valueError = error->as<fastdiam::InvalidAvpValueError>();
-        if (valueError == nullptr or valueError->errorCode() != fastdiam::ErrorCode::InvalidAvpValue or
-            valueError->version() != 1U or valueError->avp().key().code() != 11U or source.activeBlocks() == 0)
+        if (valueError == nullptr or valueError->getErrorCode() != fastdiam::ErrorCode::InvalidAvpValue or
+            valueError->getVersion() != 1U or valueError->getAvp().getKey().getCode() != 11U or
+            source.getActiveBlocks() == 0)
         {
             FAIL() << "legacy exit code " << 37;
         }
         auto retained = error;
         error.reset();
         // cppcheck-suppress knownConditionTrueFalse
-        if (source.activeBlocks() == 0 or retained->as<fastdiam::InvalidAvpValueError>() == nullptr)
+        if (source.getActiveBlocks() == 0 or retained->as<fastdiam::InvalidAvpValueError>() == nullptr)
         {
             FAIL() << "legacy exit code " << 38;
         }
         retained.reset();
         // cppcheck-suppress knownConditionTrueFalse
-        if (source.activeBlocks() != 0)
+        if (source.getActiveBlocks() != 0)
         {
             FAIL() << "legacy exit code " << 39;
         }
@@ -491,13 +493,13 @@ TEST(AvpDecoderTests, All)
 TEST(AvpDecoderTests, FirstErrorOrderPreserved)
 {
     // Duplicate check runs before the value of the duplicate AVP is decoded.
-    auto duplicateBeforeInvalidValue = makeData(7U, 2U, false);
-    appendAvp(duplicateBeforeInvalidValue, 11U, 0U, std::vector<std::byte> {std::byte {0}, std::byte {1}});
-    auto duplicateOrderResult = fastdiam::decodeMessage<TestMessage>(makeWire(duplicateBeforeInvalidValue));
+    auto duplicateBeforeInvalid = makeData(7U, 2U, false);
+    appendAvp(duplicateBeforeInvalid, 11U, 0U, std::vector<std::byte> {std::byte {0}, std::byte {1}});
+    auto duplicateOrderResult = fastdiam::decodeMessage<TestMessage>(makeWire(duplicateBeforeInvalid));
     ASSERT_FALSE(not duplicateOrderResult.second);
     auto* duplicateOrderError = duplicateOrderResult.second->as<fastdiam::AvpOccursTooManyTimesError>();
     ASSERT_NE(duplicateOrderError, nullptr);
-    EXPECT_EQ(duplicateOrderError->avp().key().code(), 11U);
+    EXPECT_EQ(duplicateOrderError->getAvp().getKey().getCode(), 11U);
 
     // An invalid value in the first required AVP wins over a duplicate later in the message.
     std::vector<std::byte> invalidBeforeDuplicate;
@@ -508,7 +510,7 @@ TEST(AvpDecoderTests, FirstErrorOrderPreserved)
     auto invalidOrderResult = fastdiam::decodeMessage<TestMessage>(makeWire(invalidBeforeDuplicate));
     ASSERT_FALSE(not invalidOrderResult.second);
     EXPECT_NE(invalidOrderResult.second->as<fastdiam::InvalidAvpValueError>(), nullptr);
-    EXPECT_EQ(invalidOrderResult.second->as<fastdiam::InvalidAvpValueError>()->avp().key().code(), 11U);
+    EXPECT_EQ(invalidOrderResult.second->as<fastdiam::InvalidAvpValueError>()->getAvp().getKey().getCode(), 11U);
 }
 
 struct UnboundedRepeatedData
@@ -521,8 +523,8 @@ struct UnboundedRepeatedData
 };
 
 using UnboundedRepeatedMessage = fastdiam::Message<UnboundedRepeatedData,
-                                                   fastdiam::ApplicationId<applicationIdValue>,
-                                                   fastdiam::CommandCode<commandCodeValue>,
+                                                   fastdiam::ApplicationId<applicationId>,
+                                                   fastdiam::CommandCode<commandCode>,
                                                    fastdiam::MessageType::Request>;
 
 TEST(AvpDecoderTests, UnboundedRepeatedAcceptsMultiple)
@@ -564,7 +566,7 @@ TEST(AvpDecoderTests, UnknownMandatoryReturnsPartialMessage)
     ASSERT_TRUE(error);
     auto* unknownError = error->as<fastdiam::UnknownMandatoryAvpError>();
     ASSERT_NE(unknownError, nullptr);
-    EXPECT_EQ(unknownError->avp().key().code(), 200U);
+    EXPECT_EQ(unknownError->getAvp().getKey().getCode(), 200U);
     EXPECT_EQ(message->id.get(), 7U);
     ASSERT_TRUE(message->name.exists());
     EXPECT_EQ(message->name.value()->view(), "alice");
@@ -586,7 +588,7 @@ TEST(AvpDecoderTests, FirstUnknownMandatoryErrorIsKept)
     ASSERT_TRUE(error);
     auto* unknownError = error->as<fastdiam::UnknownMandatoryAvpError>();
     ASSERT_NE(unknownError, nullptr);
-    EXPECT_EQ(unknownError->avp().key().code(), 200U);
+    EXPECT_EQ(unknownError->getAvp().getKey().getCode(), 200U);
     ASSERT_TRUE(message->name.exists());
     EXPECT_EQ(message->name.value()->view(), "alice");
 }
@@ -604,23 +606,23 @@ TEST(AvpDecoderTests, MessageAndErrorShareArenaOwnership)
     auto [message, error] = fastdiam::decodeMessage<TestMessage>(makeWire(data), source);
     ASSERT_TRUE(message);
     ASSERT_TRUE(error);
-    EXPECT_GT(source.activeBlocks(), 0U);
+    EXPECT_GT(source.getActiveBlocks(), 0U);
 
     error.reset();
-    EXPECT_GT(source.activeBlocks(), 0U);
+    EXPECT_GT(source.getActiveBlocks(), 0U);
     EXPECT_EQ(message->id.get(), 7U);
     EXPECT_EQ(message->name.value()->view(), "alice");
     message.reset();
-    EXPECT_EQ(source.activeBlocks(), 0U);
+    EXPECT_EQ(source.getActiveBlocks(), 0U);
 
     auto [secondMessage, secondError] = fastdiam::decodeMessage<TestMessage>(makeWire(data), source);
     ASSERT_TRUE(secondMessage);
     ASSERT_TRUE(secondError);
     secondMessage.reset();
-    EXPECT_GT(source.activeBlocks(), 0U);
+    EXPECT_GT(source.getActiveBlocks(), 0U);
     EXPECT_NE(secondError->as<fastdiam::UnknownMandatoryAvpError>(), nullptr);
     secondError.reset();
-    EXPECT_EQ(source.activeBlocks(), 0U);
+    EXPECT_EQ(source.getActiveBlocks(), 0U);
 }
 
 TEST(AvpDecoderTests, NestedUnknownMandatoryIsRecoverable)
@@ -641,7 +643,7 @@ TEST(AvpDecoderTests, NestedUnknownMandatoryIsRecoverable)
     ASSERT_TRUE(error);
     auto* unknownError = error->as<fastdiam::UnknownMandatoryAvpError>();
     ASSERT_NE(unknownError, nullptr);
-    EXPECT_EQ(unknownError->avp().key().code(), 200U);
+    EXPECT_EQ(unknownError->getAvp().getKey().getCode(), 200U);
     ASSERT_TRUE(message->name.exists());
     EXPECT_EQ(message->name.value()->view(), "after");
     EXPECT_EQ(message->numbers.size(), 1U);

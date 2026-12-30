@@ -13,8 +13,8 @@
 
 namespace
 {
-constexpr std::uint32_t applicationIdValue = 16777251U;
-constexpr std::uint32_t commandCodeValue   = 316U;
+constexpr std::uint32_t applicationId = 16777251U;
+constexpr std::uint32_t commandCode   = 316U;
 
 struct NestedData
 {
@@ -96,32 +96,32 @@ struct OptionalScalarData
 }  // namespace
 
 using TestMessage            = fastdiam::Message<TestData,
-                                                 fastdiam::ApplicationId<applicationIdValue>,
-                                                 fastdiam::CommandCode<commandCodeValue>,
+                                                 fastdiam::ApplicationId<applicationId>,
+                                                 fastdiam::CommandCode<commandCode>,
                                                  fastdiam::MessageType::Request>;
 using OtherMessage           = fastdiam::Message<OtherData,
-                                                 fastdiam::ApplicationId<applicationIdValue>,
+                                                 fastdiam::ApplicationId<applicationId>,
                                                  fastdiam::CommandCode<317U>,
                                                  fastdiam::MessageType::Answer>;
 using FlaggedMessage         = fastdiam::Message<FlaggedData,
-                                                 fastdiam::ApplicationId<applicationIdValue>,
+                                                 fastdiam::ApplicationId<applicationId>,
                                                  fastdiam::CommandCode<318U>,
                                                  fastdiam::MessageType::Request>;
 using MustNotMessage         = fastdiam::Message<MustNotData,
-                                                 fastdiam::ApplicationId<applicationIdValue>,
+                                                 fastdiam::ApplicationId<applicationId>,
                                                  fastdiam::CommandCode<319U>,
                                                  fastdiam::MessageType::Request>;
 using TestRegistry           = fastdiam::MessageRegistry<TestMessage, OtherMessage, MustNotMessage>;
 using RequiredGroupedMessage = fastdiam::Message<RequiredGroupedMessageData,
-                                                 fastdiam::ApplicationId<applicationIdValue>,
+                                                 fastdiam::ApplicationId<applicationId>,
                                                  fastdiam::CommandCode<320U>,
                                                  fastdiam::MessageType::Request>;
 using OptionalGroupedMessage = fastdiam::Message<OptionalGroupedMessageData,
-                                                 fastdiam::ApplicationId<applicationIdValue>,
+                                                 fastdiam::ApplicationId<applicationId>,
                                                  fastdiam::CommandCode<321U>,
                                                  fastdiam::MessageType::Request>;
 using OptionalScalarMessage  = fastdiam::Message<OptionalScalarData,
-                                                 fastdiam::ApplicationId<applicationIdValue>,
+                                                 fastdiam::ApplicationId<applicationId>,
                                                  fastdiam::CommandCode<322U>,
                                                  fastdiam::MessageType::Request>;
 
@@ -179,7 +179,7 @@ TEST(EncodeTests, All)
         FAIL() << "legacy exit code " << 4;
     }
     if (std::to_integer<std::uint8_t>(wire[0]) != 1U or load24(std::span(wire).subspan(1, 3)) != total or
-        load24(std::span(wire).subspan(5, 3)) != commandCodeValue)
+        load24(std::span(wire).subspan(5, 3)) != commandCode)
     {
         FAIL() << "legacy exit code " << 5;
     }
@@ -192,8 +192,8 @@ TEST(EncodeTests, All)
     const auto& result = decoded.first;
     if (result->id.get() != 7U or result->label.get().view() != "hello" or result->name.exists() or
         result->numbers.size() != 2U or result->numbers.front()->get() != 1U or not result->nested.exists() or
-        result->nested->value.get() != 42U or result->address.get().family() != fastdiam::AddressFamily::Ipv4 or
-        result->address.get().bytes().size() != 4U or result->time.get().secondsSince1900() != 1234U)
+        result->nested->value.get() != 42U or result->address.get().getFamily() != fastdiam::AddressFamily::Ipv4 or
+        result->address.get().getBytes().size() != 4U or result->time.get().getSecondsSince1900() != 1234U)
     {
         FAIL() << "legacy exit code " << 7;
     }
@@ -319,7 +319,7 @@ TEST(EncodeTests, All)
         FAIL() << "legacy exit code " << 35;
     }
     auto* missingRequiredGroupError = missingRequiredGroup.second->as<fastdiam::MissingRequiredAvpError>();
-    if (missingRequiredGroupError == nullptr or missingRequiredGroupError->missing().code() != 59U)
+    if (missingRequiredGroupError == nullptr or missingRequiredGroupError->getMissing().getCode() != 59U)
     {
         FAIL() << "legacy exit code " << 36;
     }
@@ -372,18 +372,18 @@ TEST(EncodeTests, All)
     {
         FAIL() << "legacy exit code " << 39;
     }
-    auto* scalarValue = optionalScalar->number.value();
-    if (scalarValue == nullptr or optionalScalar->number.exists())
+    auto* scalar = optionalScalar->number.value();
+    if (scalar == nullptr or optionalScalar->number.exists())
     {
         FAIL() << "legacy exit code " << 40;
     }
     const auto& constScalar = optionalScalar->number;
-    if (constScalar.value() != scalarValue or constScalar.operator->() != scalarValue or constScalar.exists())
+    if (constScalar.value() != scalar or constScalar.operator->() != scalar or constScalar.exists())
     {
         FAIL() << "legacy exit code " << 41;
     }
     auto* scalarNew = optionalScalar->number.valueOrNew();
-    if (scalarNew != scalarValue or not optionalScalar->number.exists())
+    if (scalarNew != scalar or not optionalScalar->number.exists())
     {
         FAIL() << "legacy exit code " << 42;
     }
@@ -420,8 +420,8 @@ TEST(EncodeTests, All)
     {
         FAIL() << "legacy exit code " << 48;
     }
-    auto* groupedValue = groupedRead->group.valueOrNew();
-    if (groupedValue == nullptr or not groupedRead->group.exists() or groupedRead->group.value() != groupedValue)
+    auto* grouped = groupedRead->group.valueOrNew();
+    if (grouped == nullptr or not groupedRead->group.exists() or groupedRead->group.value() != grouped)
     {
         FAIL() << "legacy exit code " << 49;
     }

@@ -2,202 +2,21 @@
 #define FASTDIAM_CORE_MESSAGE_HPP
 
 #include <cassert>
-#include <concepts>
 #include <cstdint>
 #include <new>
-#include <type_traits>
 #include <utility>
 
 #include <yautils/intrusivePtr/ptr.hpp>
-#include <yautils/intrusivePtr/refCounted.hpp>
 
 #include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/error.hpp>
-#include <fastdiam/core/header.hpp>
+#include <fastdiam/core/message/baseMessage.hpp>
+#include <fastdiam/core/message/messageInfo.hpp>
+#include <fastdiam/core/message/messageKey.hpp>
 
 namespace fastdiam
 {
 template <class MessageT>
 using MessagePtr = yautils::intrusive::Ptr<MessageT>;
-
-enum class MessageType : std::uint8_t
-{
-    Request,
-    Answer,
-    Error,
-};
-
-enum class ProxiablePolicy : std::uint8_t
-{
-    NotAllowed,
-    Allowed,
-};
-
-template <class MessageT>
-struct MessageInfo;
-
-template <std::uint32_t Id>
-struct ApplicationId
-{
-    static constexpr std::uint32_t value                 = Id;
-    static constexpr bool          hasFixedApplicationId = true;
-};
-
-struct AnyApplicationId
-{
-    static constexpr bool hasFixedApplicationId = false;
-};
-
-template <std::uint32_t Id>
-requires(Id <= 0xFFFFFFU)
-struct CommandCode
-{
-    static constexpr std::uint32_t value               = Id;
-    static constexpr bool          hasFixedCommandCode = true;
-};
-
-struct AnyCommandCode
-{
-    static constexpr bool hasFixedCommandCode = false;
-};
-
-template <class ApplicationIdT>
-concept ApplicationIdType = requires { ApplicationIdT::hasFixedApplicationId; };
-
-template <class CommandCodeT>
-concept CommandCodeType = requires { CommandCodeT::hasFixedCommandCode; };
-
-template <GroupedValue      DataT,
-          ApplicationIdType ApplicationIdT,
-          CommandCodeType   CommandCodeT,
-          MessageType       messageType,
-          ProxiablePolicy   proxiablePolicy = ProxiablePolicy::NotAllowed>
-requires(CommandCodeT::hasFixedCommandCode or not ApplicationIdT::hasFixedApplicationId)
-class Message;
-
-template <GroupedValue      DataT,
-          ApplicationIdType ApplicationIdT,
-          CommandCodeType   CommandCodeT,
-          MessageType       messageType,
-          ProxiablePolicy   proxiablePolicy>
-requires(CommandCodeT::hasFixedCommandCode or not ApplicationIdT::hasFixedApplicationId)
-struct MessageInfo<Message<DataT, ApplicationIdT, CommandCodeT, messageType, proxiablePolicy>>
-{
-    using DataType = DataT;
-
-    static constexpr bool          hasFixedApplicationId = ApplicationIdT::hasFixedApplicationId;
-    static constexpr std::uint32_t applicationId         = []() consteval
-    {
-        if constexpr (ApplicationIdT::hasFixedApplicationId)
-        {
-            return ApplicationIdT::value;
-        }
-        else
-        {
-            return std::uint32_t {0};
-        }
-    }();
-    static constexpr bool          hasFixedCommandCode = CommandCodeT::hasFixedCommandCode;
-    static constexpr std::uint32_t commandCode         = []() consteval
-    {
-        if constexpr (CommandCodeT::hasFixedCommandCode)
-        {
-            return CommandCodeT::value;
-        }
-        else
-        {
-            return std::uint32_t {0};
-        }
-    }();
-    static constexpr MessageType kind             = messageType;
-    static constexpr bool        isRequest        = messageType == MessageType::Request;
-    static constexpr bool        isError          = messageType == MessageType::Error;
-    static constexpr bool        proxiableAllowed = proxiablePolicy == ProxiablePolicy::Allowed;
-
-    [[nodiscard]] static constexpr bool matches(const DiamHeader& header) noexcept
-    {
-        if constexpr (hasFixedApplicationId)
-        {
-            if (header.applicationId() != applicationId)
-            {
-                return false;
-            }
-        }
-        if constexpr (hasFixedCommandCode)
-        {
-            if (header.commandCode() != commandCode)
-            {
-                return false;
-            }
-        }
-        return header.hasFlag(CommandFlag::Request) == isRequest and header.hasFlag(CommandFlag::Error) == isError;
-    }
-};
-
-class BaseMessage;
-
-// Message lives in its Arena. RefCounted::release moves this deleter to a local before
-// invoking it, so the arena outlives the Message destructor and frees the block afterwards.
-class MessageDeleter
-{
-public:
-    explicit MessageDeleter(ArenaPtr arena) noexcept : arena(std::move(arena)) {}
-
-    void operator()(BaseMessage* message) noexcept;
-
-private:
-    ArenaPtr arena;
-};
-
-class BaseMessage : public DiamHeader, public yautils::intrusive::RefCounted<BaseMessage, MessageDeleter>
-{
-public:
-    BaseMessage(const BaseMessage&)            = delete;
-    BaseMessage& operator=(const BaseMessage&) = delete;
-    BaseMessage(BaseMessage&&)                 = delete;
-    BaseMessage& operator=(BaseMessage&&)      = delete;
-
-    template <class MessageT>
-    requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; }
-    [[nodiscard]] MessageT* as() noexcept
-    {
-        if (not MessageInfo<MessageT>::matches(*this))
-        {
-            return nullptr;
-        }
-        return static_cast<MessageT*>(this);
-    }
-
-    template <class MessageT>
-    requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; }
-    [[nodiscard]] const MessageT* as() const noexcept
-    {
-        if (not MessageInfo<MessageT>::matches(*this))
-        {
-            return nullptr;
-        }
-        return static_cast<const MessageT*>(this);
-    }
-
-    virtual ~BaseMessage() noexcept = default;
-
-protected:
-    BaseMessage(const DiamHeader& header, ArenaPtr arena) noexcept
-        : DiamHeader(header)
-        , yautils::intrusive::RefCounted<BaseMessage, MessageDeleter>(MessageDeleter {std::move(arena)})
-    {
-    }
-
-    // Attach ownership to a freshly constructed Message whose arena was only borrowed during validation.
-    void adoptArena(ArenaPtr arena) noexcept { this->deleter = MessageDeleter {std::move(arena)}; }
-};
-
-inline void MessageDeleter::operator()(BaseMessage* message) noexcept
-{
-    message->~BaseMessage();
-}
-
-using BaseMessagePtr = yautils::intrusive::Ptr<BaseMessage>;
 
 template <GroupedValue      DataT,
           ApplicationIdType ApplicationIdT,

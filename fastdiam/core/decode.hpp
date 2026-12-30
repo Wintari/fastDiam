@@ -148,10 +148,10 @@ template <class Registry>
 
     const auto& header = headerResult.value();
     const auto  kind   = messageTypeFromHeader(header);
-    const auto* route  = Registry::table.find(messageRouteKey(header.applicationId(), header.commandCode(), kind));
+    const auto* route = Registry::table.find(messageRouteKey(header.getApplicationId(), header.getCommandCode(), kind));
     if (route == nullptr)
     {
-        route = Registry::table.find(anyApplicationRouteKey(header.commandCode(), kind));
+        route = Registry::table.find(anyApplicationRouteKey(header.getCommandCode(), kind));
     }
     if (route == nullptr)
     {
@@ -183,7 +183,7 @@ template <class Registry>
                              details::loadBigEndian<std::uint32_t>(message.subspan(12, 4)),
                              details::loadBigEndian<std::uint32_t>(message.subspan(16, 4))};
 
-    if (header.version() != diameterVersion) [[unlikely]]
+    if (header.getVersion() != diameterVersion) [[unlikely]]
     {
         return yautils::Expected<DiamHeader, ErrorPtr>(
             yautils::makeUnexpected(UnsupportedVersionError::create(header, ArenaPtr(arena))));

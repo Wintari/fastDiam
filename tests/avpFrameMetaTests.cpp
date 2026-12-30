@@ -70,8 +70,8 @@ TEST(AvpFrameMetaTests, All)
         FAIL() << "legacy exit code " << 1;
     }
     const auto& avp = parsedNoVendor.value();
-    if (avp.code() != 0x0010U or avp.vendor() != 0 or avp.flags() != 0x40U or avp.length() != 12 or
-        avp.paddedLength() != 12 or not avp.hasFlag(fastdiam::AvpFlag::Mandatory) or
+    if (avp.getCode() != 0x0010U or avp.getVendor() != 0 or avp.getFlags() != 0x40U or avp.getLength() != 12 or
+        avp.getPaddedLength() != 12 or not avp.hasFlag(fastdiam::AvpFlag::Mandatory) or
         avp.hasFlag(fastdiam::AvpFlag::Vendor) or
         not std::equal(avp.value().begin(), avp.value().end(), value4.begin()))
     {
@@ -86,8 +86,8 @@ TEST(AvpFrameMetaTests, All)
         FAIL() << "legacy exit code " << 3;
     }
     const auto& vendorAvp = parsedWithVendor.value();
-    if (vendorAvp.code() != 0x123456U or vendorAvp.vendor() != 10415U or vendorAvp.length() != 17 or
-        vendorAvp.paddedLength() != 20 or vendorAvp.value().size() != 5 or vendorAvp.offset() != 25 or
+    if (vendorAvp.getCode() != 0x123456U or vendorAvp.getVendor() != 10415U or vendorAvp.getLength() != 17 or
+        vendorAvp.getPaddedLength() != 20 or vendorAvp.value().size() != 5 or vendorAvp.getOffset() != 25 or
         not vendorAvp.hasFlag(fastdiam::AvpFlag::Vendor) or
         not std::equal(vendorAvp.value().begin(), vendorAvp.value().end(), value5.begin()))
     {
@@ -95,7 +95,7 @@ TEST(AvpFrameMetaTests, All)
     }
 
     const auto reservedBits = decode(header, makeAvp(1U, 0x4FU, 0, value4));
-    if (not reservedBits.hasValue() or reservedBits.value().flags() != 0x4FU)
+    if (not reservedBits.hasValue() or reservedBits.value().getFlags() != 0x4FU)
     {
         FAIL() << "legacy exit code " << 5;
     }
@@ -107,7 +107,7 @@ TEST(AvpFrameMetaTests, All)
         FAIL() << "legacy exit code " << 6;
     }
     auto* shortError = shortResult.error()->as<fastdiam::InvalidAvpLengthError>();
-    if (shortError == nullptr or shortError->avp().availableBytes() != 7)
+    if (shortError == nullptr or shortError->getAvp().getAvailableBytes() != 7)
     {
         FAIL() << "legacy exit code " << 7;
     }
@@ -116,7 +116,7 @@ TEST(AvpFrameMetaTests, All)
     store24(std::span(invalidLength).subspan(5, 3), 7U);
     const auto badLengthResult = decode(header, invalidLength);
     if (badLengthResult.hasValue() or badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>() == nullptr or
-        badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp().declaredLength() != 7)
+        badLengthResult.error()->as<fastdiam::InvalidAvpLengthError>()->getAvp().getDeclaredLength() != 7)
     {
         FAIL() << "legacy exit code " << 8;
     }
@@ -125,8 +125,8 @@ TEST(AvpFrameMetaTests, All)
     store24(std::span(tooLarge).subspan(5, 3), 17U);
     const auto tooLargeResult = decode(header, tooLarge);
     if (tooLargeResult.hasValue() or tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>() == nullptr or
-        tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp().declaredLength() != 17 or
-        tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->avp().availableBytes() != 12)
+        tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->getAvp().getDeclaredLength() != 17 or
+        tooLargeResult.error()->as<fastdiam::InvalidAvpLengthError>()->getAvp().getAvailableBytes() != 12)
     {
         FAIL() << "legacy exit code " << 9;
     }
@@ -139,8 +139,9 @@ TEST(AvpFrameMetaTests, All)
         FAIL() << "legacy exit code " << 11;
     }
     auto* vendorLengthError = vendorLengthResult.error()->as<fastdiam::InvalidAvpLengthError>();
-    if (vendorLengthError == nullptr or vendorLengthError->avp().key().code() != 0x123456U or
-        vendorLengthError->avp().key().vendor() != 10415U or vendorLengthError->avp().declaredLength() != 11U)
+    if (vendorLengthError == nullptr or vendorLengthError->getAvp().getKey().getCode() != 0x123456U or
+        vendorLengthError->getAvp().getKey().getVendor() != 10415U or
+        vendorLengthError->getAvp().getDeclaredLength() != 11U)
     {
         FAIL() << "legacy exit code " << 12;
     }

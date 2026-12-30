@@ -35,9 +35,9 @@ struct RawAvp
     static constexpr AvpFlag       flags     = AvpFlag::None;
     static constexpr AvpFlag       flagsMask = AvpFlag::None;
 
-    std::uint32_t              avpCode    = 0;
-    std::uint32_t              vendorId   = 0;
-    std::uint8_t               flagsValue = 0;
+    std::uint32_t              avpCode  = 0;
+    std::uint32_t              vendorId = 0;
+    std::uint8_t               avpFlags = 0;
     std::span<const std::byte> value;
 };
 
@@ -76,11 +76,11 @@ struct AvpTargetDecoder;
 }
 
 template <class FieldT>
-void bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept
+void bindArenaToField(FieldT& field, yautils::allocators::Arena* arena) noexcept
 {
-    if constexpr (requires { field.attachArena(arenaValue); })
+    if constexpr (requires { field.attachArena(arena); })
     {
-        field.attachArena(arenaValue);
+        field.attachArena(arena);
     }
 }
 
@@ -103,27 +103,27 @@ template <class DataT>
 [[nodiscard]] bool requiredGroupedFieldsMaterialized(const DataT& data) noexcept;
 
 template <class DataT>
-[[nodiscard]] bool bindArenaToData(DataT& data, yautils::allocators::Arena* arenaValue) noexcept
+[[nodiscard]] bool bindArenaToData(DataT& data, yautils::allocators::Arena* arena) noexcept
 {
     if constexpr (std::is_aggregate_v<DataT>)
     {
-        yautils::forEachField(data, [&arenaValue](auto&... fields) { (bindArenaToField(fields, arenaValue), ...); });
+        yautils::forEachField(data, [&arena](auto&... fields) { (bindArenaToField(fields, arena), ...); });
         return materializeRequiredGroupedData(data);
     }
     return true;
 }
 }  // namespace details
 
-template <std::uint32_t codeValue, std::uint32_t vendorValue, class ValueT, AvpFlag flagsValue, AvpFlag flagsMaskValue>
+template <std::uint32_t Code, std::uint32_t Vendor, class ValueT, AvpFlag Flags, AvpFlag FlagsMask>
 class Avp : public DiameterTypeTag
 {
 public:
     using ValueType = ValueT;
 
-    static constexpr std::uint32_t code      = codeValue;
-    static constexpr std::uint32_t vendor    = vendorValue;
-    static constexpr AvpFlag       flags     = flagsValue;
-    static constexpr AvpFlag       flagsMask = flagsMaskValue;
+    static constexpr std::uint32_t code      = Code;
+    static constexpr std::uint32_t vendor    = Vendor;
+    static constexpr AvpFlag       flags     = Flags;
+    static constexpr AvpFlag       flagsMask = FlagsMask;
 
     [[nodiscard]] constexpr ValueType&       get() noexcept { return value; }
     [[nodiscard]] constexpr const ValueType& get() const noexcept { return value; }
@@ -131,17 +131,17 @@ public:
     [[nodiscard]] constexpr const ValueType* operator->() const noexcept { return &value; }
     [[nodiscard]] constexpr ValueType&       operator*() noexcept { return value; }
     [[nodiscard]] constexpr const ValueType& operator*() const noexcept { return value; }
-    [[nodiscard]] constexpr bool             set(const ValueType& newValue) noexcept
+    [[nodiscard]] constexpr bool             set(const ValueType& newData) noexcept
     {
-        value = newValue;
+        value = newData;
         return true;
     }
 
     constexpr      operator ValueType&() noexcept { return value; }
     constexpr      operator const ValueType&() const noexcept { return value; }
-    constexpr Avp& operator=(const ValueType& newValue) noexcept
+    constexpr Avp& operator=(const ValueType& newData) noexcept
     {
-        value = newValue;
+        value = newData;
         return *this;
     }
 
@@ -155,20 +155,16 @@ concept StringValue = std::derived_from<ValueT, StringValueTag>;
 template <class ValueT>
 concept OctetStringValue = std::derived_from<ValueT, OctetStringValueTag>;
 
-template <std::uint32_t codeValue,
-          std::uint32_t vendorValue,
-          StringValue   ValueT,
-          AvpFlag       flagsValue,
-          AvpFlag       flagsMaskValue>
-class Avp<codeValue, vendorValue, ValueT, flagsValue, flagsMaskValue> : public DiameterTypeTag
+template <std::uint32_t Code, std::uint32_t Vendor, StringValue ValueT, AvpFlag Flags, AvpFlag FlagsMask>
+class Avp<Code, Vendor, ValueT, Flags, FlagsMask> : public DiameterTypeTag
 {
 public:
     using ValueType = ValueT;
 
-    static constexpr std::uint32_t code      = codeValue;
-    static constexpr std::uint32_t vendor    = vendorValue;
-    static constexpr AvpFlag       flags     = flagsValue;
-    static constexpr AvpFlag       flagsMask = flagsMaskValue;
+    static constexpr std::uint32_t code      = Code;
+    static constexpr std::uint32_t vendor    = Vendor;
+    static constexpr AvpFlag       flags     = Flags;
+    static constexpr AvpFlag       flagsMask = FlagsMask;
 
     [[nodiscard]] ValueType&       get() noexcept { return value; }
     [[nodiscard]] const ValueType& get() const noexcept { return value; }
@@ -176,13 +172,13 @@ public:
     [[nodiscard]] const ValueType* operator->() const noexcept { return &value; }
     [[nodiscard]] ValueType&       operator*() noexcept { return value; }
     [[nodiscard]] const ValueType& operator*() const noexcept { return value; }
-    [[nodiscard]] bool             set(const ValueType& newValue) noexcept
+    [[nodiscard]] bool             set(const ValueType& newData) noexcept
     {
         if (arena == nullptr) [[unlikely]]
         {
             return false;
         }
-        const auto source = newValue.view();
+        const auto source = newData.view();
         if (source.empty())
         {
             value = ValueType {};
@@ -203,42 +199,38 @@ public:
 
          operator ValueType&() noexcept { return value; }
          operator const ValueType&() const noexcept { return value; }
-    Avp& operator=(const ValueType& newValue) noexcept
+    Avp& operator=(const ValueType& newData) noexcept
     {
-        static_cast<void>(set(newValue));
+        static_cast<void>(set(newData));
         return *this;
     }
-    Avp& operator=(std::string_view newValue) noexcept { return *this = ValueType {newValue}; }
+    Avp& operator=(std::string_view newData) noexcept { return *this = ValueType {newData}; }
 
 private:
     template <class FieldT>
-    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept;
+    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arena) noexcept;
 
     template <class AvpType>
     friend struct details::AvpTargetDecoder;
 
-    void setArenaView(const ValueType& newValue) noexcept { value = newValue; }
+    void setArenaView(const ValueType& newData) noexcept { value = newData; }
 
-    void attachArena(yautils::allocators::Arena* arenaValue) noexcept { arena = arenaValue; }
+    void attachArena(yautils::allocators::Arena* arenaPtr) noexcept { arena = arenaPtr; }
 
     ValueType                   value {};  // NOLINT(readability-redundant-member-init)
     yautils::allocators::Arena* arena = nullptr;
 };
 
-template <std::uint32_t    codeValue,
-          std::uint32_t    vendorValue,
-          OctetStringValue ValueT,
-          AvpFlag          flagsValue,
-          AvpFlag          flagsMaskValue>
-class Avp<codeValue, vendorValue, ValueT, flagsValue, flagsMaskValue> : public DiameterTypeTag
+template <std::uint32_t Code, std::uint32_t Vendor, OctetStringValue ValueT, AvpFlag Flags, AvpFlag FlagsMask>
+class Avp<Code, Vendor, ValueT, Flags, FlagsMask> : public DiameterTypeTag
 {
 public:
     using ValueType = ValueT;
 
-    static constexpr std::uint32_t code      = codeValue;
-    static constexpr std::uint32_t vendor    = vendorValue;
-    static constexpr AvpFlag       flags     = flagsValue;
-    static constexpr AvpFlag       flagsMask = flagsMaskValue;
+    static constexpr std::uint32_t code      = Code;
+    static constexpr std::uint32_t vendor    = Vendor;
+    static constexpr AvpFlag       flags     = Flags;
+    static constexpr AvpFlag       flagsMask = FlagsMask;
 
     [[nodiscard]] ValueType&       get() noexcept { return value; }
     [[nodiscard]] const ValueType& get() const noexcept { return value; }
@@ -246,18 +238,18 @@ public:
     [[nodiscard]] const ValueType* operator->() const noexcept { return &value; }
     [[nodiscard]] ValueType&       operator*() noexcept { return value; }
     [[nodiscard]] const ValueType& operator*() const noexcept { return value; }
-    [[nodiscard]] bool             set(const ValueType& newValue) noexcept
+    [[nodiscard]] bool             set(const ValueType& newData) noexcept
     {
         if (arena == nullptr) [[unlikely]]
         {
             return false;
         }
-        if (newValue.view().empty())
+        if (newData.view().empty())
         {
             value = ValueType {};
             return true;
         }
-        const auto copied = details::copyToArena(arena, newValue.view());
+        const auto copied = details::copyToArena(arena, newData.view());
         if (not copied.has_value()) [[unlikely]]
         {
             return false;
@@ -268,22 +260,22 @@ public:
 
          operator ValueType&() noexcept { return value; }
          operator const ValueType&() const noexcept { return value; }
-    Avp& operator=(const ValueType& newValue) noexcept
+    Avp& operator=(const ValueType& newData) noexcept
     {
-        static_cast<void>(set(newValue));
+        static_cast<void>(set(newData));
         return *this;
     }
 
 private:
     template <class FieldT>
-    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept;
+    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arena) noexcept;
 
     template <class AvpType>
     friend struct details::AvpTargetDecoder;
 
-    void setArenaView(const ValueType& newValue) noexcept { value = newValue; }
+    void setArenaView(const ValueType& newData) noexcept { value = newData; }
 
-    void attachArena(yautils::allocators::Arena* arenaValue) noexcept { arena = arenaValue; }
+    void attachArena(yautils::allocators::Arena* arenaPtr) noexcept { arena = arenaPtr; }
 
     ValueType                   value;
     yautils::allocators::Arena* arena = nullptr;
@@ -293,17 +285,17 @@ template <class EnumT>
 concept Enum32 = std::is_enum_v<EnumT> and (std::is_same_v<std::underlying_type_t<EnumT>, std::int32_t> or
                                             std::is_same_v<std::underlying_type_t<EnumT>, std::uint32_t>);
 
-template <std::uint32_t codeValue, std::uint32_t vendorValue, Enum32 EnumT, AvpFlag flagsValue, AvpFlag flagsMaskValue>
-class Avp<codeValue, vendorValue, EnumT, flagsValue, flagsMaskValue> : public DiameterTypeTag
+template <std::uint32_t Code, std::uint32_t Vendor, Enum32 EnumT, AvpFlag Flags, AvpFlag FlagsMask>
+class Avp<Code, Vendor, EnumT, Flags, FlagsMask> : public DiameterTypeTag
 {
 public:
     using ValueType      = EnumT;
     using UnderlyingType = std::underlying_type_t<EnumT>;
 
-    static constexpr std::uint32_t code      = codeValue;
-    static constexpr std::uint32_t vendor    = vendorValue;
-    static constexpr AvpFlag       flags     = flagsValue;
-    static constexpr AvpFlag       flagsMask = flagsMaskValue;
+    static constexpr std::uint32_t code      = Code;
+    static constexpr std::uint32_t vendor    = Vendor;
+    static constexpr AvpFlag       flags     = Flags;
+    static constexpr AvpFlag       flagsMask = FlagsMask;
 
     [[nodiscard]] constexpr const ValueType& get() const noexcept { return value; }
     [[nodiscard]] constexpr ValueType*       operator->() noexcept { return &value; }
@@ -311,17 +303,17 @@ public:
     [[nodiscard]] constexpr ValueType&       operator*() noexcept { return value; }
     [[nodiscard]] constexpr const ValueType& operator*() const noexcept { return value; }
     [[nodiscard]] constexpr ValueType&       get() noexcept { return value; }
-    [[nodiscard]] constexpr bool             set(ValueType newValue) noexcept
+    [[nodiscard]] constexpr bool             set(ValueType newData) noexcept
     {
-        value = newValue;
+        value = newData;
         return true;
     }
 
     constexpr      operator ValueType&() noexcept { return value; }
     constexpr      operator const ValueType&() const noexcept { return value; }
-    constexpr Avp& operator=(const ValueType& newValue) noexcept
+    constexpr Avp& operator=(const ValueType& newData) noexcept
     {
-        value = newValue;
+        value = newData;
         return *this;
     }
 
@@ -335,35 +327,31 @@ template <class ValueT>
 concept GroupedValue = std::is_aggregate_v<ValueT> and
                        details::fieldsAreDiameter<ValueT>(std::make_index_sequence<yautils::fieldsCount<ValueT>()> {});
 
-template <std::uint32_t codeValue,
-          std::uint32_t vendorValue,
-          GroupedValue  ValueT,
-          AvpFlag       flagsValue,
-          AvpFlag       flagsMaskValue>
-class Avp<codeValue, vendorValue, ValueT, flagsValue, flagsMaskValue> : public DiameterTypeTag
+template <std::uint32_t Code, std::uint32_t Vendor, GroupedValue ValueT, AvpFlag Flags, AvpFlag FlagsMask>
+class Avp<Code, Vendor, ValueT, Flags, FlagsMask> : public DiameterTypeTag
 {
 public:
     using ValueType = ValueT;
 
-    static constexpr std::uint32_t code      = codeValue;
-    static constexpr std::uint32_t vendor    = vendorValue;
-    static constexpr AvpFlag       flags     = flagsValue;
-    static constexpr AvpFlag       flagsMask = flagsMaskValue;
+    static constexpr std::uint32_t code      = Code;
+    static constexpr std::uint32_t vendor    = Vendor;
+    static constexpr AvpFlag       flags     = Flags;
+    static constexpr AvpFlag       flagsMask = FlagsMask;
 
-    [[nodiscard]] ValueType*       value() noexcept { return groupedValue; }
-    [[nodiscard]] const ValueType* value() const noexcept { return groupedValue; }
+    [[nodiscard]] ValueType*       value() noexcept { return grouped; }
+    [[nodiscard]] const ValueType* value() const noexcept { return grouped; }
 
     [[nodiscard]] ValueType* valueOrNew() noexcept
     {
-        if (groupedValue == nullptr and arena != nullptr)
+        if (grouped == nullptr and arena != nullptr)
         {
             auto* created = arena->create<ValueType>();
             if (created != nullptr and details::bindArenaToData(*created, arena))
             {
-                groupedValue = created;
+                grouped = created;
             }
         }
-        return groupedValue;
+        return grouped;
     }
 
     [[nodiscard]] ValueType*       operator->() noexcept { return valueOrNew(); }
@@ -373,12 +361,12 @@ public:
 
 private:
     template <class FieldT>
-    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept;
+    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arena) noexcept;
 
-    void attachArena(yautils::allocators::Arena* arenaValue) noexcept { arena = arenaValue; }
+    void attachArena(yautils::allocators::Arena* arenaPtr) noexcept { arena = arenaPtr; }
 
-    ValueType*                  groupedValue = nullptr;
-    yautils::allocators::Arena* arena        = nullptr;
+    ValueType*                  grouped = nullptr;
+    yautils::allocators::Arena* arena   = nullptr;
 };
 
 template <class AvpT>
@@ -452,10 +440,10 @@ public:
         }
     }
 
-    [[nodiscard]] bool set(const ValueType& newValue) noexcept
+    [[nodiscard]] bool set(const ValueType& newData) noexcept
     requires(not GroupedValue<ValueType>)
     {
-        if (not AvpType::set(newValue)) [[unlikely]]
+        if (not AvpType::set(newData)) [[unlikely]]
         {
             return false;
         }
@@ -463,17 +451,17 @@ public:
         return true;
     }
 
-    Optional& operator=(const ValueType& newValue) noexcept
+    Optional& operator=(const ValueType& newData) noexcept
     requires(not GroupedValue<ValueType>)
     {
-        static_cast<void>(set(newValue));
+        static_cast<void>(set(newData));
         return *this;
     }
 
-    Optional& operator=(std::string_view newValue) noexcept
+    Optional& operator=(std::string_view newData) noexcept
     requires StringValue<ValueType>
     {
-        static_cast<void>(set(ValueType {newValue}));
+        static_cast<void>(set(ValueType {newData}));
         return *this;
     }
 
@@ -488,8 +476,8 @@ private:
     bool present = false;
 };
 
-template <class AvpT, std::size_t minValue, std::size_t maxValue>
-requires(minValue <= maxValue)
+template <class AvpT, std::size_t min, std::size_t max>
+requires(min <= max)
 class Repeated : public DiameterTypeTag
 {
     class Node final : public AvpT, public yautils::intrusive::Link<Node>
@@ -502,13 +490,13 @@ public:
     using ValueType = AvpT::ValueType;
     using AvpType   = AvpT;
 
-    static constexpr std::size_t minCount   = minValue;
-    static constexpr std::size_t maxCount   = maxValue;
+    static constexpr std::size_t minCount   = min;
+    static constexpr std::size_t maxCount   = max;
     static constexpr bool        isRequired = false;
     static constexpr bool        isRepeated = true;
 
     Repeated() noexcept = default;
-    explicit Repeated(yautils::allocators::Arena* arenaValue) noexcept : arena(arenaValue) {}
+    explicit Repeated(yautils::allocators::Arena* arena) noexcept : arena(arena) {}
 
     class Iterator final
     {
@@ -533,7 +521,7 @@ public:
         }
 
     private:
-        Iterator(Node* currentValue, NodeList* listValue) noexcept : current(currentValue), list(listValue) {}
+        Iterator(Node* current, NodeList* list) noexcept : current(current), list(list) {}
 
         Node*     current = nullptr;
         NodeList* list    = nullptr;
@@ -564,11 +552,7 @@ public:
         }
 
     private:
-        ConstIterator(const Node* currentValue, const NodeList* listValue) noexcept
-            : current(currentValue)
-            , list(listValue)
-        {
-        }
+        ConstIterator(const Node* current, const NodeList* list) noexcept : current(current), list(list) {}
 
         const Node*     current = nullptr;
         const NodeList* list    = nullptr;
@@ -608,9 +592,9 @@ public:
 
 private:
     template <class FieldT>
-    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arenaValue) noexcept;
+    friend void details::bindArenaToField(FieldT& field, yautils::allocators::Arena* arena) noexcept;
 
-    void attachArena(yautils::allocators::Arena* arenaValue) noexcept { arena = arenaValue; }
+    void attachArena(yautils::allocators::Arena* arenaPtr) noexcept { arena = arenaPtr; }
 
     NodeList                    values {};
     yautils::allocators::Arena* arena = nullptr;

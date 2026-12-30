@@ -76,9 +76,9 @@ TEST(MessageTests, All)
     {
         FAIL() << "legacy exit code " << 1;
     }
-    if (message->version() != 1U or message->applicationId() != 16777251U or message->commandCode() != 316U or
-        message->commandFlags() != 0xC0U or message->hopByHopId() != 0x11223344U or
-        message->endToEndId() != 0x55667788U)
+    if (message->getVersion() != 1U or message->getApplicationId() != 16777251U or message->getCommandCode() != 316U or
+        message->getCommandFlags() != 0xC0U or message->getHopByHopId() != 0x11223344U or
+        message->getEndToEndId() != 0x55667788U)
     {
         FAIL() << "legacy exit code " << 2;
     }
@@ -103,21 +103,21 @@ TEST(MessageTests, All)
     }
 
     auto answer = TestMessageB::create(0U, 1U);
-    if (not answer or answer->commandFlags() != 0U or answer->as<TestMessageB>() == nullptr or
+    if (not answer or answer->getCommandFlags() != 0U or answer->as<TestMessageB>() == nullptr or
         answer->as<TestMessageA>() != nullptr)
     {
         FAIL() << "legacy exit code " << 6;
     }
 
     auto errorAnswer = TestMessageError::create(0U, 1U);
-    if (not errorAnswer or errorAnswer->commandFlags() != 0x20U or errorAnswer->as<TestMessageError>() == nullptr or
+    if (not errorAnswer or errorAnswer->getCommandFlags() != 0x20U or errorAnswer->as<TestMessageError>() == nullptr or
         errorAnswer->as<TestMessageB>() != nullptr)
     {
         FAIL() << "legacy exit code " << 7;
     }
 
     auto retransmitted = TestMessageA::create(0U, 1U, false, true);
-    if (not retransmitted or retransmitted->commandFlags() != 0x90U)
+    if (not retransmitted or retransmitted->getCommandFlags() != 0x90U)
     {
         FAIL() << "legacy exit code " << 8;
     }
@@ -137,7 +137,7 @@ TEST(MessageTests, All)
                                               0x55667788U};
     auto                       created = TestMessageA::create(factoryHeader, factoryArena);
     ASSERT_TRUE(created);
-    EXPECT_EQ(created->commandCode(), 316U);
+    EXPECT_EQ(created->getCommandCode(), 316U);
     EXPECT_NE(created->as<TestMessageA>(), nullptr);
 
     const fastdiam::DiamHeader mismatchedHeader {fastdiam::diameterVersion,
@@ -156,8 +156,8 @@ TEST(MessageTests, AnyApplicationId)
 {
     auto message = AnyApplicationMessage::createWithApplicationId(0xCAFEBABEU, 0x11223344U, 0x55667788U);
     ASSERT_TRUE(message);
-    EXPECT_EQ(message->applicationId(), 0xCAFEBABEU);
-    EXPECT_EQ(message->commandCode(), 258U);
+    EXPECT_EQ(message->getApplicationId(), 0xCAFEBABEU);
+    EXPECT_EQ(message->getCommandCode(), 258U);
     EXPECT_NE(message->as<AnyApplicationMessage>(), nullptr);
     EXPECT_FALSE(message->as<TestMessageA>() != nullptr);
     EXPECT_TRUE(fastdiam::MessageInfo<AnyApplicationMessage>::matches(*message));
@@ -187,7 +187,7 @@ TEST(MessageTests, AnyApplicationIdRegistry)
     ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
     auto decoded = fastdiam::decode<Registry>(wire);
     ASSERT_TRUE(not decoded.second);
-    EXPECT_EQ(decoded.first->applicationId(), 0xCAFEBABEU);
+    EXPECT_EQ(decoded.first->getApplicationId(), 0xCAFEBABEU);
     EXPECT_NE(decoded.first->as<AnyApplicationMessage>(), nullptr);
 }
 
@@ -198,11 +198,11 @@ TEST(MessageTests, RawAvpWildcard)
     ASSERT_TRUE(message);
     auto* raw = message->extraAvps.emplaceBack();
     ASSERT_NE(raw, nullptr);
-    raw->avpCode    = 999U;
-    raw->vendorId   = 0U;
-    raw->flagsValue = static_cast<std::uint8_t>(fastdiam::AvpFlag::None);
-    const std::array<std::byte, 4> rawValue {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}};
-    raw->value = rawValue;
+    raw->avpCode  = 999U;
+    raw->vendorId = 0U;
+    raw->avpFlags = static_cast<std::uint8_t>(fastdiam::AvpFlag::None);
+    const std::array<std::byte, 4> rawBytes {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}};
+    raw->value = rawBytes;
     std::vector<std::byte> wire(fastdiam::encodedSize(*message));
     ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
     auto decoded = fastdiam::decode<Registry>(wire);
@@ -213,9 +213,9 @@ TEST(MessageTests, RawAvpWildcard)
     const auto& decodedRaw = *decodedMessage->extraAvps.begin();
     EXPECT_EQ(decodedRaw.avpCode, 999U);
     EXPECT_EQ(decodedRaw.vendorId, 0U);
-    EXPECT_EQ(decodedRaw.flagsValue, static_cast<std::uint8_t>(fastdiam::AvpFlag::None));
-    ASSERT_EQ(decodedRaw.value.size(), rawValue.size());
-    EXPECT_TRUE(std::equal(decodedRaw.value.begin(), decodedRaw.value.end(), rawValue.begin()));
+    EXPECT_EQ(decodedRaw.avpFlags, static_cast<std::uint8_t>(fastdiam::AvpFlag::None));
+    ASSERT_EQ(decodedRaw.value.size(), rawBytes.size());
+    EXPECT_TRUE(std::equal(decodedRaw.value.begin(), decodedRaw.value.end(), rawBytes.begin()));
 }
 
 TEST(MessageTests, RawAvpWildcardRejectsMandatory)
@@ -225,16 +225,16 @@ TEST(MessageTests, RawAvpWildcardRejectsMandatory)
     ASSERT_TRUE(message);
     auto* raw = message->extraAvps.emplaceBack();
     ASSERT_NE(raw, nullptr);
-    raw->avpCode    = 999U;
-    raw->vendorId   = 0U;
-    raw->flagsValue = static_cast<std::uint8_t>(fastdiam::AvpFlag::Mandatory);
-    const std::array<std::byte, 4> rawValue {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}};
-    raw->value = rawValue;
+    raw->avpCode  = 999U;
+    raw->vendorId = 0U;
+    raw->avpFlags = static_cast<std::uint8_t>(fastdiam::AvpFlag::Mandatory);
+    const std::array<std::byte, 4> rawBytes {std::byte {1}, std::byte {2}, std::byte {3}, std::byte {4}};
+    raw->value = rawBytes;
     std::vector<std::byte> wire(fastdiam::encodedSize(*message));
     ASSERT_EQ(fastdiam::encode(*message, wire), wire.size());
     auto decoded = fastdiam::decode<Registry>(wire);
     ASSERT_FALSE(not decoded.second);
     auto* error = decoded.second->as<fastdiam::UnknownMandatoryAvpError>();
     ASSERT_NE(error, nullptr);
-    EXPECT_EQ(error->avp().key().code(), 999U);
+    EXPECT_EQ(error->getAvp().getKey().getCode(), 999U);
 }

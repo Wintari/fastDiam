@@ -37,15 +37,15 @@ TEST(ErrorTests, StaticFactoriesCreateTypedErrors)
 
     auto defaultArenaError = fastdiam::UnsupportedVersionError::create(header);
     ASSERT_TRUE(defaultArenaError);
-    EXPECT_EQ(error->errorCode(), fastdiam::ErrorCode::UnsupportedVersion);
+    EXPECT_EQ(error->getErrorCode(), fastdiam::ErrorCode::UnsupportedVersion);
     EXPECT_NE(error->as<fastdiam::UnsupportedVersionError>(), nullptr);
-    EXPECT_EQ(error->offset(), 0U);
+    EXPECT_EQ(error->getOffset(), 0U);
 
     auto outOfMemory = fastdiam::OutOfMemoryError::create(header, 123U, fastdiam::ArenaPtr(arena.get()));
     ASSERT_TRUE(outOfMemory);
     auto* outOfMemoryError = outOfMemory->as<fastdiam::OutOfMemoryError>();
     ASSERT_NE(outOfMemoryError, nullptr);
-    EXPECT_EQ(outOfMemoryError->requestedBytes(), 123U);
+    EXPECT_EQ(outOfMemoryError->getRequestedBytes(), 123U);
 
     auto tooMany = fastdiam::AvpOccursTooManyTimesError::create(header,
                                                                 fastdiam::AvpContext {
@@ -60,7 +60,7 @@ TEST(ErrorTests, StaticFactoriesCreateTypedErrors)
     ASSERT_TRUE(tooMany);
     auto* tooManyError = tooMany->as<fastdiam::AvpOccursTooManyTimesError>();
     ASSERT_NE(tooManyError, nullptr);
-    EXPECT_EQ(tooManyError->maximum(), 3U);
-    EXPECT_EQ(tooManyError->avp().key().code(), 42U);
-    EXPECT_EQ(tooManyError->offset(), 20U);
+    EXPECT_EQ(tooManyError->getMaximum(), 3U);
+    EXPECT_EQ(tooManyError->getAvp().getKey().getCode(), 42U);
+    EXPECT_EQ(tooManyError->getOffset(), 20U);
 }

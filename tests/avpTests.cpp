@@ -182,10 +182,10 @@ TEST(AvpTests, All)
     TestGroupAvp group {};
     ASSERT_TRUE(group.operator->() == nullptr);
     fastdiam::details::bindArenaToField(group, arena.get());
-    auto* groupValue = group.operator->();
-    ASSERT_TRUE(groupValue != nullptr and group.operator->() == groupValue);
-    ASSERT_TRUE(groupValue->first.set(7));
-    ASSERT_TRUE(groupValue->first.get() == 7);
+    auto* groupPtr = group.operator->();
+    ASSERT_TRUE(groupPtr != nullptr and group.operator->() == groupPtr);
+    ASSERT_TRUE(groupPtr->first.set(7));
+    ASSERT_TRUE(groupPtr->first.get() == 7);
 
     TestRepeated repeated {arena.get()};
     ASSERT_TRUE(repeated.empty());
@@ -271,7 +271,7 @@ TEST(AvpTests, ImplicitConversions)
     fastdiam::UTF8String implicitText = std::string_view {"x"};
     ASSERT_TRUE(implicitText.view() == "x");
     fastdiam::Time implicitTime = 123U;
-    ASSERT_TRUE(implicitTime.secondsSince1900() == 123U);
+    ASSERT_TRUE(implicitTime.getSecondsSince1900() == 123U);
 
     TestUtf8Avp unboundText {};
     unboundText.get() = fastdiam::UTF8String {std::string_view {"old"}};

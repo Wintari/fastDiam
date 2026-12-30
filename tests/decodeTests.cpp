@@ -18,10 +18,10 @@
 
 namespace
 {
-constexpr std::uint32_t commandCodeValue   = 0x00013CU;
-constexpr std::uint32_t applicationIdValue = 0x01020304U;
-constexpr std::uint32_t hopByHopValue      = 0x11223344U;
-constexpr std::uint32_t endToEndValue      = 0x55667788U;
+constexpr std::uint32_t commandCode   = 0x00013CU;
+constexpr std::uint32_t applicationId = 0x01020304U;
+constexpr std::uint32_t hopByHop      = 0x11223344U;
+constexpr std::uint32_t endToEnd      = 0x55667788U;
 
 void store24(std::span<std::byte> bytes, std::uint32_t value) noexcept
 {
@@ -48,10 +48,10 @@ std::vector<std::byte> rawMessage(std::size_t size, std::uint8_t flags = 0x80U, 
     message[0] = static_cast<std::byte>(version);
     store24(std::span(message).subspan(1, 3), static_cast<std::uint32_t>(size));
     message[4] = static_cast<std::byte>(flags);
-    store24(std::span(message).subspan(5, 3), commandCodeValue);
-    store32(std::span(message).subspan(8, 4), applicationIdValue);
-    store32(std::span(message).subspan(12, 4), hopByHopValue);
-    store32(std::span(message).subspan(16, 4), endToEndValue);
+    store24(std::span(message).subspan(5, 3), commandCode);
+    store32(std::span(message).subspan(8, 4), applicationId);
+    store32(std::span(message).subspan(12, 4), hopByHop);
+    store32(std::span(message).subspan(16, 4), endToEnd);
     return message;
 }
 }  // namespace
@@ -78,9 +78,9 @@ TEST(DecodeTests, All)
         FAIL() << "legacy exit code " << 1;
     }
     const auto& header = result.value();
-    if (header.version() != 1 or header.commandFlags() != 0x80U or header.commandCode() != commandCodeValue or
-        header.applicationId() != applicationIdValue or header.hopByHopId() != hopByHopValue or
-        header.endToEndId() != endToEndValue)
+    if (header.getVersion() != 1 or header.getCommandFlags() != 0x80U or header.getCommandCode() != commandCode or
+        header.getApplicationId() != applicationId or header.getHopByHopId() != hopByHop or
+        header.getEndToEndId() != endToEnd)
     {
         FAIL() << "legacy exit code " << 2;
     }
@@ -92,9 +92,9 @@ TEST(DecodeTests, All)
         FAIL() << "legacy exit code " << 3;
     }
     const auto& versionError = versionResult.error();
-    if (versionError->errorCode() != fastdiam::ErrorCode::UnsupportedVersion or
+    if (versionError->getErrorCode() != fastdiam::ErrorCode::UnsupportedVersion or
         versionError->as<fastdiam::UnsupportedVersionError>() == nullptr or
-        versionError->as<fastdiam::InvalidMessageLengthError>() != nullptr or versionError->version() != 2)
+        versionError->as<fastdiam::InvalidMessageLengthError>() != nullptr or versionError->getVersion() != 2)
     {
         FAIL() << "legacy exit code " << 4;
     }
@@ -107,7 +107,7 @@ TEST(DecodeTests, All)
         FAIL() << "legacy exit code " << 5;
     }
     auto* lengthError = lengthResult.error()->as<fastdiam::InvalidMessageLengthError>();
-    if (lengthError == nullptr or lengthError->declaredLength() != 20 or lengthError->actualLength() != 24)
+    if (lengthError == nullptr or lengthError->getDeclaredLength() != 20 or lengthError->getActualLength() != 24)
     {
         FAIL() << "legacy exit code " << 6;
     }
@@ -133,7 +133,7 @@ TEST(DecodeTests, All)
     }
 
     auto reservedBits = decode(rawMessage(20, 0x8FU));
-    if (not reservedBits.hasValue() or reservedBits.value().commandFlags() != 0x8FU)
+    if (not reservedBits.hasValue() or reservedBits.value().getCommandFlags() != 0x8FU)
     {
         FAIL() << "legacy exit code " << 10;
     }

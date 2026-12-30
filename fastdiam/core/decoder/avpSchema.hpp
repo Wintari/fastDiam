@@ -32,9 +32,9 @@ struct AvpFieldLookup
     bool         isGrouped {};
 };
 
-[[nodiscard]] constexpr std::uint64_t avpKey(std::uint32_t codeValue, std::uint32_t vendorValue) noexcept
+[[nodiscard]] constexpr std::uint64_t avpKey(std::uint32_t code, std::uint32_t vendor) noexcept
 {
-    return (static_cast<std::uint64_t>(vendorValue) << 32U) | codeValue;
+    return (static_cast<std::uint64_t>(vendor) << 32U) | code;
 }
 
 [[nodiscard]] constexpr std::uint32_t keyCode(std::uint64_t key) noexcept
