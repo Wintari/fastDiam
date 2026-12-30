@@ -4,26 +4,6 @@
 #ifndef FASTDIAM_AVPS_3GPP_CX_RTA_HPP
 #define FASTDIAM_AVPS_3GPP_CX_RTA_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/3gpp/cx/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-
-struct IdentityWithEmergencyRegistration
-{
-    Required<UserNameAvp>       userName;
-    Required<PublicIdentityAvp> publicIdentity;
-};
-
-using IdentityWithEmergencyRegistrationAvp =
-    Avp<651, 10415, IdentityWithEmergencyRegistration, AvpFlag::None, AvpFlag::Mandatory>;
-
-}  // namespace fastdiam
 
 #endif

@@ -21,6 +21,18 @@ enum class ReAuthRequestType : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class RedirectHostUsage : std::uint32_t
+{
+    DontCache           = 0,  // DONT_CACHE
+    AllSession          = 1,  // ALL_SESSION
+    AllRealm            = 2,  // ALL_REALM
+    RealmAndApplication = 3,  // REALM_AND_APPLICATION
+    AllApplication      = 4,  // ALL_APPLICATION
+    AllHost             = 5,  // ALL_HOST
+    AllUser             = 6,  // ALL_USER
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class TerminationCause : std::uint32_t
 {
     DiameterLogout             = 1,  // DIAMETER_LOGOUT
@@ -33,23 +45,28 @@ enum class TerminationCause : std::uint32_t
     DiameterSessionTimeout     = 8,  // DIAMETER_SESSION_TIMEOUT
 };
 
-using AcctApplicationIdAvp   = Avp<259, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AcctInterimIntervalAvp = Avp<85, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AuthApplicationIdAvp   = Avp<258, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DestinationHostAvp     = Avp<293, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DestinationRealmAvp    = Avp<283, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using OriginHostAvp          = Avp<264, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using OriginRealmAvp         = Avp<296, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ProxyHostAvp           = Avp<280, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ProxyStateAvp          = Avp<33, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RedirectHostAvp        = Avp<292, 0, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ResultCodeAvp          = Avp<268, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RouteRecordAvp         = Avp<282, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SessionIdAvp           = Avp<263, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using UserNameAvp            = Avp<1, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using VendorIdAvp            = Avp<266, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ReAuthRequestTypeAvp   = Avp<285, 0, ReAuthRequestType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TerminationCauseAvp    = Avp<295, 0, TerminationCause, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AcctApplicationIdAvp    = Avp<259, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AcctInterimIntervalAvp  = Avp<85, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AuthApplicationIdAvp    = Avp<258, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DestinationHostAvp      = Avp<293, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DestinationRealmAvp     = Avp<283, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ErrorMessageAvp         = Avp<281, 0, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using ErrorReportingHostAvp   = Avp<294, 0, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using OriginHostAvp           = Avp<264, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using OriginRealmAvp          = Avp<296, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using OriginStateIdAvp        = Avp<278, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ProxyHostAvp            = Avp<280, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ProxyStateAvp           = Avp<33, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RedirectHostAvp         = Avp<292, 0, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RedirectMaxCacheTimeAvp = Avp<262, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ResultCodeAvp           = Avp<268, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RouteRecordAvp          = Avp<282, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SessionIdAvp            = Avp<263, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using UserNameAvp             = Avp<1, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using VendorIdAvp             = Avp<266, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReAuthRequestTypeAvp    = Avp<285, 0, ReAuthRequestType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RedirectHostUsageAvp    = Avp<261, 0, RedirectHostUsage, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using TerminationCauseAvp     = Avp<295, 0, TerminationCause, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct FailedAvp
 {
