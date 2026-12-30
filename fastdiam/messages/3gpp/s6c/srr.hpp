@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6c/srr.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6c
 {
@@ -38,9 +37,6 @@ struct SendRoutingInfoForSmRequestData
 
 using SendRoutingInfoForSmRequest =
     Message<SendRoutingInfoForSmRequestData, ApplicationId<16777312>, 8388647, MessageType::Request, true>;
-
-using SrrErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777312>, 8388647, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6c
 

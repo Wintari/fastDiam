@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/pc4a/pir.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::pc4a
 {
@@ -32,9 +31,6 @@ struct ProseSubscriberInformationRequestData
 
 using ProseSubscriberInformationRequest =
     Message<ProseSubscriberInformationRequestData, ApplicationId<16777336>, 8388664, MessageType::Request, true>;
-
-using PirErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777336>, 8388664, MessageType::Error, true>;
 
 }  // namespace fastdiam::pc4a
 

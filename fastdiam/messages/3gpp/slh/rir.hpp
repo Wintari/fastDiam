@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/slh/rir.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::slh
 {
@@ -32,9 +31,6 @@ struct LcsRoutingInfoRequestData
 
 using LcsRoutingInfoRequest =
     Message<LcsRoutingInfoRequestData, ApplicationId<16777291>, 8388622, MessageType::Request, true>;
-
-using RirErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777291>, 8388622, MessageType::Error, true>;
 
 }  // namespace fastdiam::slh
 

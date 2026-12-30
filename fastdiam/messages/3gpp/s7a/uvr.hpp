@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s7a/uvr.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s7a
 {
@@ -34,9 +33,6 @@ struct UpdateVcsgLocationRequestData
 
 using UpdateVcsgLocationRequest =
     Message<UpdateVcsgLocationRequestData, ApplicationId<16777308>, 8388638, MessageType::Request, true>;
-
-using UvrErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777308>, 8388638, MessageType::Error, true>;
 
 }  // namespace fastdiam::s7a
 

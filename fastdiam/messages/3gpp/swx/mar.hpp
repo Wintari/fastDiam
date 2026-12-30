@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/swx/mar.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::swx
 {
@@ -38,9 +37,6 @@ struct MultimediaAuthRequestData
 
 using MultimediaAuthRequest =
     Message<MultimediaAuthRequestData, ApplicationId<16777265>, 303, MessageType::Request, true>;
-
-using MarErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777265>, 303, MessageType::Error, true>;
 
 }  // namespace fastdiam::swx
 

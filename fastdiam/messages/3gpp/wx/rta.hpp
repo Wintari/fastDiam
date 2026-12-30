@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/wx/rta.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::wx
 {
@@ -33,6 +34,9 @@ struct RegistrationTerminationAnswerData
 
 using RegistrationTerminationAnswer =
     Message<RegistrationTerminationAnswerData, ApplicationId<16777219>, 304, MessageType::Answer, true>;
+
+using RegistrationTerminationError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777219>, 304, MessageType::Error, true>;
 
 }  // namespace fastdiam::wx
 

@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/ietf/any/asa.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::any
 {
@@ -30,6 +31,8 @@ struct AbortSessionAnswerData
 };
 
 using AbortSessionAnswer = Message<AbortSessionAnswerData, AnyApplicationId, 274, MessageType::Answer, true>;
+
+using AbortSessionError = Message<::fastdiam::common::ErrorAnswerData, AnyApplicationId, 274, MessageType::Error, true>;
 
 }  // namespace fastdiam::any
 

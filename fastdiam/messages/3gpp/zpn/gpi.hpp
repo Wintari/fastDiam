@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/zpn/gpi.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::zpn
 {
@@ -34,6 +35,9 @@ struct GbaPushInfoAnswerData
 };
 
 using GbaPushInfoAnswer = Message<GbaPushInfoAnswerData, ApplicationId<16777268>, 312, MessageType::Answer, true>;
+
+using GbaPushInfoError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777268>, 312, MessageType::Error, true>;
 
 }  // namespace fastdiam::zpn
 

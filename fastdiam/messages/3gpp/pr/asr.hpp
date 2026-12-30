@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/pr/asr.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::pr
 {
@@ -29,9 +28,6 @@ struct AbortSessionRequestData
 };
 
 using AbortSessionRequest = Message<AbortSessionRequestData, ApplicationId<16777230>, 274, MessageType::Request, true>;
-
-using AsrErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777230>, 274, MessageType::Error, true>;
 
 }  // namespace fastdiam::pr
 

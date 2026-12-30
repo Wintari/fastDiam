@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/sh/uda.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sh
 {
@@ -35,6 +36,9 @@ struct ShUserDataAnswerData
 };
 
 using ShUserDataAnswer = Message<ShUserDataAnswerData, ApplicationId<16777217>, 306, MessageType::Answer, true>;
+
+using ShUserDataError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777217>, 306, MessageType::Error, true>;
 
 }  // namespace fastdiam::sh
 

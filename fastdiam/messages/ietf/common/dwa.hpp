@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/ietf/common/dwa.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::common
 {
@@ -23,6 +24,9 @@ struct DeviceWatchdogAnswerData
 };
 
 using DeviceWatchdogAnswer = Message<DeviceWatchdogAnswerData, ApplicationId<0>, 280, MessageType::Answer, false>;
+
+using DeviceWatchdogError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<0>, 280, MessageType::Error, true>;
 
 }  // namespace fastdiam::common
 

@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/cx/lir.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::cx
 {
@@ -34,9 +33,6 @@ struct LocationInfoRequestData
 };
 
 using LocationInfoRequest = Message<LocationInfoRequestData, ApplicationId<16777216>, 302, MessageType::Request, true>;
-
-using LirErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777216>, 302, MessageType::Error, true>;
 
 }  // namespace fastdiam::cx
 

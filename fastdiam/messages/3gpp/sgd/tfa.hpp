@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/sgd/tfa.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sgd
 {
@@ -36,6 +37,9 @@ struct MtForwardShortMessageAnswerData
 
 using MtForwardShortMessageAnswer =
     Message<MtForwardShortMessageAnswerData, ApplicationId<16777313>, 8388646, MessageType::Answer, true>;
+
+using MtForwardShortMessageError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777313>, 8388646, MessageType::Error, true>;
 
 }  // namespace fastdiam::sgd
 

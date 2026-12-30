@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6a/nor.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6a
 {
@@ -43,9 +42,6 @@ struct NotifyRequestData
 };
 
 using NotifyRequest = Message<NotifyRequestData, ApplicationId<16777251>, 323, MessageType::Request, true>;
-
-using NorErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777251>, 323, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6a
 

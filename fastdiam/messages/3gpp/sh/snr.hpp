@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/sh/snr.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sh
 {
@@ -44,9 +43,6 @@ struct SubscribeNotificationsRequestData
 
 using SubscribeNotificationsRequest =
     Message<SubscribeNotificationsRequestData, ApplicationId<16777217>, 308, MessageType::Request, true>;
-
-using SnrErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777217>, 308, MessageType::Error, true>;
 
 }  // namespace fastdiam::sh
 

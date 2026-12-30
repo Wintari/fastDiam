@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6a/idr.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6a
 {
@@ -34,9 +33,6 @@ struct InsertSubscriberDataRequestData
 
 using InsertSubscriberDataRequest =
     Message<InsertSubscriberDataRequestData, ApplicationId<16777251>, 319, MessageType::Request, true>;
-
-using IdrErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777251>, 319, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6a
 

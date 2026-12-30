@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/sc/udr.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sc
 {
@@ -30,9 +29,6 @@ struct UserDataRequestData
 };
 
 using UserDataRequest = Message<UserDataRequestData, ApplicationId<16777363>, 306, MessageType::Request, true>;
-
-using UdrErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777363>, 306, MessageType::Error, true>;
 
 }  // namespace fastdiam::sc
 

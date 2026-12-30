@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/s7a/rsa.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s7a
 {
@@ -29,6 +30,8 @@ struct ResetAnswerData
 };
 
 using ResetAnswer = Message<ResetAnswerData, ApplicationId<16777308>, 322, MessageType::Answer, true>;
+
+using ResetError = Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777308>, 322, MessageType::Error, true>;
 
 }  // namespace fastdiam::s7a
 
