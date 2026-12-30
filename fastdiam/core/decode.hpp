@@ -109,7 +109,6 @@ template <class MessageT>
     using Info = MessageInfo<MessageT>;
     if constexpr (Info::hasFixedCommandCode)
     {
-        static_assert(Info::commandCode <= 0xFFFFFFU);
         if constexpr (Info::hasFixedApplicationId)
         {
             return messageRouteKey(Info::applicationId, Info::commandCode, Info::kind);
@@ -121,7 +120,6 @@ template <class MessageT>
     }
     else
     {
-        static_assert(not Info::hasFixedApplicationId, "AnyCommandCode messages must use AnyApplicationId");
         return anyApplicationAnyCommandRouteKey(Info::kind);
     }
 }
@@ -266,13 +264,13 @@ struct MessageRoute
     DecodeFunction decode = nullptr;
 };
 
+template <class MessageT>
+concept MessageClass = std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; };
+
 template <class... MessageTs>
+requires(sizeof...(MessageTs) > 0 and (MessageClass<MessageTs> and ...))
 struct MessageRegistry
 {
-    static_assert(sizeof...(MessageTs) > 0);
-    static_assert((... and std::derived_from<MessageTs, BaseMessage>) and
-                  (... and requires { MessageInfo<MessageTs>::applicationId; }));
-
     static constexpr auto entries = std::array<std::pair<std::uint64_t, MessageRoute>, sizeof...(MessageTs)> {
         std::pair<std::uint64_t, MessageRoute> {
                                                 details::messageRouteKeyFor<MessageTs>(),

@@ -289,16 +289,16 @@ private:
     yautils::allocators::Arena* arena = nullptr;
 };
 
-template <std::uint32_t codeValue, std::uint32_t vendorValue, class EnumT, AvpFlag flagsValue, AvpFlag flagsMaskValue>
-requires std::is_enum_v<EnumT>
+template <class EnumT>
+concept Enum32 = std::is_enum_v<EnumT> and (std::is_same_v<std::underlying_type_t<EnumT>, std::int32_t> or
+                                            std::is_same_v<std::underlying_type_t<EnumT>, std::uint32_t>);
+
+template <std::uint32_t codeValue, std::uint32_t vendorValue, Enum32 EnumT, AvpFlag flagsValue, AvpFlag flagsMaskValue>
 class Avp<codeValue, vendorValue, EnumT, flagsValue, flagsMaskValue> : public DiameterTypeTag
 {
 public:
     using ValueType      = EnumT;
     using UnderlyingType = std::underlying_type_t<EnumT>;
-
-    static_assert(std::is_same_v<UnderlyingType, std::int32_t> or std::is_same_v<UnderlyingType, std::uint32_t>,
-                  "Enumerated AVP underlying type must be int32_t or uint32_t");
 
     static constexpr std::uint32_t code      = codeValue;
     static constexpr std::uint32_t vendor    = vendorValue;
@@ -489,10 +489,9 @@ private:
 };
 
 template <class AvpT, std::size_t minValue, std::size_t maxValue>
+requires(minValue <= maxValue)
 class Repeated : public DiameterTypeTag
 {
-    static_assert(minValue <= maxValue, "Repeated min must not exceed max");
-
     class Node final : public AvpT, public yautils::intrusive::Link<Node>
     {
     };

@@ -8,14 +8,12 @@
 namespace fastdiam
 {
 template <class EnumT>
+concept BitMaskEnum = std::is_enum_v<EnumT> and std::is_unsigned_v<std::underlying_type_t<EnumT>> and
+                      (sizeof(std::underlying_type_t<EnumT>) == 4 or sizeof(std::underlying_type_t<EnumT>) == 8);
+
+template <BitMaskEnum EnumT>
 class BitMask
 {
-    static_assert(std::is_enum_v<EnumT>, "BitMask<EnumT> requires an enum type");
-    static_assert(std::is_unsigned_v<std::underlying_type_t<EnumT>>,
-                  "BitMask<EnumT> needs an unsigned underlying type");
-    static_assert(sizeof(std::underlying_type_t<EnumT>) == 4 or sizeof(std::underlying_type_t<EnumT>) == 8,
-                  "BitMask<EnumT> supports 32-bit and 64-bit masks");
-
 public:
     using Underlying = std::underlying_type_t<EnumT>;
 

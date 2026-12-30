@@ -98,14 +98,12 @@ template <class DataT, std::size_t... indices>
 }
 }  // namespace details
 
-template <class DataT>
+template <GroupedValue DataT>
+requires(yautils::fieldsCount<DataT>() <= 64)
 struct AvpSchema
 {
-    static_assert(GroupedValue<DataT>, "AvpSchema<DataT> requires an aggregate of diameter fields");
-
     static constexpr std::size_t fieldCount = yautils::fieldsCount<DataT>();
-    static_assert(fieldCount <= 64, "AvpSchema mask supports at most 64 fields");
-    static constexpr bool hasWildcard =
+    static constexpr bool        hasWildcard =
         fieldCount > 0 and std::is_same_v<typename yautils::FieldType<fieldCount - 1, DataT>::AvpType, RawAvp>;
     static constexpr std::size_t wildcardIndex = fieldCount - 1;
     using Mask                                 = std::uint64_t;
