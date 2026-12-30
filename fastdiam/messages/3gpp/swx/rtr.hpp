@@ -28,7 +28,7 @@ struct RegistrationTerminationRequestData
 };
 
 using RegistrationTerminationRequest =
-    Message<RegistrationTerminationRequestData, ApplicationId<16777265>, 304, MessageType::Request, true>;
+    Message<RegistrationTerminationRequestData, ApplicationId<16777265>, CommandCode<304>, MessageType::Request, true>;
 
 }  // namespace fastdiam::swx
 

@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6a/pua.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6a
 {
@@ -33,10 +32,7 @@ struct PurgeUeAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using PurgeUeAnswer = Message<PurgeUeAnswerData, ApplicationId<16777251>, 321, MessageType::Answer, true>;
-
-using PurgeUeError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777251>, 321, MessageType::Error, true>;
+using PurgeUeAnswer = Message<PurgeUeAnswerData, ApplicationId<16777251>, CommandCode<321>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6a
 

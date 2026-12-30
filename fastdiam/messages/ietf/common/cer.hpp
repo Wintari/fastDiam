@@ -29,7 +29,7 @@ struct CapabilitiesExchangeRequestData
 };
 
 using CapabilitiesExchangeRequest =
-    Message<CapabilitiesExchangeRequestData, ApplicationId<0>, 257, MessageType::Request, false>;
+    Message<CapabilitiesExchangeRequestData, ApplicationId<0>, CommandCode<257>, MessageType::Request, false>;
 
 }  // namespace fastdiam::common
 

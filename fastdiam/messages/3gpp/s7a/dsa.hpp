@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s7a/dsa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s7a
 {
@@ -31,10 +30,7 @@ struct DeleteSubscriberDataAnswerData
 };
 
 using DeleteSubscriberDataAnswer =
-    Message<DeleteSubscriberDataAnswerData, ApplicationId<16777308>, 320, MessageType::Answer, true>;
-
-using DeleteSubscriberDataError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777308>, 320, MessageType::Error, true>;
+    Message<DeleteSubscriberDataAnswerData, ApplicationId<16777308>, CommandCode<320>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s7a
 

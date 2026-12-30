@@ -42,7 +42,7 @@ struct SubscribeNotificationsRequestData
 };
 
 using SubscribeNotificationsRequest =
-    Message<SubscribeNotificationsRequestData, ApplicationId<16777217>, 308, MessageType::Request, true>;
+    Message<SubscribeNotificationsRequestData, ApplicationId<16777217>, CommandCode<308>, MessageType::Request, true>;
 
 }  // namespace fastdiam::sh
 

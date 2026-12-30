@@ -31,7 +31,7 @@ struct CancelLocationRequestData
 };
 
 using CancelLocationRequest =
-    Message<CancelLocationRequestData, ApplicationId<16777251>, 317, MessageType::Request, true>;
+    Message<CancelLocationRequestData, ApplicationId<16777251>, CommandCode<317>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6a
 

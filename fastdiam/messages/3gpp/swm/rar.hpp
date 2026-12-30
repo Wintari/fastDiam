@@ -25,7 +25,7 @@ struct ReAuthRequestData
     Optional<UserNameAvp>          userName;
 };
 
-using ReAuthRequest = Message<ReAuthRequestData, ApplicationId<16777264>, 258, MessageType::Request, true>;
+using ReAuthRequest = Message<ReAuthRequestData, ApplicationId<16777264>, CommandCode<258>, MessageType::Request, true>;
 
 }  // namespace fastdiam::swm
 

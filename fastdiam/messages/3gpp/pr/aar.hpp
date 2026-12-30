@@ -34,7 +34,7 @@ struct AaRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using AaRequest = Message<AaRequestData, ApplicationId<16777230>, 265, MessageType::Request, true>;
+using AaRequest = Message<AaRequestData, ApplicationId<16777230>, CommandCode<265>, MessageType::Request, true>;
 
 }  // namespace fastdiam::pr
 

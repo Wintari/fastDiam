@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/zpn/gpi.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::zpn
 {
@@ -34,10 +33,8 @@ struct GbaPushInfoAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using GbaPushInfoAnswer = Message<GbaPushInfoAnswerData, ApplicationId<16777268>, 312, MessageType::Answer, true>;
-
-using GbaPushInfoError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777268>, 312, MessageType::Error, true>;
+using GbaPushInfoAnswer =
+    Message<GbaPushInfoAnswerData, ApplicationId<16777268>, CommandCode<312>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::zpn
 

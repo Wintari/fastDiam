@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/wx/maa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::wx
 {
@@ -31,10 +30,7 @@ struct MultimediaAuthAnswerData
 };
 
 using MultimediaAuthAnswer =
-    Message<MultimediaAuthAnswerData, ApplicationId<16777219>, 303, MessageType::Answer, false>;
-
-using MultimediaAuthError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777219>, 303, MessageType::Error, true>;
+    Message<MultimediaAuthAnswerData, ApplicationId<16777219>, CommandCode<303>, MessageType::Answer, false>;
 
 }  // namespace fastdiam::wx
 

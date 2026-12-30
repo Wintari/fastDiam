@@ -30,7 +30,7 @@ struct ProfileUpdateRequestData
 };
 
 using ProfileUpdateRequest =
-    Message<ProfileUpdateRequestData, ApplicationId<16777363>, 307, MessageType::Request, true>;
+    Message<ProfileUpdateRequestData, ApplicationId<16777363>, CommandCode<307>, MessageType::Request, true>;
 
 }  // namespace fastdiam::sc
 

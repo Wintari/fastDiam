@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/swm/dea.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::swm
 {
@@ -47,10 +46,8 @@ struct DiameterEapAnswerData
     Optional<MpsPriorityAvp>                                                   mpsPriority;
 };
 
-using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777264>, 268, MessageType::Answer, true>;
-
-using DiameterEapError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777264>, 268, MessageType::Error, true>;
+using DiameterEapAnswer =
+    Message<DiameterEapAnswerData, ApplicationId<16777264>, CommandCode<268>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::swm
 

@@ -33,7 +33,7 @@ struct ProseNotifyRequestData
 };
 
 using ProseNotifyRequest =
-    Message<ProseNotifyRequestData, ApplicationId<16777336>, 8388666, MessageType::Request, true>;
+    Message<ProseNotifyRequestData, ApplicationId<16777336>, CommandCode<8388666>, MessageType::Request, true>;
 
 }  // namespace fastdiam::pc4a
 

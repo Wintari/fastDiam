@@ -19,7 +19,8 @@ struct DeviceWatchdogRequestData
     Optional<OriginStateIdAvp> originStateId;
 };
 
-using DeviceWatchdogRequest = Message<DeviceWatchdogRequestData, ApplicationId<0>, 280, MessageType::Request, false>;
+using DeviceWatchdogRequest =
+    Message<DeviceWatchdogRequestData, ApplicationId<0>, CommandCode<280>, MessageType::Request, false>;
 
 }  // namespace fastdiam::common
 

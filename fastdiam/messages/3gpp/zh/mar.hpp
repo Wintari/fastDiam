@@ -30,7 +30,7 @@ struct MultimediaAuthRequestData
 };
 
 using MultimediaAuthRequest =
-    Message<MultimediaAuthRequestData, ApplicationId<16777221>, 303, MessageType::Request, true>;
+    Message<MultimediaAuthRequestData, ApplicationId<16777221>, CommandCode<303>, MessageType::Request, true>;
 
 }  // namespace fastdiam::zh
 

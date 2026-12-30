@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/sta/asa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sta
 {
@@ -22,10 +21,8 @@ struct AbortSessionAnswerData
     Required<OriginRealmAvp> originRealm;
 };
 
-using AbortSessionAnswer = Message<AbortSessionAnswerData, ApplicationId<16777250>, 274, MessageType::Answer, true>;
-
-using AbortSessionError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777250>, 274, MessageType::Error, true>;
+using AbortSessionAnswer =
+    Message<AbortSessionAnswerData, ApplicationId<16777250>, CommandCode<274>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sta
 

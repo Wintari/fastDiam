@@ -30,7 +30,7 @@ struct LcsRoutingInfoRequestData
 };
 
 using LcsRoutingInfoRequest =
-    Message<LcsRoutingInfoRequestData, ApplicationId<16777291>, 8388622, MessageType::Request, true>;
+    Message<LcsRoutingInfoRequestData, ApplicationId<16777291>, CommandCode<8388622>, MessageType::Request, true>;
 
 }  // namespace fastdiam::slh
 

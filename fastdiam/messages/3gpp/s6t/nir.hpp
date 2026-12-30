@@ -34,7 +34,7 @@ struct NiddInformationRequestData
 };
 
 using NiddInformationRequest =
-    Message<NiddInformationRequestData, ApplicationId<16777345>, 8388726, MessageType::Request, true>;
+    Message<NiddInformationRequestData, ApplicationId<16777345>, CommandCode<8388726>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6t
 

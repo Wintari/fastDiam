@@ -30,7 +30,7 @@ struct BootstrappingInfoRequestData
 };
 
 using BootstrappingInfoRequest =
-    Message<BootstrappingInfoRequestData, ApplicationId<16777220>, 310, MessageType::Request, true>;
+    Message<BootstrappingInfoRequestData, ApplicationId<16777220>, CommandCode<310>, MessageType::Request, true>;
 
 }  // namespace fastdiam::zn
 

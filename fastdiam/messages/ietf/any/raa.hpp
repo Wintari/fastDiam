@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/ietf/any/raa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::any
 {
@@ -30,9 +29,7 @@ struct ReAuthAnswerData
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>    proxyInfo;
 };
 
-using ReAuthAnswer = Message<ReAuthAnswerData, AnyApplicationId, 258, MessageType::Answer, true>;
-
-using ReAuthError = Message<::fastdiam::common::ErrorAnswerData, AnyApplicationId, 258, MessageType::Error, true>;
+using ReAuthAnswer = Message<ReAuthAnswerData, AnyApplicationId, CommandCode<258>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::any
 

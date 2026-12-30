@@ -33,7 +33,7 @@ struct ReportingInformationRequestData
 };
 
 using ReportingInformationRequest =
-    Message<ReportingInformationRequestData, ApplicationId<16777345>, 8388719, MessageType::Request, true>;
+    Message<ReportingInformationRequestData, ApplicationId<16777345>, CommandCode<8388719>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6t
 

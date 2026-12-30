@@ -36,7 +36,7 @@ struct ServerAssignmentRequestData
 };
 
 using ServerAssignmentRequest =
-    Message<ServerAssignmentRequestData, ApplicationId<16777265>, 301, MessageType::Request, true>;
+    Message<ServerAssignmentRequestData, ApplicationId<16777265>, CommandCode<301>, MessageType::Request, true>;
 
 }  // namespace fastdiam::swx
 

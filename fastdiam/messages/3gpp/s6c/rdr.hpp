@@ -36,8 +36,11 @@ struct ReportSmDeliveryStatusRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ReportSmDeliveryStatusRequest =
-    Message<ReportSmDeliveryStatusRequestData, ApplicationId<16777312>, 8388649, MessageType::Request, true>;
+using ReportSmDeliveryStatusRequest = Message<ReportSmDeliveryStatusRequestData,
+                                              ApplicationId<16777312>,
+                                              CommandCode<8388649>,
+                                              MessageType::Request,
+                                              true>;
 
 }  // namespace fastdiam::s6c
 

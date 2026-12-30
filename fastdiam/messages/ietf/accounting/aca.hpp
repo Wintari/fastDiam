@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/ietf/accounting/aca.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::accounting
 {
@@ -37,9 +36,7 @@ struct AccountingAnswerData
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()> proxyInfo;
 };
 
-using AccountingAnswer = Message<AccountingAnswerData, ApplicationId<3>, 271, MessageType::Answer, true>;
-
-using AccountingError = Message<::fastdiam::common::ErrorAnswerData, ApplicationId<3>, 271, MessageType::Error, true>;
+using AccountingAnswer = Message<AccountingAnswerData, ApplicationId<3>, CommandCode<271>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::accounting
 

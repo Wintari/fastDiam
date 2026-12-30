@@ -26,7 +26,7 @@ struct ReAuthRequestData
     Optional<RarFlagsAvp>          rarFlags;
 };
 
-using ReAuthRequest = Message<ReAuthRequestData, ApplicationId<16777272>, 258, MessageType::Request, true>;
+using ReAuthRequest = Message<ReAuthRequestData, ApplicationId<16777272>, CommandCode<258>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6b
 

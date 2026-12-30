@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/v4/pia.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::v4
 {
@@ -36,11 +35,11 @@ struct ProseSubscriberInformationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ProseSubscriberInformationAnswer =
-    Message<ProseSubscriberInformationAnswerData, ApplicationId<16777355>, 8388664, MessageType::Answer, true>;
-
-using ProseSubscriberInformationError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777355>, 8388664, MessageType::Error, true>;
+using ProseSubscriberInformationAnswer = Message<ProseSubscriberInformationAnswerData,
+                                                 ApplicationId<16777355>,
+                                                 CommandCode<8388664>,
+                                                 MessageType::Answer,
+                                                 true>;
 
 }  // namespace fastdiam::v4
 

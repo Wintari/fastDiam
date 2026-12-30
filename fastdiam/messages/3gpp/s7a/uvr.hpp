@@ -32,7 +32,7 @@ struct UpdateVcsgLocationRequestData
 };
 
 using UpdateVcsgLocationRequest =
-    Message<UpdateVcsgLocationRequestData, ApplicationId<16777308>, 8388638, MessageType::Request, true>;
+    Message<UpdateVcsgLocationRequestData, ApplicationId<16777308>, CommandCode<8388638>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s7a
 

@@ -34,7 +34,7 @@ struct AlertServiceCentreRequestData
 };
 
 using AlertServiceCentreRequest =
-    Message<AlertServiceCentreRequestData, ApplicationId<16777312>, 8388648, MessageType::Request, true>;
+    Message<AlertServiceCentreRequestData, ApplicationId<16777312>, CommandCode<8388648>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6c
 

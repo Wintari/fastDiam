@@ -27,7 +27,7 @@ struct SessionTerminationRequestData
 };
 
 using SessionTerminationRequest =
-    Message<SessionTerminationRequestData, ApplicationId<16777250>, 275, MessageType::Request, true>;
+    Message<SessionTerminationRequestData, ApplicationId<16777250>, CommandCode<275>, MessageType::Request, true>;
 
 }  // namespace fastdiam::sta
 

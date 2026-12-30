@@ -29,7 +29,7 @@ struct MeIdentityCheckRequestData
 };
 
 using MeIdentityCheckRequest =
-    Message<MeIdentityCheckRequestData, ApplicationId<16777252>, 324, MessageType::Request, true>;
+    Message<MeIdentityCheckRequestData, ApplicationId<16777252>, CommandCode<324>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s13
 

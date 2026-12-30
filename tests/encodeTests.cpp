@@ -95,25 +95,35 @@ struct OptionalScalarData
 };
 }  // namespace
 
-using TestMessage = fastdiam::
-    Message<TestData, fastdiam::ApplicationId<applicationIdValue>, commandCodeValue, fastdiam::MessageType::Request>;
-using OtherMessage =
-    fastdiam::Message<OtherData, fastdiam::ApplicationId<applicationIdValue>, 317U, fastdiam::MessageType::Answer>;
-using FlaggedMessage =
-    fastdiam::Message<FlaggedData, fastdiam::ApplicationId<applicationIdValue>, 318U, fastdiam::MessageType::Request>;
-using MustNotMessage =
-    fastdiam::Message<MustNotData, fastdiam::ApplicationId<applicationIdValue>, 319U, fastdiam::MessageType::Request>;
+using TestMessage            = fastdiam::Message<TestData,
+                                                 fastdiam::ApplicationId<applicationIdValue>,
+                                                 fastdiam::CommandCode<commandCodeValue>,
+                                                 fastdiam::MessageType::Request>;
+using OtherMessage           = fastdiam::Message<OtherData,
+                                                 fastdiam::ApplicationId<applicationIdValue>,
+                                                 fastdiam::CommandCode<317U>,
+                                                 fastdiam::MessageType::Answer>;
+using FlaggedMessage         = fastdiam::Message<FlaggedData,
+                                                 fastdiam::ApplicationId<applicationIdValue>,
+                                                 fastdiam::CommandCode<318U>,
+                                                 fastdiam::MessageType::Request>;
+using MustNotMessage         = fastdiam::Message<MustNotData,
+                                                 fastdiam::ApplicationId<applicationIdValue>,
+                                                 fastdiam::CommandCode<319U>,
+                                                 fastdiam::MessageType::Request>;
 using TestRegistry           = fastdiam::MessageRegistry<TestMessage, OtherMessage, MustNotMessage>;
 using RequiredGroupedMessage = fastdiam::Message<RequiredGroupedMessageData,
                                                  fastdiam::ApplicationId<applicationIdValue>,
-                                                 320U,
+                                                 fastdiam::CommandCode<320U>,
                                                  fastdiam::MessageType::Request>;
 using OptionalGroupedMessage = fastdiam::Message<OptionalGroupedMessageData,
                                                  fastdiam::ApplicationId<applicationIdValue>,
-                                                 321U,
+                                                 fastdiam::CommandCode<321U>,
                                                  fastdiam::MessageType::Request>;
-using OptionalScalarMessage  = fastdiam::
-    Message<OptionalScalarData, fastdiam::ApplicationId<applicationIdValue>, 322U, fastdiam::MessageType::Request>;
+using OptionalScalarMessage  = fastdiam::Message<OptionalScalarData,
+                                                 fastdiam::ApplicationId<applicationIdValue>,
+                                                 fastdiam::CommandCode<322U>,
+                                                 fastdiam::MessageType::Request>;
 
 static_assert(fastdiam::AvpSchema<TestData>::fields[0].flags == 0);
 static_assert(fastdiam::AvpSchema<FlaggedData>::fields[0].flags == 0x60U);

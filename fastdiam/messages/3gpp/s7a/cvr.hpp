@@ -30,7 +30,7 @@ struct CancelVcsgLocationRequestData
 };
 
 using CancelVcsgLocationRequest =
-    Message<CancelVcsgLocationRequestData, ApplicationId<16777308>, 8388642, MessageType::Request, true>;
+    Message<CancelVcsgLocationRequestData, ApplicationId<16777308>, CommandCode<8388642>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s7a
 

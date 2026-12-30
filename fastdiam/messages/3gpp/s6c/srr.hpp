@@ -36,7 +36,7 @@ struct SendRoutingInfoForSmRequestData
 };
 
 using SendRoutingInfoForSmRequest =
-    Message<SendRoutingInfoForSmRequestData, ApplicationId<16777312>, 8388647, MessageType::Request, true>;
+    Message<SendRoutingInfoForSmRequestData, ApplicationId<16777312>, CommandCode<8388647>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6c
 

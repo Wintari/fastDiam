@@ -32,7 +32,7 @@ struct InsertSubscriberDataRequestData
 };
 
 using InsertSubscriberDataRequest =
-    Message<InsertSubscriberDataRequestData, ApplicationId<16777308>, 319, MessageType::Request, true>;
+    Message<InsertSubscriberDataRequestData, ApplicationId<16777308>, CommandCode<319>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s7a
 

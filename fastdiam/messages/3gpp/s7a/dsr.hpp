@@ -37,7 +37,7 @@ struct DeleteSubscriberDataRequestData
 };
 
 using DeleteSubscriberDataRequest =
-    Message<DeleteSubscriberDataRequestData, ApplicationId<16777308>, 320, MessageType::Request, true>;
+    Message<DeleteSubscriberDataRequestData, ApplicationId<16777308>, CommandCode<320>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s7a
 

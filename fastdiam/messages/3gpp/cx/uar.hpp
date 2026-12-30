@@ -34,7 +34,7 @@ struct UserAuthorizationRequestData
 };
 
 using UserAuthorizationRequest =
-    Message<UserAuthorizationRequestData, ApplicationId<16777216>, 300, MessageType::Request, true>;
+    Message<UserAuthorizationRequestData, ApplicationId<16777216>, CommandCode<300>, MessageType::Request, true>;
 
 }  // namespace fastdiam::cx
 

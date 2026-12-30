@@ -25,7 +25,8 @@ struct AbortSessionRequestData
     Optional<AuthSessionStateAvp>  authSessionState;
 };
 
-using AbortSessionRequest = Message<AbortSessionRequestData, ApplicationId<16777264>, 274, MessageType::Request, true>;
+using AbortSessionRequest =
+    Message<AbortSessionRequestData, ApplicationId<16777264>, CommandCode<274>, MessageType::Request, true>;
 
 }  // namespace fastdiam::swm
 

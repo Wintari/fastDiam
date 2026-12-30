@@ -48,7 +48,7 @@ struct UpdateLocationRequestData
 };
 
 using UpdateLocationRequest =
-    Message<UpdateLocationRequestData, ApplicationId<16777251>, 316, MessageType::Request, true>;
+    Message<UpdateLocationRequestData, ApplicationId<16777251>, CommandCode<316>, MessageType::Request, true>;
 
 }  // namespace fastdiam::s6a
 

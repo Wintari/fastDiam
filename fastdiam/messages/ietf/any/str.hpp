@@ -29,7 +29,7 @@ struct SessionTerminationRequestData
 };
 
 using SessionTerminationRequest =
-    Message<SessionTerminationRequestData, AnyApplicationId, 275, MessageType::Request, true>;
+    Message<SessionTerminationRequestData, AnyApplicationId, CommandCode<275>, MessageType::Request, true>;
 
 }  // namespace fastdiam::any
 

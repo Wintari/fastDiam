@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/cx/saa.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::cx
 {
@@ -44,10 +43,7 @@ struct ServerAssignmentAnswerData
 };
 
 using ServerAssignmentAnswer =
-    Message<ServerAssignmentAnswerData, ApplicationId<16777216>, 301, MessageType::Answer, true>;
-
-using ServerAssignmentError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777216>, 301, MessageType::Error, true>;
+    Message<ServerAssignmentAnswerData, ApplicationId<16777216>, CommandCode<301>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::cx
 

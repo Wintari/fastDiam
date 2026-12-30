@@ -33,7 +33,7 @@ struct PushNotificationRequestData
 };
 
 using PushNotificationRequest =
-    Message<PushNotificationRequestData, ApplicationId<16777217>, 309, MessageType::Request, true>;
+    Message<PushNotificationRequestData, ApplicationId<16777217>, CommandCode<309>, MessageType::Request, true>;
 
 }  // namespace fastdiam::sh
 

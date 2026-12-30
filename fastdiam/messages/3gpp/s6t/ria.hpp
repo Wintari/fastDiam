@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6t/ria.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6t
 {
@@ -30,10 +29,7 @@ struct ReportingInformationAnswerData
 };
 
 using ReportingInformationAnswer =
-    Message<ReportingInformationAnswerData, ApplicationId<16777345>, 8388719, MessageType::Answer, true>;
-
-using ReportingInformationError =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777345>, 8388719, MessageType::Error, true>;
+    Message<ReportingInformationAnswerData, ApplicationId<16777345>, CommandCode<8388719>, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6t
 
