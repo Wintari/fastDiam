@@ -1237,6 +1237,7 @@ using PriorityLevelAvp                         = Avp<1046, 10415, Unsigned32, Av
 using ProseDirectAllowedAvp = Avp<3704, 10415, BitMask<ProseDirectAllowed>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ProsePermissionAvp    = Avp<3702, 10415, BitMask<ProsePermission>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using PublicIdentityAvp     = Avp<601, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using QosParametersAvp      = Avp<576, 0, OctetString, AvpFlag::None, AvpFlag::None>;
 using QosProfileIdAvp       = Avp<573, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using QosSubscribedAvp      = Avp<1404, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using RatFrequencySelectionPriorityIdAvp = Avp<1440, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1675,12 +1676,6 @@ struct QosProfileTemplate
 };
 
 using QosProfileTemplateAvp = Avp<574, 0, QosProfileTemplate, AvpFlag::None, AvpFlag::None>;
-
-struct QosParameters
-{
-};
-
-using QosParametersAvp = Avp<576, 0, QosParameters, AvpFlag::None, AvpFlag::None>;
 
 struct ExcessTreatment
 {

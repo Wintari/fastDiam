@@ -1,8 +1,12 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test helper writes header bytes.
 #include <fastdiam/core/decode.hpp>
+#include <fastdiam/core/encode.hpp>
 #include <fastdiam/core/error.hpp>
+#include <fastdiam/messages/3gpp/s6a/ula.hpp>
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <array>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -131,6 +135,45 @@ TEST(DecodeTests, All)
     {
         FAIL() << "legacy exit code " << 10;
     }
+}
+
+static_assert(std::is_same_v<fastdiam::FailedAvpAvp::ValueType, fastdiam::OctetString>);
+static_assert(std::is_same_v<fastdiam::QosParametersAvp::ValueType, fastdiam::OctetString>);
+
+TEST(DecodeTests, FailedAvpRawOctetString)
+{
+    auto message = fastdiam::s6a::UpdateLocationAnswer::create(0x11223344U, 0x55667788U);
+    ASSERT_TRUE(message);
+    message->sessionId        = fastdiam::UTF8String {"session"};
+    message->authSessionState = fastdiam::AuthSessionState::NoStateMaintained;
+    message->originHost       = fastdiam::DiameterIdentity {"hss.example.com"};
+    message->originRealm      = fastdiam::DiameterIdentity {"example.com"};
+
+    // A complete original AVP (Result-Code = 2001) stored as Failed-AVP raw payload.
+    const std::array<std::byte, 12> originalAvp {std::byte {0x00},
+                                                 std::byte {0x01},
+                                                 std::byte {0x0C},
+                                                 std::byte {0x40},
+                                                 std::byte {0x00},
+                                                 std::byte {0x00},
+                                                 std::byte {0x00},
+                                                 std::byte {0x0C},
+                                                 std::byte {0x00},
+                                                 std::byte {0x00},
+                                                 std::byte {0x07},
+                                                 std::byte {0xD1}};
+    message->failedAvp = fastdiam::OctetString {std::span<const std::byte> {originalAvp}};
+
+    const auto             size = fastdiam::encodedSize(*message);
+    std::vector<std::byte> wire(size);
+    ASSERT_EQ(fastdiam::encode(*message, wire), size);
+
+    const auto decoded = fastdiam::decodeMessage<fastdiam::s6a::UpdateLocationAnswer>(wire);
+    ASSERT_TRUE(decoded.hasValue());
+    ASSERT_TRUE(decoded.value()->failedAvp.exists());
+    const auto payload = decoded.value()->failedAvp->view();
+    ASSERT_EQ(payload.size(), originalAvp.size());
+    EXPECT_TRUE(std::equal(payload.begin(), payload.end(), originalAvp.begin()));
 }
 
 // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
