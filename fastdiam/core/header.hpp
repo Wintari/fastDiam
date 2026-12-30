@@ -37,12 +37,12 @@ public:
     {
     }
 
-    [[nodiscard]] constexpr std::uint8_t  version() const noexcept { return versionValue; }
-    [[nodiscard]] constexpr std::uint8_t  commandFlags() const noexcept { return commandFlagsValue; }
-    [[nodiscard]] constexpr std::uint32_t commandCode() const noexcept { return commandCodeValue; }
-    [[nodiscard]] constexpr std::uint32_t applicationId() const noexcept { return applicationIdValue; }
-    [[nodiscard]] constexpr std::uint32_t hopByHopId() const noexcept { return hopByHopIdValue; }
-    [[nodiscard]] constexpr std::uint32_t endToEndId() const noexcept { return endToEndIdValue; }
+    [[nodiscard]] constexpr std::uint8_t  getVersion() const noexcept { return versionValue; }
+    [[nodiscard]] constexpr std::uint8_t  getCommandFlags() const noexcept { return commandFlagsValue; }
+    [[nodiscard]] constexpr std::uint32_t getCommandCode() const noexcept { return commandCodeValue; }
+    [[nodiscard]] constexpr std::uint32_t getApplicationId() const noexcept { return applicationIdValue; }
+    [[nodiscard]] constexpr std::uint32_t getHopByHopId() const noexcept { return hopByHopIdValue; }
+    [[nodiscard]] constexpr std::uint32_t getEndToEndId() const noexcept { return endToEndIdValue; }
 
     [[nodiscard]] constexpr bool hasFlag(CommandFlag flag) const noexcept
     {

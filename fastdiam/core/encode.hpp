@@ -131,11 +131,11 @@ struct AvpValueEncoder<ValueT>
 template <>
 struct AvpValueEncoder<Address>
 {
-    [[nodiscard]] static std::size_t encodedSize(const Address& value) noexcept { return 2U + value.bytes().size(); }
+    [[nodiscard]] static std::size_t encodedSize(const Address& value) noexcept { return 2U + value.getBytes().size(); }
     static void                      encode(const Address& value, std::span<std::byte> out) noexcept
     {
-        details::storeBigEndian<std::uint16_t>(out.first(2), static_cast<std::uint16_t>(value.family()));
-        std::ranges::copy(value.bytes(), out.begin() + 2);
+        details::storeBigEndian<std::uint16_t>(out.first(2), static_cast<std::uint16_t>(value.getFamily()));
+        std::ranges::copy(value.getBytes(), out.begin() + 2);
     }
 };
 
@@ -145,7 +145,7 @@ struct AvpValueEncoder<Time>
     [[nodiscard]] static std::size_t encodedSize(const Time&) noexcept { return 4; }
     static void                      encode(const Time& value, std::span<std::byte> out) noexcept
     {
-        details::storeBigEndian<std::uint32_t>(out, value.secondsSince1900());
+        details::storeBigEndian<std::uint32_t>(out, value.getSecondsSince1900());
     }
 };
 
@@ -412,13 +412,13 @@ requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<Mes
         std::terminate();
     }
 
-    output.front() = static_cast<std::byte>(message.version());
+    output.front() = static_cast<std::byte>(message.getVersion());
     details::storeBigEndian<std::uint32_t>(output.subspan(1, 3), 0U);
-    output.subspan(4, 1).front() = static_cast<std::byte>(message.commandFlags());
-    details::storeBigEndian<std::uint32_t>(output.subspan(5, 3), message.commandCode());
-    details::storeBigEndian<std::uint32_t>(output.subspan(8, 4), message.applicationId());
-    details::storeBigEndian<std::uint32_t>(output.subspan(12, 4), message.hopByHopId());
-    details::storeBigEndian<std::uint32_t>(output.subspan(16, 4), message.endToEndId());
+    output.subspan(4, 1).front() = static_cast<std::byte>(message.getCommandFlags());
+    details::storeBigEndian<std::uint32_t>(output.subspan(5, 3), message.getCommandCode());
+    details::storeBigEndian<std::uint32_t>(output.subspan(8, 4), message.getApplicationId());
+    details::storeBigEndian<std::uint32_t>(output.subspan(12, 4), message.getHopByHopId());
+    details::storeBigEndian<std::uint32_t>(output.subspan(16, 4), message.getEndToEndId());
 
     const auto written = details::encodeAvpFields(static_cast<const DataT&>(message), output.subspan(diamHeaderSize));
     const auto length  = static_cast<std::uint32_t>(diamHeaderSize + written);

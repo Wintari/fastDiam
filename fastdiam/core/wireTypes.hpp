@@ -128,8 +128,8 @@ public:
     {
     }
 
-    [[nodiscard]] constexpr AddressFamily              family() const noexcept { return familyValue; }
-    [[nodiscard]] constexpr std::span<const std::byte> bytes() const noexcept { return bytesValue; }
+    [[nodiscard]] constexpr AddressFamily              getFamily() const noexcept { return familyValue; }
+    [[nodiscard]] constexpr std::span<const std::byte> getBytes() const noexcept { return bytesValue; }
 
 private:
     std::span<const std::byte> bytesValue;
@@ -142,7 +142,7 @@ public:
     constexpr Time() noexcept = default;
     constexpr Time(std::uint32_t secondsSince1900Value) noexcept : secondsSince1900Value(secondsSince1900Value) {}
 
-    [[nodiscard]] constexpr std::uint32_t secondsSince1900() const noexcept { return secondsSince1900Value; }
+    [[nodiscard]] constexpr std::uint32_t getSecondsSince1900() const noexcept { return secondsSince1900Value; }
 
 private:
     std::uint32_t secondsSince1900Value {};

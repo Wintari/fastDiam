@@ -45,8 +45,8 @@ public:
     }
     static constexpr ErrorCode errorCodeValue = ErrorCode::InvalidMessageLength;
 
-    [[nodiscard]] std::uint32_t declaredLength() const noexcept { return declaredLengthValue; }
-    [[nodiscard]] std::size_t   actualLength() const noexcept { return actualLengthValue; }
+    [[nodiscard]] std::uint32_t getDeclaredLength() const noexcept { return declaredLengthValue; }
+    [[nodiscard]] std::size_t   getActualLength() const noexcept { return actualLengthValue; }
 
 private:
     std::size_t   actualLengthValue   = 0;
@@ -112,13 +112,13 @@ public:
     }
     static constexpr ErrorCode errorCodeValue = ErrorCode::InvalidAvpLength;
 
-    [[nodiscard]] const AvpContext& avp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
 
 private:
     AvpContext avpValue;
 
     InvalidAvpLengthError(const DiamHeader& headerValue, const AvpContext& avpValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.offset())
+        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
         , avpValue(avpValue)
     {
     }
@@ -137,13 +137,13 @@ public:
     }
     static constexpr ErrorCode errorCodeValue = ErrorCode::InvalidAvpFlags;
 
-    [[nodiscard]] const AvpContext& avp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
 
 private:
     AvpContext avpValue;
 
     InvalidAvpFlagsError(const DiamHeader& headerValue, const AvpContext& avpValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.offset())
+        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
         , avpValue(avpValue)
     {
     }
@@ -162,13 +162,13 @@ public:
     }
     static constexpr ErrorCode errorCodeValue = ErrorCode::InvalidAvpValue;
 
-    [[nodiscard]] const AvpContext& avp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
 
 private:
     AvpContext avpValue;
 
     InvalidAvpValueError(const DiamHeader& headerValue, const AvpContext& avpValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.offset())
+        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
         , avpValue(avpValue)
     {
     }
@@ -187,7 +187,7 @@ public:
     }
     static constexpr ErrorCode errorCodeValue = ErrorCode::MissingRequiredAvp;
 
-    [[nodiscard]] const AvpKey& missing() const noexcept { return missingValue; }
+    [[nodiscard]] const AvpKey& getMissing() const noexcept { return missingValue; }
 
 private:
     AvpKey missingValue;
@@ -212,13 +212,13 @@ public:
     }
     static constexpr ErrorCode errorCodeValue = ErrorCode::UnknownMandatoryAvp;
 
-    [[nodiscard]] const AvpContext& avp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
 
 private:
     AvpContext avpValue;
 
     UnknownMandatoryAvpError(const DiamHeader& headerValue, const AvpContext& avpValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.offset())
+        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
         , avpValue(avpValue)
     {
     }
@@ -237,13 +237,13 @@ public:
     }
     static constexpr ErrorCode errorCodeValue = ErrorCode::AvpNotAllowed;
 
-    [[nodiscard]] const AvpContext& avp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
 
 private:
     AvpContext avpValue;
 
     AvpNotAllowedError(const DiamHeader& headerValue, const AvpContext& avpValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.offset())
+        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
         , avpValue(avpValue)
     {
     }
@@ -266,21 +266,21 @@ public:
     }
     static constexpr ErrorCode errorCodeValue = ErrorCode::AvpOccursTooManyTimes;
 
-    [[nodiscard]] const AvpContext& avp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
 
 private:
     std::size_t maximumValue = 0;
     AvpContext  avpValue;
 
 public:
-    [[nodiscard]] std::size_t maximum() const noexcept { return maximumValue; }
+    [[nodiscard]] std::size_t getMaximum() const noexcept { return maximumValue; }
 
 private:
     AvpOccursTooManyTimesError(const DiamHeader& headerValue,
                                const AvpContext& avpValue,
                                std::size_t       maximumValue,
                                ArenaPtr          arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.offset())
+        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
         , maximumValue(maximumValue)
         , avpValue(avpValue)
     {
@@ -306,9 +306,9 @@ public:
     }
     static constexpr ErrorCode errorCodeValue = ErrorCode::AvpOccursTooFewTimes;
 
-    [[nodiscard]] const AvpKey& key() const noexcept { return keyValue; }
-    [[nodiscard]] std::size_t   minimum() const noexcept { return minimumValue; }
-    [[nodiscard]] std::size_t   actual() const noexcept { return actualValue; }
+    [[nodiscard]] const AvpKey& getKey() const noexcept { return keyValue; }
+    [[nodiscard]] std::size_t   getMinimum() const noexcept { return minimumValue; }
+    [[nodiscard]] std::size_t   getActual() const noexcept { return actualValue; }
 
 private:
     std::size_t minimumValue = 0;
@@ -341,13 +341,13 @@ public:
     }
     static constexpr ErrorCode errorCodeValue = ErrorCode::InvalidGroupedAvp;
 
-    [[nodiscard]] const AvpContext& avp() const noexcept { return avpValue; }
+    [[nodiscard]] const AvpContext& getAvp() const noexcept { return avpValue; }
 
 private:
     AvpContext avpValue;
 
     InvalidGroupedAvpError(const DiamHeader& headerValue, const AvpContext& avpValue, ArenaPtr arenaValue) noexcept
-        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.offset())
+        : Error(errorCodeValue, headerValue, std::move(arenaValue), avpValue.getOffset())
         , avpValue(avpValue)
     {
     }
@@ -366,7 +366,7 @@ public:
     }
     static constexpr ErrorCode errorCodeValue = ErrorCode::OutOfMemory;
 
-    [[nodiscard]] std::size_t requestedBytes() const noexcept { return requestedBytesValue; }
+    [[nodiscard]] std::size_t getRequestedBytes() const noexcept { return requestedBytesValue; }
 
 private:
     std::size_t requestedBytesValue = 0;

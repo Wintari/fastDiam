@@ -192,8 +192,8 @@ TEST(EncodeTests, All)
     const auto& result = decoded.first;
     if (result->id.get() != 7U or result->label.get().view() != "hello" or result->name.exists() or
         result->numbers.size() != 2U or result->numbers.front()->get() != 1U or not result->nested.exists() or
-        result->nested->value.get() != 42U or result->address.get().family() != fastdiam::AddressFamily::Ipv4 or
-        result->address.get().bytes().size() != 4U or result->time.get().secondsSince1900() != 1234U)
+        result->nested->value.get() != 42U or result->address.get().getFamily() != fastdiam::AddressFamily::Ipv4 or
+        result->address.get().getBytes().size() != 4U or result->time.get().getSecondsSince1900() != 1234U)
     {
         FAIL() << "legacy exit code " << 7;
     }
@@ -319,7 +319,7 @@ TEST(EncodeTests, All)
         FAIL() << "legacy exit code " << 35;
     }
     auto* missingRequiredGroupError = missingRequiredGroup.second->as<fastdiam::MissingRequiredAvpError>();
-    if (missingRequiredGroupError == nullptr or missingRequiredGroupError->missing().code() != 59U)
+    if (missingRequiredGroupError == nullptr or missingRequiredGroupError->getMissing().getCode() != 59U)
     {
         FAIL() << "legacy exit code " << 36;
     }

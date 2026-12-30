@@ -84,9 +84,9 @@ struct AvpTargetDecoder<RawAvp>
         static_cast<void>(header);
         static_cast<void>(arena);
         static_cast<void>(error);
-        target.avpCode    = view.code();
-        target.vendorId   = view.vendor();
-        target.flagsValue = view.flags();
+        target.avpCode    = view.getCode();
+        target.vendorId   = view.getVendor();
+        target.flagsValue = view.getFlags();
         target.value      = view.value();
         return;
     }
@@ -113,7 +113,7 @@ struct AvpTargetDecoder<AvpT>
             }
             return;
         }
-        const auto valueOffset = view.offset() + view.length() - view.value().size();
+        const auto valueOffset = view.getOffset() + view.getLength() - view.value().size();
         return decodeAvpFields(*data, header, view.value(), valueOffset, arena, error);
     }
 };
@@ -280,7 +280,7 @@ struct AvpDecoder
     {
         if (field.index != 0xFFU) [[likely]]
         {
-            if ((avp.flags() & field.flagsMask) != (field.flags & field.flagsMask)) [[unlikely]]
+            if ((avp.getFlags() & field.flagsMask) != (field.flags & field.flagsMask)) [[unlikely]]
             {
                 if (not error)
                 {

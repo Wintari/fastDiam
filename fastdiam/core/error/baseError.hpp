@@ -47,8 +47,8 @@ public:
     {
     }
 
-    [[nodiscard]] constexpr std::uint32_t code() const noexcept { return codeValue; }
-    [[nodiscard]] constexpr std::uint32_t vendor() const noexcept { return vendorValue; }
+    [[nodiscard]] constexpr std::uint32_t getCode() const noexcept { return codeValue; }
+    [[nodiscard]] constexpr std::uint32_t getVendor() const noexcept { return vendorValue; }
 
 private:
     std::uint32_t codeValue   = 0;
@@ -72,13 +72,13 @@ public:
     {
     }
 
-    [[nodiscard]] constexpr const AvpKey& key() const noexcept { return keyValue; }
-    [[nodiscard]] constexpr std::uint8_t  flags() const noexcept { return flagsValue; }
-    [[nodiscard]] constexpr std::uint32_t declaredLength() const noexcept { return declaredLengthValue; }
-    [[nodiscard]] constexpr std::uint32_t offset() const noexcept { return offsetValue; }
+    [[nodiscard]] constexpr const AvpKey& getKey() const noexcept { return keyValue; }
+    [[nodiscard]] constexpr std::uint8_t  getFlags() const noexcept { return flagsValue; }
+    [[nodiscard]] constexpr std::uint32_t getDeclaredLength() const noexcept { return declaredLengthValue; }
+    [[nodiscard]] constexpr std::uint32_t getOffset() const noexcept { return offsetValue; }
     // Bytes available for this AVP from its start: the declared full AVP length for a parsed AVP,
     // or the remaining buffer bytes when the AVP length itself is invalid.
-    [[nodiscard]] constexpr std::uint32_t availableBytes() const noexcept { return availableBytesValue; }
+    [[nodiscard]] constexpr std::uint32_t getAvailableBytes() const noexcept { return availableBytesValue; }
 
 private:
     AvpKey        keyValue;
@@ -111,8 +111,8 @@ public:
     Error(Error&&)                 = delete;
     Error& operator=(Error&&)      = delete;
 
-    [[nodiscard]] constexpr ErrorCode   errorCode() const noexcept { return codeValue; }
-    [[nodiscard]] constexpr std::size_t offset() const noexcept { return offsetValue; }
+    [[nodiscard]] constexpr ErrorCode   getErrorCode() const noexcept { return codeValue; }
+    [[nodiscard]] constexpr std::size_t getOffset() const noexcept { return offsetValue; }
 
     template <class ExactErrorT>
     requires std::derived_from<ExactErrorT, Error> and requires { ExactErrorT::errorCodeValue; }

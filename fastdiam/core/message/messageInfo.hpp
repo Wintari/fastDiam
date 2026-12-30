@@ -94,14 +94,14 @@ struct MessageInfo<Message<DataT, ApplicationIdT, CommandCodeT, messageType, pro
     {
         if constexpr (hasFixedApplicationId)
         {
-            if (header.applicationId() != applicationId)
+            if (header.getApplicationId() != applicationId)
             {
                 return false;
             }
         }
         if constexpr (hasFixedCommandCode)
         {
-            if (header.commandCode() != commandCode)
+            if (header.getCommandCode() != commandCode)
             {
                 return false;
             }

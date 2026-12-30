@@ -271,7 +271,7 @@ TEST(AvpTests, ImplicitConversions)
     fastdiam::UTF8String implicitText = std::string_view {"x"};
     ASSERT_TRUE(implicitText.view() == "x");
     fastdiam::Time implicitTime = 123U;
-    ASSERT_TRUE(implicitTime.secondsSince1900() == 123U);
+    ASSERT_TRUE(implicitTime.getSecondsSince1900() == 123U);
 
     TestUtf8Avp unboundText {};
     unboundText.get() = fastdiam::UTF8String {std::string_view {"old"}};

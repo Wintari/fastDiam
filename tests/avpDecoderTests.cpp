@@ -282,7 +282,7 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 10;
     }
     auto* missingError = missingResult.second->as<fastdiam::MissingRequiredAvpError>();
-    if (missingError == nullptr or missingError->missing().code() != 11U or missingError->missing().vendor() != 0U)
+    if (missingError == nullptr or missingError->getMissing().getCode() != 11U or missingError->getMissing().getVendor() != 0U)
     {
         FAIL() << "legacy exit code " << 11;
     }
@@ -295,8 +295,8 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 12;
     }
     auto* duplicateError = duplicateResult.second->as<fastdiam::AvpOccursTooManyTimesError>();
-    if (duplicateError == nullptr or duplicateError->maximum() != 1U or duplicateError->avp().key().code() != 12U or
-        duplicateError->avp().availableBytes() != 13U)
+    if (duplicateError == nullptr or duplicateError->getMaximum() != 1U or duplicateError->getAvp().getKey().getCode() != 12U or
+        duplicateError->getAvp().getAvailableBytes() != 13U)
     {
         FAIL() << "legacy exit code " << 13;
     }
@@ -312,7 +312,7 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 14;
     }
     auto* tooManyError = tooManyResult.second->as<fastdiam::AvpOccursTooManyTimesError>();
-    if (tooManyError == nullptr or tooManyError->maximum() != 3U or tooManyError->avp().key().code() != 13U)
+    if (tooManyError == nullptr or tooManyError->getMaximum() != 3U or tooManyError->getAvp().getKey().getCode() != 13U)
     {
         FAIL() << "legacy exit code " << 16;
     }
@@ -323,8 +323,8 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 15;
     }
     auto* tooFewError = tooFewResult.second->as<fastdiam::AvpOccursTooFewTimesError>();
-    if (tooFewError == nullptr or tooFewError->minimum() != 1U or tooFewError->actual() != 0U or
-        tooFewError->key().code() != 13U)
+    if (tooFewError == nullptr or tooFewError->getMinimum() != 1U or tooFewError->getActual() != 0U or
+        tooFewError->getKey().getCode() != 13U)
     {
         FAIL() << "legacy exit code " << 24;
     }
@@ -344,7 +344,7 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 18;
     }
     auto* unknownError = unknownResult.second->as<fastdiam::UnknownMandatoryAvpError>();
-    if (unknownError == nullptr or unknownError->avp().key().code() != 200U)
+    if (unknownError == nullptr or unknownError->getAvp().getKey().getCode() != 200U)
     {
         FAIL() << "legacy exit code " << 19;
     }
@@ -369,7 +369,7 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 21;
     }
     auto* nestedError = nestedResult.second->as<fastdiam::MissingRequiredAvpError>();
-    if (nestedError == nullptr or nestedError->missing().code() != 21U)
+    if (nestedError == nullptr or nestedError->getMissing().getCode() != 21U)
     {
         FAIL() << "legacy exit code " << 22;
     }
@@ -415,7 +415,7 @@ TEST(AvpDecoderTests, All)
         FAIL() << "legacy exit code " << 30;
     }
     auto* badLengthError = badLengthResult.second->as<fastdiam::InvalidAvpLengthError>();
-    if (badLengthError == nullptr or badLengthError->errorCode() != fastdiam::ErrorCode::InvalidAvpLength)
+    if (badLengthError == nullptr or badLengthError->getErrorCode() != fastdiam::ErrorCode::InvalidAvpLength)
     {
         FAIL() << "legacy exit code " << 31;
     }
@@ -468,8 +468,8 @@ TEST(AvpDecoderTests, All)
             error = std::move(errorResult.second);
         }
         auto* valueError = error->as<fastdiam::InvalidAvpValueError>();
-        if (valueError == nullptr or valueError->errorCode() != fastdiam::ErrorCode::InvalidAvpValue or
-            valueError->version() != 1U or valueError->avp().key().code() != 11U or source.activeBlocks() == 0)
+        if (valueError == nullptr or valueError->getErrorCode() != fastdiam::ErrorCode::InvalidAvpValue or
+            valueError->getVersion() != 1U or valueError->getAvp().getKey().getCode() != 11U or source.activeBlocks() == 0)
         {
             FAIL() << "legacy exit code " << 37;
         }
@@ -497,7 +497,7 @@ TEST(AvpDecoderTests, FirstErrorOrderPreserved)
     ASSERT_FALSE(not duplicateOrderResult.second);
     auto* duplicateOrderError = duplicateOrderResult.second->as<fastdiam::AvpOccursTooManyTimesError>();
     ASSERT_NE(duplicateOrderError, nullptr);
-    EXPECT_EQ(duplicateOrderError->avp().key().code(), 11U);
+    EXPECT_EQ(duplicateOrderError->getAvp().getKey().getCode(), 11U);
 
     // An invalid value in the first required AVP wins over a duplicate later in the message.
     std::vector<std::byte> invalidBeforeDuplicate;
@@ -508,7 +508,7 @@ TEST(AvpDecoderTests, FirstErrorOrderPreserved)
     auto invalidOrderResult = fastdiam::decodeMessage<TestMessage>(makeWire(invalidBeforeDuplicate));
     ASSERT_FALSE(not invalidOrderResult.second);
     EXPECT_NE(invalidOrderResult.second->as<fastdiam::InvalidAvpValueError>(), nullptr);
-    EXPECT_EQ(invalidOrderResult.second->as<fastdiam::InvalidAvpValueError>()->avp().key().code(), 11U);
+    EXPECT_EQ(invalidOrderResult.second->as<fastdiam::InvalidAvpValueError>()->getAvp().getKey().getCode(), 11U);
 }
 
 struct UnboundedRepeatedData
@@ -564,7 +564,7 @@ TEST(AvpDecoderTests, UnknownMandatoryReturnsPartialMessage)
     ASSERT_TRUE(error);
     auto* unknownError = error->as<fastdiam::UnknownMandatoryAvpError>();
     ASSERT_NE(unknownError, nullptr);
-    EXPECT_EQ(unknownError->avp().key().code(), 200U);
+    EXPECT_EQ(unknownError->getAvp().getKey().getCode(), 200U);
     EXPECT_EQ(message->id.get(), 7U);
     ASSERT_TRUE(message->name.exists());
     EXPECT_EQ(message->name.value()->view(), "alice");
@@ -586,7 +586,7 @@ TEST(AvpDecoderTests, FirstUnknownMandatoryErrorIsKept)
     ASSERT_TRUE(error);
     auto* unknownError = error->as<fastdiam::UnknownMandatoryAvpError>();
     ASSERT_NE(unknownError, nullptr);
-    EXPECT_EQ(unknownError->avp().key().code(), 200U);
+    EXPECT_EQ(unknownError->getAvp().getKey().getCode(), 200U);
     ASSERT_TRUE(message->name.exists());
     EXPECT_EQ(message->name.value()->view(), "alice");
 }
@@ -641,7 +641,7 @@ TEST(AvpDecoderTests, NestedUnknownMandatoryIsRecoverable)
     ASSERT_TRUE(error);
     auto* unknownError = error->as<fastdiam::UnknownMandatoryAvpError>();
     ASSERT_NE(unknownError, nullptr);
-    EXPECT_EQ(unknownError->avp().key().code(), 200U);
+    EXPECT_EQ(unknownError->getAvp().getKey().getCode(), 200U);
     ASSERT_TRUE(message->name.exists());
     EXPECT_EQ(message->name.value()->view(), "after");
     EXPECT_EQ(message->numbers.size(), 1U);

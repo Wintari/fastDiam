@@ -28,13 +28,13 @@ TEST(WireTypesTests, All)
 {
     constexpr std::byte     addressBytes[] {std::byte {0x7f}, std::byte {0x00}, std::byte {0x00}, std::byte {0x01}};
     const fastdiam::Address address {fastdiam::AddressFamily::Ipv4, addressBytes};
-    if (address.family() != fastdiam::AddressFamily::Ipv4 or address.bytes().size() != 4)
+    if (address.getFamily() != fastdiam::AddressFamily::Ipv4 or address.getBytes().size() != 4)
     {
         FAIL() << "legacy exit code " << 1;
     }
 
     const fastdiam::Time time {std::uint32_t {1234}};
-    if (time.secondsSince1900() != 1234)
+    if (time.getSecondsSince1900() != 1234)
     {
         FAIL() << "legacy exit code " << 1;
     }

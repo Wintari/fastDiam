@@ -78,9 +78,9 @@ TEST(DecodeTests, All)
         FAIL() << "legacy exit code " << 1;
     }
     const auto& header = result.value();
-    if (header.version() != 1 or header.commandFlags() != 0x80U or header.commandCode() != commandCodeValue or
-        header.applicationId() != applicationIdValue or header.hopByHopId() != hopByHopValue or
-        header.endToEndId() != endToEndValue)
+    if (header.getVersion() != 1 or header.getCommandFlags() != 0x80U or header.getCommandCode() != commandCodeValue or
+        header.getApplicationId() != applicationIdValue or header.getHopByHopId() != hopByHopValue or
+        header.getEndToEndId() != endToEndValue)
     {
         FAIL() << "legacy exit code " << 2;
     }
@@ -92,9 +92,9 @@ TEST(DecodeTests, All)
         FAIL() << "legacy exit code " << 3;
     }
     const auto& versionError = versionResult.error();
-    if (versionError->errorCode() != fastdiam::ErrorCode::UnsupportedVersion or
+    if (versionError->getErrorCode() != fastdiam::ErrorCode::UnsupportedVersion or
         versionError->as<fastdiam::UnsupportedVersionError>() == nullptr or
-        versionError->as<fastdiam::InvalidMessageLengthError>() != nullptr or versionError->version() != 2)
+        versionError->as<fastdiam::InvalidMessageLengthError>() != nullptr or versionError->getVersion() != 2)
     {
         FAIL() << "legacy exit code " << 4;
     }
@@ -107,7 +107,7 @@ TEST(DecodeTests, All)
         FAIL() << "legacy exit code " << 5;
     }
     auto* lengthError = lengthResult.error()->as<fastdiam::InvalidMessageLengthError>();
-    if (lengthError == nullptr or lengthError->declaredLength() != 20 or lengthError->actualLength() != 24)
+    if (lengthError == nullptr or lengthError->getDeclaredLength() != 20 or lengthError->getActualLength() != 24)
     {
         FAIL() << "legacy exit code " << 6;
     }
@@ -133,7 +133,7 @@ TEST(DecodeTests, All)
     }
 
     auto reservedBits = decode(rawMessage(20, 0x8FU));
-    if (not reservedBits.hasValue() or reservedBits.value().commandFlags() != 0x8FU)
+    if (not reservedBits.hasValue() or reservedBits.value().getCommandFlags() != 0x8FU)
     {
         FAIL() << "legacy exit code " << 10;
     }

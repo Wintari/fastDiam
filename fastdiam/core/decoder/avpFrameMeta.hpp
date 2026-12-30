@@ -104,13 +104,13 @@ public:
     {
     }
 
-    [[nodiscard]] constexpr std::uint32_t              code() const noexcept { return codeValue; }
-    [[nodiscard]] constexpr std::uint32_t              vendor() const noexcept { return vendorValue; }
-    [[nodiscard]] constexpr std::uint8_t               flags() const noexcept { return flagsValue; }
-    [[nodiscard]] constexpr std::uint32_t              length() const noexcept { return lengthValue; }
-    [[nodiscard]] constexpr std::size_t                paddedLength() const noexcept { return paddedLengthValue; }
+    [[nodiscard]] constexpr std::uint32_t              getCode() const noexcept { return codeValue; }
+    [[nodiscard]] constexpr std::uint32_t              getVendor() const noexcept { return vendorValue; }
+    [[nodiscard]] constexpr std::uint8_t               getFlags() const noexcept { return flagsValue; }
+    [[nodiscard]] constexpr std::uint32_t              getLength() const noexcept { return lengthValue; }
+    [[nodiscard]] constexpr std::size_t                getPaddedLength() const noexcept { return paddedLengthValue; }
     [[nodiscard]] constexpr std::span<const std::byte> value() const noexcept { return valueValue; }
-    [[nodiscard]] constexpr std::size_t                offset() const noexcept { return offsetValue; }
+    [[nodiscard]] constexpr std::size_t                getOffset() const noexcept { return offsetValue; }
 
     [[nodiscard]] constexpr bool hasFlag(AvpFlag flag) const noexcept
     {
@@ -130,11 +130,11 @@ private:
 [[nodiscard]] inline AvpContext avpContextFromView(const AvpFrameMeta& avp) noexcept
 {
     return AvpContext {
-        AvpKey {avp.code(), avp.vendor()},
-        avp.flags(),
-        avp.length(),
-        static_cast<std::uint32_t>(avp.offset()),
-        avp.length()
+        AvpKey {avp.getCode(), avp.getVendor()},
+        avp.getFlags(),
+        avp.getLength(),
+        static_cast<std::uint32_t>(avp.getOffset()),
+        avp.getLength()
     };
 }
 
