@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/sh/pua.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sh
 {
@@ -36,6 +37,9 @@ struct ProfileUpdateAnswerData
 };
 
 using ProfileUpdateAnswer = Message<ProfileUpdateAnswerData, ApplicationId<16777217>, 307, MessageType::Answer, true>;
+
+using ProfileUpdateError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777217>, 307, MessageType::Error, true>;
 
 }  // namespace fastdiam::sh
 

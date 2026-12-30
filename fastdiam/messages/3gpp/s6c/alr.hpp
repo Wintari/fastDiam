@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6c/alr.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6c
 {
@@ -36,9 +35,6 @@ struct AlertServiceCentreRequestData
 
 using AlertServiceCentreRequest =
     Message<AlertServiceCentreRequestData, ApplicationId<16777312>, 8388648, MessageType::Request, true>;
-
-using AlrErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777312>, 8388648, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6c
 

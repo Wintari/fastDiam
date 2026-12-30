@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s7a/cvr.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s7a
 {
@@ -32,9 +31,6 @@ struct CancelVcsgLocationRequestData
 
 using CancelVcsgLocationRequest =
     Message<CancelVcsgLocationRequestData, ApplicationId<16777308>, 8388642, MessageType::Request, true>;
-
-using CvrErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777308>, 8388642, MessageType::Error, true>;
 
 }  // namespace fastdiam::s7a
 

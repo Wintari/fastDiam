@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/v4/rsr.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::v4
 {
@@ -30,9 +29,6 @@ struct ResetRequestData
 };
 
 using ResetRequest = Message<ResetRequestData, ApplicationId<16777355>, 322, MessageType::Request, true>;
-
-using RsrErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777355>, 322, MessageType::Error, true>;
 
 }  // namespace fastdiam::v4
 

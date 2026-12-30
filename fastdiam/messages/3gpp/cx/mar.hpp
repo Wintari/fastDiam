@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/cx/mar.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::cx
 {
@@ -36,9 +35,6 @@ struct MultimediaAuthRequestData
 
 using MultimediaAuthRequest =
     Message<MultimediaAuthRequestData, ApplicationId<16777216>, 303, MessageType::Request, true>;
-
-using MarErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777216>, 303, MessageType::Error, true>;
 
 }  // namespace fastdiam::cx
 

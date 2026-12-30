@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/cx/ppa.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::cx
 {
@@ -29,6 +30,9 @@ struct PushProfileAnswerData
 };
 
 using PushProfileAnswer = Message<PushProfileAnswerData, ApplicationId<16777216>, 305, MessageType::Answer, true>;
+
+using PushProfileError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777216>, 305, MessageType::Error, true>;
 
 }  // namespace fastdiam::cx
 

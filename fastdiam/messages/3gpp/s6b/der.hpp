@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6b/der.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6b
 {
@@ -38,9 +37,6 @@ struct DiameterEapRequestData
 };
 
 using DiameterEapRequest = Message<DiameterEapRequestData, ApplicationId<16777272>, 268, MessageType::Request, true>;
-
-using DerErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777272>, 268, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6b
 

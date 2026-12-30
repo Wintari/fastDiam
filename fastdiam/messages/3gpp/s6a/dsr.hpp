@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6a/dsr.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6a
 {
@@ -39,9 +38,6 @@ struct DeleteSubscriberDataRequestData
 
 using DeleteSubscriberDataRequest =
     Message<DeleteSubscriberDataRequestData, ApplicationId<16777251>, 320, MessageType::Request, true>;
-
-using DsrErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777251>, 320, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6a
 

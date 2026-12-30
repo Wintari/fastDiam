@@ -8,7 +8,7 @@
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
 | Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc) |
-| Сгенерировано | 358 заголовков (34 reviewed source-файлов, 762 AVP, 156 message definitions, 82 ErrorAnswer-алиаса, 174 Grouped) |
+| Сгенерировано | 358 заголовков (34 reviewed source-файлов, 762 AVP, 156 message definitions, 82 Error-алиаса, 174 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности
@@ -18,7 +18,7 @@
 - Декодер/энкодер с явным владением памятью (arena allocator).
 - `MessageRegistry` для статической маршрутизации по `(Application-ID, command code, kind)`.
 - PXY metadata в типе сообщения и проверка P-бита: `proxiableAllowed` следует из CCF; отказ при P=1 там, где PXY не предусмотрен.
-- RFC 6733 §7.2 generic error answer: общий `fastdiam::common::ErrorAnswerData` и `<Name>ErrorAnswer` для каждого Request-binding (E=1, тот же code/app-id).
+- RFC 6733 §7.2 generic error answer: общий `fastdiam::common::ErrorAnswerData` и full-name error-тип (`Answer` → `Error`) для каждого Answer-binding (E=1, тот же code/app-id).
 - V-бит AVP проверяется по vendor: V=1 с Vendor-ID 0 отклоняется; encoder выводит V из vendor.
 - Ошибки через `expected`-подобный результат; сборка с `-fno-exceptions -fno-rtti`.
 - Воспроизводимый генератор с `--check` и `--strict-registry`.
@@ -79,7 +79,7 @@ fastdiam/
 - Enum и Grouped Data — без суффикса: `fastdiam::AuthSessionState`, `fastdiam::SubscriptionData`.
 - Message alias — полное имя команды в namespace приложения: `fastdiam::s6a::UpdateLocationRequest`.
 - Message Data — `<FullName>Data` в том же namespace: `fastdiam::s6a::UpdateLocationRequestData`.
-- Generic error answer — `<Name>ErrorAnswer`: `fastdiam::common::CerErrorAnswer`; его Data — общий `fastdiam::common::ErrorAnswerData`.
+- Generic error answer — полное имя Answer-пары с `Answer` → `Error`: `fastdiam::common::CapabilitiesExchangeError` (в `cea.hpp`); его Data — общий `fastdiam::common::ErrorAnswerData`.
 - Коллизия имён Cx/Sh: TS 29.329 `User-Data` 702 генерируется как `ShUserDataAvp` (в registry у записи 702 указан alias `Sh-User-Data`); Cx `UserDataAvp` 606 не меняется.
 - TS 29.336: `S6n` не имеет отдельного app-ID и namespace — используется `s6m`. `User-Identifier` 3102 — union опциональных полей двух определений (S6m/S6n и S6t), shared AVP code.
 - TS 29.173: `Serving-Node` и `Additional-Serving-Node` объединяют optional-поля TS29.336 и TS29.173; `LCS-Capabilities-Sets` остаётся raw `Unsigned32` (его биты делегированы TS 29.002).
@@ -89,7 +89,7 @@ fastdiam/
 - TS 29.330 V18.1.0: 4 сообщения (UDR/UDA, PUR/PUA), новых AVP нет; `Sh-User-Data` (702) используется вместо `User-Data` (606).
 - TS 29.234 V11.2.0: покрыты только Wx/Pr; RTR/RTA добавлены по exact-copy Cx §6.4.4 с исключением Public-Identity; недостающие RFC4005 prerequisites добавлены в rfc4005.md; `Charging-Characteristics` приведён к Integer32.
 - RFC 6733: `Inband-Security-Id` имеет MUST M; `Proxy-Info` CCF содержит `*[ AVP ]`; source citations первых 18 AVP и 3 групп исправлены. V-бит с Vendor-ID 0 отклоняется; P-бит проверяется по PXY metadata.
-- RFC 6733 §7.2: generic `answer-message` генерируется как `<Name>ErrorAnswer` на каждый Request-binding; пользователь добавляет нужный ErrorAnswer-тип в MessageRegistry явно.
+- RFC 6733 §7.2: generic `answer-message` генерируется в header парного Answer с полным именем `Answer` → `Error` на каждый Answer-binding; пользователь добавляет нужный error-тип в MessageRegistry явно.
 - Строгий контракт Rel-18: wildcard `*[ AVP ]` проверяется в грамматике, но не создаёт полей в Data. Неизвестный mandatory AVP даёт `UnknownMandatoryAvpError`; неизвестный optional — игнорируется.
 - `Failed-AVP` (279) и `QoS-Parameters` (576) — wildcard-only AVP: их payload моделируется как raw `OctetString` (`view()` → span), а не как Grouped Data-структура. На wire они остаются Grouped TLV. `FailedAvpAvp::ValueType` и `QosParametersAvp::ValueType` равны `OctetString`.
 

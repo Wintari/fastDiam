@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/pr/aaa.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::pr
 {
@@ -28,6 +29,8 @@ struct AaAnswerData
 };
 
 using AaAnswer = Message<AaAnswerData, ApplicationId<16777230>, 265, MessageType::Answer, true>;
+
+using AaError = Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777230>, 265, MessageType::Error, true>;
 
 }  // namespace fastdiam::pr
 

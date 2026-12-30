@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/sta/dea.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sta
 {
@@ -59,6 +60,9 @@ struct DiameterEapAnswerData
 };
 
 using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777250>, 268, MessageType::Answer, true>;
+
+using DiameterEapError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777250>, 268, MessageType::Error, true>;
 
 }  // namespace fastdiam::sta
 

@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/v4/upa.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::v4
 {
@@ -30,6 +31,9 @@ struct UpdateProseSubscriberDataAnswerData
 
 using UpdateProseSubscriberDataAnswer =
     Message<UpdateProseSubscriberDataAnswerData, ApplicationId<16777355>, 8388665, MessageType::Answer, true>;
+
+using UpdateProseSubscriberDataError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777355>, 8388665, MessageType::Error, true>;
 
 }  // namespace fastdiam::v4
 

@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/s6b/raa.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6b
 {
@@ -23,6 +24,9 @@ struct ReAuthAnswerData
 };
 
 using ReAuthAnswer = Message<ReAuthAnswerData, ApplicationId<16777272>, 258, MessageType::Answer, true>;
+
+using ReAuthError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777272>, 258, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6b
 

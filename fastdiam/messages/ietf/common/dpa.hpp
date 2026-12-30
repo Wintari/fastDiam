@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/ietf/common/dpa.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::common
 {
@@ -22,6 +23,9 @@ struct DisconnectPeerAnswerData
 };
 
 using DisconnectPeerAnswer = Message<DisconnectPeerAnswerData, ApplicationId<0>, 282, MessageType::Answer, false>;
+
+using DisconnectPeerError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<0>, 282, MessageType::Error, true>;
 
 }  // namespace fastdiam::common
 

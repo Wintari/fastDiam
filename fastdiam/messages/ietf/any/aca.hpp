@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/ietf/any/aca.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::any
 {
@@ -37,6 +38,8 @@ struct AccountingAnswerData
 };
 
 using AccountingAnswer = Message<AccountingAnswerData, AnyApplicationId, 271, MessageType::Answer, true>;
+
+using AccountingError = Message<::fastdiam::common::ErrorAnswerData, AnyApplicationId, 271, MessageType::Error, true>;
 
 }  // namespace fastdiam::any
 

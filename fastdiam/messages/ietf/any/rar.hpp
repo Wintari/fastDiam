@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/ietf/any/rar.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::any
 {
@@ -29,8 +28,6 @@ struct ReAuthRequestData
 };
 
 using ReAuthRequest = Message<ReAuthRequestData, AnyApplicationId, 258, MessageType::Request, true>;
-
-using RarErrorAnswer = Message<::fastdiam::common::ErrorAnswerData, AnyApplicationId, 258, MessageType::Error, true>;
 
 }  // namespace fastdiam::any
 

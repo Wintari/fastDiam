@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/sta/str.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sta
 {
@@ -29,9 +28,6 @@ struct SessionTerminationRequestData
 
 using SessionTerminationRequest =
     Message<SessionTerminationRequestData, ApplicationId<16777250>, 275, MessageType::Request, true>;
-
-using StrErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777250>, 275, MessageType::Error, true>;
 
 }  // namespace fastdiam::sta
 

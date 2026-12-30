@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/s6t/cia.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6t
 {
@@ -44,6 +45,9 @@ struct ConfigurationInformationAnswerData
 
 using ConfigurationInformationAnswer =
     Message<ConfigurationInformationAnswerData, ApplicationId<16777345>, 8388718, MessageType::Answer, true>;
+
+using ConfigurationInformationError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777345>, 8388718, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6t
 

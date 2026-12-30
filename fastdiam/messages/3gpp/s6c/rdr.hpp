@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/s6c/rdr.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6c
 {
@@ -35,9 +34,6 @@ struct ReportSmDeliveryStatusRequestData
 
 using ReportSmDeliveryStatusRequest =
     Message<ReportSmDeliveryStatusRequestData, ApplicationId<16777312>, 8388649, MessageType::Request, true>;
-
-using RdrErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777312>, 8388649, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6c
 

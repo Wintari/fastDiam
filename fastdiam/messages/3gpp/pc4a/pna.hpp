@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/pc4a/pna.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::pc4a
 {
@@ -32,6 +33,9 @@ struct ProseNotifyAnswerData
 };
 
 using ProseNotifyAnswer = Message<ProseNotifyAnswerData, ApplicationId<16777336>, 8388666, MessageType::Answer, true>;
+
+using ProseNotifyError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777336>, 8388666, MessageType::Error, true>;
 
 }  // namespace fastdiam::pc4a
 

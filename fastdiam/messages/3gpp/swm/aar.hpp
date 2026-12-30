@@ -9,7 +9,6 @@
 
 #include <fastdiam/avps/3gpp/swm/aar.hpp>
 #include <fastdiam/core/message.hpp>
-#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::swm
 {
@@ -31,9 +30,6 @@ struct AaRequestData
 };
 
 using AaRequest = Message<AaRequestData, ApplicationId<16777264>, 265, MessageType::Request, true>;
-
-using AarErrorAnswer =
-    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777264>, 265, MessageType::Error, true>;
 
 }  // namespace fastdiam::swm
 

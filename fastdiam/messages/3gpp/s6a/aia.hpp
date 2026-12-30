@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/s6a/aia.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6a
 {
@@ -36,6 +37,9 @@ struct AuthenticationInformationAnswerData
 
 using AuthenticationInformationAnswer =
     Message<AuthenticationInformationAnswerData, ApplicationId<16777251>, 318, MessageType::Answer, true>;
+
+using AuthenticationInformationError =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777251>, 318, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6a
 
