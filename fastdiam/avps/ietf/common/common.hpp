@@ -17,7 +17,7 @@ namespace fastdiam
 
 using FirmwareRevisionAvp  = Avp<267, 0, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using HostIpAddressAvp     = Avp<257, 0, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using InbandSecurityIdAvp  = Avp<299, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using InbandSecurityIdAvp  = Avp<299, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ProductNameAvp       = Avp<269, 0, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using SupportedVendorIdAvp = Avp<265, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 

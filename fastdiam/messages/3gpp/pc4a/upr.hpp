@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/pc4a/upr.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::pc4a
 {
@@ -33,7 +34,10 @@ struct UpdateProseSubscriberDataRequestData
 };
 
 using UpdateProseSubscriberDataRequest =
-    Message<UpdateProseSubscriberDataRequestData, ApplicationId<16777336>, 8388665, MessageType::Request>;
+    Message<UpdateProseSubscriberDataRequestData, ApplicationId<16777336>, 8388665, MessageType::Request, true>;
+
+using UprErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777336>, 8388665, MessageType::Error, true>;
 
 }  // namespace fastdiam::pc4a
 

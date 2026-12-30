@@ -28,7 +28,7 @@ struct ProfileUpdateAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using ProfileUpdateAnswer = Message<ProfileUpdateAnswerData, ApplicationId<16777363>, 307, MessageType::Answer>;
+using ProfileUpdateAnswer = Message<ProfileUpdateAnswerData, ApplicationId<16777363>, 307, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sc
 

@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/sta/der.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sta
 {
@@ -52,7 +53,10 @@ struct DiameterEapRequestData
     Optional<TwanS2aFailureCauseAvp>                                           twanS2aFailureCause;
 };
 
-using DiameterEapRequest = Message<DiameterEapRequestData, ApplicationId<16777250>, 268, MessageType::Request>;
+using DiameterEapRequest = Message<DiameterEapRequestData, ApplicationId<16777250>, 268, MessageType::Request, true>;
+
+using DerErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777250>, 268, MessageType::Error, true>;
 
 }  // namespace fastdiam::sta
 

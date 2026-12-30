@@ -22,7 +22,7 @@ struct DeviceWatchdogAnswerData
     Optional<OriginStateIdAvp> originStateId;
 };
 
-using DeviceWatchdogAnswer = Message<DeviceWatchdogAnswerData, ApplicationId<0>, 280, MessageType::Answer>;
+using DeviceWatchdogAnswer = Message<DeviceWatchdogAnswerData, ApplicationId<0>, 280, MessageType::Answer, false>;
 
 }  // namespace fastdiam::common
 

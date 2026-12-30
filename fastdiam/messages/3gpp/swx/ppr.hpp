@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/swx/ppr.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::swx
 {
@@ -28,7 +29,10 @@ struct PushProfileRequestData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
 };
 
-using PushProfileRequest = Message<PushProfileRequestData, ApplicationId<16777265>, 305, MessageType::Request>;
+using PushProfileRequest = Message<PushProfileRequestData, ApplicationId<16777265>, 305, MessageType::Request, true>;
+
+using PprErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777265>, 305, MessageType::Error, true>;
 
 }  // namespace fastdiam::swx
 

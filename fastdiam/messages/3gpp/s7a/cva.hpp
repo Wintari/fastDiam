@@ -29,7 +29,7 @@ struct CancelVcsgLocationAnswerData
 };
 
 using CancelVcsgLocationAnswer =
-    Message<CancelVcsgLocationAnswerData, ApplicationId<16777308>, 8388642, MessageType::Answer>;
+    Message<CancelVcsgLocationAnswerData, ApplicationId<16777308>, 8388642, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s7a
 

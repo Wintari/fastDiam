@@ -30,7 +30,7 @@ struct ReportSmDeliveryStatusAnswerData
 };
 
 using ReportSmDeliveryStatusAnswer =
-    Message<ReportSmDeliveryStatusAnswerData, ApplicationId<16777312>, 8388649, MessageType::Answer>;
+    Message<ReportSmDeliveryStatusAnswerData, ApplicationId<16777312>, 8388649, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6c
 

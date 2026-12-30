@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/ietf/accounting/acr.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::accounting
 {
@@ -35,7 +36,9 @@ struct AccountingRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using AccountingRequest = Message<AccountingRequestData, ApplicationId<3>, 271, MessageType::Request>;
+using AccountingRequest = Message<AccountingRequestData, ApplicationId<3>, 271, MessageType::Request, true>;
+
+using AcrErrorAnswer = Message<::fastdiam::common::ErrorAnswerData, ApplicationId<3>, 271, MessageType::Error, true>;
 
 }  // namespace fastdiam::accounting
 

@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/s6a/clr.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6a
 {
@@ -30,7 +31,11 @@ struct CancelLocationRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using CancelLocationRequest = Message<CancelLocationRequestData, ApplicationId<16777251>, 317, MessageType::Request>;
+using CancelLocationRequest =
+    Message<CancelLocationRequestData, ApplicationId<16777251>, 317, MessageType::Request, true>;
+
+using ClrErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777251>, 317, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6a
 

@@ -29,7 +29,7 @@ struct AbortSessionAnswerData
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>    proxyInfo;
 };
 
-using AbortSessionAnswer = Message<AbortSessionAnswerData, ApplicationId<16777230>, 274, MessageType::Answer>;
+using AbortSessionAnswer = Message<AbortSessionAnswerData, ApplicationId<16777230>, 274, MessageType::Answer, true>;
 
 }  // namespace fastdiam::pr
 

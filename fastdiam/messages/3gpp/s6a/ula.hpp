@@ -35,7 +35,7 @@ struct UpdateLocationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using UpdateLocationAnswer = Message<UpdateLocationAnswerData, ApplicationId<16777251>, 316, MessageType::Answer>;
+using UpdateLocationAnswer = Message<UpdateLocationAnswerData, ApplicationId<16777251>, 316, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6a
 

@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/sgd/ofr.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::sgd
 {
@@ -35,7 +36,10 @@ struct MoForwardShortMessageRequestData
 };
 
 using MoForwardShortMessageRequest =
-    Message<MoForwardShortMessageRequestData, ApplicationId<16777313>, 8388645, MessageType::Request>;
+    Message<MoForwardShortMessageRequestData, ApplicationId<16777313>, 8388645, MessageType::Request, true>;
+
+using OfrErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777313>, 8388645, MessageType::Error, true>;
 
 }  // namespace fastdiam::sgd
 

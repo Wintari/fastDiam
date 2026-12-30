@@ -42,11 +42,19 @@ struct AnyApplicationId
     static constexpr bool hasFixedApplicationId = false;
 };
 
-template <class DataT, class ApplicationIdT, std::uint32_t commandCodeValue, MessageType kindValue>
+template <class DataT,
+          class ApplicationIdT,
+          std::uint32_t commandCodeValue,
+          MessageType   kindValue,
+          bool          proxiableAllowedValue = false>
 class Message;
 
-template <class DataT, class ApplicationIdT, std::uint32_t commandCodeValue, MessageType kindValue>
-struct MessageInfo<Message<DataT, ApplicationIdT, commandCodeValue, kindValue>>
+template <class DataT,
+          class ApplicationIdT,
+          std::uint32_t commandCodeValue,
+          MessageType   kindValue,
+          bool          proxiableAllowedValue>
+struct MessageInfo<Message<DataT, ApplicationIdT, commandCodeValue, kindValue, proxiableAllowedValue>>
 {
     using DataType = DataT;
 
@@ -65,10 +73,11 @@ struct MessageInfo<Message<DataT, ApplicationIdT, commandCodeValue, kindValue>>
             return std::uint32_t {0};
         }
     }();
-    static constexpr std::uint32_t commandCode = commandCodeValue;
-    static constexpr MessageType   kind        = kindValue;
-    static constexpr bool          isRequest   = kindValue == MessageType::Request;
-    static constexpr bool          isError     = kindValue == MessageType::Error;
+    static constexpr std::uint32_t commandCode      = commandCodeValue;
+    static constexpr MessageType   kind             = kindValue;
+    static constexpr bool          isRequest        = kindValue == MessageType::Request;
+    static constexpr bool          isError          = kindValue == MessageType::Error;
+    static constexpr bool          proxiableAllowed = proxiableAllowedValue;
 
     [[nodiscard]] static constexpr bool matches(const DiamHeader& header) noexcept
     {
@@ -149,7 +158,11 @@ inline void MessageDeleter::operator()(BaseMessage* message) noexcept
 
 using BaseMessagePtr = yautils::intrusive::Ptr<BaseMessage>;
 
-template <class DataT, class ApplicationIdT, std::uint32_t commandCodeArg, MessageType kindValue>
+template <class DataT,
+          class ApplicationIdT,
+          std::uint32_t commandCodeArg,
+          MessageType   kindValue,
+          bool          proxiableAllowedValue>
 class Message final : public BaseMessage, public DataT
 {
 public:
@@ -160,6 +173,10 @@ public:
     [[nodiscard]] static MessagePtr<Message> create(const DiamHeader& headerValue, ArenaPtr arenaValue = {}) noexcept
     {
         if (not MessageInfo<Message>::matches(headerValue)) [[unlikely]]
+        {
+            return {};
+        }
+        if (not MessageInfo<Message>::proxiableAllowed and headerValue.hasFlag(CommandFlag::Proxiable)) [[unlikely]]
         {
             return {};
         }
@@ -234,6 +251,10 @@ public:
         using Info = MessageInfo<Message>;
 
         if (retransmitted and Info::kind != MessageType::Request) [[unlikely]]
+        {
+            return {};
+        }
+        if (proxiable and not Info::proxiableAllowed) [[unlikely]]
         {
             return {};
         }

@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/swm/asr.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::swm
 {
@@ -25,7 +26,10 @@ struct AbortSessionRequestData
     Optional<AuthSessionStateAvp>  authSessionState;
 };
 
-using AbortSessionRequest = Message<AbortSessionRequestData, ApplicationId<16777264>, 274, MessageType::Request>;
+using AbortSessionRequest = Message<AbortSessionRequestData, ApplicationId<16777264>, 274, MessageType::Request, true>;
+
+using AsrErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777264>, 274, MessageType::Error, true>;
 
 }  // namespace fastdiam::swm
 

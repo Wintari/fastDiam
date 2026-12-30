@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/wx/sar.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::wx
 {
@@ -28,7 +29,10 @@ struct ServerAssignmentRequestData
 };
 
 using ServerAssignmentRequest =
-    Message<ServerAssignmentRequestData, ApplicationId<16777219>, 301, MessageType::Request>;
+    Message<ServerAssignmentRequestData, ApplicationId<16777219>, 301, MessageType::Request, true>;
+
+using SarErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777219>, 301, MessageType::Error, true>;
 
 }  // namespace fastdiam::wx
 

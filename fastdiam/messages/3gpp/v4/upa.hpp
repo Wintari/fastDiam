@@ -29,7 +29,7 @@ struct UpdateProseSubscriberDataAnswerData
 };
 
 using UpdateProseSubscriberDataAnswer =
-    Message<UpdateProseSubscriberDataAnswerData, ApplicationId<16777355>, 8388665, MessageType::Answer>;
+    Message<UpdateProseSubscriberDataAnswerData, ApplicationId<16777355>, 8388665, MessageType::Answer, true>;
 
 }  // namespace fastdiam::v4
 

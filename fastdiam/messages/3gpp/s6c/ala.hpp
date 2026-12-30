@@ -29,7 +29,7 @@ struct AlertServiceCentreAnswerData
 };
 
 using AlertServiceCentreAnswer =
-    Message<AlertServiceCentreAnswerData, ApplicationId<16777312>, 8388648, MessageType::Answer>;
+    Message<AlertServiceCentreAnswerData, ApplicationId<16777312>, 8388648, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6c
 

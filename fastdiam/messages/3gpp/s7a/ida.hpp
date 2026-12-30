@@ -39,7 +39,7 @@ struct InsertSubscriberDataAnswerData
 };
 
 using InsertSubscriberDataAnswer =
-    Message<InsertSubscriberDataAnswerData, ApplicationId<16777308>, 319, MessageType::Answer>;
+    Message<InsertSubscriberDataAnswerData, ApplicationId<16777308>, 319, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s7a
 

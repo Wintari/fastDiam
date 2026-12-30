@@ -21,7 +21,7 @@ struct AbortSessionAnswerData
     Required<OriginRealmAvp> originRealm;
 };
 
-using AbortSessionAnswer = Message<AbortSessionAnswerData, ApplicationId<16777250>, 274, MessageType::Answer>;
+using AbortSessionAnswer = Message<AbortSessionAnswerData, ApplicationId<16777250>, 274, MessageType::Answer, true>;
 
 }  // namespace fastdiam::sta
 

@@ -31,7 +31,8 @@ struct ServerAssignmentAnswerData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
 };
 
-using ServerAssignmentAnswer = Message<ServerAssignmentAnswerData, ApplicationId<16777265>, 301, MessageType::Answer>;
+using ServerAssignmentAnswer =
+    Message<ServerAssignmentAnswerData, ApplicationId<16777265>, 301, MessageType::Answer, true>;
 
 }  // namespace fastdiam::swx
 

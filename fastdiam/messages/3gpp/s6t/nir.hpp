@@ -9,6 +9,7 @@
 
 #include <fastdiam/avps/3gpp/s6t/nir.hpp>
 #include <fastdiam/core/message.hpp>
+#include <fastdiam/messages/ietf/common/errorAnswerData.hpp>
 
 namespace fastdiam::s6t
 {
@@ -34,7 +35,10 @@ struct NiddInformationRequestData
 };
 
 using NiddInformationRequest =
-    Message<NiddInformationRequestData, ApplicationId<16777345>, 8388726, MessageType::Request>;
+    Message<NiddInformationRequestData, ApplicationId<16777345>, 8388726, MessageType::Request, true>;
+
+using NirErrorAnswer =
+    Message<::fastdiam::common::ErrorAnswerData, ApplicationId<16777345>, 8388726, MessageType::Error, true>;
 
 }  // namespace fastdiam::s6t
 

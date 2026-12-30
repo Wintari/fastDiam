@@ -26,7 +26,7 @@ struct RegistrationTerminationAnswerData
 };
 
 using RegistrationTerminationAnswer =
-    Message<RegistrationTerminationAnswerData, ApplicationId<16777265>, 304, MessageType::Answer>;
+    Message<RegistrationTerminationAnswerData, ApplicationId<16777265>, 304, MessageType::Answer, true>;
 
 }  // namespace fastdiam::swx
 

@@ -35,7 +35,7 @@ struct DiameterEapAnswerData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
 };
 
-using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777272>, 268, MessageType::Answer>;
+using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777272>, 268, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6b
 

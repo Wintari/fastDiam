@@ -32,7 +32,7 @@ struct PurgeUeAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using PurgeUeAnswer = Message<PurgeUeAnswerData, ApplicationId<16777251>, 321, MessageType::Answer>;
+using PurgeUeAnswer = Message<PurgeUeAnswerData, ApplicationId<16777251>, 321, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6a
 

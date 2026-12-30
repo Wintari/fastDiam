@@ -28,7 +28,7 @@ struct CancelLocationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using CancelLocationAnswer = Message<CancelLocationAnswerData, ApplicationId<16777251>, 317, MessageType::Answer>;
+using CancelLocationAnswer = Message<CancelLocationAnswerData, ApplicationId<16777251>, 317, MessageType::Answer, true>;
 
 }  // namespace fastdiam::s6a
 

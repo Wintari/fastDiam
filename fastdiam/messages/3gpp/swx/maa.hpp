@@ -32,7 +32,7 @@ struct MultimediaAuthAnswerData
     Repeated<SupportedFeaturesAvp, 0, std::numeric_limits<std::size_t>::max()> supportedFeatures;
 };
 
-using MultimediaAuthAnswer = Message<MultimediaAuthAnswerData, ApplicationId<16777265>, 303, MessageType::Answer>;
+using MultimediaAuthAnswer = Message<MultimediaAuthAnswerData, ApplicationId<16777265>, 303, MessageType::Answer, true>;
 
 }  // namespace fastdiam::swx
 

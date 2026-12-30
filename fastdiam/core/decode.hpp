@@ -31,6 +31,13 @@ template <class MessageT>
                                                                                      std::span<const std::byte> payload,
                                                                                      ArenaPtr arena) noexcept
 {
+    using Info = MessageInfo<MessageT>;
+    if (not Info::proxiableAllowed and header.hasFlag(CommandFlag::Proxiable)) [[unlikely]]
+    {
+        return yautils::Expected<MessagePtr<MessageT>, ErrorPtr>(
+            yautils::makeUnexpected(InvalidHeaderFlagsError::create(header, ArenaPtr(arena.get()))));
+    }
+
     auto* arenaPointer  = arena.get();
     auto  messageResult = MessageT::createFromBorrowedArena(header, arena);
     if (not messageResult) [[unlikely]]

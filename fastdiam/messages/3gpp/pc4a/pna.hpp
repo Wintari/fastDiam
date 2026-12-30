@@ -31,7 +31,7 @@ struct ProseNotifyAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ProseNotifyAnswer = Message<ProseNotifyAnswerData, ApplicationId<16777336>, 8388666, MessageType::Answer>;
+using ProseNotifyAnswer = Message<ProseNotifyAnswerData, ApplicationId<16777336>, 8388666, MessageType::Answer, true>;
 
 }  // namespace fastdiam::pc4a
 
