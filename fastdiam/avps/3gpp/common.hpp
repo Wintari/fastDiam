@@ -217,6 +217,21 @@ enum class EventHandling : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class GbaType : std::uint32_t
+{
+    ThreeGGba = 0,  // 3G GBA
+    TwoGGba   = 1,  // 2G GBA
+    GbaDigest = 2,  // GBA Digest
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class GbaUAwarenessIndicator : std::uint32_t
+{
+    No  = 0,  // NO
+    Yes = 1,  // YES
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class GmlcRestriction : std::uint32_t
 {
     GmlcList    = 0,  // GMLC_LIST
@@ -900,6 +915,7 @@ using Avp3gppAaaServerNameAvp =
 using Avp3gppChargingCharacteristicsAvp       = Avp<13, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
 using Avp5qiAvp                               = Avp<1713, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
 using BatteryIndicatorAvp                     = Avp<3185, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using BootstrapinfocreationtimeAvp            = Avp<408, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using BroadcastLocationAssistanceDataTypesAvp = Avp<1700, 10415, Unsigned64, AvpFlag::None, AvpFlag::None>;
 using BssidAvp                                = Avp<2716, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using CarrierFrequencyAvp                     = Avp<1696, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
@@ -945,6 +961,8 @@ using FeatureListIdAvp            = Avp<629, 10415, Unsigned32, AvpFlag::None, A
 using FramedInterfaceIdAvp        = Avp<96, 0, Unsigned64, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using FramedIpAddressAvp          = Avp<8, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using FramedIpv6PrefixAvp         = Avp<97, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GaaServiceIdentifierAvp     = Avp<403, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GbaUsersecsettingsAvp       = Avp<400, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using GeodeticInformationAvp      = Avp<1609, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using GeographicalInformationAvp  = Avp<1608, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using GmlcAddressAvp              = Avp<2405, 10415, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -964,6 +982,7 @@ using IntegrityKeyAvp            = Avp<626, 10415, OctetString, AvpFlag::None, A
 using IpSmGwNameAvp              = Avp<3101, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using IpSmGwNumberAvp            = Avp<3100, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using IpSmGwRealmAvp             = Avp<3112, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using KeyExpirytimeAvp           = Avp<404, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using LastUeActivityTimeAvp      = Avp<1494, 10415, Time, AvpFlag::None, AvpFlag::None>;
 using LcsCapabilitiesSetsAvp     = Avp<2404, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using LineIdentifierAvp          = Avp<500, 13019, OctetString, AvpFlag::None, AvpFlag::None>;
@@ -985,6 +1004,7 @@ using MaximumResponseTimeAvp     = Avp<3134, 10415, Unsigned32, AvpFlag::Mandato
 using MaximumUeAvailabilityTimeAvp = Avp<3329, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
 using MbsfnAreaIdAvp               = Avp<1695, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using MdtAllowedPlmnIdAvp          = Avp<1671, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using MeKeyMaterialAvp             = Avp<405, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MeasurementQuantityAvp       = Avp<1660, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using Mip6FeatureVectorAvp         = Avp<124, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
 using Mip6HomeLinkPrefixAvp        = Avp<125, 0, OctetString, AvpFlag::None, AvpFlag::None>;
@@ -998,6 +1018,7 @@ using MpsPriorityAvp           = Avp<1616, 10415, Unsigned32, AvpFlag::None, Avp
 using MscNumberAvp             = Avp<2403, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MsisdnAvp                = Avp<701, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MtcProviderIdAvp         = Avp<3179, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using NafIdAvp                 = Avp<402, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using NrCellGlobalIdentityAvp  = Avp<1726, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using OcFeatureVectorAvp       = Avp<622, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
 using OcPeerAlgoAvp            = Avp<648, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
@@ -1082,6 +1103,7 @@ using TsCodeAvp                        = Avp<1487, 10415, OctetString, AvpFlag::
 using UeLocalIpAddressAvp              = Avp<2805, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
 using UePc5AmbrAvp                     = Avp<1693, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using UeUsageTypeAvp                   = Avp<1680, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using UiccKeyMaterialAvp               = Avp<406, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using UserIdAvp                        = Avp<1444, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
 using UserLocationInfoTimeAvp          = Avp<2812, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
 using V2xPermissionAvp                 = Avp<1689, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
@@ -1114,6 +1136,8 @@ using DrmpAvp                     = Avp<301, 0, Drmp, AvpFlag::None, AvpFlag::No
 using ErrorDiagnosticAvp          = Avp<1614, 10415, ErrorDiagnostic, AvpFlag::None, AvpFlag::None>;
 using EthernetPdnTypeIndicatorAvp = Avp<1707, 10415, EthernetPdnTypeIndicator, AvpFlag::None, AvpFlag::None>;
 using EventHandlingAvp            = Avp<3149, 10415, EventHandling, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GbaTypeAvp                  = Avp<410, 10415, GbaType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using GbaUAwarenessIndicatorAvp   = Avp<407, 10415, GbaUAwarenessIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using GmlcRestrictionAvp          = Avp<1481, 10415, GmlcRestriction, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using GroupServiceIdAvp           = Avp<1676, 10415, GroupServiceId, AvpFlag::None, AvpFlag::None>;
 using IabOperationPermissionAvp   = Avp<1709, 10415, IabOperationPermission, AvpFlag::None, AvpFlag::None>;
