@@ -8,7 +8,7 @@
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
 | Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc) |
-| Сгенерировано | 357 заголовков (34 reviewed source-файлов, 762 AVP, 156 message definitions, 176 Grouped) |
+| Сгенерировано | 357 заголовков (34 reviewed source-файлов, 762 AVP, 156 message definitions, 174 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности
@@ -85,6 +85,7 @@ fastdiam/
 - TS 29.330 V18.1.0: 4 сообщения (UDR/UDA, PUR/PUA), новых AVP нет; `Sh-User-Data` (702) используется вместо `User-Data` (606).
 - TS 29.234 V11.2.0: покрыты только Wx/Pr; RTR/RTA добавлены по exact-copy Cx §6.4.4 с исключением Public-Identity; недостающие RFC4005 prerequisites добавлены в rfc4005.md; `Charging-Characteristics` приведён к Integer32.
 - Строгий контракт Rel-18: wildcard `*[ AVP ]` проверяется в грамматике, но не создаёт полей в Data. Неизвестный mandatory AVP даёт `UnknownMandatoryAvpError`; неизвестный optional — игнорируется.
+- `Failed-AVP` (279) и `QoS-Parameters` (576) — wildcard-only AVP: их payload моделируется как raw `OctetString` (`view()` → span), а не как Grouped Data-структура. На wire они остаются Grouped TLV. `FailedAvpAvp::ValueType` и `QosParametersAvp::ValueType` равны `OctetString`.
 
 ## Сборка
 

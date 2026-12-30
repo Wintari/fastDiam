@@ -52,6 +52,7 @@ using DestinationHostAvp      = Avp<293, 0, DiameterIdentity, AvpFlag::Mandatory
 using DestinationRealmAvp     = Avp<283, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ErrorMessageAvp         = Avp<281, 0, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using ErrorReportingHostAvp   = Avp<294, 0, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using FailedAvpAvp            = Avp<279, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using OriginHostAvp           = Avp<264, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using OriginRealmAvp          = Avp<296, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using OriginStateIdAvp        = Avp<278, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -67,12 +68,6 @@ using VendorIdAvp             = Avp<266, 0, Unsigned32, AvpFlag::Mandatory, AvpF
 using ReAuthRequestTypeAvp    = Avp<285, 0, ReAuthRequestType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using RedirectHostUsageAvp    = Avp<261, 0, RedirectHostUsage, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TerminationCauseAvp     = Avp<295, 0, TerminationCause, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
-struct FailedAvp
-{
-};
-
-using FailedAvpAvp = Avp<279, 0, FailedAvp, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct ProxyInfo
 {
