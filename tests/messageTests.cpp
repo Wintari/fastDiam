@@ -10,19 +10,22 @@
 
 namespace fastdiam
 {
+using TestMessageValue =
+    fastdiam::Avp<65000, 0, fastdiam::Unsigned32, fastdiam::AvpFlag::None, fastdiam::AvpFlag::None>;
+
 struct TestMessageDataA
 {
-    std::uint32_t value = 0;
+    fastdiam::Required<TestMessageValue> value;
 };
 
 struct TestMessageDataB
 {
-    std::uint32_t value = 0;
+    fastdiam::Required<TestMessageValue> value;
 };
 
 struct TestMessageDataError
 {
-    std::uint32_t value = 0;
+    fastdiam::Required<TestMessageValue> value;
 };
 
 struct AnyApplicationData
@@ -87,8 +90,7 @@ TEST(MessageTests, All)
         FAIL() << "legacy exit code " << 3;
     }
 
-    typed->value = 42;
-    if (message->value != 42)
+    if (not typed->value.set(42U) or message->value.get() != 42U)
     {
         FAIL() << "legacy exit code " << 4;
     }

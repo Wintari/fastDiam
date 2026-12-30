@@ -49,6 +49,7 @@ struct AnyApplicationId
 };
 
 template <std::uint32_t Id>
+requires(Id <= 0xFFFFFFU)
 struct CommandCode
 {
     static constexpr std::uint32_t value               = Id;
@@ -60,43 +61,29 @@ struct AnyCommandCode
     static constexpr bool hasFixedCommandCode = false;
 };
 
+template <class ApplicationIdT>
+concept ApplicationIdType = requires { ApplicationIdT::hasFixedApplicationId; };
+
 template <class CommandCodeT>
-struct CommandCodeInfo;
+concept CommandCodeType = requires { CommandCodeT::hasFixedCommandCode; };
 
-template <std::uint32_t Id>
-struct CommandCodeInfo<CommandCode<Id>>
-{
-    static constexpr bool          hasFixedCommandCode = true;
-    static constexpr std::uint32_t commandCode         = Id;
-    static_assert(Id <= 0xFFFFFFU, "Diameter command code must fit in 24 bits");
-};
-
-template <>
-struct CommandCodeInfo<AnyCommandCode>
-{
-    static constexpr bool hasFixedCommandCode = false;
-};
-
-template <class DataT,
-          class ApplicationIdT,
-          class CommandCodeT,
-          MessageType     messageType,
-          ProxiablePolicy proxiablePolicy = ProxiablePolicy::NotAllowed>
+template <GroupedValue      DataT,
+          ApplicationIdType ApplicationIdT,
+          CommandCodeType   CommandCodeT,
+          MessageType       messageType,
+          ProxiablePolicy   proxiablePolicy = ProxiablePolicy::NotAllowed>
+requires(CommandCodeT::hasFixedCommandCode or not ApplicationIdT::hasFixedApplicationId)
 class Message;
 
-template <class DataT,
-          class ApplicationIdT,
-          class CommandCodeT,
-          MessageType     messageType,
-          ProxiablePolicy proxiablePolicy>
+template <GroupedValue      DataT,
+          ApplicationIdType ApplicationIdT,
+          CommandCodeType   CommandCodeT,
+          MessageType       messageType,
+          ProxiablePolicy   proxiablePolicy>
+requires(CommandCodeT::hasFixedCommandCode or not ApplicationIdT::hasFixedApplicationId)
 struct MessageInfo<Message<DataT, ApplicationIdT, CommandCodeT, messageType, proxiablePolicy>>
-    : CommandCodeInfo<CommandCodeT>
 {
-    using DataType          = DataT;
-    using CommandCodeTraits = CommandCodeInfo<CommandCodeT>;
-
-    static_assert(requires { ApplicationIdT::hasFixedApplicationId; });
-    static_assert(requires { CommandCodeT::hasFixedCommandCode; });
+    using DataType = DataT;
 
     static constexpr bool          hasFixedApplicationId = ApplicationIdT::hasFixedApplicationId;
     static constexpr std::uint32_t applicationId         = []() consteval
@@ -110,8 +97,18 @@ struct MessageInfo<Message<DataT, ApplicationIdT, CommandCodeT, messageType, pro
             return std::uint32_t {0};
         }
     }();
-    static_assert(CommandCodeTraits::hasFixedCommandCode or not hasFixedApplicationId,
-                  "AnyCommandCode messages must use AnyApplicationId");
+    static constexpr bool          hasFixedCommandCode = CommandCodeT::hasFixedCommandCode;
+    static constexpr std::uint32_t commandCode         = []() consteval
+    {
+        if constexpr (CommandCodeT::hasFixedCommandCode)
+        {
+            return CommandCodeT::value;
+        }
+        else
+        {
+            return std::uint32_t {0};
+        }
+    }();
     static constexpr MessageType kind             = messageType;
     static constexpr bool        isRequest        = messageType == MessageType::Request;
     static constexpr bool        isError          = messageType == MessageType::Error;
@@ -126,9 +123,9 @@ struct MessageInfo<Message<DataT, ApplicationIdT, CommandCodeT, messageType, pro
                 return false;
             }
         }
-        if constexpr (CommandCodeTraits::hasFixedCommandCode)
+        if constexpr (hasFixedCommandCode)
         {
-            if (header.commandCode() != CommandCodeTraits::commandCode)
+            if (header.commandCode() != commandCode)
             {
                 return false;
             }
@@ -202,11 +199,12 @@ inline void MessageDeleter::operator()(BaseMessage* message) noexcept
 
 using BaseMessagePtr = yautils::intrusive::Ptr<BaseMessage>;
 
-template <class DataT,
-          class ApplicationIdT,
-          class CommandCodeT,
-          MessageType     messageType,
-          ProxiablePolicy proxiablePolicy>
+template <GroupedValue      DataT,
+          ApplicationIdType ApplicationIdT,
+          CommandCodeType   CommandCodeT,
+          MessageType       messageType,
+          ProxiablePolicy   proxiablePolicy>
+requires(CommandCodeT::hasFixedCommandCode or not ApplicationIdT::hasFixedApplicationId)
 class Message final : public BaseMessage, public DataT
 {
 public:
@@ -271,9 +269,8 @@ public:
                                                     bool          proxiable     = false,
                                                     bool          retransmitted = false,
                                                     ArenaPtr      arena         = {}) noexcept
+    requires MessageInfo<Message>::hasFixedApplicationId
     {
-        static_assert(MessageInfo<Message>::hasFixedApplicationId,
-                      "AnyApplicationId messages require createWithApplicationId()");
         using Info = MessageInfo<Message>;
         return createWithApplicationId(Info::applicationId,
                                        hopByHopId,
@@ -289,9 +286,8 @@ public:
                                                                      bool          proxiable     = false,
                                                                      bool          retransmitted = false,
                                                                      ArenaPtr      arena         = {}) noexcept
+    requires MessageInfo<Message>::hasFixedCommandCode
     {
-        static_assert(MessageInfo<Message>::hasFixedCommandCode,
-                      "AnyCommandCode messages require createWithApplicationIdAndCommandCode()");
         using Info = MessageInfo<Message>;
         return createWithApplicationIdAndCommandCode(applicationId,
                                                      Info::commandCode,

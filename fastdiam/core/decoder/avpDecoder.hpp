@@ -258,8 +258,7 @@ struct AvpValueDecoder<Time>
     }
 };
 
-template <class ValueT>
-requires std::is_enum_v<ValueT>
+template <Enum32 ValueT>
 struct AvpValueDecoder<ValueT>
 {
     [[nodiscard]] static ErrorPtr decode(const DiamHeader&           header,
@@ -268,7 +267,6 @@ struct AvpValueDecoder<ValueT>
                                          ValueT&                     out) noexcept
     {
         using UnderlyingType = std::underlying_type_t<ValueT>;
-        static_assert(sizeof(UnderlyingType) == 4);
         if (avp.value().size() != 4) [[unlikely]]
         {
             return invalidAvpValue(header, avp, arena);
@@ -285,7 +283,7 @@ struct AvpValueDecoder<ValueT>
     }
 };
 
-template <class DataT>
+template <GroupedValue DataT>
 void decodeAvpFields(DataT&                      data,
                      const DiamHeader&           header,
                      std::span<const std::byte>  bytes,
@@ -460,7 +458,7 @@ void decodeAvpField(DataT&                           data,
     M(32) M(33) M(34) M(35) M(36) M(37) M(38) M(39) M(40) M(41) M(42) M(43) M(44) M(45) M(46) M(47) \
     M(48) M(49) M(50) M(51) M(52) M(53) M(54) M(55) M(56) M(57) M(58) M(59) M(60) M(61) M(62) M(63)
 
-template <class DataT>
+template <GroupedValue DataT>
 [[gnu::always_inline]] inline void dispatchFieldIndex(std::size_t index,
                                                  DataT& data,
                                                  const DiamHeader& header,
@@ -469,7 +467,6 @@ template <class DataT>
                                                  typename AvpSchema<DataT>::Mask& seen,
                                                  ErrorPtr& error) noexcept
 {
-    static_assert(AvpSchema<DataT>::fieldCount <= 64, "field dispatch supports at most 64 fields");
     switch (index)
     {
 #define FASTDIAM_FIELD_DISPATCH_CASE(N) \
@@ -761,7 +758,7 @@ struct AvpDecoder
 };
 // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index, cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
-template <class DataT>
+template <GroupedValue DataT>
 void decodeAvpFields(DataT&                      data,
                      const DiamHeader&           header,
                      std::span<const std::byte>  bytes,
@@ -769,7 +766,6 @@ void decodeAvpFields(DataT&                      data,
                      yautils::allocators::Arena* arena,
                      ErrorPtr&                   error) noexcept
 {
-    static_assert(GroupedValue<DataT>, "decodeAvpFields<DataT> requires an aggregate of diameter fields");
     return AvpDecoder<DataT>::decode(data, header, bytes, dataOffset, arena, error);
 }
 }  // namespace details

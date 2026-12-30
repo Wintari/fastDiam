@@ -23,9 +23,9 @@ namespace fastdiam
 namespace details
 {
 template <std::unsigned_integral UIntT>
+requires(sizeof(UIntT) == 2 or sizeof(UIntT) == 4 or sizeof(UIntT) == 8)
 [[nodiscard]] constexpr UIntT swapBytes(UIntT value) noexcept
 {
-    static_assert(sizeof(UIntT) == 2 or sizeof(UIntT) == 4 or sizeof(UIntT) == 8);
     if constexpr (sizeof(UIntT) == 2)
     {
         return static_cast<UIntT>(__builtin_bswap16(value));
