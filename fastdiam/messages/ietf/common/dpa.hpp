@@ -21,7 +21,7 @@ struct DisconnectPeerAnswerData
     Optional<FailedAvpAvp>    failedAvp;
 };
 
-using DisconnectPeerAnswer = Message<DisconnectPeerAnswerData, ApplicationId<0>, CommandCode<282>, MessageType::Answer, false>;
+using DisconnectPeerAnswer = Message<DisconnectPeerAnswerData, ApplicationId<0>, CommandCode<282>, MessageType::Answer, ProxiablePolicy::NotAllowed>;
 
 }  // namespace fastdiam::common
 

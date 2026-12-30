@@ -41,7 +41,7 @@ struct ConfigurationInformationAnswerData
     Optional<SuggestedNetworkConfigurationAvp>                                                    suggestedNetworkConfiguration;
 };
 
-using ConfigurationInformationAnswer = Message<ConfigurationInformationAnswerData, ApplicationId<16777345>, CommandCode<8388718>, MessageType::Answer, true>;
+using ConfigurationInformationAnswer = Message<ConfigurationInformationAnswerData, ApplicationId<16777345>, CommandCode<8388718>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s6t
 

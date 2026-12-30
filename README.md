@@ -18,7 +18,7 @@
 - Декодер/энкодер с явным владением памятью (arena allocator).
 - `MessageRegistry` для статической маршрутизации по `(Application-ID, command code, kind)`.
 - PXY metadata в типе сообщения и проверка P-бита: `proxiableAllowed` следует из CCF; отказ при P=1 там, где PXY не предусмотрен.
-- RFC 6733 §7.2 generic error answer: общий `fastdiam::any::ErrorAnswerData` и один generic `fastdiam::any::ErrorAnswer` (`AnyApplicationId`, любой command code, E=1, `proxiableAllowed=true`).
+- RFC 6733 §7.2 generic error answer: общий `fastdiam::any::ErrorAnswerData` и один generic `fastdiam::any::ErrorAnswer` (`AnyApplicationId`, любой command code, E=1, `ProxiablePolicy::Allowed`).
 - V-бит AVP проверяется по vendor: V=1 с Vendor-ID 0 отклоняется; encoder выводит V из vendor.
 - Ошибки разбора — типизированный `Error`; `decodeMessage`/`decode<Registry>` возвращают `std::pair{message, error}` (на успехе `error == nullptr`). Сборка с `-fno-exceptions -fno-rtti`.
 - Воспроизводимый генератор с `--check` и `--strict-registry`.

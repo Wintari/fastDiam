@@ -36,7 +36,7 @@ struct AccountingAnswerData
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()> proxyInfo;
 };
 
-using AccountingAnswer = Message<AccountingAnswerData, AnyApplicationId, CommandCode<271>, MessageType::Answer, true>;
+using AccountingAnswer = Message<AccountingAnswerData, AnyApplicationId, CommandCode<271>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::any
 

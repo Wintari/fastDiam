@@ -27,7 +27,7 @@ struct ReAuthRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using ReAuthRequest = Message<ReAuthRequestData, AnyApplicationId, CommandCode<258>, MessageType::Request, true>;
+using ReAuthRequest = Message<ReAuthRequestData, AnyApplicationId, CommandCode<258>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::any
 

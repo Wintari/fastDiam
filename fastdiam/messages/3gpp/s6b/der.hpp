@@ -36,7 +36,7 @@ struct DiameterEapRequestData
     Optional<UeLocalIpAddressAvp>                                              ueLocalIpAddress;
 };
 
-using DiameterEapRequest = Message<DiameterEapRequestData, ApplicationId<16777272>, CommandCode<268>, MessageType::Request, true>;
+using DiameterEapRequest = Message<DiameterEapRequestData, ApplicationId<16777272>, CommandCode<268>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s6b
 

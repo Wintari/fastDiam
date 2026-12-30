@@ -37,7 +37,7 @@ using TestMessageA     = fastdiam::Message<fastdiam::TestMessageDataA,
                                            fastdiam::ApplicationId<16777251U>,
                                            fastdiam::CommandCode<316U>,
                                            fastdiam::MessageType::Request,
-                                           true>;
+                                           fastdiam::ProxiablePolicy::Allowed>;
 using TestMessageB     = fastdiam::Message<fastdiam::TestMessageDataB,
                                            fastdiam::ApplicationId<16777251U>,
                                            fastdiam::CommandCode<316U>,

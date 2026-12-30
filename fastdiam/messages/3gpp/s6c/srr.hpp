@@ -35,7 +35,7 @@ struct SendRoutingInfoForSmRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using SendRoutingInfoForSmRequest = Message<SendRoutingInfoForSmRequestData, ApplicationId<16777312>, CommandCode<8388647>, MessageType::Request, true>;
+using SendRoutingInfoForSmRequest = Message<SendRoutingInfoForSmRequestData, ApplicationId<16777312>, CommandCode<8388647>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s6c
 

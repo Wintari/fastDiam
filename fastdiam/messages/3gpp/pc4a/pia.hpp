@@ -35,7 +35,7 @@ struct ProseSubscriberInformationAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ProseSubscriberInformationAnswer = Message<ProseSubscriberInformationAnswerData, ApplicationId<16777336>, CommandCode<8388664>, MessageType::Answer, true>;
+using ProseSubscriberInformationAnswer = Message<ProseSubscriberInformationAnswerData, ApplicationId<16777336>, CommandCode<8388664>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::pc4a
 

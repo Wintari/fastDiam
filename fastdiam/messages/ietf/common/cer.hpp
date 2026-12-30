@@ -28,7 +28,7 @@ struct CapabilitiesExchangeRequestData
     Optional<FirmwareRevisionAvp>                                                        firmwareRevision;
 };
 
-using CapabilitiesExchangeRequest = Message<CapabilitiesExchangeRequestData, ApplicationId<0>, CommandCode<257>, MessageType::Request, false>;
+using CapabilitiesExchangeRequest = Message<CapabilitiesExchangeRequestData, ApplicationId<0>, CommandCode<257>, MessageType::Request, ProxiablePolicy::NotAllowed>;
 
 }  // namespace fastdiam::common
 

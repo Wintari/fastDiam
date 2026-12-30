@@ -29,7 +29,7 @@ struct DeleteSubscriberDataAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using DeleteSubscriberDataAnswer = Message<DeleteSubscriberDataAnswerData, ApplicationId<16777251>, CommandCode<320>, MessageType::Answer, true>;
+using DeleteSubscriberDataAnswer = Message<DeleteSubscriberDataAnswerData, ApplicationId<16777251>, CommandCode<320>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s6a
 

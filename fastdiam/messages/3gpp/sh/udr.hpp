@@ -46,7 +46,7 @@ struct ShUserDataRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using ShUserDataRequest = Message<ShUserDataRequestData, ApplicationId<16777217>, CommandCode<306>, MessageType::Request, true>;
+using ShUserDataRequest = Message<ShUserDataRequestData, ApplicationId<16777217>, CommandCode<306>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::sh
 

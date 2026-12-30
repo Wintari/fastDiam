@@ -28,7 +28,7 @@ struct MeIdentityCheckAnswerData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
 };
 
-using MeIdentityCheckAnswer = Message<MeIdentityCheckAnswerData, ApplicationId<16777252>, CommandCode<324>, MessageType::Answer, true>;
+using MeIdentityCheckAnswer = Message<MeIdentityCheckAnswerData, ApplicationId<16777252>, CommandCode<324>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s13
 

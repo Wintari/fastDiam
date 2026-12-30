@@ -52,7 +52,7 @@ struct DiameterEapRequestData
     Optional<TwanS2aFailureCauseAvp>                                           twanS2aFailureCause;
 };
 
-using DiameterEapRequest = Message<DiameterEapRequestData, ApplicationId<16777250>, CommandCode<268>, MessageType::Request, true>;
+using DiameterEapRequest = Message<DiameterEapRequestData, ApplicationId<16777250>, CommandCode<268>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::sta
 

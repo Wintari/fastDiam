@@ -36,7 +36,7 @@ struct MoForwardShortMessageRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using MoForwardShortMessageRequest = Message<MoForwardShortMessageRequestData, ApplicationId<16777313>, CommandCode<8388645>, MessageType::Request, true>;
+using MoForwardShortMessageRequest = Message<MoForwardShortMessageRequestData, ApplicationId<16777313>, CommandCode<8388645>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::sgd
 

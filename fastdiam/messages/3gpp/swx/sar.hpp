@@ -35,7 +35,7 @@ struct ServerAssignmentRequestData
     Optional<EmergencyServicesAvp>                                             emergencyServices;
 };
 
-using ServerAssignmentRequest = Message<ServerAssignmentRequestData, ApplicationId<16777265>, CommandCode<301>, MessageType::Request, true>;
+using ServerAssignmentRequest = Message<ServerAssignmentRequestData, ApplicationId<16777265>, CommandCode<301>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::swx
 

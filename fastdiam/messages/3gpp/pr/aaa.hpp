@@ -27,7 +27,7 @@ struct AaAnswerData
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()> proxyInfo;
 };
 
-using AaAnswer = Message<AaAnswerData, ApplicationId<16777230>, CommandCode<265>, MessageType::Answer, true>;
+using AaAnswer = Message<AaAnswerData, ApplicationId<16777230>, CommandCode<265>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::pr
 

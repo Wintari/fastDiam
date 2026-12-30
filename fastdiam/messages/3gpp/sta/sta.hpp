@@ -24,7 +24,7 @@ struct SessionTerminationAnswerData
     Repeated<LoadAvp, 0, std::numeric_limits<std::size_t>::max()> load;
 };
 
-using SessionTerminationAnswer = Message<SessionTerminationAnswerData, ApplicationId<16777250>, CommandCode<275>, MessageType::Answer, true>;
+using SessionTerminationAnswer = Message<SessionTerminationAnswerData, ApplicationId<16777250>, CommandCode<275>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::sta
 

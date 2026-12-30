@@ -46,7 +46,7 @@ struct DiameterEapAnswerData
     Optional<MpsPriorityAvp>                                                   mpsPriority;
 };
 
-using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777264>, CommandCode<268>, MessageType::Answer, true>;
+using DiameterEapAnswer = Message<DiameterEapAnswerData, ApplicationId<16777264>, CommandCode<268>, MessageType::Answer, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::swm
 

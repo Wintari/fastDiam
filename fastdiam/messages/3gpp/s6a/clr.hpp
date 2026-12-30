@@ -30,7 +30,7 @@ struct CancelLocationRequestData
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>       routeRecord;
 };
 
-using CancelLocationRequest = Message<CancelLocationRequestData, ApplicationId<16777251>, CommandCode<317>, MessageType::Request, true>;
+using CancelLocationRequest = Message<CancelLocationRequestData, ApplicationId<16777251>, CommandCode<317>, MessageType::Request, ProxiablePolicy::Allowed>;
 
 }  // namespace fastdiam::s6a
 
