@@ -8,7 +8,7 @@
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
 | Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc) |
-| Сгенерировано | 358 заголовков (34 reviewed source-файлов, 762 AVP, 156 message definitions, 82 Error-алиаса, 174 Grouped) |
+| Сгенерировано | 358 заголовков (34 reviewed source-файлов, 765 AVP, 156 message definitions, 82 Error-алиаса, 174 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности

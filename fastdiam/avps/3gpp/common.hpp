@@ -78,11 +78,12 @@ enum class AuthenticationMethod : std::uint32_t
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class CancellationType : std::uint32_t
 {
-    MmeUpdateProcedure     = 0,  // MME_UPDATE_PROCEDURE
-    SgsnUpdateProcedure    = 1,  // SGSN_UPDATE_PROCEDURE
-    SubscriptionWithdrawal = 2,  // SUBSCRIPTION_WITHDRAWAL
-    UpdateProcedureIwf     = 3,  // UPDATE_PROCEDURE_IWF
-    InitialAttachProcedure = 4,  // INITIAL_ATTACH_PROCEDURE
+    MmeUpdateProcedure          = 0,  // MME_UPDATE_PROCEDURE
+    SgsnUpdateProcedure         = 1,  // SGSN_UPDATE_PROCEDURE
+    SubscriptionWithdrawal      = 2,  // SUBSCRIPTION_WITHDRAWAL
+    UpdateProcedureIwf          = 3,  // UPDATE_PROCEDURE_IWF
+    InitialAttachProcedure      = 4,  // INITIAL_ATTACH_PROCEDURE
+    DisasterConditionTerminated = 5,  // DISASTER_CONDITION_TERMINATED
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
@@ -1020,6 +1021,19 @@ enum class IdrFlags : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class PlmnRatUsageControl : std::uint32_t
+{
+    RestrictionToGeranAccess  = 1U << 0,  // Restriction to GERAN access subjected to the serving PLMN operator policy
+    RestrictionToUtranAccess  = 1U << 1,  // Restriction to UTRAN access subjected to the serving PLMN operator policy
+    RestrictionToEUtranAccess = 1U << 2,  // Restriction to E-UTRAN access subjected to the serving PLMN operator policy
+    RestrictionToNrAccess     = 1U << 3,  // Restriction to NR access subjected to the serving PLMN operator policy
+    RestrictionToEUtranOverSatelliteAccess = 1U
+        << 4,  // Restriction to E-UTRAN over satellite access subjected to the serving PLMN operator policy
+    RestrictionToNrOverSatelliteAccess = 1U
+        << 5,  // Restriction to NR over satellite access subjected to the serving PLMN operator policy
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class ProseDirectAllowed : std::uint32_t
 {
     Announce                       = 1U << 0,  // Announce
@@ -1056,11 +1070,13 @@ enum class RtrFlags : std::uint32_t
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class SubscriptionDataFlags : std::uint32_t
 {
-    PsAndSmsOnlyServiceProvisionIndication       = 1U << 0,  // PS-And-SMS-Only-Service-Provision-Indication
-    SmsInSgsnAllowedIndication                   = 1U << 1,  // SMS-In-SGSN-Allowed-Indication
-    UserPlaneIntegrityProtection                 = 1U << 2,  // User Plane Integrity Protection
-    PdnConnectionRestricted                      = 1U << 3,  // PDN-Connection-Restricted
-    AcknowledgementOfDownlinkNasDataPdusDisabled = 1U << 4,  // Acknowledgement-Of-Downlink-NAS-Data PDUs disabled
+    PsAndSmsOnlyServiceProvisionIndication          = 1U << 0,  // PS-And-SMS-Only-Service-Provision-Indication
+    SmsInSgsnAllowedIndication                      = 1U << 1,  // SMS-In-SGSN-Allowed-Indication
+    UserPlaneIntegrityProtection                    = 1U << 2,  // User Plane Integrity Protection
+    PdnConnectionRestricted                         = 1U << 3,  // PDN-Connection-Restricted
+    AcknowledgementOfDownlinkNasDataPdusDisabled    = 1U << 4,  // Acknowledgement-Of-Downlink-NAS-Data PDUs disabled
+    TimeReferenceInformationDistributionIndication  = 1U << 5,  // Time-Reference-Information-Distribution-Indication
+    StoreForwardSatelliteOperationAllowedIndication = 1U << 6,  // Store-Forward-Satellite-Operation-Allowed-Indication
 };
 
 using AMsisdnAvp                = Avp<1643, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
@@ -1218,20 +1234,21 @@ using OcReductionPercentageAvp = Avp<627, 0, Unsigned32, AvpFlag::None, AvpFlag:
 using OcSequenceNumberAvp      = Avp<624, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
 using OcValidityDurationAvp    = Avp<625, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using OmcIdAvp                 = Avp<1466, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using OperatorDeterminedBarringAvp             = Avp<1425, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using OperatorNameAvp                          = Avp<126, 0, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using OriginatingSipUriAvp                     = Avp<3326, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using PagingTimeWindowLengthAvp                = Avp<1703, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using Pc5LinkAmbrAvp                           = Avp<1718, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
-using Pc5RangeAvp                              = Avp<1717, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
-using PdpAddressAvp                            = Avp<1227, 10415, Address, AvpFlag::None, AvpFlag::None>;
-using PdpTypeAvp                               = Avp<1470, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PeriodicTimeAvp                          = Avp<3117, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PortAvp                                  = Avp<530, 0, Integer32, AvpFlag::None, AvpFlag::None>;
-using PortEndAvp                               = Avp<533, 0, Integer32, AvpFlag::None, AvpFlag::None>;
-using PortStartAvp                             = Avp<532, 0, Integer32, AvpFlag::None, AvpFlag::None>;
-using PositioningMethodAvp                     = Avp<1659, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using PreferredDataModeAvp                     = Avp<1686, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using OperatorDeterminedBarringAvp = Avp<1425, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using OperatorNameAvp              = Avp<126, 0, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using OriginatingSipUriAvp         = Avp<3326, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using PagingTimeWindowLengthAvp    = Avp<1703, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using Pc5LinkAmbrAvp               = Avp<1718, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
+using Pc5RangeAvp                  = Avp<1717, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
+using PdpAddressAvp                = Avp<1227, 10415, Address, AvpFlag::None, AvpFlag::None>;
+using PdpTypeAvp                   = Avp<1470, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PeriodicTimeAvp              = Avp<3117, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PlmnRatUsageControlAvp       = Avp<1728, 10415, BitMask<PlmnRatUsageControl>, AvpFlag::None, AvpFlag::None>;
+using PortAvp                      = Avp<530, 0, Integer32, AvpFlag::None, AvpFlag::None>;
+using PortEndAvp                   = Avp<533, 0, Integer32, AvpFlag::None, AvpFlag::None>;
+using PortStartAvp                 = Avp<532, 0, Integer32, AvpFlag::None, AvpFlag::None>;
+using PositioningMethodAvp         = Avp<1659, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using PreferredDataModeAvp         = Avp<1686, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using PrimaryChargingCollectionFunctionNameAvp = Avp<621, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using PriorityLevelAvp                         = Avp<1046, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using ProseDirectAllowedAvp = Avp<3704, 10415, BitMask<ProseDirectAllowed>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -2655,6 +2672,7 @@ struct SubscriptionData
     Optional<CoreNetworkRestrictionsAvp>                                      coreNetworkRestrictions;
     Repeated<PagingTimeWindowAvp, 0, std::numeric_limits<std::size_t>::max()> pagingTimeWindow;
     Optional<SubscribedArpiAvp>                                               subscribedArpi;
+    Optional<PlmnRatUsageControlAvp>                                          plmnRatUsageControl;
     Optional<IabOperationPermissionAvp>                                       iabOperationPermission;
 };
 
