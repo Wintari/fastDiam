@@ -514,6 +514,13 @@ enum class OperationMode : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class Pc5RatType : std::uint32_t
+{
+    Lte = 0,  // LTE
+    Nr  = 1,  // NR
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class PdnConnectionContinuity : std::uint32_t
 {
     MaintainPdnConnection                             = 0,  // MAINTAIN-PDN-CONNECTION
@@ -1338,6 +1345,7 @@ using NonIpPdnTypeIndicatorAvp      = Avp<1681, 10415, NonIpPdnTypeIndicator, Av
 using NotificationToUeUserAvp       = Avp<1478, 10415, NotificationToUeUser, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using OcReportTypeAvp               = Avp<626, 0, OcReportType, AvpFlag::None, AvpFlag::None>;
 using OperationModeAvp              = Avp<1702, 10415, OperationMode, AvpFlag::None, AvpFlag::None>;
+using Pc5RatTypeAvp                 = Avp<4604, 10415, Pc5RatType, AvpFlag::None, AvpFlag::Mandatory>;
 using PdnConnectionContinuityAvp    = Avp<1690, 10415, PdnConnectionContinuity, AvpFlag::None, AvpFlag::None>;
 using PdnConnectivityStatusTypeAvp  = Avp<3182, 10415, PdnConnectivityStatusType, AvpFlag::None, AvpFlag::Mandatory>;
 using PdnGwAllocationTypeAvp        = Avp<1438, 10415, PdnGwAllocationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -2377,6 +2385,14 @@ struct Pc5QosFlow
 
 using Pc5QosFlowAvp = Avp<1712, 10415, Pc5QosFlow, AvpFlag::None, AvpFlag::None>;
 
+struct PlmnAllowedPc5Rats
+{
+    Required<VisitedPlmnIdAvp>                                          visitedPlmnId;
+    Repeated<Pc5RatTypeAvp, 1, std::numeric_limits<std::size_t>::max()> pc5RatType;
+};
+
+using PlmnAllowedPc5RatsAvp = Avp<4603, 10415, PlmnAllowedPc5Rats, AvpFlag::None, AvpFlag::Mandatory>;
+
 struct PagingTimeWindow
 {
     Required<OperationModeAvp>          operationMode;
@@ -2516,10 +2532,19 @@ struct TeleserviceList
 
 using TeleserviceListAvp = Avp<1486, 10415, TeleserviceList, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
+struct V2xPc5AllowedPlmn
+{
+    Repeated<VisitedPlmnIdAvp, 0, std::numeric_limits<std::size_t>::max()>      visitedPlmnId;
+    Repeated<PlmnAllowedPc5RatsAvp, 0, std::numeric_limits<std::size_t>::max()> plmnAllowedPc5Rats;
+};
+
+using V2xPc5AllowedPlmnAvp = Avp<4600, 10415, V2xPc5AllowedPlmn, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
 struct V2xSubscriptionData
 {
-    Optional<V2xPermissionAvp> v2xPermission;
-    Optional<UePc5AmbrAvp>     uePc5Ambr;
+    Optional<V2xPermissionAvp>     v2xPermission;
+    Optional<UePc5AmbrAvp>         uePc5Ambr;
+    Optional<V2xPc5AllowedPlmnAvp> v2xPc5AllowedPlmn;
 };
 
 using V2xSubscriptionDataAvp = Avp<1688, 10415, V2xSubscriptionData, AvpFlag::None, AvpFlag::None>;

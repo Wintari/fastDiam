@@ -7,8 +7,8 @@
 | Язык | C++20 |
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
-| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a) |
-| Сгенерировано | 331 заголовок (32 reviewed source-файлов, 757 AVP, 144 message definitions, 174 Grouped) |
+| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4) |
+| Сгенерировано | 348 заголовков (33 reviewed source-файлов, 762 AVP, 152 message definitions, 176 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности
@@ -36,6 +36,7 @@
 | TS 29.109 | Zh/Zn/Zpn protocol details | `zh` (16777221), `zn` (16777220), `zpn` (16777268) |
 | TS 29.234 | Wx/Pr protocol details (V11.2.0 — последняя доступная версия) | `wx` (16777219), `pr` (16777230); Wa/Wd/Wm/Wg вне scope |
 | TS 29.344 | PC4a protocol details | `pc4a` (16777336) |
+| TS 29.388 | V4 protocol details | `v4` (16777355) |
 | TS 29.228 | Cx/Dx flows and IE contents | reference-only: собственных Diameter-грамматических определений нет |
 | TS 29.230 | Application-/command-/AVP-code registry | только validation |
 
@@ -79,6 +80,7 @@ fastdiam/
 - TS 29.173: `Serving-Node` и `Additional-Serving-Node` объединяют optional-поля TS29.336 и TS29.173; `LCS-Capabilities-Sets` остаётся raw `Unsigned32` (его биты делегированы TS 29.002).
 - TS 29.109: Zpn CCF placeholder-коды разрешены по §6.0/§6.1 и TS29.230 (command 312, app 16777268); BIA CCF опечатка исправлена на `Bootstrapping-Info-Answer`; registry 402 alias: `NAF-Id` ← `NAF-Hostname`.
 - TS 29.344 V18.1.0: 10 messages, 8 AVP, 3 Grouped, 4 bitmask catalogs; flags 3708 приняты provisional MV (в TS29.344 отсутствуют); per-app M-bit overrides для 5 reused AVP пока не выражаются — отмечено как ограничение.
+- TS 29.388 V18.1.0: 8 messages в namespace `v4`, 5 V4 AVP, 2 Grouped; `V2X-Subscription-Data` расширен optional `V2X-PC5-Allowed-PLMN` как union с TS 29.272; 2 flag-каталога / 6 bits и 1 enum (PC5-RAT-Type).
 - TS 29.234 V11.2.0: покрыты только Wx/Pr; RTR/RTA добавлены по exact-copy Cx §6.4.4 с исключением Public-Identity; недостающие RFC4005 prerequisites добавлены в rfc4005.md; `Charging-Characteristics` приведён к Integer32.
 - Строгий контракт Rel-18: wildcard `*[ AVP ]` проверяется в грамматике, но не создаёт полей в Data. Неизвестный mandatory AVP даёт `UnknownMandatoryAvpError`; неизвестный optional — игнорируется.
 
