@@ -127,6 +127,17 @@ private:
     std::uint8_t               flagsValue        = 0;
 };
 
+[[nodiscard]] inline AvpContext avpContextFromView(const AvpFrameMeta& avp) noexcept
+{
+    return AvpContext {
+        AvpKey {avp.code(), avp.vendor()},
+        avp.flags(),
+        avp.length(),
+        static_cast<std::uint32_t>(avp.offset()),
+        avp.length()
+    };
+}
+
 // Cold error construction must not inflate the per-AVP header parser.
 [[nodiscard, gnu::noinline]] inline ErrorPtr invalidAvpLengthError(const DiamHeader&           header,
                                                                    std::span<const std::byte>  bytes,
