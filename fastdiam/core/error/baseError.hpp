@@ -17,7 +17,6 @@
 namespace fastdiam
 {
 
-
 using ArenaPtr = yautils::intrusive::Ptr<yautils::allocators::Arena>;
 
 enum class ErrorCode : std::uint8_t

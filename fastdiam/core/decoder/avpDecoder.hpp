@@ -270,6 +270,86 @@ struct AvpDecoder
     using Schema                            = AvpSchema<DataT>;
     static constexpr std::size_t fieldCount = Schema::fieldCount;
 
+    static void handleAvp(DataT&                      data,
+                          const DiamHeader&           header,
+                          const AvpFrameMeta&         avp,
+                          AvpFieldLookup              field,
+                          yautils::allocators::Arena* arena,
+                          typename Schema::Mask&      seenMask,
+                          ErrorPtr&                   error) noexcept
+    {
+        if (field.index != 0xFFU) [[likely]]
+        {
+            if ((avp.flags() & field.flagsMask) != (field.flags & field.flagsMask)) [[unlikely]]
+            {
+                if (not error)
+                {
+                    error = InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+                }
+                return;
+            }
+            if (not field.isRepeated and (seenMask & (std::uint64_t {1} << field.index)) != 0) [[unlikely]]
+            {
+                if (not error)
+                {
+                    error = AvpOccursTooManyTimesError::create(header, avpContextFromView(avp), 1U, ArenaPtr(arena));
+                }
+                return;
+            }
+            dispatchFieldIndex(field.index, data, header, avp, arena, seenMask, error);
+            return;
+        }
+        if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
+        {
+            if (not error)
+            {
+                error = UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
+            }
+            return;
+        }
+        if constexpr (Schema::hasWildcard)
+        {
+            dispatchFieldIndex(Schema::wildcardIndex, data, header, avp, arena, seenMask, error);
+        }
+    }
+
+    static void finalize(DataT&                      data,
+                         const DiamHeader&           header,
+                         yautils::allocators::Arena* arena,
+                         typename Schema::Mask       seenMask,
+                         ErrorPtr&                   error) noexcept
+    {
+        if (error) [[unlikely]]
+        {
+            return;
+        }
+
+        const auto missing = Schema::requiredMask & ~seenMask;
+        if (missing != 0) [[unlikely]]
+        {
+            for (std::size_t index = 0; index < fieldCount; ++index)
+            {
+                if ((missing & (std::uint64_t {1} << index)) == 0)
+                {
+                    continue;
+                }
+                const auto& info = Schema::fields[index];
+                const auto  key  = AvpKey {keyCode(info.key), keyVendor(info.key)};
+                error            = MissingRequiredAvpError::create(header, key, ArenaPtr(arena));
+                return;
+            }
+        }
+
+        auto checkRepeated = [&error, &header, arena](const auto& field)
+        {
+            if (not error)
+            {
+                error = repeatedMinimumError(field, header, arena);
+            }
+        };
+        yautils::forEachField(data, [&](auto&... fields) { (checkRepeated(fields), ...); });
+    }
+
     static void decode(DataT&                      data,
                        const DiamHeader&           header,
                        std::span<const std::byte>  bytes,
@@ -380,44 +460,7 @@ struct AvpDecoder
                                                    paddedLength,
                                                    bytes.subspan(offset + headerSize, avpLength - headerSize),
                                                    dataOffset + offset};
-                    if (fieldValue.index != 0xFFU) [[likely]]
-                    {
-                        if ((avp.flags() & fieldValue.flagsMask) != (fieldValue.flags & fieldValue.flagsMask))
-                            [[unlikely]]
-                        {
-                            if (not error)
-                            {
-                                error = InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
-                            }
-                            offset += paddedLength;
-                            continue;
-                        }
-                        if (not fieldValue.isRepeated and (seenMask & (std::uint64_t {1} << fieldValue.index)) != 0)
-                            [[unlikely]]
-                        {
-                            if (not error)
-                            {
-                                error = AvpOccursTooManyTimesError::create(header,
-                                                                           avpContextFromView(avp),
-                                                                           1U,
-                                                                           ArenaPtr(arena));
-                            }
-                            offset += paddedLength;
-                            continue;
-                        }
-                        dispatchFieldIndex(fieldValue.index, data, header, avp, arena, seenMask, error);
-                    }
-                    else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
-                    {
-                        if (not error)
-                        {
-                            error = UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
-                        }
-                    }
-                    else if constexpr (Schema::hasWildcard)
-                    {
-                        dispatchFieldIndex(Schema::wildcardIndex, data, header, avp, arena, seenMask, error);
-                    }
+                    handleAvp(data, header, avp, fieldValue, arena, seenMask, error);
                 }
                 offset += paddedLength;
             }
@@ -434,74 +477,11 @@ struct AvpDecoder
                                                          paddedLength,
                                                          bytes.subspan(entry.valueOffset, entry.length - headerSize),
                                                          entry.offset};
-                if (entry.field.index != 0xFFU) [[likely]]
-                {
-                    const auto& field = entry.field;
-                    if ((avp.flags() & field.flagsMask) != (field.flags & field.flagsMask)) [[unlikely]]
-                    {
-                        if (not error)
-                        {
-                            error = InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
-                        }
-                        continue;
-                    }
-                    if (not field.isRepeated and (seenMask & (std::uint64_t {1} << field.index)) != 0) [[unlikely]]
-                    {
-                        if (not error)
-                        {
-                            error = AvpOccursTooManyTimesError::create(header,
-                                                                       avpContextFromView(avp),
-                                                                       1U,
-                                                                       ArenaPtr(arena));
-                        }
-                        continue;
-                    }
-                    dispatchFieldIndex(field.index, data, header, avp, arena, seenMask, error);
-                }
-                else if (avp.hasFlag(AvpFlag::Mandatory)) [[unlikely]]
-                {
-                    if (not error)
-                    {
-                        error = UnknownMandatoryAvpError::create(header, avpContextFromView(avp), ArenaPtr(arena));
-                    }
-                }
-                else if constexpr (Schema::hasWildcard)
-                {
-                    dispatchFieldIndex(Schema::wildcardIndex, data, header, avp, arena, seenMask, error);
-                }
+                handleAvp(data, header, avp, entry.field, arena, seenMask, error);
             }
         }
 
-        if (error) [[unlikely]]
-        {
-            return;
-        }
-
-        const auto missing = Schema::requiredMask & ~seenMask;
-        if (missing != 0) [[unlikely]]
-        {
-            for (std::size_t index = 0; index < fieldCount; ++index)
-            {
-                if ((missing & (std::uint64_t {1} << index)) == 0)
-                {
-                    continue;
-                }
-                const auto& info = Schema::fields[index];
-                const auto  key  = AvpKey {keyCode(info.key), keyVendor(info.key)};
-                error            = MissingRequiredAvpError::create(header, key, ArenaPtr(arena));
-                return;
-            }
-        }
-
-        auto checkRepeated = [&error, &header, arena](const auto& field)
-        {
-            if (not error)
-            {
-                error = repeatedMinimumError(field, header, arena);
-            }
-        };
-        yautils::forEachField(data, [&](auto&... fields) { (checkRepeated(fields), ...); });
-        return;
+        finalize(data, header, arena, seenMask, error);
     }
 };
 // NOLINTEND(cppcoreguidelines-pro-bounds-constant-array-index, cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
