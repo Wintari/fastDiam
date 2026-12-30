@@ -529,14 +529,15 @@ struct AvpDecoder
         while (offset < bytes.size())
         {
             std::size_t count = 0;
-            ErrorPtr    frameError;
             while (count < scanCapacity and offset < bytes.size())
             {
                 const auto remaining = bytes.subspan(offset);
                 if (remaining.size() < 8) [[unlikely]]
                 {
-                    frameError = invalidAvpLengthError(header, remaining, arena, dataOffset + offset, AvpKey {}, 0, 0);
-                    break;
+                    error = error
+                                ? error
+                                : invalidAvpLengthError(header, remaining, arena, dataOffset + offset, AvpKey {}, 0, 0);
+                    return error;
                 }
 
                 const auto    code      = loadBigEndian<std::uint32_t>(remaining.first(4));
@@ -552,16 +553,28 @@ struct AvpDecoder
                 const auto headerSize = hasVendor ? 12U : 8U;
                 if (avpLength < headerSize or avpLength > remaining.size()) [[unlikely]]
                 {
-                    frameError =
-                        invalidAvpLengthError(header, remaining, arena, dataOffset + offset, key, flags, avpLength);
-                    break;
+                    error = error ? error
+                                  : invalidAvpLengthError(header,
+                                                          remaining,
+                                                          arena,
+                                                          dataOffset + offset,
+                                                          key,
+                                                          flags,
+                                                          avpLength);
+                    return error;
                 }
                 const auto paddedLength = avpPaddedLength(avpLength);
                 if (paddedLength > remaining.size()) [[unlikely]]
                 {
-                    frameError =
-                        invalidAvpLengthError(header, remaining, arena, dataOffset + offset, key, flags, avpLength);
-                    break;
+                    error = error ? error
+                                  : invalidAvpLengthError(header,
+                                                          remaining,
+                                                          arena,
+                                                          dataOffset + offset,
+                                                          key,
+                                                          flags,
+                                                          avpLength);
+                    return error;
                 }
                 if (hasVendor and vendor == 0U) [[unlikely]]
                 {
@@ -572,10 +585,8 @@ struct AvpDecoder
                                                    paddedLength,
                                                    bytes.subspan(offset + headerSize, avpLength - headerSize),
                                                    dataOffset + offset};
-                    if (not error)
-                    {
-                        error = InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
-                    }
+                    error =
+                        error ? error : InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
                     return error;
                 }
 
@@ -608,22 +619,19 @@ struct AvpDecoder
                         if ((avp.flags() & fieldValue.flagsMask) != (fieldValue.flags & fieldValue.flagsMask))
                             [[unlikely]]
                         {
-                            if (not error)
-                            {
-                                error = InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
-                            }
+                            error =
+                                error ? error
+                                      : InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
                             return error;
                         }
                         if (not fieldValue.isRepeated and (seenMask & (std::uint64_t {1} << fieldValue.index)) != 0)
                             [[unlikely]]
                         {
-                            if (not error)
-                            {
-                                error = AvpOccursTooManyTimesError::create(header,
-                                                                           avpContextFromView(avp),
-                                                                           1U,
-                                                                           ArenaPtr(arena));
-                            }
+                            error = error ? error
+                                          : AvpOccursTooManyTimesError::create(header,
+                                                                               avpContextFromView(avp),
+                                                                               1U,
+                                                                               ArenaPtr(arena));
                             return error;
                         }
                         auto dispatchError = dispatchFieldIndex(fieldValue.index, data, header, avp, arena, seenMask);
@@ -687,21 +695,17 @@ struct AvpDecoder
                     const auto& field = entry.field;
                     if ((avp.flags() & field.flagsMask) != (field.flags & field.flagsMask)) [[unlikely]]
                     {
-                        if (not error)
-                        {
-                            error = InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
-                        }
+                        error = error ? error
+                                      : InvalidAvpFlagsError::create(header, avpContextFromView(avp), ArenaPtr(arena));
                         return error;
                     }
                     if (not field.isRepeated and (seenMask & (std::uint64_t {1} << field.index)) != 0) [[unlikely]]
                     {
-                        if (not error)
-                        {
-                            error = AvpOccursTooManyTimesError::create(header,
-                                                                       avpContextFromView(avp),
-                                                                       1U,
-                                                                       ArenaPtr(arena));
-                        }
+                        error = error ? error
+                                      : AvpOccursTooManyTimesError::create(header,
+                                                                           avpContextFromView(avp),
+                                                                           1U,
+                                                                           ArenaPtr(arena));
                         return error;
                     }
                     auto dispatchError = dispatchFieldIndex(field.index, data, header, avp, arena, seenMask);
@@ -741,15 +745,6 @@ struct AvpDecoder
                         }
                     }
                 }
-            }
-
-            if (frameError) [[unlikely]]
-            {
-                if (not error)
-                {
-                    error = std::move(frameError);
-                }
-                return error;
             }
         }
 
