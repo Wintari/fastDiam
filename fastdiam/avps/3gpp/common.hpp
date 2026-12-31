@@ -2004,6 +2004,19 @@ enum class ReachabilityType : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class ReportingTrigger : std::uint32_t
+{
+    Periodical                               = 1U << 0,  // Periodical
+    EventA2ForLteAndNr                       = 1U << 1,  // Event A2 for LTE and NR
+    Event1fForUmts                           = 1U << 2,  // Event 1f for UMTS
+    Event1iForUmts128McpsTdd                 = 1U << 3,  // Event 1i for UMTS 1.28 Mcps TDD
+    A2EventTriggeredPeriodicForLteAndNr      = 1U << 4,  // A2 event triggered periodic for LTE and NR
+    AllConfiguredRrmEventTriggersForLteAndNr = 1U << 5,  // All configured RRM event triggers for LTE and NR
+    AllConfiguredRrmEventTriggersForUmts     = 1U << 6,  // All configured RRM event triggers for UMTS
+    Reserved                                 = 1U << 7,  // Reserved
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class RtrFlags : std::uint32_t
 {
     ReferenceLocationInformationChange = 1U << 0,  // Reference Location Information change
@@ -2317,7 +2330,7 @@ using ReferenceIdValidityTimeAvp                  = Avp<3148, 10415, Time, AvpFl
 using ReferenceNumberAvp                          = Avp<3007, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using RegionalSubscriptionZoneCodeAvp             = Avp<1446, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ReportingTimeStampAvp                       = Avp<3175, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
-using ReportingTriggerAvp                         = Avp<1626, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using ReportingTriggerAvp                         = Avp<1626, 10415, BitMask<ReportingTrigger>, AvpFlag::None, AvpFlag::None>;
 using RequestedPartyAddressAvp                    = Avp<1251, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using RequestedRetransmissionTimeAvp              = Avp<3331, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
 using ResetIdAvp                                  = Avp<1670, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
