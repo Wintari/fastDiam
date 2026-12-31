@@ -1524,6 +1524,16 @@ enum class IdrFlags : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class LcsCapabilitiesSets : std::uint32_t
+{
+    LcsCapabilitySet1 = 1U << 0,  // Core network signalling capability set1: LCS Release98 or Release99 version
+    LcsCapabilitySet2 = 1U << 1,  // Core network signalling capability set2: LCS Release4
+    LcsCapabilitySet3 = 1U << 2,  // Core network signalling capability set3: LCS Release5
+    LcsCapabilitySet4 = 1U << 3,  // Core network signalling capability set4: LCS Release6
+    LcsCapabilitySet5 = 1U << 4,  // Core network signalling capability set5: LCS Release7 or later version
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class MonitoringFlags : std::uint32_t
 {
     ExcludeServiceDataFlowsFromUsageMonitoring = 1U << 0,  // Enable/disable excluding service data flow(s) from the usage monitoring for all traffic of the IP-CAN session
@@ -1750,7 +1760,7 @@ using IpSmGwNumberAvp                             = Avp<3100, 10415, OctetString
 using IpSmGwRealmAvp                              = Avp<3112, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using KeyExpirytimeAvp                            = Avp<404, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using LastUeActivityTimeAvp                       = Avp<1494, 10415, Time, AvpFlag::None, AvpFlag::None>;
-using LcsCapabilitiesSetsAvp                      = Avp<2404, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using LcsCapabilitiesSetsAvp                      = Avp<2404, 10415, BitMask<LcsCapabilitiesSets>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using LineIdentifierAvp                           = Avp<500, 13019, OctetString, AvpFlag::None, AvpFlag::None>;
 using ListOfMeasurementsAvp                       = Avp<1625, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using LmsiAvp                                     = Avp<2400, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;

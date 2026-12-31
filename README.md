@@ -115,6 +115,7 @@ fastdiam/
 - TS 29.215 V19.0.0: 16 сообщений (S9 6, S9a 6, S9a* 4) в namespace s9/s9a/s9astar; 9 AVP, 2 Grouped, 4 enum-каталога (7 значений). Попутно исправлено обрезание CCF-полей с квантификаторами в TS29.212/29.214 и добавлены пропущенные Routing-Rule-Install (1081) и 3GPP-Selection-Mode (12).
 - TS 29.217 V19.0.0: 6 сообщений (NRR/NRA, ARR/ARA, MUR/MUA) в namespace `np` (app-id 16777342); 14 AVP, 4 Grouped, 2 flag-каталога (33 bits).
 - TS 29.219 V19.0.0: 6 сообщений (SLR/SLA, SNR/SNA, STR/STA) в namespace `sy` (app-id 16777302); 7 AVP, 2 Grouped, 1 enum (2 значения), 1 flag-каталог (2 bits); registry-тип Policy-Counter-Identifier исправлен на UTF8String.
+- TS 29.002 V19.1.0 (dependency-only): flag-каталог `LCS-Capabilities-Sets` (AVP 2404, TS29.173) — bits 0–4: LCS Release 98/99, Release 4, 5, 6 и 7+.
 - TS 29.234 V11.2.0: покрыты только Wx/Pr; RTR/RTA добавлены по exact-copy Cx §6.4.4 с исключением Public-Identity; недостающие RFC4005 prerequisites добавлены в rfc4005.md; `Charging-Characteristics` приведён к Integer32.
 - RFC 6733: `Inband-Security-Id` имеет MUST M; `Proxy-Info` CCF содержит `*[ AVP ]`; source citations первых 18 AVP и 3 групп исправлены. V-бит с Vendor-ID 0 отклоняется; P-бит проверяется по PXY metadata.
 - RFC 6733 §7.2: generic `answer-message` генерируется как один `fastdiam::any::ErrorAnswer`; пользователь добавляет его в MessageRegistry один раз, а decode находит по E-flag через wildcard-маршрут по app-id и command-code.
