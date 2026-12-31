@@ -15,21 +15,6 @@
 namespace fastdiam
 {
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class IpCanType : std::uint32_t
-{
-    ThreeGppGprs   = 0,  // 3GPP-GPRS
-    Docsis         = 1,  // DOCSIS
-    Xdsl           = 2,  // xDSL
-    Wimax          = 3,  // WiMAX
-    ThreeGpp2      = 4,  // 3GPP2
-    ThreeGppEps    = 5,  // 3GPP-EPS
-    NonThreeGppEps = 6,  // Non-3GPP-EPS
-    Fba            = 7,  // FBA
-    ThreeGpp5gs    = 8,  // 3GPP-5GS
-    NonThreeGpp5gs = 9,  // Non-3GPP-5GS
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class MbmsStartstopIndication : std::uint32_t
 {
     Start     = 0,  // START
@@ -38,16 +23,8 @@ enum class MbmsStartstopIndication : std::uint32_t
     Heartbeat = 3,  // HEARTBEAT
 };
 
-using ApnAggregateMaxBitrateDlAvp       = Avp<1040, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ApnAggregateMaxBitrateUlAvp       = Avp<1041, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using CommonTunnelEndpointIdentifierAvp = Avp<3524, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using ExtendedApnAmbrDlAvp              = Avp<2848, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ExtendedApnAmbrUlAvp              = Avp<2849, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ExtendedGbrDlAvp                  = Avp<2850, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ExtendedGbrUlAvp                  = Avp<2851, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using FecRequestAvp                     = Avp<3525, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using GuaranteedBitrateDlAvp            = Avp<1025, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using GuaranteedBitrateUlAvp            = Avp<1026, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MbmsCellListAvp                   = Avp<934, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using MbmsEnbIpMulticastAddressAvp      = Avp<3520, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
 using MbmsEnbIpv6MulticastAddressAvp    = Avp<3521, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
@@ -59,20 +36,7 @@ using RohcFullHeaderPeriodicityAvp      = Avp<3527, 10415, Float32, AvpFlag::Non
 using RohcMaxCidAvp                     = Avp<3532, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using RohcProfileAvp                    = Avp<3528, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using TmgiNumberAvp                     = Avp<3516, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using IpCanTypeAvp                      = Avp<1027, 10415, IpCanType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MbmsStartstopIndicationAvp        = Avp<902, 10415, MbmsStartstopIndication, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
-struct ConditionalApnAggregateMaxBitrate
-{
-    Optional<ApnAggregateMaxBitrateUlAvp>                              apnAggregateMaxBitrateUl;
-    Optional<ApnAggregateMaxBitrateDlAvp>                              apnAggregateMaxBitrateDl;
-    Optional<ExtendedApnAmbrUlAvp>                                     extendedApnAmbrUl;
-    Optional<ExtendedApnAmbrDlAvp>                                     extendedApnAmbrDl;
-    Repeated<IpCanTypeAvp, 0, std::numeric_limits<std::size_t>::max()> ipCanType;
-    Repeated<RatTypeAvp, 0, std::numeric_limits<std::size_t>::max()>   ratType;
-};
-
-using ConditionalApnAggregateMaxBitrateAvp = Avp<2818, 10415, ConditionalApnAggregateMaxBitrate, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct LocalM1Information
 {
@@ -92,28 +56,6 @@ struct LocalMb2UInformation
 };
 
 using LocalMb2UInformationAvp = Avp<3519, 10415, LocalMb2UInformation, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct QosInformation
-{
-    Optional<QosClassIdentifierAvp>                                                            qosClassIdentifier;
-    Optional<MaxRequestedBandwidthUlAvp>                                                       maxRequestedBandwidthUl;
-    Optional<MaxRequestedBandwidthDlAvp>                                                       maxRequestedBandwidthDl;
-    Optional<ExtendedMaxRequestedBwUlAvp>                                                      extendedMaxRequestedBwUl;
-    Optional<ExtendedMaxRequestedBwDlAvp>                                                      extendedMaxRequestedBwDl;
-    Optional<GuaranteedBitrateUlAvp>                                                           guaranteedBitrateUl;
-    Optional<GuaranteedBitrateDlAvp>                                                           guaranteedBitrateDl;
-    Optional<ExtendedGbrUlAvp>                                                                 extendedGbrUl;
-    Optional<ExtendedGbrDlAvp>                                                                 extendedGbrDl;
-    Optional<BearerIdentifierAvp>                                                              bearerIdentifier;
-    Optional<AllocationRetentionPriorityAvp>                                                   allocationRetentionPriority;
-    Optional<ApnAggregateMaxBitrateUlAvp>                                                      apnAggregateMaxBitrateUl;
-    Optional<ApnAggregateMaxBitrateDlAvp>                                                      apnAggregateMaxBitrateDl;
-    Optional<ExtendedApnAmbrUlAvp>                                                             extendedApnAmbrUl;
-    Optional<ExtendedApnAmbrDlAvp>                                                             extendedApnAmbrDl;
-    Repeated<ConditionalApnAggregateMaxBitrateAvp, 0, std::numeric_limits<std::size_t>::max()> conditionalApnAggregateMaxBitrate;
-};
-
-using QosInformationAvp = Avp<1016, 10415, QosInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct RohcRequest
 {

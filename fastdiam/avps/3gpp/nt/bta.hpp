@@ -16,7 +16,6 @@ namespace fastdiam
 {
 
 using PcrfAddressAvp = Avp<2207, 10415, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RatingGroupAvp = Avp<432, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct TransferPolicy
 {

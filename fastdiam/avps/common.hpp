@@ -48,6 +48,7 @@ enum class TerminationCause : std::uint32_t
 using AcctApplicationIdAvp    = Avp<259, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AcctInterimIntervalAvp  = Avp<85, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AuthApplicationIdAvp    = Avp<258, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ClassAvp                = Avp<25, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using DestinationHostAvp      = Avp<293, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using DestinationRealmAvp     = Avp<283, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ErrorMessageAvp         = Avp<281, 0, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;

@@ -4,19 +4,6 @@
 #ifndef FASTDIAM_AVPS_3GPP_T6A_CMA_HPP
 #define FASTDIAM_AVPS_3GPP_T6A_CMA_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/3gpp/t6a/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-
-using PdnConnectionChargingIdAvp = Avp<2050, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
-}
 
 #endif

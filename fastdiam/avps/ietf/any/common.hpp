@@ -4,19 +4,6 @@
 #ifndef FASTDIAM_AVPS_IETF_ANY_COMMON_HPP
 #define FASTDIAM_AVPS_IETF_ANY_COMMON_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/ietf/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-
-using ClassAvp = Avp<25, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
-}
 
 #endif
