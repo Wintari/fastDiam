@@ -493,6 +493,13 @@ enum class MonteLocationType : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class MtcErrorDiagnostic : std::uint32_t
+{
+    OriginalMessageNotDeleted = 0,  // ORIGINAL_MESSAGE_NOT_DELETED
+    NewMessageNotStored       = 1,  // NEW_MESSAGE_NOT_STORED
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class Negated : std::uint32_t
 {
     False = 0,  // False
@@ -1274,11 +1281,13 @@ using OcPeerAlgoAvp                               = Avp<648, 0, Unsigned64, AvpF
 using OcReductionPercentageAvp                    = Avp<627, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using OcSequenceNumberAvp                         = Avp<624, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
 using OcValidityDurationAvp                       = Avp<625, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using OldReferenceNumberAvp                       = Avp<3011, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using OmcIdAvp                                    = Avp<1466, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using OperatorDeterminedBarringAvp                = Avp<1425, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using OperatorNameAvp                             = Avp<126, 0, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using OriginatingSipUriAvp                        = Avp<3326, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using PagingTimeWindowLengthAvp                   = Avp<1703, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using PayloadAvp                                  = Avp<3004, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using Pc5LinkAmbrAvp                              = Avp<1718, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
 using Pc5RangeAvp                                 = Avp<1717, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
 using PdpAddressAvp                               = Avp<1227, 10415, Address, AvpFlag::None, AvpFlag::None>;
@@ -1303,6 +1312,7 @@ using RatFrequencySelectionPriorityIdAvp          = Avp<1440, 10415, Unsigned32,
 using ReachabilityTypeAvp                         = Avp<3132, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ReasonInfoAvp                               = Avp<617, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ReferenceIdValidityTimeAvp                  = Avp<3148, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ReferenceNumberAvp                          = Avp<3007, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using RegionalSubscriptionZoneCodeAvp             = Avp<1446, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ReportingTimeStampAvp                       = Avp<3175, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
 using ReportingTriggerAvp                         = Avp<1626, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
@@ -1346,6 +1356,12 @@ using SipNumberAuthItemsAvp                       = Avp<607, 10415, Unsigned32, 
 using SmCauseAvp                                  = Avp<4305, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SmRpSmeaAvp                                 = Avp<3309, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SmRpUiAvp                                   = Avp<3301, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using Smsf3gppNameAvp                             = Avp<3340, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using Smsf3gppNumberAvp                           = Avp<3338, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using Smsf3gppRealmAvp                            = Avp<3342, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using SmsfNon3gppNameAvp                          = Avp<3341, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
+using SmsfNon3gppNumberAvp                        = Avp<3339, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using SmsfNon3gppRealmAvp                         = Avp<3343, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
 using SoftwareVersionAvp                          = Avp<1403, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SourceidAvp                                 = Avp<649, 0, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
 using SsCodeAvp                                   = Avp<1476, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1380,6 +1396,7 @@ using UiccKeyMaterialAvp                          = Avp<406, 10415, OctetString,
 using UserIdAvp                                   = Avp<1444, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
 using UserLocationInfoTimeAvp                     = Avp<2812, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
 using V2xPermissionAvp                            = Avp<1689, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using ValidityTimeAvp                             = Avp<448, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using VisitedNetworkIdentifierAvp                 = Avp<600, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using VisitedPlmnIdAvp                            = Avp<1407, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using WildcardedPublicIdentityAvp                 = Avp<634, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
@@ -1435,6 +1452,7 @@ using MeasurementPeriodLteAvp                     = Avp<1655, 10415, Measurement
 using MeasurementPeriodUmtsAvp                    = Avp<1656, 10415, MeasurementPeriodUmts, AvpFlag::None, AvpFlag::None>;
 using MonitoringTypeAvp                           = Avp<3127, 10415, MonitoringType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MonteLocationTypeAvp                        = Avp<3136, 10415, MonteLocationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MtcErrorDiagnosticAvp                       = Avp<3203, 10415, MtcErrorDiagnostic, AvpFlag::None, AvpFlag::Mandatory>;
 using NegatedAvp                                  = Avp<517, 0, Negated, AvpFlag::None, AvpFlag::None>;
 using NetworkAccessModeAvp                        = Avp<1417, 10415, NetworkAccessMode, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using NodeTypeAvp                                 = Avp<3153, 10415, NodeType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1898,6 +1916,12 @@ struct AdditionalServingNode
     Optional<Avp3gppAaaServerNameAvp> avp3gppAaaServerName;
     Optional<LcsCapabilitiesSetsAvp>  lcsCapabilitiesSets;
     Optional<GmlcAddressAvp>          gmlcAddress;
+    Optional<Smsf3gppNameAvp>         smsf3gppName;
+    Optional<Smsf3gppRealmAvp>        smsf3gppRealm;
+    Optional<Smsf3gppNumberAvp>       smsf3gppNumber;
+    Optional<SmsfNon3gppNameAvp>      smsfNon3gppName;
+    Optional<SmsfNon3gppRealmAvp>     smsfNon3gppRealm;
+    Optional<SmsfNon3gppNumberAvp>    smsfNon3gppNumber;
 };
 
 using AdditionalServingNodeAvp = Avp<2406, 10415, AdditionalServingNode, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -2676,6 +2700,12 @@ struct ServingNode
     Optional<Avp3gppAaaServerNameAvp>      avp3gppAaaServerName;
     Optional<LcsCapabilitiesSetsAvp>       lcsCapabilitiesSets;
     Optional<GmlcAddressAvp>               gmlcAddress;
+    Optional<Smsf3gppNameAvp>              smsf3gppName;
+    Optional<Smsf3gppRealmAvp>             smsf3gppRealm;
+    Optional<Smsf3gppNumberAvp>            smsf3gppNumber;
+    Optional<SmsfNon3gppNameAvp>           smsfNon3gppName;
+    Optional<SmsfNon3gppRealmAvp>          smsfNon3gppRealm;
+    Optional<SmsfNon3gppNumberAvp>         smsfNon3gppNumber;
 };
 
 using ServingNodeAvp = Avp<2401, 10415, ServingNode, AvpFlag::Mandatory, AvpFlag::Mandatory>;

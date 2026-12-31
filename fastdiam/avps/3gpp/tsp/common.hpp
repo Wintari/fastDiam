@@ -35,13 +35,6 @@ enum class DeliveryOutcome : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class MtcErrorDiagnostic : std::uint32_t
-{
-    OriginalMessageNotDeleted = 0,  // ORIGINAL_MESSAGE_NOT_DELETED
-    NewMessageNotStored       = 1,  // NEW_MESSAGE_NOT_STORED
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class RequestStatus : std::uint32_t
 {
     Success             = 0,    // SUCCESS
@@ -60,11 +53,9 @@ enum class RequestStatus : std::uint32_t
     OriginalMessageSent = 112,  // ORIGINALMESSAGESENT
 };
 
-using ReferenceNumberAvp    = Avp<3007, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ActionTypeAvp         = Avp<3005, 10415, ActionType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DeliveryOutcomeAvp    = Avp<3009, 10415, DeliveryOutcome, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MtcErrorDiagnosticAvp = Avp<3203, 10415, MtcErrorDiagnostic, AvpFlag::None, AvpFlag::Mandatory>;
-using RequestStatusAvp      = Avp<3008, 10415, RequestStatus, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ActionTypeAvp      = Avp<3005, 10415, ActionType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DeliveryOutcomeAvp = Avp<3009, 10415, DeliveryOutcome, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RequestStatusAvp   = Avp<3008, 10415, RequestStatus, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct DeviceNotification
 {
