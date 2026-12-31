@@ -638,6 +638,13 @@ enum class PreEmptionVulnerability : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class PriorityIndication : std::uint32_t
+{
+    NonPriority = 0,  // Non-Priority
+    Priority    = 1,  // Priority
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class Protocol : std::uint32_t
 {
 };
@@ -1122,6 +1129,7 @@ using AlternateDigestAlgorithmAvp                 = Avp<662, 10415, UTF8String, 
 using AlternateDigestHa1Avp                       = Avp<663, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using AnidAvp                                     = Avp<1504, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory | AvpFlag::Protected>;
 using ApnOiReplacementAvp                         = Avp<1427, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ApplicationPortIdentifierAvp                = Avp<3010, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using AuthenticationInformationSimAvp             = Avp<301, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AuthorizationInformationSimAvp              = Avp<302, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AuthorizedDiscoveryRangeAvp                 = Avp<3708, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1313,6 +1321,7 @@ using ScefReferenceIdAvp                          = Avp<3124, 10415, Unsigned32,
 using ScefReferenceIdExtAvp                       = Avp<3186, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
 using ScefReferenceIdForDeletionAvp               = Avp<3126, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ScefReferenceIdForDeletionExtAvp            = Avp<3187, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
+using ScsIdentityAvp                              = Avp<3104, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SecondaryChargingCollectionFunctionNameAvp  = Avp<622, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SequenceNumberAvp                           = Avp<716, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using ServedPartyIpAddressAvp                     = Avp<848, 10415, Address, AvpFlag::None, AvpFlag::None>;
@@ -1336,6 +1345,7 @@ using SipItemNumberAvp                            = Avp<613, 10415, Unsigned32, 
 using SipNumberAuthItemsAvp                       = Avp<607, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SmCauseAvp                                  = Avp<4305, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SmRpSmeaAvp                                 = Avp<3309, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SmRpUiAvp                                   = Avp<3301, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SoftwareVersionAvp                          = Avp<1403, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SourceidAvp                                 = Avp<649, 0, DiameterIdentity, AvpFlag::None, AvpFlag::None>;
 using SsCodeAvp                                   = Avp<1476, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1444,6 +1454,7 @@ using PlmnClientAvp                               = Avp<1482, 10415, PlmnClient,
 using PlmnIdRequestedAvp                          = Avp<3172, 10415, PlmnIdRequested, AvpFlag::None, AvpFlag::Mandatory>;
 using PreEmptionCapabilityAvp                     = Avp<1047, 10415, PreEmptionCapability, AvpFlag::None, AvpFlag::None>;
 using PreEmptionVulnerabilityAvp                  = Avp<1048, 10415, PreEmptionVulnerability, AvpFlag::None, AvpFlag::None>;
+using PriorityIndicationAvp                       = Avp<3006, 10415, PriorityIndication, AvpFlag::None, AvpFlag::None>;
 using ProtocolAvp                                 = Avp<513, 0, Protocol, AvpFlag::None, AvpFlag::None>;
 using QosClassIdentifierAvp                       = Avp<1028, 10415, QosClassIdentifier, AvpFlag::None, AvpFlag::None>;
 using QosSemanticsAvp                             = Avp<575, 0, QosSemantics, AvpFlag::None, AvpFlag::None>;
