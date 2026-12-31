@@ -319,6 +319,7 @@ enum class DataReference : std::uint32_t
     ImsPrivateUserIdentity            = 33,  // IMSPrivateUserIdentity
     Imeisv                            = 34,  // IMEISV
     Ue5gSrvccCapability               = 35,  // UE-5G-SRVCC-Capability
+    AsRegistrationInfo                = 36,  // ASRegistrationInfo
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
