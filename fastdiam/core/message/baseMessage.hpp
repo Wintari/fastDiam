@@ -9,7 +9,6 @@
 
 #include <fastdiam/core/error.hpp>
 #include <fastdiam/core/header.hpp>
-#include <fastdiam/core/message/messageInfo.hpp>
 
 namespace fastdiam
 {
@@ -37,10 +36,10 @@ public:
     BaseMessage& operator=(BaseMessage&&)      = delete;
 
     template <class MessageT>
-    requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; }
+    requires std::derived_from<MessageT, BaseMessage> and requires { MessageT::applicationId; }
     [[nodiscard]] MessageT* as() noexcept
     {
-        if (not MessageInfo<MessageT>::matches(*this))
+        if (not MessageT::matches(*this))
         {
             return nullptr;
         }
@@ -48,10 +47,10 @@ public:
     }
 
     template <class MessageT>
-    requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; }
+    requires std::derived_from<MessageT, BaseMessage> and requires { MessageT::applicationId; }
     [[nodiscard]] const MessageT* as() const noexcept
     {
-        if (not MessageInfo<MessageT>::matches(*this))
+        if (not MessageT::matches(*this))
         {
             return nullptr;
         }

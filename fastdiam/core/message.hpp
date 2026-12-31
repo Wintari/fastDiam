@@ -10,7 +10,6 @@
 
 #include <fastdiam/core/avp.hpp>
 #include <fastdiam/core/message/baseMessage.hpp>
-#include <fastdiam/core/message/messageInfo.hpp>
 #include <fastdiam/core/message/messageKey.hpp>
 
 namespace fastdiam
@@ -22,24 +21,68 @@ template <GroupedValue      DataT,
           ApplicationIdType ApplicationIdT,
           CommandCodeType   CommandCodeT,
           MessageType       messageType,
-          ProxiablePolicy   proxiablePolicy>
+          ProxiablePolicy   proxiablePolicy = ProxiablePolicy::NotAllowed>
 requires(CommandCodeT::hasFixedCommandCode or not ApplicationIdT::hasFixedApplicationId)
 class Message final : public BaseMessage, public DataT
 {
 public:
     using DataType = DataT;
 
-    static constexpr std::uint32_t applicationId = MessageInfo<Message>::applicationId;
-    static constexpr std::uint32_t commandCode   = MessageInfo<Message>::commandCode;
-    static constexpr MessageType   kind          = MessageInfo<Message>::kind;
+    static constexpr bool          hasFixedApplicationId = ApplicationIdT::hasFixedApplicationId;
+    static constexpr std::uint32_t applicationId         = []() consteval
+    {
+        if constexpr (ApplicationIdT::hasFixedApplicationId)
+        {
+            return ApplicationIdT::value;
+        }
+        else
+        {
+            return std::uint32_t {0};
+        }
+    }();
+    static constexpr bool          hasFixedCommandCode = CommandCodeT::hasFixedCommandCode;
+    static constexpr std::uint32_t commandCode         = []() consteval
+    {
+        if constexpr (CommandCodeT::hasFixedCommandCode)
+        {
+            return CommandCodeT::value;
+        }
+        else
+        {
+            return std::uint32_t {0};
+        }
+    }();
+    static constexpr MessageType kind             = messageType;
+    static constexpr bool        isRequest        = messageType == MessageType::Request;
+    static constexpr bool        isError          = messageType == MessageType::Error;
+    static constexpr bool        proxiableAllowed = proxiablePolicy == ProxiablePolicy::Allowed;
+
+    [[nodiscard]] static constexpr bool matches(const DiamHeader& header) noexcept
+    {
+        if constexpr (hasFixedApplicationId)
+        {
+            if (header.getApplicationId() != applicationId)
+            {
+                return false;
+            }
+        }
+        if constexpr (hasFixedCommandCode)
+        {
+            if (header.getCommandCode() != commandCode)
+            {
+                return false;
+            }
+        }
+        return header.hasFlag(CommandFlag::Request) == isRequest and header.hasFlag(CommandFlag::Error) == isError;
+    }
 
     [[nodiscard]] static MessagePtr<Message> create(const DiamHeader& header, ArenaPtr arena = {}) noexcept
     {
-        if (not MessageInfo<Message>::matches(header)) [[unlikely]]
+        if (not matches(header)) [[unlikely]]
         {
             return {};
         }
-        if (not MessageInfo<Message>::proxiableAllowed and header.hasFlag(CommandFlag::Proxiable)) [[unlikely]]
+        if (not proxiableAllowed and header.hasFlag(CommandFlag::Proxiable)) [[unlikely]]
         {
             return {};
         }
@@ -92,9 +135,9 @@ public:
                                                     bool          proxiable     = false,
                                                     bool          retransmitted = false,
                                                     ArenaPtr      arena         = {}) noexcept
-    requires MessageInfo<Message>::hasFixedApplicationId
+    requires hasFixedApplicationId
     {
-        using Info = MessageInfo<Message>;
+        using Info = Message;
         return createWithApplicationId(Info::applicationId,
                                        hopByHopId,
                                        endToEndId,
@@ -109,9 +152,9 @@ public:
                                                                      bool          proxiable     = false,
                                                                      bool          retransmitted = false,
                                                                      ArenaPtr      arena         = {}) noexcept
-    requires MessageInfo<Message>::hasFixedCommandCode
+    requires hasFixedCommandCode
     {
-        using Info = MessageInfo<Message>;
+        using Info = Message;
         return createWithApplicationIdAndCommandCode(applicationId,
                                                      Info::commandCode,
                                                      hopByHopId,
@@ -129,7 +172,7 @@ public:
                                                                                    bool          retransmitted = false,
                                                                                    ArenaPtr      arena = {}) noexcept
     {
-        using Info = MessageInfo<Message>;
+        using Info = Message;
 
         if (retransmitted and Info::kind != MessageType::Request) [[unlikely]]
         {
@@ -184,7 +227,7 @@ public:
 private:
     Message(const DiamHeader& header, ArenaPtr& arena) noexcept : BaseMessage(header, ArenaPtr {}), DataT()
     {
-        assert(MessageInfo<Message>::matches(header));
+        assert(matches(header));
         assert(arena);
         static_cast<void>(details::bindArenaToData(static_cast<DataT&>(*this), arena.get()));
     }

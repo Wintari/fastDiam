@@ -58,15 +58,25 @@ void printOrigin(std::span<const std::byte> wire)
 
     if (error)
     {
-        if (auto* unknown = error->as<fastdiam::UnknownMandatoryAvpError>())
+        switch (error->getErrorCode())
         {
-            const auto key = unknown->getAvp().getKey();
-            std::cerr << "unknown mandatory AVP: " << key.getCode()
-                      << ", vendor " << key.getVendor() << '\n';
-        }
-        else
-        {
+        case fastdiam::ErrorCode::UnknownMandatoryAvp:
+            if (auto* unknown = error->as<fastdiam::UnknownMandatoryAvpError>())
+            {
+                const auto key = unknown->getAvp().getKey();
+                std::cerr << "unknown mandatory AVP: " << key.getCode()
+                          << ", vendor " << key.getVendor() << '\n';
+            }
+            break;
+        case fastdiam::ErrorCode::MissingRequiredAvp:
+            if (auto* missing = error->as<fastdiam::MissingRequiredAvpError>())
+            {
+                std::cerr << "missing AVP: " << missing->getMissing().getCode() << '\n';
+            }
+            break;
+        default:
             std::cerr << "decode error: " << static_cast<int>(error->getErrorCode()) << '\n';
+            break;
         }
         return;
     }
@@ -76,7 +86,7 @@ void printOrigin(std::span<const std::byte> wire)
 }
 ```
 
-`error` — типизированный `ErrorPtr`. `error->as<...>()` сужает ошибку до конкретного типа (`UnknownMandatoryAvpError`, `MissingRequiredAvpError`, `InvalidAvpLengthError` и т. д.), `getErrorCode()` даёт общий код ошибки. При ошибке на уровне AVP сообщение может остаться частично заполненным.
+`error` — типизированный `ErrorPtr`. `error->getErrorCode()` даёт `ErrorCode` для ветвления через `switch`; внутри нужного `case` вызов `error->as<...>()` сужает ошибку до класса с деталями (`getAvp()`, `getMissing()` и т. п.). При ошибке на уровне AVP сообщение может остаться частично заполненным.
 
 ### Кодирование ответа
 

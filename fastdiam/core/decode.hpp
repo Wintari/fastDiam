@@ -36,7 +36,7 @@ template <class MessageT>
                                                                  std::span<const std::byte> payload,
                                                                  ArenaPtr                   arena) noexcept
 {
-    using Info = MessageInfo<MessageT>;
+    using Info = MessageT;
     if (not Info::proxiableAllowed and header.hasFlag(CommandFlag::Proxiable)) [[unlikely]]
     {
         return {{}, InvalidHeaderFlagsError::create(header, ArenaPtr(arena.get()))};
@@ -62,7 +62,7 @@ template <class MessageT>
     }
 
     ErrorPtr error;
-    static_cast<void>(decodeAvpFields(static_cast<MessageInfo<MessageT>::DataType&>(*messageResult),
+    static_cast<void>(decodeAvpFields(static_cast<MessageT::DataType&>(*messageResult),
                                       header,
                                       decodeBytes,
                                       diamHeaderSize,
@@ -106,7 +106,7 @@ template <class MessageT>
 template <class MessageT>
 [[nodiscard]] consteval std::uint64_t messageRouteKeyFor() noexcept
 {
-    using Info = MessageInfo<MessageT>;
+    using Info = MessageT;
     if constexpr (Info::hasFixedCommandCode)
     {
         if constexpr (Info::hasFixedApplicationId)
@@ -207,7 +207,7 @@ template <class Registry>
 }
 
 template <class MessageT>
-requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; }
+requires std::derived_from<MessageT, BaseMessage> and requires { MessageT::applicationId; }
 [[nodiscard]] MessageDecodeResult<MessageT> decodeMessage(std::span<const std::byte> message) noexcept
 {
     auto arena = yautils::allocators::Arena::create();
@@ -221,7 +221,7 @@ requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<Mes
     {
         return {MessagePtr<MessageT> {}, std::move(headerResult.error())};
     }
-    if (not MessageInfo<MessageT>::matches(headerResult.value())) [[unlikely]]
+    if (not MessageT::matches(headerResult.value())) [[unlikely]]
     {
         return {MessagePtr<MessageT> {}, UnknownMessageTypeError::create(headerResult.value(), ArenaPtr(arena.get()))};
     }
@@ -232,7 +232,7 @@ requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<Mes
 }
 
 template <class MessageT, class SourceT>
-requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; } and
+requires std::derived_from<MessageT, BaseMessage> and requires { MessageT::applicationId; } and
          yautils::allocators::BlockSource<SourceT>
 [[nodiscard]] MessageDecodeResult<MessageT> decodeMessage(std::span<const std::byte> message, SourceT& source) noexcept
 {
@@ -247,7 +247,7 @@ requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<Mes
     {
         return {MessagePtr<MessageT> {}, std::move(headerResult.error())};
     }
-    if (not MessageInfo<MessageT>::matches(headerResult.value())) [[unlikely]]
+    if (not MessageT::matches(headerResult.value())) [[unlikely]]
     {
         return {MessagePtr<MessageT> {}, UnknownMessageTypeError::create(headerResult.value(), ArenaPtr(arena.get()))};
     }
@@ -265,7 +265,7 @@ struct MessageRoute
 };
 
 template <class MessageT>
-concept MessageClass = std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; };
+concept MessageClass = std::derived_from<MessageT, BaseMessage> and requires { MessageT::applicationId; };
 
 template <class... MessageTs>
 requires(sizeof...(MessageTs) > 0 and (MessageClass<MessageTs> and ...))
