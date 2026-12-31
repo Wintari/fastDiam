@@ -34,6 +34,20 @@ enum class FlowUsage : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class LineType : std::uint32_t
+{
+    Dsl = 0,  // DSL
+    Pon = 1,  // PON
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class MaInformationAction : std::uint32_t
+{
+    Add     = 0,  // ADD
+    Release = 1,  // RELEASE
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class MediaType : std::uint32_t
 {
     Audio       = 0,  // AUDIO
@@ -43,6 +57,16 @@ enum class MediaType : std::uint32_t
     Control     = 4,  // CONTROL
     Text        = 5,  // TEXT
     Message     = 6,  // MESSAGE
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class NgapGroup : std::uint32_t
+{
+    RadioNetwork = 0,  // radioNetwork
+    Transport    = 1,  // transport
+    Nas          = 2,  // nas
+    Protocol     = 3,  // protocol
+    Misc         = 4,  // misc
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
@@ -101,15 +125,12 @@ using ExtendedMinRequestedBwUlAvp = Avp<561, 10415, Unsigned32, AvpFlag::None, A
 using FlusIdentifierAvp           = Avp<566, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using GliIdentifierAvp            = Avp<580, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using HfcNodeIdentifierAvp        = Avp<579, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using LineTypeAvp                 = Avp<581, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using MaInformationActionAvp      = Avp<571, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using MaxSupportedBandwidthDlAvp  = Avp<543, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using MaxSupportedBandwidthUlAvp  = Avp<544, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using MinDesiredBandwidthDlAvp    = Avp<545, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using MinDesiredBandwidthUlAvp    = Avp<546, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using MinRequestedBandwidthDlAvp  = Avp<534, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using MinRequestedBandwidthUlAvp  = Avp<535, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using NgapGroupAvp                = Avp<576, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using NgapValueAvp                = Avp<577, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using NidAvp                      = Avp<569, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using ReservationPriorityAvp      = Avp<458, 13019, Unsigned32, AvpFlag::None, AvpFlag::None>;
@@ -119,7 +140,10 @@ using ServiceUrnAvp               = Avp<525, 10415, OctetString, AvpFlag::Mandat
 using ServingSatelliteIdentityAvp = Avp<583, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using AbortCauseAvp               = Avp<500, 10415, AbortCause, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using FlowUsageAvp                = Avp<512, 10415, FlowUsage, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using LineTypeAvp                 = Avp<581, 10415, LineType, AvpFlag::None, AvpFlag::Mandatory>;
+using MaInformationActionAvp      = Avp<571, 10415, MaInformationAction, AvpFlag::None, AvpFlag::Mandatory>;
 using MediaTypeAvp                = Avp<520, 10415, MediaType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using NgapGroupAvp                = Avp<576, 10415, NgapGroup, AvpFlag::None, AvpFlag::Mandatory>;
 using PrioritySharingIndicatorAvp = Avp<550, 10415, PrioritySharingIndicator, AvpFlag::None, AvpFlag::Mandatory>;
 using SpecificActionAvp           = Avp<513, 10415, SpecificAction, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SponsoringActionAvp         = Avp<542, 10415, SponsoringAction, AvpFlag::None, AvpFlag::Mandatory>;

@@ -15,6 +15,22 @@
 
 namespace fastdiam
 {
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class ReportingRestriction : std::uint32_t
+{
+    NoReportingRestriction            = 0,  // No reporting restriction
+    ConditionalReportingRestriction   = 1,  // Conditional reporting restriction
+    UnconditionalReportingRestriction = 2,  // Unconditional reporting restriction
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class RuciAction : std::uint32_t
+{
+    DisableRuciReporting = 0,  // Disable RUCI reporting
+    EnableRuciReporting  = 1,  // Enable RUCI reporting
+    ReleaseContext       = 2,  // Release context
+};
+
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class ConditionalRestriction : std::uint32_t
 {
@@ -23,8 +39,8 @@ enum class ConditionalRestriction : std::uint32_t
 
 using ConditionalRestrictionAvp = Avp<4007, 10415, BitMask<ConditionalRestriction>, AvpFlag::None, AvpFlag::Mandatory>;
 using CongestionLevelSetIdAvp   = Avp<4004, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ReportingRestrictionAvp   = Avp<4011, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using RuciActionAvp             = Avp<4012, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using ReportingRestrictionAvp   = Avp<4011, 10415, ReportingRestriction, AvpFlag::None, AvpFlag::Mandatory>;
+using RuciActionAvp             = Avp<4012, 10415, RuciAction, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct CongestionLocationId
 {

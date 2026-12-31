@@ -14,9 +14,15 @@
 
 namespace fastdiam
 {
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class RequestType : std::uint32_t
+{
+    InitialRequest = 0,  // initial request
+    UpdateRequest  = 1,  // update request
+};
 
-using RequestTypeAvp = Avp<2838, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RequestTypeAvp = Avp<2838, 10415, RequestType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
-}
+}  // namespace fastdiam
 
 #endif
