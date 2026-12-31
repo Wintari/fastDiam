@@ -393,18 +393,18 @@ std::size_t encodeAvpFields(const DataT& data, std::span<std::byte> out) noexcep
 }  // namespace details
 
 template <class MessageT>
-requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; }
+requires std::derived_from<MessageT, BaseMessage> and requires { MessageT::applicationId; }
 [[nodiscard]] inline std::size_t encodedSize(const MessageT& message) noexcept
 {
-    using DataT = MessageInfo<MessageT>::DataType;
+    using DataT = MessageT::DataType;
     return diamHeaderSize + details::encodedAvpFieldsSize(static_cast<const DataT&>(message));
 }
 
 template <class MessageT>
-requires std::derived_from<MessageT, BaseMessage> and requires { MessageInfo<MessageT>::applicationId; }
+requires std::derived_from<MessageT, BaseMessage> and requires { MessageT::applicationId; }
 [[nodiscard]] inline std::size_t encode(const MessageT& message, std::span<std::byte> output) noexcept
 {
-    using DataT      = MessageInfo<MessageT>::DataType;
+    using DataT      = MessageT::DataType;
     const auto total = encodedSize(message);
     assert(output.size() >= total);
     if (output.size() < total or total > 0xFFFFFFU) [[unlikely]]

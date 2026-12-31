@@ -54,19 +54,19 @@ using AnyApplicationMessage = fastdiam::Message<fastdiam::AnyApplicationData,
                                                 fastdiam::AnyApplicationId,
                                                 fastdiam::CommandCode<258U>,
                                                 fastdiam::MessageType::Request>;
-static_assert(not fastdiam::MessageInfo<AnyApplicationMessage>::hasFixedApplicationId);
+static_assert(not AnyApplicationMessage::hasFixedApplicationId);
 static_assert(std::same_as<TestMessageA::DataType, fastdiam::TestMessageDataA>);
-static_assert(std::same_as<fastdiam::MessageInfo<TestMessageA>::DataType, fastdiam::TestMessageDataA>);
-static_assert(fastdiam::MessageInfo<TestMessageA>::applicationId == 16777251U);
-static_assert(fastdiam::MessageInfo<TestMessageA>::commandCode == 316U);
+static_assert(std::same_as<TestMessageA::DataType, fastdiam::TestMessageDataA>);
+static_assert(TestMessageA::applicationId == 16777251U);
+static_assert(TestMessageA::commandCode == 316U);
 static_assert(TestMessageA::applicationId == 16777251U);
 static_assert(TestMessageA::commandCode == 316U);
 static_assert(TestMessageA::kind == fastdiam::MessageType::Request);
-static_assert(fastdiam::MessageInfo<TestMessageA>::kind == fastdiam::MessageType::Request);
-static_assert(fastdiam::MessageInfo<TestMessageA>::isRequest);
-static_assert(not fastdiam::MessageInfo<TestMessageA>::isError);
-static_assert(fastdiam::MessageInfo<TestMessageError>::isError);
-static_assert(fastdiam::MessageInfo<TestMessageA>::proxiableAllowed);
+static_assert(TestMessageA::kind == fastdiam::MessageType::Request);
+static_assert(TestMessageA::isRequest);
+static_assert(not TestMessageA::isError);
+static_assert(TestMessageError::isError);
+static_assert(TestMessageA::proxiableAllowed);
 static_assert(std::has_virtual_destructor_v<fastdiam::BaseMessage>);
 static_assert(std::derived_from<TestMessageA, fastdiam::BaseMessage>);
 static_assert(std::derived_from<TestMessageA, fastdiam::TestMessageDataA>);
@@ -163,12 +163,12 @@ TEST(MessageTests, AnyApplicationId)
     EXPECT_EQ(message->getCommandCode(), 258U);
     EXPECT_NE(message->as<AnyApplicationMessage>(), nullptr);
     EXPECT_FALSE(message->as<TestMessageA>() != nullptr);
-    EXPECT_TRUE(fastdiam::MessageInfo<AnyApplicationMessage>::matches(*message));
+    EXPECT_TRUE(AnyApplicationMessage::matches(*message));
 }
 
 TEST(MessageTests, PxyMetadataAndValidation)
 {
-    static_assert(not fastdiam::MessageInfo<AnyApplicationMessage>::proxiableAllowed);
+    static_assert(not AnyApplicationMessage::proxiableAllowed);
     auto message = AnyApplicationMessage::createWithApplicationId(0xCAFEBABEU, 1U, 2U);
     ASSERT_TRUE(message);
     std::vector<std::byte> wire(fastdiam::encodedSize(*message));
