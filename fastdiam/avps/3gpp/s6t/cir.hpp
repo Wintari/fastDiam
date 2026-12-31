@@ -25,8 +25,7 @@ enum class CirFlags : std::uint32_t
     DeleteAllNetworkParameterConfigurations = 1U << 4,  // Delete all Network Parameter Configurations
 };
 
-using CirFlagsAvp                 = Avp<3145, 10415, BitMask<CirFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using GroupReportingGuardTimerAvp = Avp<3163, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using CirFlagsAvp = Avp<3145, 10415, BitMask<CirFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct Additionalidentifiers
 {
