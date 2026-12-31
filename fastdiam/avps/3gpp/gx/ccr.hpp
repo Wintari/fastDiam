@@ -21,7 +21,6 @@ enum class Avp3gppPsDataOffStatus : std::uint32_t
     Inactive = 1,  // INACTIVE
 };
 
-using Avp3gppRatTypeAvp         = Avp<21, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using Avp3gppPsDataOffStatusAvp = Avp<2847, 10415, Avp3gppPsDataOffStatus, AvpFlag::None, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam

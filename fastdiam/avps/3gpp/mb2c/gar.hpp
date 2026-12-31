@@ -14,40 +14,13 @@
 
 namespace fastdiam
 {
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class MbmsStartstopIndication : std::uint32_t
-{
-    Start     = 0,  // START
-    Stop      = 1,  // STOP
-    Update    = 2,  // UPDATE
-    Heartbeat = 3,  // HEARTBEAT
-};
 
-using CommonTunnelEndpointIdentifierAvp = Avp<3524, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using FecRequestAvp                     = Avp<3525, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using MbmsCellListAvp                   = Avp<934, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using MbmsEnbIpMulticastAddressAvp      = Avp<3520, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
-using MbmsEnbIpv6MulticastAddressAvp    = Avp<3521, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
-using MbmsGwSsmIpAddressAvp             = Avp<3522, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
-using MbmsGwSsmIpv6AddressAvp           = Avp<3523, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
-using MbmsServiceAreaAvp                = Avp<903, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MbmsStartTimeAvp                  = Avp<3507, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RohcFullHeaderPeriodicityAvp      = Avp<3527, 10415, Float32, AvpFlag::None, AvpFlag::Mandatory>;
-using RohcMaxCidAvp                     = Avp<3532, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using RohcProfileAvp                    = Avp<3528, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using TmgiNumberAvp                     = Avp<3516, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MbmsStartstopIndicationAvp        = Avp<902, 10415, MbmsStartstopIndication, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
-struct LocalM1Information
-{
-    Optional<MbmsEnbIpMulticastAddressAvp>      mbmsEnbIpMulticastAddress;
-    Optional<MbmsEnbIpv6MulticastAddressAvp>    mbmsEnbIpv6MulticastAddress;
-    Optional<MbmsGwSsmIpAddressAvp>             mbmsGwSsmIpAddress;
-    Optional<MbmsGwSsmIpv6AddressAvp>           mbmsGwSsmIpv6Address;
-    Optional<CommonTunnelEndpointIdentifierAvp> commonTunnelEndpointIdentifier;
-};
-
-using LocalM1InformationAvp = Avp<3518, 10415, LocalM1Information, AvpFlag::None, AvpFlag::Mandatory>;
+using FecRequestAvp                = Avp<3525, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using MbmsStartTimeAvp             = Avp<3507, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RohcFullHeaderPeriodicityAvp = Avp<3527, 10415, Float32, AvpFlag::None, AvpFlag::Mandatory>;
+using RohcMaxCidAvp                = Avp<3532, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using RohcProfileAvp               = Avp<3528, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using TmgiNumberAvp                = Avp<3516, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct LocalMb2UInformation
 {

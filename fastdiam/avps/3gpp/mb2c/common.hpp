@@ -47,14 +47,11 @@ enum class RohcResult : std::uint32_t
     NoTraffic             = 1U << 6,  // No Traffic
 };
 
-using BmscAddressAvp        = Avp<3500, 10415, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using BmscPortAvp           = Avp<3501, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using FecResultAvp          = Avp<3531, 10415, BitMask<FecResult>, AvpFlag::None, AvpFlag::Mandatory>;
-using MbmsFlowIdentifierAvp = Avp<920, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RestartCounterAvp     = Avp<932, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using RohcResultAvp         = Avp<3530, 10415, BitMask<RohcResult>, AvpFlag::None, AvpFlag::Mandatory>;
-using TmgiAvp               = Avp<900, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using Mb2uSecurityAvp       = Avp<3517, 10415, Mb2uSecurity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using BmscAddressAvp  = Avp<3500, 10415, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using BmscPortAvp     = Avp<3501, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using FecResultAvp    = Avp<3531, 10415, BitMask<FecResult>, AvpFlag::None, AvpFlag::Mandatory>;
+using RohcResultAvp   = Avp<3530, 10415, BitMask<RohcResult>, AvpFlag::None, AvpFlag::Mandatory>;
+using Mb2uSecurityAvp = Avp<3517, 10415, Mb2uSecurity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct UserplaneProtocolResult
 {
