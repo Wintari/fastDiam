@@ -10,13 +10,20 @@
 
 #include <fastdiam/avps/3gpp/common.hpp>
 #include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/bitMask.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
 {
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class S6tHssCause : std::uint32_t
+{
+    AbsentSubscriber                    = 1U << 0,  // Absent Subscriber
+    GroupEventMonitoringPartiallyCancel = 1U << 1,  // Group Event Monitoring Partially Cancel
+};
 
 using GrantedValidityTimeAvp = Avp<3160, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
-using S6tHssCauseAvp         = Avp<3154, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using S6tHssCauseAvp         = Avp<3154, 10415, BitMask<S6tHssCause>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct AllowedPlmnList
 {

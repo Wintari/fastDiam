@@ -14,12 +14,18 @@
 
 namespace fastdiam
 {
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class InbandSecurityId : std::uint32_t
+{
+    NoInbandSecurity = 0,  // NO_INBAND_SECURITY
+    Tls              = 1,  // TLS
+};
 
 using FirmwareRevisionAvp  = Avp<267, 0, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using HostIpAddressAvp     = Avp<257, 0, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using InbandSecurityIdAvp  = Avp<299, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ProductNameAvp       = Avp<269, 0, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using SupportedVendorIdAvp = Avp<265, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using InbandSecurityIdAvp  = Avp<299, 0, InbandSecurityId, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

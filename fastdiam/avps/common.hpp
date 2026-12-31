@@ -33,6 +33,44 @@ enum class RedirectHostUsage : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class ResultCode : std::uint32_t
+{
+    DiameterMultiRoundAuth         = 1001,  // DIAMETER_MULTI_ROUND_AUTH
+    DiameterSuccess                = 2001,  // DIAMETER_SUCCESS
+    DiameterLimitedSuccess         = 2002,  // DIAMETER_LIMITED_SUCCESS
+    DiameterCommandUnsupported     = 3001,  // DIAMETER_COMMAND_UNSUPPORTED
+    DiameterUnableToDeliver        = 3002,  // DIAMETER_UNABLE_TO_DELIVER
+    DiameterRealmNotServed         = 3003,  // DIAMETER_REALM_NOT_SERVED
+    DiameterTooBusy                = 3004,  // DIAMETER_TOO_BUSY
+    DiameterLoopDetected           = 3005,  // DIAMETER_LOOP_DETECTED
+    DiameterRedirectIndication     = 3006,  // DIAMETER_REDIRECT_INDICATION
+    DiameterApplicationUnsupported = 3007,  // DIAMETER_APPLICATION_UNSUPPORTED
+    DiameterInvalidHdrBits         = 3008,  // DIAMETER_INVALID_HDR_BITS
+    DiameterInvalidAvpBits         = 3009,  // DIAMETER_INVALID_AVP_BITS
+    DiameterUnknownPeer            = 3010,  // DIAMETER_UNKNOWN_PEER
+    DiameterAuthenticationRejected = 4001,  // DIAMETER_AUTHENTICATION_REJECTED
+    DiameterOutOfSpace             = 4002,  // DIAMETER_OUT_OF_SPACE
+    ElectionLost                   = 4003,  // ELECTION_LOST
+    DiameterAvpUnsupported         = 5001,  // DIAMETER_AVP_UNSUPPORTED
+    DiameterUnknownSessionId       = 5002,  // DIAMETER_UNKNOWN_SESSION_ID
+    DiameterAuthorizationRejected  = 5003,  // DIAMETER_AUTHORIZATION_REJECTED
+    DiameterInvalidAvpValue        = 5004,  // DIAMETER_INVALID_AVP_VALUE
+    DiameterMissingAvp             = 5005,  // DIAMETER_MISSING_AVP
+    DiameterResourcesExceeded      = 5006,  // DIAMETER_RESOURCES_EXCEEDED
+    DiameterContradictingAvps      = 5007,  // DIAMETER_CONTRADICTING_AVPS
+    DiameterAvpNotAllowed          = 5008,  // DIAMETER_AVP_NOT_ALLOWED
+    DiameterAvpOccursTooManyTimes  = 5009,  // DIAMETER_AVP_OCCURS_TOO_MANY_TIMES
+    DiameterNoCommonApplication    = 5010,  // DIAMETER_NO_COMMON_APPLICATION
+    DiameterUnsupportedVersion     = 5011,  // DIAMETER_UNSUPPORTED_VERSION
+    DiameterUnableToComply         = 5012,  // DIAMETER_UNABLE_TO_COMPLY
+    DiameterInvalidBitInHeader     = 5013,  // DIAMETER_INVALID_BIT_IN_HEADER
+    DiameterInvalidAvpLength       = 5014,  // DIAMETER_INVALID_AVP_LENGTH
+    DiameterInvalidMessageLength   = 5015,  // DIAMETER_INVALID_MESSAGE_LENGTH
+    DiameterInvalidAvpBitCombo     = 5016,  // DIAMETER_INVALID_AVP_BIT_COMBO
+    DiameterNoCommonSecurity       = 5017,  // DIAMETER_NO_COMMON_SECURITY
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class TerminationCause : std::uint32_t
 {
     DiameterLogout             = 1,  // DIAMETER_LOGOUT
@@ -61,13 +99,13 @@ using ProxyHostAvp            = Avp<280, 0, DiameterIdentity, AvpFlag::Mandatory
 using ProxyStateAvp           = Avp<33, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using RedirectHostAvp         = Avp<292, 0, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using RedirectMaxCacheTimeAvp = Avp<262, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ResultCodeAvp           = Avp<268, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using RouteRecordAvp          = Avp<282, 0, DiameterIdentity, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using SessionIdAvp            = Avp<263, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using UserNameAvp             = Avp<1, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using VendorIdAvp             = Avp<266, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ReAuthRequestTypeAvp    = Avp<285, 0, ReAuthRequestType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using RedirectHostUsageAvp    = Avp<261, 0, RedirectHostUsage, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ResultCodeAvp           = Avp<268, 0, ResultCode, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TerminationCauseAvp     = Avp<295, 0, TerminationCause, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct ProxyInfo

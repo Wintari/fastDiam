@@ -14,9 +14,14 @@
 
 namespace fastdiam
 {
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class PcscfRestorationIndication : std::uint32_t
+{
+    PcscfRestoration = 0,  // PCSCF_RESTORATION
+};
 
-using PcscfRestorationIndicationAvp = Avp<2826, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using PcscfRestorationIndicationAvp = Avp<2826, 10415, PcscfRestorationIndication, AvpFlag::None, AvpFlag::Mandatory>;
 
-}
+}  // namespace fastdiam
 
 #endif

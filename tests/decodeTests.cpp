@@ -186,7 +186,7 @@ TEST(DecodeTests, GeneratedErrorAnswerRoundTrip)
     ASSERT_TRUE(message);
     message->originHost         = fastdiam::DiameterIdentity {"hss.example.com"};
     message->originRealm        = fastdiam::DiameterIdentity {"example.com"};
-    message->resultCode         = 3001U;
+    message->resultCode         = fastdiam::ResultCode::DiameterCommandUnsupported;
     message->errorMessage       = fastdiam::UTF8String {"bad request"};
     const auto             size = fastdiam::encodedSize(*message);
     std::vector<std::byte> wire(size);
