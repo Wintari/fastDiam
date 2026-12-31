@@ -16,7 +16,6 @@ namespace fastdiam
 {
 
 using ApnRateControlStatusValidityTimeAvp   = Avp<4330, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
-using BearerIdentifierAvp                   = Avp<1020, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using DownlinkNumberOfPacketsAllowedAvp     = Avp<4329, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using ExtendedPcoAvp                        = Avp<4313, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using NonIpDataAvp                          = Avp<4315, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;

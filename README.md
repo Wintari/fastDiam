@@ -7,8 +7,8 @@
 | Язык | C++20 |
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
-| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc), TS 29.128 (T6a/T6b), TS 29.368 (Tsp), TS 29.337 (T4), TS 29.153 (Ns), TS 29.154 (Nt/Nta), TS 29.343 (PC2), TS 29.389 (V6) |
-| Сгенерировано | 434 заголовка (43 reviewed source-файлов, 876 AVP, 190 message definitions, 1 ErrorAnswer, 199 Grouped) |
+| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc), TS 29.128 (T6a/T6b), TS 29.368 (Tsp), TS 29.337 (T4), TS 29.153 (Ns), TS 29.154 (Nt/Nta), TS 29.343 (PC2), TS 29.389 (V6), TS 29.468 (MB2-C) |
+| Сгенерировано | 443 заголовка (44 reviewed source-файлов, 929 AVP, 194 message definitions, 1 ErrorAnswer, 213 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности
@@ -48,6 +48,7 @@
 | TS 29.154 | Nt/Nta protocol details | `nt` (16777348), `nta` (16777358) |
 | TS 29.343 | PC2 protocol details | `pc2` (16777350; legacy Rel-12 `16777337` не привязан) |
 | TS 29.389 | V6 protocol details | `v6` (16777356) |
+| TS 29.468 | MB2-C protocol details | `mb2c` (16777335) |
 | TS 29.228 | Cx/Dx flows and IE contents | reference-only: собственных Diameter-грамматических определений нет |
 | TS 29.230 | Application-/command-/AVP-code registry | только validation |
 
@@ -101,6 +102,7 @@ fastdiam/
 - TS 29.154 V19.0.0: 2 Nt-сообщения (BTR/BTA, namespace `nt`, app-id 16777348) и 4 Nta-сообщения (ECR/ECA, ERR/ERA, namespace `nta`, app-id 16777358); 16 AVP, 6 Grouped, enum Transfer-Request-Type и два bitmask-каталога (Event-Configuration-State, Event-Reporting-Results). Reused AVP добавлены minimal dependency-фрагментами; External-Group-Identifier→External-Identifier, Number-of-UEs разделён с TS 29.336; для Application-Service-Provider-Identity registry исправлен на UTF8String по TS 29.214.
 - TS 29.343 V19.0.0: 4 сообщения (PXR/PXA, XAR/XAA) в namespace `pc2` (app-id 16777350; legacy 16777337 не привязан); 13 AVP, 3 Grouped, 2 enum-каталога (ProSe-Request-Type 0..13, Metadata-Indicator 0..2). Зависимости TS 29.345 добавлены фрагментом; оба suffix-range AVP смоделированы Grouped по подробной секции (таблица/registry говорят OctetString), именованный конфликт Application→App урегулирован.
 - TS 29.389 V19.0.0: 2 сообщения PAR/PAA в namespace `v6` (app-id 16777356); 3 AVP, 2 Grouped, flag-каталог `V2X-Permission-in-VPLMN` (bits 0–1). Dependency `Application-Server` (836) добавлен из TS 32.299. Per-application M-bit overrides (OC-*/DRMP/Load/PC5-RAT-Type) не выражаются глобальной моделью.
+- TS 29.468 V19.0.0: 4 сообщения (GAR/GAA, GNR/GNA) в namespace `mb2c` (app-id 16777335); 34 AVP, 12 Grouped, 6 flag-каталогов (43 bits), 2 enum-каталога; 6 feature bits (Heartbeat, MBMS Cell List, V2X Localized User Plane, FEC, ROHC, IPv4v6) — per-application Feature-List, не глобальный flags-каталог. Reused из TS29.061/29.212/29.214; MBMS-Session-Duration исправлен на OctetString, ROHC-Request/Userplane-Protocol-Result code 3526/3529.
 - TS 29.234 V11.2.0: покрыты только Wx/Pr; RTR/RTA добавлены по exact-copy Cx §6.4.4 с исключением Public-Identity; недостающие RFC4005 prerequisites добавлены в rfc4005.md; `Charging-Characteristics` приведён к Integer32.
 - RFC 6733: `Inband-Security-Id` имеет MUST M; `Proxy-Info` CCF содержит `*[ AVP ]`; source citations первых 18 AVP и 3 групп исправлены. V-бит с Vendor-ID 0 отклоняется; P-бит проверяется по PXY metadata.
 - RFC 6733 §7.2: generic `answer-message` генерируется как один `fastdiam::any::ErrorAnswer`; пользователь добавляет его в MessageRegistry один раз, а decode находит по E-flag через wildcard-маршрут по app-id и command-code.

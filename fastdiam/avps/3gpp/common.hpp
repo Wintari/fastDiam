@@ -1148,6 +1148,7 @@ using Avp3gppChargingCharacteristicsAvp           = Avp<13, 10415, UTF8String, A
 using Avp3gppWlanApnIdAvp                         = Avp<100, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using Avp5qiAvp                                   = Avp<1713, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
 using BatteryIndicatorAvp                         = Avp<3185, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using BearerIdentifierAvp                         = Avp<1020, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using BootstrapinfocreationtimeAvp                = Avp<408, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using BroadcastLocationAssistanceDataTypesAvp     = Avp<1700, 10415, Unsigned64, AvpFlag::None, AvpFlag::None>;
 using BssgpCauseAvp                               = Avp<4309, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
