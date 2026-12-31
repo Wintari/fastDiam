@@ -34,7 +34,6 @@ using RecordRouteAvp                        = Avp<646, 10415, OctetString, AvpFl
 using RegistrationTimeOutAvp                = Avp<661, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
 using SecondaryEventChargingFunctionNameAvp = Avp<620, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ToSipHeaderAvp                        = Avp<645, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using UserDataAvp                           = Avp<606, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using WebrtcAuthenticationFunctionNameAvp   = Avp<657, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using WebrtcWebServerFunctionNameAvp        = Avp<658, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using UserAuthorizationTypeAvp              = Avp<623, 10415, UserAuthorizationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
