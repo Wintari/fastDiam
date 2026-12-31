@@ -55,6 +55,15 @@ struct CcAnswerData
     Optional<DefaultAccessAvp>                                                          defaultAccess;
     Optional<RanRuleSupportAvp>                                                         ranRuleSupport;
     Repeated<RoutingRuleReportAvp, 0, std::numeric_limits<std::size_t>::max()>          routingRuleReport;
+    Repeated<ConditionalPolicyInformationAvp, 0, 4>                                     conditionalPolicyInformation;
+    Optional<RemovalOfAccessAvp>                                                        removalOfAccess;
+    Optional<IpCanTypeAvp>                                                              ipCanType;
+    Optional<ErrorMessageAvp>                                                           errorMessage;
+    Optional<ErrorReportingHostAvp>                                                     errorReportingHost;
+    Optional<FailedAvpAvp>                                                              failedAvp;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>                  proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>                routeRecord;
+    Repeated<LoadAvp, 0, std::numeric_limits<std::size_t>::max()>                       load;
 };
 
 using CcAnswer = Message<CcAnswerData, ApplicationId<16777238>, CommandCode<272>, MessageType::Answer, ProxiablePolicy::Allowed>;

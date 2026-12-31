@@ -39,6 +39,26 @@ struct CcRequestData
     Optional<UserEquipmentInfoExtensionAvp>                                          userEquipmentInfoExtension;
     Optional<QosInformationAvp>                                                      qosInformation;
     Optional<DefaultEpsBearerQosAvp>                                                 defaultEpsBearerQos;
+    Repeated<AnGwAddressAvp, 0, 2>                                                   anGwAddress;
+    Optional<Avp3gppSgsnMccMncAvp>                                                   avp3gppSgsnMccMnc;
+    Optional<RaiAvp>                                                                 rai;
+    Optional<Avp3gppUserLocationInfoAvp>                                             avp3gppUserLocationInfo;
+    Optional<UserLocationInfoTimeAvp>                                                userLocationInfoTime;
+    Optional<Avp3gppMsTimezoneAvp>                                                   avp3gppMsTimezone;
+    Optional<Avp3gpp2BsidAvp>                                                        avp3gpp2Bsid;
+    Optional<UserCsgInformationAvp>                                                  userCsgInformation;
+    Optional<HenbLocalIpAddressAvp>                                                  henbLocalIpAddress;
+    Optional<UeLocalIpAddressAvp>                                                    ueLocalIpAddress;
+    Optional<UdpSourcePortAvp>                                                       udpSourcePort;
+    Optional<CalledStationIdAvp>                                                     calledStationId;
+    Optional<PdnConnectionIdAvp>                                                     pdnConnectionId;
+    Repeated<QosRuleReportAvp, 0, std::numeric_limits<std::size_t>::max()>           qosRuleReport;
+    Repeated<EventTriggerAvp, 0, std::numeric_limits<std::size_t>::max()>            eventTrigger;
+    Optional<SessionLinkingIndicatorAvp>                                             sessionLinkingIndicator;
+    Optional<TraceDataAvp>                                                           traceData;
+    Optional<TraceReferenceAvp>                                                      traceReference;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>               proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>             routeRecord;
 };
 
 using CcRequest = Message<CcRequestData, ApplicationId<16777266>, CommandCode<272>, MessageType::Request, ProxiablePolicy::Allowed>;

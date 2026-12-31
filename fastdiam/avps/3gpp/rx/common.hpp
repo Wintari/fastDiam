@@ -15,6 +15,17 @@
 namespace fastdiam
 {
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class AbortCause : std::uint32_t
+{
+    BearerReleased                      = 0,  // BEARER_RELEASED
+    InsufficientServerResources         = 1,  // INSUFFICIENT_SERVER_RESOURCES
+    InsufficientBearerResources         = 2,  // INSUFFICIENT_BEARER_RESOURCES
+    PsToCsHandover                      = 3,  // PS_TO_CS_HANDOVER
+    SponsoredDataConnectivityDisallowed = 4,  // SPONSORED_DATA_CONNECTIVITY_ DISALLOWED
+    PcefFailure                         = 5,  // PCEF_FAILURE
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class FlowUsage : std::uint32_t
 {
     NoInformation = 0,  // NO_INFORMATION
@@ -75,33 +86,60 @@ enum class SponsoringAction : std::uint32_t
     EnableSponsoring  = 1,  // ENABLE_SPONSORING
 };
 
-using AccessNetworkChargingAddressAvp = Avp<501, 10415, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AfApplicationIdentifierAvp      = Avp<504, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CodecDataAvp                    = Avp<524, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DesiredMaxLatencyAvp            = Avp<567, 10415, Float32, AvpFlag::None, AvpFlag::Mandatory>;
-using DesiredMaxLossAvp               = Avp<568, 10415, Float32, AvpFlag::None, AvpFlag::Mandatory>;
-using ExtendedMaxSupportedBwDlAvp     = Avp<556, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ExtendedMaxSupportedBwUlAvp     = Avp<557, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ExtendedMinDesiredBwDlAvp       = Avp<558, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ExtendedMinDesiredBwUlAvp       = Avp<559, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ExtendedMinRequestedBwDlAvp     = Avp<560, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ExtendedMinRequestedBwUlAvp     = Avp<561, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using FlusIdentifierAvp               = Avp<566, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using MaxSupportedBandwidthDlAvp      = Avp<543, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using MaxSupportedBandwidthUlAvp      = Avp<544, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using MinDesiredBandwidthDlAvp        = Avp<545, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using MinDesiredBandwidthUlAvp        = Avp<546, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using MinRequestedBandwidthDlAvp      = Avp<534, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using MinRequestedBandwidthUlAvp      = Avp<535, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using ReservationPriorityAvp          = Avp<458, 13019, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using RrBandwidthAvp                  = Avp<521, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RsBandwidthAvp                  = Avp<522, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ServiceUrnAvp                   = Avp<525, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using FlowUsageAvp                    = Avp<512, 10415, FlowUsage, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MediaTypeAvp                    = Avp<520, 10415, MediaType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PrioritySharingIndicatorAvp     = Avp<550, 10415, PrioritySharingIndicator, AvpFlag::None, AvpFlag::Mandatory>;
-using SpecificActionAvp               = Avp<513, 10415, SpecificAction, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SponsoringActionAvp             = Avp<542, 10415, SponsoringAction, AvpFlag::None, AvpFlag::Mandatory>;
+using AfApplicationIdentifierAvp  = Avp<504, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using Avp5gmmCauseAvp             = Avp<573, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using Avp5gsmCauseAvp             = Avp<574, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using CodecDataAvp                = Avp<524, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using DesiredMaxLatencyAvp        = Avp<567, 10415, Float32, AvpFlag::None, AvpFlag::Mandatory>;
+using DesiredMaxLossAvp           = Avp<568, 10415, Float32, AvpFlag::None, AvpFlag::Mandatory>;
+using ExtendedMaxSupportedBwDlAvp = Avp<556, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using ExtendedMaxSupportedBwUlAvp = Avp<557, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using ExtendedMinDesiredBwDlAvp   = Avp<558, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using ExtendedMinDesiredBwUlAvp   = Avp<559, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using ExtendedMinRequestedBwDlAvp = Avp<560, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using ExtendedMinRequestedBwUlAvp = Avp<561, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using FlusIdentifierAvp           = Avp<566, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using GliIdentifierAvp            = Avp<580, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using HfcNodeIdentifierAvp        = Avp<579, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using LineTypeAvp                 = Avp<581, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using MaInformationActionAvp      = Avp<571, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using MaxSupportedBandwidthDlAvp  = Avp<543, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using MaxSupportedBandwidthUlAvp  = Avp<544, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using MinDesiredBandwidthDlAvp    = Avp<545, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using MinDesiredBandwidthUlAvp    = Avp<546, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using MinRequestedBandwidthDlAvp  = Avp<534, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using MinRequestedBandwidthUlAvp  = Avp<535, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using NgapGroupAvp                = Avp<576, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using NgapValueAvp                = Avp<577, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using NidAvp                      = Avp<569, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using ReservationPriorityAvp      = Avp<458, 13019, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using RrBandwidthAvp              = Avp<521, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RsBandwidthAvp              = Avp<522, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ServiceUrnAvp               = Avp<525, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ServingSatelliteIdentityAvp = Avp<583, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using AbortCauseAvp               = Avp<500, 10415, AbortCause, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using FlowUsageAvp                = Avp<512, 10415, FlowUsage, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MediaTypeAvp                = Avp<520, 10415, MediaType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PrioritySharingIndicatorAvp = Avp<550, 10415, PrioritySharingIndicator, AvpFlag::None, AvpFlag::Mandatory>;
+using SpecificActionAvp           = Avp<513, 10415, SpecificAction, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SponsoringActionAvp         = Avp<542, 10415, SponsoringAction, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct NgapCause
+{
+    Required<NgapGroupAvp> ngapGroup;
+    Required<NgapValueAvp> ngapValue;
+};
+
+using NgapCauseAvp = Avp<575, 10415, NgapCause, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct Avp5gsRanNasReleaseCause
+{
+    Optional<Avp5gmmCauseAvp> avp5gmmCause;
+    Optional<Avp5gsmCauseAvp> avp5gsmCause;
+    Optional<NgapCauseAvp>    ngapCause;
+};
+
+using Avp5gsRanNasReleaseCauseAvp = Avp<572, 10415, Avp5gsRanNasReleaseCause, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct MediaSubComponent
 {
@@ -169,6 +207,15 @@ struct AccessNetworkChargingIdentifier
 
 using AccessNetworkChargingIdentifierAvp = Avp<502, 10415, AccessNetworkChargingIdentifier, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
+struct MaInformation
+{
+    Optional<IpCanTypeAvp>           ipCanType;
+    Optional<RatTypeAvp>             ratType;
+    Optional<MaInformationActionAvp> maInformationAction;
+};
+
+using MaInformationAvp = Avp<570, 10415, MaInformation, AvpFlag::None, AvpFlag::Mandatory>;
+
 struct SponsoredConnectivityData
 {
     Optional<SponsorIdentityAvp>                    sponsorIdentity;
@@ -179,6 +226,15 @@ struct SponsoredConnectivityData
 };
 
 using SponsoredConnectivityDataAvp = Avp<530, 10415, SponsoredConnectivityData, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct WirelineUserLocationInfo
+{
+    Optional<HfcNodeIdentifierAvp> hfcNodeIdentifier;
+    Optional<GliIdentifierAvp>     gliIdentifier;
+    Optional<LineTypeAvp>          lineType;
+};
+
+using WirelineUserLocationInfoAvp = Avp<578, 10415, WirelineUserLocationInfo, AvpFlag::None, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

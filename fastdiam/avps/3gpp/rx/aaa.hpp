@@ -10,10 +10,21 @@
 
 #include <fastdiam/avps/3gpp/rx/common.hpp>
 #include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/bitMask.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
 {
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class ServiceAuthorizationInfo : std::uint32_t
+{
+    TransferPolicyUnknown               = 1U << 0,  // The transfer policy is known/unknown.
+    TransferPolicyExpired               = 1U << 1,  // The transfer policy has expired/has not expired
+    TransferPolicyTimeWindowNotOccurred = 1U << 2,  // The time window of the transfer policy has occurred/has not yet occurred
+};
+
+using RetryIntervalAvp            = Avp<541, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using ServiceAuthorizationInfoAvp = Avp<548, 10415, BitMask<ServiceAuthorizationInfo>, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct AcceptableServiceInfo
 {

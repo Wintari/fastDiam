@@ -15,55 +15,14 @@
 namespace fastdiam
 {
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class BearerOperation : std::uint32_t
+enum class Avp3gppPsDataOffStatus : std::uint32_t
 {
-    Termination   = 0,  // TERMINATION
-    Establishment = 1,  // ESTABLISHMENT
-    Modification  = 2,  // MODIFICATION
+    Active   = 0,  // ACTIVE
+    Inactive = 1,  // INACTIVE
 };
 
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class DynamicAddressFlag : std::uint32_t
-{
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class DynamicAddressFlagExtension : std::uint32_t
-{
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class QosNegotiation : std::uint32_t
-{
-    NoQosNegotiation        = 0,  // NO_QoS_NEGOTIATION
-    QosNegotiationSupported = 1,  // QoS_NEGOTIATION_SUPPORTED
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class QosUpgrade : std::uint32_t
-{
-    QosUpgradeNotSupported = 0,  // QoS_UPGRADE_NOT_SUPPORTED
-    QosUpgradeSupported    = 1,  // QoS_UPGRADE_SUPPORTED
-};
-
-using Avp3gppRatTypeAvp              = Avp<21, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using TdfDestinationHostAvp          = Avp<1089, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
-using TdfDestinationRealmAvp         = Avp<1090, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
-using TdfIpAddressAvp                = Avp<1091, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
-using BearerOperationAvp             = Avp<1021, 10415, BearerOperation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DynamicAddressFlagAvp          = Avp<2051, 10415, DynamicAddressFlag, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DynamicAddressFlagExtensionAvp = Avp<2068, 10415, DynamicAddressFlagExtension, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using QosNegotiationAvp              = Avp<1029, 10415, QosNegotiation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using QosUpgradeAvp                  = Avp<1030, 10415, QosUpgrade, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
-struct TdfInformation
-{
-    Optional<TdfDestinationRealmAvp> tdfDestinationRealm;
-    Optional<TdfDestinationHostAvp>  tdfDestinationHost;
-    Optional<TdfIpAddressAvp>        tdfIpAddress;
-};
-
-using TdfInformationAvp = Avp<1087, 10415, TdfInformation, AvpFlag::None, AvpFlag::Mandatory>;
+using Avp3gppRatTypeAvp         = Avp<21, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using Avp3gppPsDataOffStatusAvp = Avp<2847, 10415, Avp3gppPsDataOffStatus, AvpFlag::None, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

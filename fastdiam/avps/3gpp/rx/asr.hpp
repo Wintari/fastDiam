@@ -4,29 +4,6 @@
 #ifndef FASTDIAM_AVPS_3GPP_RX_ASR_HPP
 #define FASTDIAM_AVPS_3GPP_RX_ASR_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/3gpp/rx/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class AbortCause : std::uint32_t
-{
-    BearerReleased                      = 0,  // BEARER_RELEASED
-    InsufficientServerResources         = 1,  // INSUFFICIENT_SERVER_RESOURCES
-    InsufficientBearerResources         = 2,  // INSUFFICIENT_BEARER_RESOURCES
-    PsToCsHandover                      = 3,  // PS_TO_CS_HANDOVER
-    SponsoredDataConnectivityDisallowed = 4,  // SPONSORED_DATA_CONNECTIVITY_ DISALLOWED
-    PcefFailure                         = 5,  // PCEF_FAILURE
-};
-
-using AbortCauseAvp = Avp<500, 10415, AbortCause, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
-}  // namespace fastdiam
 
 #endif

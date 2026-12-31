@@ -14,102 +14,22 @@
 
 namespace fastdiam
 {
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class ChargingCorrelationIndicator : std::uint32_t
+
+using DefaultQosNameAvp = Avp<2817, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using ExecutionTimeAvp  = Avp<2839, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct ConditionalPolicyInformation
 {
-    ChargingIdentifierRequired = 0,  // CHARGING_IDENTIFIER_REQUIRED
+    Optional<ExecutionTimeAvp>                                                                 executionTime;
+    Optional<DefaultEpsBearerQosAvp>                                                           defaultEpsBearerQos;
+    Optional<ApnAggregateMaxBitrateUlAvp>                                                      apnAggregateMaxBitrateUl;
+    Optional<ApnAggregateMaxBitrateDlAvp>                                                      apnAggregateMaxBitrateDl;
+    Optional<ExtendedApnAmbrUlAvp>                                                             extendedApnAmbrUl;
+    Optional<ExtendedApnAmbrDlAvp>                                                             extendedApnAmbrDl;
+    Repeated<ConditionalApnAggregateMaxBitrateAvp, 0, std::numeric_limits<std::size_t>::max()> conditionalApnAggregateMaxBitrate;
 };
 
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class DefaultBearerIndication : std::uint32_t
-{
-    BindToDefBearer        = 0,  // BIND_TO_DEF_BEARER
-    BindToApplicableBearer = 1,  // BIND_TO_APPLICABLE_BEARER
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class PsToCsSessionContinuity : std::uint32_t
-{
-    VideoPs2csContCandidate = 0,  // VIDEO_PS2CS_CONT_CANDIDATE
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class ResourceReleaseNotification : std::uint32_t
-{
-    EnableNotification = 0,  // ENABLE_NOTIFICATION
-};
-
-using ChargingRuleBaseNameAvp         = Avp<1004, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ChargingRuleNameAvp             = Avp<1005, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DefaultQosNameAvp               = Avp<2817, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using ChargingCorrelationIndicatorAvp = Avp<1073, 10415, ChargingCorrelationIndicator, AvpFlag::None, AvpFlag::Mandatory>;
-using DefaultBearerIndicationAvp      = Avp<2844, 10415, DefaultBearerIndication, AvpFlag::None, AvpFlag::Mandatory>;
-using PsToCsSessionContinuityAvp      = Avp<1099, 10415, PsToCsSessionContinuity, AvpFlag::None, AvpFlag::None>;
-using ResourceReleaseNotificationAvp  = Avp<2841, 10415, ResourceReleaseNotification, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct ChargingRuleDefinition
-{
-    Required<ChargingRuleNameAvp>                                                chargingRuleName;
-    Optional<ServiceIdentifierAvp>                                               serviceIdentifier;
-    Optional<RatingGroupAvp>                                                     ratingGroup;
-    Repeated<FlowInformationAvp, 0, std::numeric_limits<std::size_t>::max()>     flowInformation;
-    Optional<DefaultBearerIndicationAvp>                                         defaultBearerIndication;
-    Optional<TdfApplicationIdentifierAvp>                                        tdfApplicationIdentifier;
-    Optional<FlowStatusAvp>                                                      flowStatus;
-    Optional<QosInformationAvp>                                                  qosInformation;
-    Optional<PsToCsSessionContinuityAvp>                                         psToCsSessionContinuity;
-    Optional<ReportingLevelAvp>                                                  reportingLevel;
-    Optional<OnlineAvp>                                                          online;
-    Optional<OfflineAvp>                                                         offline;
-    Optional<MaxPlrDlAvp>                                                        maxPlrDl;
-    Optional<MaxPlrUlAvp>                                                        maxPlrUl;
-    Optional<MeteringMethodAvp>                                                  meteringMethod;
-    Optional<PrecedenceAvp>                                                      precedence;
-    Optional<AfChargingIdentifierAvp>                                            afChargingIdentifier;
-    Repeated<FlowsAvp, 0, std::numeric_limits<std::size_t>::max()>               flows;
-    Optional<MonitoringKeyAvp>                                                   monitoringKey;
-    Repeated<RedirectInformationAvp, 0, 2>                                       redirectInformation;
-    Optional<MuteNotificationAvp>                                                muteNotification;
-    Optional<AfSignallingProtocolAvp>                                            afSignallingProtocol;
-    Optional<SponsorIdentityAvp>                                                 sponsorIdentity;
-    Optional<ApplicationServiceProviderIdentityAvp>                              applicationServiceProviderIdentity;
-    Repeated<RequiredAccessInfoAvp, 0, std::numeric_limits<std::size_t>::max()>  requiredAccessInfo;
-    Optional<SharingKeyDlAvp>                                                    sharingKeyDl;
-    Optional<SharingKeyUlAvp>                                                    sharingKeyUl;
-    Optional<TrafficSteeringPolicyIdentifierDlAvp>                               trafficSteeringPolicyIdentifierDl;
-    Optional<TrafficSteeringPolicyIdentifierUlAvp>                               trafficSteeringPolicyIdentifierUl;
-    Optional<ContentVersionAvp>                                                  contentVersion;
-    Repeated<CallingPartyAddressAvp, 0, std::numeric_limits<std::size_t>::max()> callingPartyAddress;
-    Optional<CalleeInformationAvp>                                               calleeInformation;
-};
-
-using ChargingRuleDefinitionAvp = Avp<1003, 10415, ChargingRuleDefinition, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
-struct ChargingRuleInstall
-{
-    Repeated<ChargingRuleDefinitionAvp, 0, std::numeric_limits<std::size_t>::max()> chargingRuleDefinition;
-    Repeated<ChargingRuleNameAvp, 0, std::numeric_limits<std::size_t>::max()>       chargingRuleName;
-    Repeated<ChargingRuleBaseNameAvp, 0, std::numeric_limits<std::size_t>::max()>   chargingRuleBaseName;
-    Optional<BearerIdentifierAvp>                                                   bearerIdentifier;
-    Optional<MonitoringFlagsAvp>                                                    monitoringFlags;
-    Optional<RuleActivationTimeAvp>                                                 ruleActivationTime;
-    Optional<RuleDeactivationTimeAvp>                                               ruleDeactivationTime;
-    Optional<ResourceAllocationNotificationAvp>                                     resourceAllocationNotification;
-    Optional<ChargingCorrelationIndicatorAvp>                                       chargingCorrelationIndicator;
-    Optional<IpCanTypeAvp>                                                          ipCanType;
-};
-
-using ChargingRuleInstallAvp = Avp<1001, 10415, ChargingRuleInstall, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
-struct ChargingRuleRemove
-{
-    Repeated<ChargingRuleNameAvp, 0, std::numeric_limits<std::size_t>::max()>     chargingRuleName;
-    Repeated<ChargingRuleBaseNameAvp, 0, std::numeric_limits<std::size_t>::max()> chargingRuleBaseName;
-    Repeated<RequiredAccessInfoAvp, 0, std::numeric_limits<std::size_t>::max()>   requiredAccessInfo;
-    Optional<ResourceReleaseNotificationAvp>                                      resourceReleaseNotification;
-};
-
-using ChargingRuleRemoveAvp = Avp<1002, 10415, ChargingRuleRemove, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ConditionalPolicyInformationAvp = Avp<2840, 10415, ConditionalPolicyInformation, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct DefaultQosInformation
 {
@@ -120,6 +40,20 @@ struct DefaultQosInformation
 };
 
 using DefaultQosInformationAvp = Avp<2816, 10415, DefaultQosInformation, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct PraInstall
+{
+    Repeated<PresenceReportingAreaInformationAvp, 0, std::numeric_limits<std::size_t>::max()> presenceReportingAreaInformation;
+};
+
+using PraInstallAvp = Avp<2845, 10415, PraInstall, AvpFlag::None, AvpFlag::Mandatory>;
+
+struct PraRemove
+{
+    Repeated<PresenceReportingAreaIdentifierAvp, 0, std::numeric_limits<std::size_t>::max()> presenceReportingAreaIdentifier;
+};
+
+using PraRemoveAvp = Avp<2846, 10415, PraRemove, AvpFlag::None, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

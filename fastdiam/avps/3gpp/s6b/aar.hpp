@@ -15,10 +15,8 @@
 namespace fastdiam
 {
 
-using MaximumWaitTimeAvp      = Avp<1537, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using MipMnHaSpiAvp           = Avp<491, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using OriginationTimeStampAvp = Avp<1536, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using MipMnHaSpiAvp = Avp<491, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
-}  // namespace fastdiam
+}
 
 #endif
