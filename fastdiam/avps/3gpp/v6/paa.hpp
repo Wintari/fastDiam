@@ -22,7 +22,6 @@ enum class V2xPermissionInVplmn : std::uint32_t
     V2xCommunicationOverMbmsAllowed = 1U << 1,  // V2X communication over MBMS Allowed
 };
 
-using ApplicationServerAvp    = Avp<836, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using V2xPermissionInVplmnAvp = Avp<4701, 10415, BitMask<V2xPermissionInVplmn>, AvpFlag::None, AvpFlag::None>;
 
 struct V2xApplicationServer

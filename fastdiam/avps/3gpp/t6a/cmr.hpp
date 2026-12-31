@@ -29,18 +29,8 @@ enum class CmrFlags : std::uint32_t
     UeReachableIndicator = 1U << 0,  // UE-Reachable-Indicator
 };
 
-using CmrFlagsAvp          = Avp<4317, 10415, BitMask<CmrFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using DownlinkRateLimitAvp = Avp<4312, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using UplinkRateLimitAvp   = Avp<4311, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ConnectionActionAvp  = Avp<4314, 10415, ConnectionAction, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
-struct ServingPlmnRateControl
-{
-    Optional<UplinkRateLimitAvp>   uplinkRateLimit;
-    Optional<DownlinkRateLimitAvp> downlinkRateLimit;
-};
-
-using ServingPlmnRateControlAvp = Avp<4310, 10415, ServingPlmnRateControl, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using CmrFlagsAvp         = Avp<4317, 10415, BitMask<CmrFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ConnectionActionAvp = Avp<4314, 10415, ConnectionAction, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

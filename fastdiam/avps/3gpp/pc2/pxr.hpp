@@ -16,9 +16,7 @@ namespace fastdiam
 {
 
 using AllowedSuffixesNumberAvp = Avp<3606, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using OriginAppLayerUserIdAvp  = Avp<3600, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TargetAppLayerUserIdAvp  = Avp<3601, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
-}  // namespace fastdiam
+}
 
 #endif

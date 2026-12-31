@@ -37,8 +37,6 @@ enum class MbmsFlags : std::uint32_t
 };
 
 using MbmsBmscSsmUdpPortAvp       = Avp<926, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using MbmsDataTransferStartAvp    = Avp<929, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
-using MbmsDataTransferStopAvp     = Avp<930, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
 using MbmsFlagsAvp                = Avp<931, 10415, BitMask<MbmsFlags>, AvpFlag::None, AvpFlag::Mandatory>;
 using SgmbMbmsGwSsmIpAddressAvp   = Avp<924, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using SgmbMbmsGwSsmIpv6AddressAvp = Avp<925, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;

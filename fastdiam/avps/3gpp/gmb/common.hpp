@@ -16,8 +16,7 @@ namespace fastdiam
 {
 
 using AdditionalMbmsTraceInfoAvp = Avp<910, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using Avp3gppImsiAvp             = Avp<1, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
-}  // namespace fastdiam
+}
 
 #endif

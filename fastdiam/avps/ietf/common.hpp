@@ -33,9 +33,7 @@ enum class AccountingRecordType : std::uint32_t
 
 using AccountingRecordNumberAvp     = Avp<485, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AccountingSubSessionIdAvp     = Avp<287, 0, Unsigned64, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AcctMultiSessionIdAvp         = Avp<50, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AcctSessionIdAvp              = Avp<44, 0, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using EventTimestampAvp             = Avp<55, 0, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AccountingRealtimeRequiredAvp = Avp<483, 0, AccountingRealtimeRequired, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AccountingRecordTypeAvp       = Avp<480, 0, AccountingRecordType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 

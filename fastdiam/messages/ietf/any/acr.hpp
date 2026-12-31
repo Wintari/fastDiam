@@ -33,6 +33,8 @@ struct AccountingRequestData
     Optional<EventTimestampAvp>                                          eventTimestamp;
     Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>   proxyInfo;
     Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()> routeRecord;
+    Optional<ServiceContextIdAvp>                                        serviceContextId;
+    Optional<ServiceInformationAvp>                                      serviceInformation;
 };
 
 using AccountingRequest = Message<AccountingRequestData, AnyApplicationId, CommandCode<271>, MessageType::Request, ProxiablePolicy::Allowed>;

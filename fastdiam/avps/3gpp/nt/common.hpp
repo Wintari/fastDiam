@@ -15,18 +15,8 @@
 namespace fastdiam
 {
 
-using TransferEndTimeAvp   = Avp<4205, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TransferPolicyIdAvp  = Avp<4208, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TransferStartTimeAvp = Avp<4206, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using TransferPolicyIdAvp = Avp<4208, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
-struct TimeWindow
-{
-    Required<TransferStartTimeAvp> transferStartTime;
-    Required<TransferEndTimeAvp>   transferEndTime;
-};
-
-using TimeWindowAvp = Avp<4204, 10415, TimeWindow, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
-}  // namespace fastdiam
+}
 
 #endif

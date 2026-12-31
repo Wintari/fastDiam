@@ -34,7 +34,6 @@ enum class ProseRequestType : std::uint32_t
 };
 
 using ApplicationDataAvp  = Avp<3605, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using ProseFunctionIdAvp  = Avp<3602, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ProseRequestTypeAvp = Avp<3603, 10415, ProseRequestType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct BannedUserTarget

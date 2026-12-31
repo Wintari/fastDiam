@@ -23,16 +23,6 @@ enum class AccuracyFulfilmentIndicator : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class LcsFormatIndicator : std::uint32_t
-{
-    LogicalName  = 0,  // LOGICAL_NAME
-    EmailAddress = 1,  // EMAIL_ADDRESS
-    Msisdn       = 2,  // MSISDN
-    Url          = 3,  // URL
-    SipUrl       = 4,  // SIP_URL
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class LcsQosClass : std::uint32_t
 {
     Assured    = 0,  // ASSURED
@@ -75,7 +65,6 @@ using EcgiAvp                             = Avp<2517, 10415, OctetString, AvpFla
 using EutranPositioningDataAvp            = Avp<2516, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using GeranGanssPositioningDataAvp        = Avp<2526, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using GeranPositioningDataAvp             = Avp<2525, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using LcsNameStringAvp                    = Avp<1238, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using LcsReferenceNumberAvp               = Avp<2531, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using LcsServiceTypeIdAvp                 = Avp<2520, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ReportingAmountAvp                  = Avp<2541, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
@@ -85,7 +74,6 @@ using UtranGanssPositioningDataAvp        = Avp<2529, 10415, OctetString, AvpFla
 using UtranPositioningDataAvp             = Avp<2528, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using VelocityEstimateAvp                 = Avp<2515, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AccuracyFulfilmentIndicatorAvp      = Avp<2513, 10415, AccuracyFulfilmentIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using LcsFormatIndicatorAvp               = Avp<1237, 10415, LcsFormatIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using LcsQosClassAvp                      = Avp<2523, 10415, LcsQosClass, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using PeriodicLocationSupportIndicatorAvp = Avp<2550, 10415, PeriodicLocationSupportIndicator, AvpFlag::None, AvpFlag::Mandatory>;
 using PrioritizedListIndicatorAvp         = Avp<2551, 10415, PrioritizedListIndicator, AvpFlag::None, AvpFlag::Mandatory>;

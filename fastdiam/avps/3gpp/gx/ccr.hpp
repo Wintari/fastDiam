@@ -4,25 +4,6 @@
 #ifndef FASTDIAM_AVPS_3GPP_GX_CCR_HPP
 #define FASTDIAM_AVPS_3GPP_GX_CCR_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/3gpp/gx/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class Avp3gppPsDataOffStatus : std::uint32_t
-{
-    Active   = 0,  // ACTIVE
-    Inactive = 1,  // INACTIVE
-};
-
-using Avp3gppPsDataOffStatusAvp = Avp<2847, 10415, Avp3gppPsDataOffStatus, AvpFlag::None, AvpFlag::Mandatory>;
-
-}  // namespace fastdiam
 
 #endif

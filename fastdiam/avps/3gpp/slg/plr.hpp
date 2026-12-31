@@ -29,15 +29,6 @@ enum class AreaType : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class LcsClientType : std::uint32_t
-{
-    EmergencyServices       = 0,  // EMERGENCY_SERVICES
-    ValueAddedServices      = 1,  // VALUE_ADDED_SERVICES
-    PlmnOperatorServices    = 2,  // PLMN_OPERATOR_SERVICES
-    LawfulInterceptServices = 3,  // LAWFUL_INTERCEPT_SERVICES
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class LcsPrivacyCheck : std::uint32_t
 {
     AllowedWithoutNotification = 0,  // ALLOWED_WITHOUT_NOTIFICATION
@@ -121,7 +112,6 @@ using HorizontalAccuracyAvp            = Avp<2505, 10415, Unsigned32, AvpFlag::M
 using IntervalTimeAvp                  = Avp<2539, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using LcsCodewordAvp                   = Avp<2511, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using LcsPriorityAvp                   = Avp<2503, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using LcsRequestorIdStringAvp          = Avp<1240, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using LinearDistanceAvp                = Avp<2560, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using MaximumIntervalAvp               = Avp<2561, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using PlrFlagsAvp                      = Avp<2545, 10415, BitMask<PlrFlags>, AvpFlag::None, AvpFlag::Mandatory>;
@@ -131,7 +121,6 @@ using SamplingIntervalAvp              = Avp<2562, 10415, Unsigned32, AvpFlag::N
 using SupportedGadShapesAvp            = Avp<2510, 10415, BitMask<SupportedGadShapes>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using VerticalAccuracyAvp              = Avp<2506, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AreaTypeAvp                      = Avp<2536, 10415, AreaType, AvpFlag::None, AvpFlag::Mandatory>;
-using LcsClientTypeAvp                 = Avp<1241, 10415, LcsClientType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using LcsPrivacyCheckAvp               = Avp<2512, 10415, LcsPrivacyCheck, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using OccurrenceInfoAvp                = Avp<2538, 10415, OccurrenceInfo, AvpFlag::None, AvpFlag::Mandatory>;
 using ResponseTimeAvp                  = Avp<2509, 10415, ResponseTime, AvpFlag::Mandatory, AvpFlag::Mandatory>;
