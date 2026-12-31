@@ -24,7 +24,7 @@ using DuckAvp              = Avp<3864, 10415, OctetString, AvpFlag::None, AvpFla
 using DuikAvp              = Avp<3863, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using DuskAvp              = Avp<3862, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using EncryptedBitmaskAvp  = Avp<3866, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using FilterIdAvp          = Avp<3805, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using Pc6pc7FilterIdAvp    = Avp<3805, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ProseAppMaskAvp      = Avp<3812, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MicCheckIndicatorAvp = Avp<3865, 10415, MicCheckIndicator, AvpFlag::None, AvpFlag::Mandatory>;
 
@@ -51,7 +51,7 @@ using CodeSendingSecurityMaterialAvp = Avp<3861, 10415, CodeSendingSecurityMater
 
 struct ProseDiscoveryFilter
 {
-    Required<FilterIdAvp>                                                 filterId;
+    Required<Pc6pc7FilterIdAvp>                                           pc6pc7FilterId;
     Required<ProseAppIdAvp>                                               proseAppId;
     Required<ProseValidityTimerAvp>                                       proseValidityTimer;
     Required<ProseAppCodeAvp>                                             proseAppCode;

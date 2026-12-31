@@ -15,31 +15,14 @@
 namespace fastdiam
 {
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class Mbms2g3gIndicator : std::uint32_t
-{
-    TwoG          = 0,  // 2G
-    ThreeG        = 1,  // 3G
-    TwoGAndThreeG = 2,  // 2G-AND-3G
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class MbmsCountingInformation : std::uint32_t
 {
     CountingNotApplicable = 0,  // COUNTING-NOT-APPLICABLE
     CountingApplicable    = 1,  // COUNTING-APPLICABLE
 };
 
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class MbmsServiceType : std::uint32_t
-{
-    Multicast = 0,  // MULTICAST
-    Broadcast = 1,  // BROADCAST
-};
-
 using MbmsRequiredQosAvp         = Avp<913, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using Mbms2g3gIndicatorAvp       = Avp<907, 10415, Mbms2g3gIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MbmsCountingInformationAvp = Avp<914, 10415, MbmsCountingInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MbmsServiceTypeAvp         = Avp<906, 10415, MbmsServiceType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

@@ -21,9 +21,6 @@ enum class TransferRequestType : std::uint32_t
     TransferPolicyNotification = 1,  // TRANSFER_POLICY_NOTIFICATION
 };
 
-using CcInputOctetsAvp       = Avp<412, 0, Unsigned64, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CcOutputOctetsAvp      = Avp<414, 0, Unsigned64, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CcTotalOctetsAvp       = Avp<421, 0, Unsigned64, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TransferRequestTypeAvp = Avp<4203, 10415, TransferRequestType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam

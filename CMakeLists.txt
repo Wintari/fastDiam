@@ -7,6 +7,8 @@ include(GNUInstallDirs)
 # cpp-utils is fetched at configure time at a pinned commit. Keep its own tests
 # out of the fastDiam test tree while the subproject is configured.
 include(FetchContent)
+# TS 32.299 PS-Information has 74 fields; yautils reflects aggregates up to this limit.
+set(CPP_UTILS_REFLECT_MAX_FIELDS 128 CACHE STRING "Maximum number of fields supported by reflect" FORCE)
 set(FASTDIAM_BUILD_TESTING ${BUILD_TESTING})
 set(BUILD_TESTING OFF CACHE BOOL "Temporarily disable tests for the cpp_utils subproject" FORCE)
 FetchContent_Declare(

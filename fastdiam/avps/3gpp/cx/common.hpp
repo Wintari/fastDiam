@@ -26,8 +26,6 @@ using CallIdSipHeaderAvp                  = Avp<643, 10415, OctetString, AvpFlag
 using ContactAvp                          = Avp<641, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using FromSipHeaderAvp                    = Avp<644, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using InitialCseqSequenceNumberAvp        = Avp<654, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using MandatoryCapabilityAvp              = Avp<604, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using OptionalCapabilityAvp               = Avp<605, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using PathAvp                             = Avp<640, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using RecordRouteAvp                      = Avp<646, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using RegistrationTimeOutAvp              = Avp<661, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
@@ -86,15 +84,6 @@ struct ScscfRestorationInfo
 };
 
 using ScscfRestorationInfoAvp = Avp<639, 10415, ScscfRestorationInfo, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct ServerCapabilities
-{
-    Repeated<MandatoryCapabilityAvp, 0, std::numeric_limits<std::size_t>::max()> mandatoryCapability;
-    Repeated<OptionalCapabilityAvp, 0, std::numeric_limits<std::size_t>::max()>  optionalCapability;
-    Repeated<ServerNameAvp, 0, std::numeric_limits<std::size_t>::max()>          serverName;
-};
-
-using ServerCapabilitiesAvp = Avp<603, 10415, ServerCapabilities, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

@@ -1,4 +1,5 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test helpers build wire bytes.
+#include <fastdiam/avps/common.hpp>
 #include <fastdiam/core/decode.hpp>
 #include <gtest/gtest.h>
 
@@ -41,14 +42,18 @@ struct TestData
         nestedList;
 };
 
-using TestMessage  = fastdiam::Message<TestData,
-                                       fastdiam::ApplicationId<applicationId>,
-                                       fastdiam::CommandCode<commandCode>,
-                                       fastdiam::MessageType::Request>;
-using WrongMessage = fastdiam::Message<TestData,
-                                       fastdiam::ApplicationId<applicationId>,
-                                       fastdiam::CommandCode<commandCode>,
-                                       fastdiam::MessageType::Answer>;
+using TestMessage   = fastdiam::Message<TestData,
+                                        fastdiam::ApplicationId<applicationId>,
+                                        fastdiam::CommandCode<commandCode>,
+                                        fastdiam::MessageType::Request>;
+using WidePsMessage = fastdiam::Message<fastdiam::PsInformation,
+                                        fastdiam::ApplicationId<applicationId>,
+                                        fastdiam::CommandCode<commandCode>,
+                                        fastdiam::MessageType::Request>;
+using WrongMessage  = fastdiam::Message<TestData,
+                                        fastdiam::ApplicationId<applicationId>,
+                                        fastdiam::CommandCode<commandCode>,
+                                        fastdiam::MessageType::Answer>;
 
 static_assert(fastdiam::GroupedValue<NestedData>);
 static_assert(fastdiam::GroupedValue<TestData>);
@@ -57,8 +62,9 @@ static_assert(fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avp
 static_assert(fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(21U, 0U))->index == 0);
 static_assert(fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(22U, 0U))->index == 1);
 static_assert(fastdiam::AvpSchema<NestedData>::table.find(fastdiam::details::avpKey(23U, 0U)) == nullptr);
-static_assert((fastdiam::AvpSchema<NestedData>::requiredMask & (std::uint64_t {1} << 0U)) != 0);
-static_assert((fastdiam::AvpSchema<NestedData>::requiredMask & (std::uint64_t {1} << 1U)) == 0);
+static_assert(fastdiam::AvpSchema<NestedData>::requiredMask.test(0));
+static_assert(not fastdiam::AvpSchema<NestedData>::requiredMask.test(1));
+static_assert(fastdiam::AvpSchema<fastdiam::PsInformation>::fieldCount == 74);
 
 void store24(std::span<std::byte> bytes, std::uint32_t value) noexcept
 {
@@ -664,4 +670,19 @@ TEST(AvpDecoderTests, ContinuesAfterInvalidValue)
     ASSERT_TRUE(message->name.exists());
     EXPECT_EQ(message->name.value()->view(), "alice");
     EXPECT_EQ(message->numbers.size(), 2U);
+}
+
+TEST(AvpDecoderTests, FieldIndexAbove63UsesWideMask)
+{
+    std::vector<std::byte> data;
+    const auto             flags = static_cast<std::uint8_t>(static_cast<std::uint8_t>(fastdiam::AvpFlag::Mandatory) |
+                                                             static_cast<std::uint8_t>(fastdiam::AvpFlag::Vendor));
+    appendVendorAvp(data, 3932U, flags, 10415U, u32(1U));
+
+    auto result = fastdiam::decodeMessage<WidePsMessage>(makeWire(data));
+
+    ASSERT_FALSE(result.second);
+    ASSERT_TRUE(result.first);
+    ASSERT_TRUE(result.first->uniPduCpOnlyFlag.exists());
+    EXPECT_EQ(*result.first->uniPduCpOnlyFlag.value(), fastdiam::UniPduCpOnlyFlag::UniPduCpOnly);
 }

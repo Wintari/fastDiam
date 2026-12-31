@@ -15,9 +15,8 @@
 namespace fastdiam
 {
 
-using AlternativeApnAvp                 = Avp<905, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RequiredMbmsBearerCapabilitiesAvp = Avp<901, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AlternativeApnAvp = Avp<905, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
-}  // namespace fastdiam
+}
 
 #endif

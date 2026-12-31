@@ -16,6 +16,7 @@ struct AccountingAnswerData
 {
     Required<SessionIdAvp>                                             sessionId;
     Required<ResultCodeAvp>                                            resultCode;
+    Optional<ExperimentalResultAvp>                                    experimentalResult;
     Required<OriginHostAvp>                                            originHost;
     Required<OriginRealmAvp>                                           originRealm;
     Required<AccountingRecordTypeAvp>                                  accountingRecordType;
@@ -28,7 +29,6 @@ struct AccountingAnswerData
     Optional<AcctMultiSessionIdAvp>                                    acctMultiSessionId;
     Optional<ErrorMessageAvp>                                          errorMessage;
     Optional<ErrorReportingHostAvp>                                    errorReportingHost;
-    Optional<FailedAvpAvp>                                             failedAvp;
     Optional<AcctInterimIntervalAvp>                                   acctInterimInterval;
     Optional<AccountingRealtimeRequiredAvp>                            accountingRealtimeRequired;
     Optional<OriginStateIdAvp>                                         originStateId;

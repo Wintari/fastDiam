@@ -55,7 +55,6 @@ enum class TmgiDeallocationResult : std::uint32_t
 };
 
 using MbmsBearerResultAvp       = Avp<3506, 10415, BitMask<MbmsBearerResult>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RadioFrequencyAvp         = Avp<3508, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TmgiAllocationResultAvp   = Avp<3511, 10415, BitMask<TmgiAllocationResult>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TmgiDeallocationResultAvp = Avp<3514, 10415, BitMask<TmgiDeallocationResult>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
