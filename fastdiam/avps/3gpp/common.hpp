@@ -3403,6 +3403,32 @@ struct DefaultEpsBearerQos
 
 using DefaultEpsBearerQosAvp = Avp<1049, 10415, DefaultEpsBearerQos, AvpFlag::None, AvpFlag::Mandatory>;
 
+struct ServingNode
+{
+    Optional<SgsnNameAvp>                  sgsnName;
+    Optional<SgsnRealmAvp>                 sgsnRealm;
+    Optional<SgsnNumberAvp>                sgsnNumber;
+    Optional<MmeNameAvp>                   mmeName;
+    Optional<MmeRealmAvp>                  mmeRealm;
+    Optional<MmeNumberForMtSmsAvp>         mmeNumberForMtSms;
+    Optional<MscNumberAvp>                 mscNumber;
+    Optional<IpSmGwNumberAvp>              ipSmGwNumber;
+    Optional<IpSmGwNameAvp>                ipSmGwName;
+    Optional<IpSmGwRealmAvp>               ipSmGwRealm;
+    Optional<IpSmGwSbiSupportIndicatorAvp> ipSmGwSbiSupportIndicator;
+    Optional<Avp3gppAaaServerNameAvp>      avp3gppAaaServerName;
+    Optional<LcsCapabilitiesSetsAvp>       lcsCapabilitiesSets;
+    Optional<GmlcAddressAvp>               gmlcAddress;
+    Optional<Smsf3gppNameAvp>              smsf3gppName;
+    Optional<Smsf3gppRealmAvp>             smsf3gppRealm;
+    Optional<Smsf3gppNumberAvp>            smsf3gppNumber;
+    Optional<SmsfNon3gppNameAvp>           smsfNon3gppName;
+    Optional<SmsfNon3gppRealmAvp>          smsfNon3gppRealm;
+    Optional<SmsfNon3gppNumberAvp>         smsfNon3gppNumber;
+};
+
+using ServingNodeAvp = Avp<2401, 10415, ServingNode, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
 struct DeregistrationReason
 {
     Required<ReasonCodeAvp> reasonCode;
@@ -4277,32 +4303,6 @@ struct SmsmiCorrelationId
 };
 
 using SmsmiCorrelationIdAvp = Avp<3324, 10415, SmsmiCorrelationId, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct ServingNode
-{
-    Optional<SgsnNameAvp>                  sgsnName;
-    Optional<SgsnRealmAvp>                 sgsnRealm;
-    Optional<SgsnNumberAvp>                sgsnNumber;
-    Optional<MmeNameAvp>                   mmeName;
-    Optional<MmeRealmAvp>                  mmeRealm;
-    Optional<MmeNumberForMtSmsAvp>         mmeNumberForMtSms;
-    Optional<MscNumberAvp>                 mscNumber;
-    Optional<IpSmGwNumberAvp>              ipSmGwNumber;
-    Optional<IpSmGwNameAvp>                ipSmGwName;
-    Optional<IpSmGwRealmAvp>               ipSmGwRealm;
-    Optional<IpSmGwSbiSupportIndicatorAvp> ipSmGwSbiSupportIndicator;
-    Optional<Avp3gppAaaServerNameAvp>      avp3gppAaaServerName;
-    Optional<LcsCapabilitiesSetsAvp>       lcsCapabilitiesSets;
-    Optional<GmlcAddressAvp>               gmlcAddress;
-    Optional<Smsf3gppNameAvp>              smsf3gppName;
-    Optional<Smsf3gppRealmAvp>             smsf3gppRealm;
-    Optional<Smsf3gppNumberAvp>            smsf3gppNumber;
-    Optional<SmsfNon3gppNameAvp>           smsfNon3gppName;
-    Optional<SmsfNon3gppRealmAvp>          smsfNon3gppRealm;
-    Optional<SmsfNon3gppNumberAvp>         smsfNon3gppNumber;
-};
-
-using ServingNodeAvp = Avp<2401, 10415, ServingNode, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct UsedServiceUnit
 {
