@@ -16,13 +16,6 @@
 namespace fastdiam
 {
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class PriorityIndication : std::uint32_t
-{
-    NonPriority = 0,  // Non-Priority
-    Priority    = 1,  // Priority
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class ServiceId : std::uint32_t
 {
     DeviceTrigger = 0,  // DEVICE_TRIGGER
@@ -35,11 +28,8 @@ enum class SirFlags : std::uint32_t
     S6mS6nIndicator = 1U << 0,  // S6m/S6n Indicator
 };
 
-using ApplicationPortIdentifierAvp = Avp<3010, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using ScsIdentityAvp               = Avp<3104, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SirFlagsAvp                  = Avp<3110, 10415, BitMask<SirFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PriorityIndicationAvp        = Avp<3006, 10415, PriorityIndication, AvpFlag::None, AvpFlag::None>;
-using ServiceIdAvp                 = Avp<3103, 10415, ServiceId, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using SirFlagsAvp  = Avp<3110, 10415, BitMask<SirFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using ServiceIdAvp = Avp<3103, 10415, ServiceId, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct T4Parameters
 {
