@@ -22,21 +22,19 @@ enum class UserAuthorizationType : std::uint32_t
     RegistrationAndCapabilities = 2,  // REGISTRATION_AND_CAPABILITIES
 };
 
-using CallIdSipHeaderAvp                    = Avp<643, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using ContactAvp                            = Avp<641, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using FromSipHeaderAvp                      = Avp<644, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using InitialCseqSequenceNumberAvp          = Avp<654, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using MandatoryCapabilityAvp                = Avp<604, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using OptionalCapabilityAvp                 = Avp<605, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using PathAvp                               = Avp<640, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using PrimaryEventChargingFunctionNameAvp   = Avp<619, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RecordRouteAvp                        = Avp<646, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using RegistrationTimeOutAvp                = Avp<661, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
-using SecondaryEventChargingFunctionNameAvp = Avp<620, 10415, DiameterURI, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ToSipHeaderAvp                        = Avp<645, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using WebrtcAuthenticationFunctionNameAvp   = Avp<657, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using WebrtcWebServerFunctionNameAvp        = Avp<658, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using UserAuthorizationTypeAvp              = Avp<623, 10415, UserAuthorizationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using CallIdSipHeaderAvp                  = Avp<643, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using ContactAvp                          = Avp<641, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using FromSipHeaderAvp                    = Avp<644, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using InitialCseqSequenceNumberAvp        = Avp<654, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using MandatoryCapabilityAvp              = Avp<604, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using OptionalCapabilityAvp               = Avp<605, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using PathAvp                             = Avp<640, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using RecordRouteAvp                      = Avp<646, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using RegistrationTimeOutAvp              = Avp<661, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
+using ToSipHeaderAvp                      = Avp<645, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using WebrtcAuthenticationFunctionNameAvp = Avp<657, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using WebrtcWebServerFunctionNameAvp      = Avp<658, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using UserAuthorizationTypeAvp            = Avp<623, 10415, UserAuthorizationType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct AllowedWafWwsfIdentities
 {
@@ -45,16 +43,6 @@ struct AllowedWafWwsfIdentities
 };
 
 using AllowedWafWwsfIdentitiesAvp = Avp<656, 10415, AllowedWafWwsfIdentities, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct ChargingInformation
-{
-    Optional<PrimaryEventChargingFunctionNameAvp>        primaryEventChargingFunctionName;
-    Optional<SecondaryEventChargingFunctionNameAvp>      secondaryEventChargingFunctionName;
-    Optional<PrimaryChargingCollectionFunctionNameAvp>   primaryChargingCollectionFunctionName;
-    Optional<SecondaryChargingCollectionFunctionNameAvp> secondaryChargingCollectionFunctionName;
-};
-
-using ChargingInformationAvp = Avp<618, 10415, ChargingInformation, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct PCscfSubscriptionInfo
 {

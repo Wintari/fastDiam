@@ -21,14 +21,9 @@ enum class EventReportingResults : std::uint32_t
     FinalReport = 1U << 0,  // Final report
 };
 
-using Avp3gppMsTimezoneAvp       = Avp<23, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using Avp3gppSgsnMccMncAvp       = Avp<18, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using Avp3gppUserLocationInfoAvp = Avp<22, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using EventReportingResultsAvp   = Avp<4214, 10415, BitMask<EventReportingResults>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ExtendedScefReferenceIdAvp = Avp<4216, 10415, Unsigned64, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using NetlocAccessSupportAvp     = Avp<2824, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using TcpSourcePortAvp           = Avp<2843, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using UdpSourcePortAvp           = Avp<2806, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct AccessNetworkReports
 {
