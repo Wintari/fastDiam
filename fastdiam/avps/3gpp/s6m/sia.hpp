@@ -10,12 +10,20 @@
 
 #include <fastdiam/avps/3gpp/s6m/common.hpp>
 #include <fastdiam/core/avp.hpp>
+#include <fastdiam/core/bitMask.hpp>
 #include <fastdiam/core/wireTypes.hpp>
 
 namespace fastdiam
 {
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class HssCause : std::uint32_t
+{
+    AbsentSubscriber          = 1U << 0,  // Absent Subscriber
+    TeleserviceNotProvisioned = 1U << 1,  // Teleservice Not Provisioned
+    CallBarred                = 1U << 2,  // Call Barred
+};
 
-using HssCauseAvp = Avp<3109, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using HssCauseAvp = Avp<3109, 10415, BitMask<HssCause>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct T4Data
 {

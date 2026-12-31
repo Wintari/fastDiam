@@ -1646,6 +1646,100 @@ enum class VplmnLipaAllowed : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class AccessRestrictionData : std::uint32_t
+{
+    UtranNotAllowed                                                                                                                                                                                                                                                          = 1U << 0,   // UTRAN Not Allowed
+    GeranNotAllowed                                                                                                                                                                                                                                                          = 1U << 1,   // GERAN Not Allowed
+    GanNotAllowed                                                                                                                                                                                                                                                            = 1U << 2,   // GAN Not Allowed
+    IHspaEvolutionNotAllowed                                                                                                                                                                                                                                                 = 1U << 3,   // I-HSPA-Evolution Not Allowed
+    WbEUtranNotAllowed                                                                                                                                                                                                                                                       = 1U << 4,   // WB-E-UTRAN Not Allowed
+    HoToNon3gppAccessNotAllowed                                                                                                                                                                                                                                              = 1U << 5,   // HO-To-Non-3GPP-Access Not Allowed
+    NbIotNotAllowed                                                                                                                                                                                                                                                          = 1U << 6,   // NB-IoT Not Allowed
+    EnhancedCoverageNotAllowed                                                                                                                                                                                                                                               = 1U << 7,   // Enhanced Coverage Not Allowed
+    NrAsSecondaryRatInEUtranNotAllowed                                                                                                                                                                                                                                       = 1U << 8,   // NR as Secondary RAT in E-UTRAN Not Allowed
+    UnlicensedSpectrumAsSecondaryRatNotAllowed                                                                                                                                                                                                                               = 1U << 9,   // Unlicensed Spectrum as Secondary RAT Not Allowed
+    NrIn5gsNotAllowedButTheAccessTypesLinkedToBits2530AreAllowedUnlessRestrictedByThoseBits                                                                                                                                                                                  = 1U << 10,  // NR in 5GS Not Allowed but the access types linked to bits 25-30 are allowed unless restricted by those bits
+    LteMNotAllowed                                                                                                                                                                                                                                                           = 1U << 11,  // LTE-M Not Allowed
+    WbEUtranExceptLteMNotAllowed                                                                                                                                                                                                                                             = 1U << 12,  // WB-E-UTRAN Except LTE-M Not Allowed
+    WbEUtranLeoNotAllowed                                                                                                                                                                                                                                                    = 1U << 13,  // WB-E-UTRAN(LEO) Not Allowed
+    WbEUtranMeoNotAllowed                                                                                                                                                                                                                                                    = 1U << 14,  // WB-E-UTRAN(MEO) Not Allowed
+    WbEUtranGeoNotAllowed                                                                                                                                                                                                                                                    = 1U << 15,  // WB-E-UTRAN(GEO) Not Allowed
+    WbEUtranOthersatNotAllowed                                                                                                                                                                                                                                               = 1U << 16,  // WB-E-UTRAN(OTHERSAT) Not Allowed
+    NbIotLeoNotAllowed                                                                                                                                                                                                                                                       = 1U << 17,  // NB-IoT(LEO) Not Allowed
+    NbIotMeoNotAllowed                                                                                                                                                                                                                                                       = 1U << 18,  // NB-IoT(MEO) Not Allowed
+    NbIotGeoNotAllowed                                                                                                                                                                                                                                                       = 1U << 19,  // NB-IoT(GEO) Not Allowed
+    NbIotOthersatNotAllowed                                                                                                                                                                                                                                                  = 1U << 20,  // NB-IoT(OTHERSAT) Not Allowed
+    LteMLeoNotAllowed                                                                                                                                                                                                                                                        = 1U << 21,  // LTE-M(LEO) Not Allowed
+    LteMMeoNotAllowed                                                                                                                                                                                                                                                        = 1U << 22,  // LTE-M(MEO) Not Allowed
+    LteMGeoNotAllowed                                                                                                                                                                                                                                                        = 1U << 23,  // LTE-M(GEO) Not Allowed
+    LteMOthersatNotAllowed                                                                                                                                                                                                                                                   = 1U << 24,  // LTE-M(OTHERSAT) Not Allowed
+    NrLeoNotAllowed                                                                                                                                                                                                                                                          = 1U << 25,  // NR (LEO) Not Allowed
+    NrMeoNotAllowed                                                                                                                                                                                                                                                          = 1U << 26,  // NR (MEO) Not Allowed
+    NrGeoNotAllowed                                                                                                                                                                                                                                                          = 1U << 27,  // NR (GEO) Not Allowed
+    NrOthersatNotAllowed                                                                                                                                                                                                                                                     = 1U << 28,  // NR (OTHERSAT) Not Allowed
+    NrRedcapNotAllowedAsPrimaryRat                                                                                                                                                                                                                                           = 1U << 29,  // NR RedCap not allowed as primary RAT
+    NrEredcapNotAllowedAsPrimaryRatDiscardedByTheReceivingMmeSgsnToAvoidUnexpectedAccessToFutureAccessTypesTheUnusedBitsMayBeSetTo1InTheHssNotSetTheRestrictionHoToNon3gppAccessNotAllowedShallTakeAHigherPrecedenceThanTheApnLevelParameterWlanOffloadabilitySeeClause73181 = 1U << 30,  // NR eRedCap not allowed as primary RAT discarded by the receiving MME/SGSN. To avoid unexpected access to future access types, the unused bits may be set to 1 in the HSS. not set. The restriction "HO-To-Non-3GPP-Access Not Allowed" shall take a higher precedence than the APN-level parameter "WLAN-Offloadability" (see clause 7.3.181).
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class BatteryIndicator : std::uint32_t
+{
+    NoBattery                     = 1U << 0,  // NO_BATTERY
+    BatteryReplaceableIndication  = 1U << 1,  // BATTERY_REPLACEABLE_INDICATION
+    BatteryRechargeableIndication = 1U << 2,  // BATTERY_RECHARGEABLE_INDICATION
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class BroadcastLocationAssistanceDataTypes : std::uint64_t
+{
+    PositioningSibType11   = 1ULL << 0,   // Positioning SIB Type 1-1
+    PositioningSibType12   = 1ULL << 1,   // Positioning SIB Type 1-2
+    PositioningSibType13   = 1ULL << 2,   // Positioning SIB Type 1-3
+    PositioningSibType14   = 1ULL << 3,   // Positioning SIB Type 1-4
+    PositioningSibType15   = 1ULL << 4,   // Positioning SIB Type 1-5
+    PositioningSibType16   = 1ULL << 5,   // Positioning SIB Type 1-6
+    PositioningSibType17   = 1ULL << 6,   // Positioning SIB Type 1-7
+    PositioningSibType21   = 1ULL << 7,   // Positioning SIB Type 2-1
+    PositioningSibType22   = 1ULL << 8,   // Positioning SIB Type 2-2
+    PositioningSibType23   = 1ULL << 9,   // Positioning SIB Type 2-3
+    PositioningSibType24   = 1ULL << 10,  // Positioning SIB Type 2-4
+    PositioningSibType25   = 1ULL << 11,  // Positioning SIB Type 2-5
+    PositioningSibType26   = 1ULL << 12,  // Positioning SIB Type 2-6
+    PositioningSibType27   = 1ULL << 13,  // Positioning SIB Type 2-7
+    PositioningSibType28   = 1ULL << 14,  // Positioning SIB Type 2-8
+    PositioningSibType29   = 1ULL << 15,  // Positioning SIB Type 2-9
+    PositioningSibType210  = 1ULL << 16,  // Positioning SIB Type 2-10
+    PositioningSibType211  = 1ULL << 17,  // Positioning SIB Type 2-11
+    PositioningSibType212  = 1ULL << 18,  // Positioning SIB Type 2-12
+    PositioningSibType213  = 1ULL << 19,  // Positioning SIB Type 2-13
+    PositioningSibType214  = 1ULL << 20,  // Positioning SIB Type 2-14
+    PositioningSibType215  = 1ULL << 21,  // Positioning SIB Type 2-15
+    PositioningSibType216  = 1ULL << 22,  // Positioning SIB Type 2-16
+    PositioningSibType217  = 1ULL << 23,  // Positioning SIB Type 2-17
+    PositioningSibType218  = 1ULL << 24,  // Positioning SIB Type 2-18
+    PositioningSibType219  = 1ULL << 25,  // Positioning SIB Type 2-19
+    PositioningSibType31   = 1ULL << 26,  // Positioning SIB Type 3-1
+    PositioningSibType18   = 1ULL << 27,  // Positioning SIB Type 1-8
+    PositioningSibType220  = 1ULL << 28,  // Positioning SIB Type 2-20
+    PositioningSibType221  = 1ULL << 29,  // Positioning SIB Type 2-21
+    PositioningSibType222  = 1ULL << 30,  // Positioning SIB Type 2-22
+    PositioningSibType223  = 1ULL << 31,  // Positioning SIB Type 2-23
+    PositioningSibType224  = 1ULL << 32,  // Positioning SIB Type 2-24
+    PositioningSibType225  = 1ULL << 33,  // Positioning SIB Type 2-25
+    PositioningSibType41   = 1ULL << 34,  // Positioning SIB Type 4-1
+    PositioningSibType51   = 1ULL << 35,  // Positioning SIB Type 5-1
+    PositioningSibType19   = 1ULL << 36,  // Positioning SIB Type 1-9
+    PositioningSibType110  = 1ULL << 37,  // Positioning SIB Type 1-10
+    PositioningSibType217a = 1ULL << 38,  // Positioning SIB Type 2-17a
+    PositioningSibType218a = 1ULL << 39,  // Positioning SIB Type 2-18a
+    PositioningSibType220a = 1ULL << 40,  // Positioning SIB Type 2-20a
+    PositioningSibType111  = 1ULL << 41,  // Positioning SIB Type 1-11
+    PositioningSibType112  = 1ULL << 42,  // Positioning SIB Type 1-12
+    PositioningSibType226  = 1ULL << 43,  // Positioning SIB Type 2-26
+    PositioningSibType227  = 1ULL << 44,  // Positioning SIB Type 2-27
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class CongestionLevelRange : std::uint32_t
 {
     NoCongestion      = 1U << 0,   // No congestion
@@ -1680,6 +1774,13 @@ enum class CongestionLevelRange : std::uint32_t
     CongestionLevel29 = 1U << 29,  // Congestion level 29
     CongestionLevel30 = 1U << 30,  // Congestion level 30
     CongestionLevel31 = 1U << 31,  // Congestion level 31
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class CoreNetworkRestrictions : std::uint32_t
+{
+    Reserved         = 1U << 0,  // Reserved The use of
+    FiveGcNotAllowed = 1U << 1,  // 5GC not allowed Access to 5GC not allowed.
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
@@ -1738,6 +1839,15 @@ enum class DsrFlags : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class HplmnOdb : std::uint32_t
+{
+    HplmnSpecificBarringType1 = 1U << 0,  // HPLMN specific barring type 1
+    HplmnSpecificBarringType2 = 1U << 1,  // HPLMN specific barring type 2
+    HplmnSpecificBarringType3 = 1U << 2,  // HPLMN specific barring type 3
+    HplmnSpecificBarringType4 = 1U << 3,  // HPLMN specific barring type 4
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class IdaFlags : std::uint32_t
 {
     NetworkNodeAreaRestricted = 1U << 0,  // Network Node area restricted
@@ -1781,6 +1891,14 @@ enum class MonitoringFlags : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class MpsPriority : std::uint32_t
+{
+    MpsCsPriority   = 1U << 0,  // MPS-CS-Priority
+    MpsEpsPriority  = 1U << 1,  // MPS-EPS-Priority
+    MpsForMessaging = 1U << 2,  // MPS-for-Messaging
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class OcFeatureVector : std::uint64_t
 {
     OlrDefaultAlgo = 1ULL << 0,  // OLR_DEFAULT_ALGO
@@ -1791,6 +1909,20 @@ enum class OcFeatureVector : std::uint64_t
 enum class OcPeerAlgo : std::uint64_t
 {
     OlrDefaultAlgo = 1ULL << 0,  // OLR_DEFAULT_ALGO
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class OperatorDeterminedBarring : std::uint32_t
+{
+    AllPacketOrientedServicesBarred                                                                                     = 1U << 0,  // All Packet Oriented Services Barred
+    RoamerAccessHplmnApBarred                                                                                           = 1U << 1,  // Roamer Access HPLMN-AP Barred
+    RoamerAccessToVplmnApBarred                                                                                         = 1U << 2,  // Roamer Access to VPLMN-AP Barred
+    BarringOfAllOutgoingCalls                                                                                           = 1U << 3,  // Barring of all outgoing calls
+    BarringOfAllOutgoingInternationalCalls                                                                              = 1U << 4,  // Barring of all outgoing international calls
+    BarringOfAllOutgoingInternationalCallsExceptThoseDirectedToTheHomePlmnCountry                                       = 1U << 5,  // Barring of all outgoing international calls except those directed to the home PLMN country
+    BarringOfAllOutgoingInterZonalCalls                                                                                 = 1U << 6,  // Barring of all outgoing inter-zonal calls
+    BarringOfAllOutgoingInterZonalCallsExceptThoseDirectedToTheHomePlmnCountry                                          = 1U << 7,  // Barring of all outgoing inter-zonal calls except those directed to the home PLMN country
+    BarringOfAllOutgoingInternationalCallsExceptThoseDirectedToTheHomePlmnCountryAndBarringOfAllOutgoingInterZonalCalls = 1U << 8,  // Barring of all outgoing international calls except those directed to the home PLMN country and Barring of all outgoing inter- zonal calls
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
@@ -1871,6 +2003,40 @@ enum class SubscriptionDataFlags : std::uint32_t
     StoreForwardSatelliteOperationAllowedIndication = 1U << 6,  // Store-Forward-Satellite-Operation-Allowed-Indication
 };
 
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class SupportedMonitoringEvents : std::uint64_t
+{
+    UeAndUiccAndOrNewImsiImeiSvAssociationOnlyUsedOnS6tInterface = 1ULL << 0,  // UE and UICC and/or new IMSI- IMEI-SV association only used on S6t interface
+    UeReachability                                               = 1ULL << 1,  // UE-reachability
+    LocationOfTheUe                                              = 1ULL << 2,  // Location-of-the-UE
+    LossOfConnectivity                                           = 1ULL << 3,  // Loss-of-connectivity
+    CommunicationFailure                                         = 1ULL << 4,  // Communication- failure
+    RoamingStatusOnlyUsedOnS6tInterface                          = 1ULL << 5,  // Roaming-status only used on S6t interface
+    AvailabilityAfterDdnFailure                                  = 1ULL << 6,  // Availability after DDN failure
+    IdleStatusIndication                                         = 1ULL << 7,  // Idle Status Indication
+    PdnConnectivityStatus                                        = 1ULL << 8,  // PDN Connectivity Status
+    SatSfOperation                                               = 1ULL << 9,  // SAT-SF-Operation
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class V2xPermission : std::uint32_t
+{
+    AllowV2xCommunicationOverPc5AsVehicleUe    = 1U << 0,  // Allow V2X communication over PC5 as Vehicle UE
+    AllowV2xCommunicationOverPc5AsPedestrianUe = 1U << 1,  // Allow V2X communication over PC5 as Pedestrian UE
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class WlanOffloadabilityEutran : std::uint32_t
+{
+    WlanOffloadabilityForEUtran = 1U << 0,  // WLAN offloadability for E-UTRAN
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class WlanOffloadabilityUtran : std::uint32_t
+{
+    WlanOffloadabilityForUtran = 1U << 0,  // WLAN offloadability for UTRAN
+};
+
 using AMsisdnAvp                                  = Avp<1643, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using AaaFailureIndicationAvp                     = Avp<1518, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using AbsentUserDiagnosticSmAvp                   = Avp<3322, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1880,7 +2046,7 @@ using AbsoluteStartFractionalSecondsAvp           = Avp<567, 0, Unsigned32, AvpF
 using AbsoluteStartTimeAvp                        = Avp<566, 0, Time, AvpFlag::None, AvpFlag::None>;
 using AccessNetworkChargingAddressAvp             = Avp<501, 10415, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AccessNetworkChargingIdentifierValueAvp     = Avp<503, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AccessRestrictionDataAvp                    = Avp<1426, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using AccessRestrictionDataAvp                    = Avp<1426, 10415, BitMask<AccessRestrictionData>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ActiveTimeAvp                               = Avp<4324, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using AdcRuleBaseNameAvp                          = Avp<1095, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AdcRuleNameAvp                              = Avp<1096, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -1915,10 +2081,10 @@ using Avp3gppSgsnMccMncAvp                        = Avp<18, 10415, UTF8String, A
 using Avp3gppUserLocationInfoAvp                  = Avp<22, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using Avp3gppWlanApnIdAvp                         = Avp<100, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using Avp5qiAvp                                   = Avp<1713, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
-using BatteryIndicatorAvp                         = Avp<3185, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using BatteryIndicatorAvp                         = Avp<3185, 10415, BitMask<BatteryIndicator>, AvpFlag::None, AvpFlag::Mandatory>;
 using BearerIdentifierAvp                         = Avp<1020, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using BootstrapinfocreationtimeAvp                = Avp<408, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using BroadcastLocationAssistanceDataTypesAvp     = Avp<1700, 10415, Unsigned64, AvpFlag::None, AvpFlag::None>;
+using BroadcastLocationAssistanceDataTypesAvp     = Avp<1700, 10415, BitMask<BroadcastLocationAssistanceDataTypes>, AvpFlag::None, AvpFlag::None>;
 using BssgpCauseAvp                               = Avp<4309, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using BssidAvp                                    = Avp<2716, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using CVidEndAvp                                  = Avp<556, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
@@ -1942,7 +2108,7 @@ using ConfidentialityKeyAvp                       = Avp<625, 10415, OctetString,
 using CongestionLevelRangeAvp                     = Avp<4003, 10415, BitMask<CongestionLevelRange>, AvpFlag::None, AvpFlag::Mandatory>;
 using ContentVersionAvp                           = Avp<552, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
 using ContextIdentifierAvp                        = Avp<1423, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CoreNetworkRestrictionsAvp                  = Avp<1704, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using CoreNetworkRestrictionsAvp                  = Avp<1704, 10415, BitMask<CoreNetworkRestrictions>, AvpFlag::None, AvpFlag::None>;
 using CreditManagementStatusAvp                   = Avp<1082, 10415, BitMask<CreditManagementStatus>, AvpFlag::None, AvpFlag::Mandatory>;
 using CsgIdAvp                                    = Avp<1437, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using DayOfMonthMaskAvp                           = Avp<564, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
@@ -2007,7 +2173,7 @@ using HenbLocalIpAddressAvp                       = Avp<2804, 10415, Address, Av
 using HessidAvp                                   = Avp<1525, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using HighPriorityAccessInfoAvp                   = Avp<1542, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using HighUserPriorityAvp                         = Avp<559, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using HplmnOdbAvp                                 = Avp<1418, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using HplmnOdbAvp                                 = Avp<1418, 10415, BitMask<HplmnOdb>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using HssIdAvp                                    = Avp<3325, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using IdaFlagsAvp                                 = Avp<1441, 10415, BitMask<IdaFlags>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using IdleStatusTimestampAvp                      = Avp<4323, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
@@ -2066,7 +2232,7 @@ using MonitoringDurationAvp                       = Avp<3130, 10415, Time, AvpFl
 using MonitoringFlagsAvp                          = Avp<2828, 10415, BitMask<MonitoringFlags>, AvpFlag::None, AvpFlag::Mandatory>;
 using MonitoringKeyAvp                            = Avp<1066, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using MonthOfYearMaskAvp                          = Avp<565, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using MpsPriorityAvp                              = Avp<1616, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using MpsPriorityAvp                              = Avp<1616, 10415, BitMask<MpsPriority>, AvpFlag::None, AvpFlag::None>;
 using MscNumberAvp                                = Avp<2403, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MsisdnAvp                                   = Avp<701, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MtcProviderIdAvp                            = Avp<3179, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
@@ -2081,7 +2247,7 @@ using OcSequenceNumberAvp                         = Avp<624, 0, Unsigned64, AvpF
 using OcValidityDurationAvp                       = Avp<625, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using OldReferenceNumberAvp                       = Avp<3011, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using OmcIdAvp                                    = Avp<1466, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using OperatorDeterminedBarringAvp                = Avp<1425, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using OperatorDeterminedBarringAvp                = Avp<1425, 10415, BitMask<OperatorDeterminedBarring>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using OperatorNameAvp                             = Avp<126, 0, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using OriginatingSipUriAvp                        = Avp<3326, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using OriginationTimeStampAvp                     = Avp<1536, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
@@ -2202,7 +2368,7 @@ using SubscribedArpiAvp                           = Avp<1708, 10415, Unsigned32,
 using SubscribedPeriodicRauTauTimerAvp            = Avp<1619, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using SubscriptionDataFlagsAvp                    = Avp<1654, 10415, BitMask<SubscriptionDataFlags>, AvpFlag::None, AvpFlag::None>;
 using SubscriptionIdDataAvp                       = Avp<444, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SupportedMonitoringEventsAvp                = Avp<3144, 10415, Unsigned64, AvpFlag::None, AvpFlag::None>;
+using SupportedMonitoringEventsAvp                = Avp<3144, 10415, BitMask<SupportedMonitoringEvents>, AvpFlag::None, AvpFlag::None>;
 using TcpFlagTypeAvp                              = Avp<544, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using TcpOptionValueAvp                           = Avp<542, 0, OctetString, AvpFlag::None, AvpFlag::None>;
 using TcpSourcePortAvp                            = Avp<2843, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
@@ -2241,13 +2407,13 @@ using UiccKeyMaterialAvp                          = Avp<406, 10415, OctetString,
 using UserDataAvp                                 = Avp<606, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using UserIdAvp                                   = Avp<1444, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
 using UserLocationInfoTimeAvp                     = Avp<2812, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
-using V2xPermissionAvp                            = Avp<1689, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using V2xPermissionAvp                            = Avp<1689, 10415, BitMask<V2xPermission>, AvpFlag::None, AvpFlag::None>;
 using ValidityTimeAvp                             = Avp<448, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using VisitedNetworkIdentifierAvp                 = Avp<600, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using VisitedPlmnIdAvp                            = Avp<1407, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using WildcardedPublicIdentityAvp                 = Avp<634, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using WlanOffloadabilityEutranAvp                 = Avp<1668, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
-using WlanOffloadabilityUtranAvp                  = Avp<1669, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using WlanOffloadabilityEutranAvp                 = Avp<1668, 10415, BitMask<WlanOffloadabilityEutran>, AvpFlag::None, AvpFlag::None>;
+using WlanOffloadabilityUtranAvp                  = Avp<1669, 10415, BitMask<WlanOffloadabilityUtran>, AvpFlag::None, AvpFlag::None>;
 using AccessAvailabilityChangeReasonAvp           = Avp<2833, 10415, AccessAvailabilityChangeReason, AvpFlag::None, AvpFlag::Mandatory>;
 using AccuracyAvp                                 = Avp<3137, 10415, Accuracy, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AerialUeSubscriptionInformationAvp          = Avp<1699, 10415, AerialUeSubscriptionInformation, AvpFlag::None, AvpFlag::None>;
