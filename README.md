@@ -7,8 +7,8 @@
 | Язык | C++20 |
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
-| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc), TS 29.128 (T6a/T6b), TS 29.368 (Tsp), TS 29.337 (T4) |
-| Сгенерировано | 397 заголовков (36 reviewed source-файлов, 817 AVP, 174 message definitions, 1 ErrorAnswer, 185 Grouped) |
+| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc), TS 29.128 (T6a/T6b), TS 29.368 (Tsp), TS 29.337 (T4), TS 29.153 (Ns) |
+| Сгенерировано | 406 заголовков (39 reviewed source-файлов, 822 AVP, 178 message definitions, 1 ErrorAnswer, 186 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности
@@ -44,6 +44,7 @@
 | TS 29.128 | T6a/T6b protocol details | `t6a` (16777346; один app-ID для T6a и T6b) |
 | TS 29.368 | Tsp protocol details | `tsp` (16777309) |
 | TS 29.337 | T4 protocol details | `t4` (16777311) |
+| TS 29.153 | Ns protocol details | `ns` (16777347) |
 | TS 29.228 | Cx/Dx flows and IE contents | reference-only: собственных Diameter-грамматических определений нет |
 | TS 29.230 | Application-/command-/AVP-code registry | только validation |
 
@@ -93,6 +94,7 @@ fastdiam/
 - TS 29.128 V19.2.0: 10 сообщений (CIR/CIA, RIR/RIA, CMR/CMA, ODR/ODA, TDR/TDA) в namespace `t6a`; 37 собственных AVP, 9 Grouped-форматов, 4 named Unsigned32 enum-каталога и 2 flag-каталога (CMR-Flags, TDA-Flags). Monitoring-Event-Configuration/Report расширены T6a/T6b-полями как union с TS 29.336; Terminal-Information не менялся. APN-Rate-Control-Status восстановлен из TS 29.274 Figure 8.38-10; `OctetSstring`→`OctetString`, `** Proxy-Info`→`*[ Proxy-Info ]`, `Number-of-UE-*` приведены к TS 29.230; feature bits MONTE/NIDD/Filtering/Extended Reference IDs описаны, но не добавлены глобальным flags-каталогом (Feature-List разделяется всеми приложениями).
 - TS 29.368 V19.0.0: 4 сообщения (DAR/DAA, DNR/DNA) в namespace `tsp`; 12 Tsp AVP (3 Grouped, 4 Enumerated; `Priority-Indication` и `Application-Port-Identifier` общие с TS 29.336), 3 enum-каталога и flag-каталог `Feature-Supported-In-Final-Target`. `External-Id` из 29.368 трактуется как существующий `External-Identifier` (3111); `MTC-Error-Diagnostic` и `Validity-Time` добавлены минимальными зависимостями (TS 29.337 / RFC 4006).
 - TS 29.337 V19.0.0: 4 сообщения (DTR/DTA, DRR/DRA) в namespace `t4`; 4 собственных AVP, 4 enum-каталога (SM-Delivery-Outcome-T4, Absent-Subscriber-Diagnostic-T4, Trigger-Action, MTC-Error-Diagnostic); Serving-Node/Additional-Serving-Node расширены шестью SMSF-полями как union с TS 29.336. `Old-Rference-Number`→`Old-Reference-Number`, `SMS-Application-Port-ID`→`Application-Port-Identifier`; DRMP M-bit override и feature bit остаются зафиксированными ограничениями.
+- TS 29.153 V19.0.0: 4 сообщения (NSR/NSA, NCR/NCA) в namespace `ns`; 2 Ns AVP (Grouped Network-Congestion-Area-Report и named Unsigned32 Ns-Request-Type с 2 значениями), feature bits в V19.0.0 нет. Минимальные зависимости: TS 29.217 (Congestion-Level-Range/Value) и TS 29.154 (Network-Area-Info-List).
 - TS 29.234 V11.2.0: покрыты только Wx/Pr; RTR/RTA добавлены по exact-copy Cx §6.4.4 с исключением Public-Identity; недостающие RFC4005 prerequisites добавлены в rfc4005.md; `Charging-Characteristics` приведён к Integer32.
 - RFC 6733: `Inband-Security-Id` имеет MUST M; `Proxy-Info` CCF содержит `*[ AVP ]`; source citations первых 18 AVP и 3 групп исправлены. V-бит с Vendor-ID 0 отклоняется; P-бит проверяется по PXY metadata.
 - RFC 6733 §7.2: generic `answer-message` генерируется как один `fastdiam::any::ErrorAnswer`; пользователь добавляет его в MessageRegistry один раз, а decode находит по E-flag через wildcard-маршрут по app-id и command-code.
