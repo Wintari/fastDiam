@@ -1397,6 +1397,7 @@ using UeLocalIpAddressAvp                         = Avp<2805, 10415, Address, Av
 using UePc5AmbrAvp                                = Avp<1693, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using UeUsageTypeAvp                              = Avp<1680, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using UiccKeyMaterialAvp                          = Avp<406, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using UserDataAvp                                 = Avp<606, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using UserIdAvp                                   = Avp<1444, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
 using UserLocationInfoTimeAvp                     = Avp<2812, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
 using V2xPermissionAvp                            = Avp<1689, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
