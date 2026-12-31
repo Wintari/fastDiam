@@ -29,6 +29,10 @@ class Message final : public BaseMessage, public DataT
 public:
     using DataType = DataT;
 
+    static constexpr std::uint32_t applicationId = MessageInfo<Message>::applicationId;
+    static constexpr std::uint32_t commandCode   = MessageInfo<Message>::commandCode;
+    static constexpr MessageType   kind          = MessageInfo<Message>::kind;
+
     [[nodiscard]] static MessagePtr<Message> create(const DiamHeader& header, ArenaPtr arena = {}) noexcept
     {
         if (not MessageInfo<Message>::matches(header)) [[unlikely]]
