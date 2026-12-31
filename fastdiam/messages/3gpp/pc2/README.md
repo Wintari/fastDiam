@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::pc2`
 - **Application-ID:** `16777350`
 - **Спецификация:** TS 29.343 — PC2 V19.0.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29343.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29343.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/pc2)
 

@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::ro`
 - **Application-ID:** `4`
 - **Спецификация:** TS 32.299 — Rf / Ro V19.0.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts32299.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts32299.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/ro)
 

@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::tsp`
 - **Application-ID:** `16777309`
 - **Спецификация:** TS 29.368 — Tsp V19.0.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29368.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29368.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/tsp)
 

@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::slg`
 - **Application-ID:** `16777255`
 - **Спецификация:** TS 29.172 — SLg V19.0.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29172.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29172.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/slg)
 

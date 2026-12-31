@@ -36,7 +36,7 @@ fastdiam/messages/ietf/<family>/README.md      # RFC 6733 / generic wrappers
 
 ## Enum и flags
 
-В ходе R19 enum/flags audit были добавлены enum-каталоги RFC 6733 (`Result-Code`, `Experimental-Result-Code`, `Inband-Security-Id`), `Event-Handling` из TS 29.336, named-Unsigned32 enum’ы TS 29.212/214/217 и ряд bitmask-каталогов TS 29.272/273/336. Текущий каталог: 385 enum-каталогов; 111 flag-каталогов (466 bits). Полные определения — в `generator/sources/*-enumerations.json` и `generator/sources/*-flags.json` в контейнере проекта на hub.
+В ходе R19 enum/flags audit были добавлены enum-каталоги RFC 6733 (`Result-Code`, `Experimental-Result-Code`, `Inband-Security-Id`), `Event-Handling` из TS 29.336, named-Unsigned32 enum’ы TS 29.212/214/217 и ряд bitmask-каталогов TS 29.272/273/336. Текущий каталог: 385 enum-каталогов; 111 flag-каталогов (466 bits).
 
 ```text
 Не смоделированы глобально: Feature-List (семантика по Application-ID/Feature-List-ID),

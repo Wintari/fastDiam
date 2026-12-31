@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::pc4a`
 - **Application-ID:** `16777336`
 - **Спецификация:** TS 29.344 — PC4a V19.1.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29344.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29344.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/pc4a)
 

@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::sy`
 - **Application-ID:** `16777302`
 - **Спецификация:** TS 29.219 — Sy V19.0.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29219.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29219.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/sy)
 

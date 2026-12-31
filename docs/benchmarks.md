@@ -1,32 +1,43 @@
 # Бенчмарки
 
-Замеры ниже измеряют работу кодека на одном host: разбор и сборку Diameter-сообщений, а не сетевой RTT и не пропускную способность Diameter-сервера.
+Замеры ниже измеряют работу кодека на одном host, а не сетевой RTT и не пропускную способность Diameter-сервера. Замер от 2026-12-31.
 
-## S6a ULR/ULA: fastDiam, go-diameter и openDiameter
+## Стенд и методика
 
-Сравнительный микробенчмарк: WSL2 (Ubuntu 20.04), Intel Core i5-12400, g++ 10.5.0, Go 1.27.5. На операцию — 20 000 итераций × 5 trials, по 5 независимых interleaved rounds; в таблице медиана медиан, ns/операция. CPU affinity не фиксировалась; отдельный pinned-прогон подтвердил тот же порядок. Замер от 2026-12-28, fastDiam HEAD `69e99fd`.
+- Intel Core i5-12400 (6 ядер/12 потоков, 18 MiB L3), WSL2 Ubuntu 20.04, g++ 10.5.0, C++20, `-O3 -DNDEBUG -fno-exceptions -fno-rtti`, `YAUTILS_REFLECT_MAX_FIELDS=128`, один поток, без pinning.
+- Пять S6a shape-фикстур: `CLA` 176 B, `ULA_S` 220 B, `ULR_S` 364 B, `ULR_L` 1808 B, `ULA_L` 2164 B; `S`/`L` — малый/большой вариант, размер — фактическая длина encoded wire.
+- **warm:** 5 trials × 20 000 итераций; в таблице медиана пяти независимых запусков.
+- **cold:** перед каждой операцией все 64-байтовые cache lines буфера сбрасываются через `_mm_clflush`, затем `_mm_mfence`. Большой буфер не используется: TLB не вытесняется, поэтому cold показывает цену именно data-cache misses. Одна операция замеряется калиброванным `rdtscp`; измеренный overhead таймера (~12 ns) вычтен. 5 trials × 200 замеров на запуск, затем медиана пяти запусков.
+- Для decode сбрасывается входной wire. Для encode сбрасывается выходной буфер; объект сообщения и его arena остаются тёплыми (публичного span на всю arena нет). Поэтому cold encode почти не отличается от warm — эта колонка помечена `*` и не интерпретируется как полностью холодный замер.
+- Контроль метода: одиночный `rdtscp`-замер без flush даёт близкие к warm значения (например, `CLA` 112.6 ns против 111.0 ns). Абсолютные величины зависят от компилятора, CPU и фикстуры.
 
-Вход — две wire-фикстуры: ULR 180 байт и ULA 116 байт. Decode включает разбор Diameter header и AVP, создание результата и его освобождение. Encode выполняется из уже разобранного сообщения в заранее выделенный буфер. Загрузка dictionary и чтение файлов не входят в замер.
+## fastDiam: размеры и вытеснение кэша
 
-| Операция | fastDiam, ns | go-diameter, ns | openDiameter, ns | fastDiam vs go | fastDiam vs openDiameter |
+| Shape | Bytes | decode warm | decode cold | encode warm | encode cold* |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| decode ULR | **210.3** | 929.9 | 40 568.0 | 4.42× | 192.87× |
-| decode ULA | **155.6** | 647.7 | 26 164.5 | 4.16× | 168.13× |
-| encode ULR | **32.1** | 321.0 | 1 448.1 | 10.00× | 45.14× |
-| encode ULA | **24.0** | 214.6 | 936.9 | 8.94× | 39.01× |
+| CLA | 176 | 111.0 | 173.5 | 21.0 | 22.8 |
+| ULA_S | 220 | 184.3 | 245.2 | 158.6 | 141.0 |
+| ULR_S | 364 | 190.0 | 244.4 | 52.2 | 50.9 |
+| ULR_L | 1808 | 630.1 | 762.0 | 160.1 | 243.6 |
+| ULA_L | 2164 | 1698.7 | 1780.0 | 557.8 | 620.2 |
 
-- fastDiam: `BlockAllocator<4096, 4096, 1024>`; декодер и энкодер — из этого репозитория.
-- go-diameter: `diam.ReadMessage(..., dict.Default)` и `Message.WriteTo`.
-- openDiameter 1.0.7-i: собран из исходников с ACE 6.4.5 / Boost 1.71 / OpenSSL 1.1; используется старый S6a dictionary. Это конкретная старая версия, а не лучший доступный openDiameter.
-- Для g++ 10.5 при сборке fastDiam использовались временные compatibility shim для `std::bit_cast` и structural NTTP; в код библиотеки они не входят.
+Cold/warm для decode: 1.56×, 1.33×, 1.29×, 1.21×, 1.05× для CLA, ULA_S, ULR_S, ULR_L, ULA_L соответственно. Разница растёт на коротких сообщениях, где фиксированная цена промаха заметнее относительно полезной работы.
 
-Абсолютные значения не переносятся на другие сообщения, компиляторы или платформы. Это узкий S6a-срез; для оценки общего случая важны размер и вложенность сообщения (см. ниже).
+`*` encode cold — CLFLUSH только выходного буфера.
 
-### Дополнительные внутренние замеры
+## Сравнение с go-diameter (warm)
 
-- **S6a shapes, 16 типов сообщений** (AIR/AIA, CLR/CLA, NOR/NOA, PUR/PUA и четыре пары ULR/ULA/IDR/IDA в small/large вариантах): decode 104–1487 ns, encode 20–412 ns. Large-формы с сотнями вложенных AVP ожидаемо дороже small.
-- **S6a flow, attach-initial** (AIR → AIA → ULR_S → ULA_S): decode 713.8 ns на последовательность, 178.4 ns/сообщение; encode 238.8 ns.
-- **S6a flow, mobility-inter-mme** (ULR_S → CLR → CLA → ULA_S): decode 596.6 ns, 149.1 ns/сообщение; encode 183.0 ns.
-- **Repeated-storage microbenchmark:** при N ≤ 10 элементов contiguous array не проигрывает intrusive list и быстрее на чтении при N ≥ 5 (N=10: 3.4 vs 5.6 ns). Это синтетический замер раскладки, не полный decode.
+Тот же host и те же wire-фикстуры. go-diameter v4.26.0, Go 1.27.5; сохранённый harness вызван как `go.stripped ulr.bin ula.bin 20000 5`, три независимых запуска, в таблице медиана. Сравнение только для ULR/ULA (других типов нет в go-харнессе); cold-режима у него нет. Значения — ns/операция; `×` — отношение go-diameter / fastDiam.
 
-Методика, все результаты и сырые CSV лежат в локальном каталоге `benchmarks/` (он исключён из Git). Снимок-источник: `benchmarks/perfRevalidation-2026-12-28.md`, `benchmarks/messageShapesResults.md`, `benchmarks/attachMobilityResults.md` и `benchmarks/README.md`.
+| Shape | Bytes | fastDiam decode | go-diameter decode | × | fastDiam encode | go-diameter encode | × |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ULR_S | 364 | 190.0 | 1466.4 | 7.7× | 52.2 | 577.8 | 11.1× |
+| ULA_S | 220 | 184.3 | 1478.1 | 8.0× | 158.6 | 370.6 | 2.3× |
+| ULR_L | 1808 | 630.1 | 5677.0 | 9.0× | 160.1 | 2629.8 | 16.4× |
+| ULA_L | 2164 | 1698.7 | 27447.4 | 16.2× | 557.8 | 7824.6 | 14.0× |
+
+fastDiam быстрее go-diameter в 7.7–16.2× на decode и 2.3–16.4× на encode в этом S6a-срезе. Это не переносится на другие сообщения и не заменяет нагрузочный тест сервера.
+
+## Воспроизведение
+
+Локальные исходники и сырые результаты: `benchmarks/cacheShapesBenchmark.cpp`, `benchmarks/cacheShapesResults.csv` и прежние shape-фикстуры в `benchmarks/` (каталог исключён из Git). Для WSL fastDiam собран g++-10 с C++20 compatibility shims; go-бинарь уже был собран из go-diameter v4.26.0. OpenDiameter в эту таблицу не включён: актуального воспроизводимого прогона на новых фикстурах нет.

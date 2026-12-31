@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::s7a`
 - **Application-ID:** `16777308`
 - **Спецификация:** TS 29.272 — S6a / S6d / S7a / S7d / S13 V19.6.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29272.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29272.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/s7a)
 

@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::np`
 - **Application-ID:** `16777342`
 - **Спецификация:** TS 29.217 — Np V19.0.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29217.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29217.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/np)
 

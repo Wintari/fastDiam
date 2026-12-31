@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::s6t`
 - **Application-ID:** `16777345`
 - **Спецификация:** TS 29.336 — S6m / S6n / S6t
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29336.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29336.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/s6t)
 

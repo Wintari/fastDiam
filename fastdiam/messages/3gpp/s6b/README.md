@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::s6b`
 - **Application-ID:** `16777272`
 - **Спецификация:** TS 29.273 — SWa / STa / SWd / SWm / SWx / S6b
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29273.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29273.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/s6b)
 

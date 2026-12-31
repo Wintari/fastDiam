@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::sc`
 - **Application-ID:** `16777363`
 - **Спецификация:** TS 29.330 — Sc V19.0.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29330.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29330.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/sc)
 

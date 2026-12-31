@@ -2,7 +2,6 @@
 
 - **C++ namespace:** `fastdiam::accounting`
 - **Application-ID:** `3`
-- **Грамматика:** [rfc6733.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/rfc6733.md)
 
 [← README проекта](../../../../README.md)
 
