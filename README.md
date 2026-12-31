@@ -8,7 +8,7 @@
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
 | Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc), TS 29.128 (T6a/T6b), TS 29.368 (Tsp), TS 29.337 (T4), TS 29.153 (Ns), TS 29.154 (Nt/Nta), TS 29.343 (PC2), TS 29.389 (V6), TS 29.468 (MB2-C), TS 29.283 (DDM), TS 29.212 (Gx/Gxx/Sd/S15/St), TS 29.214 (Rx), TS 29.215 (S9/S9a), TS 29.217 (Np), TS 29.219 (Sy) |
-| Сгенерировано | 587 заголовков (47 reviewed source-файлов, 1201 AVP, 260 message definitions, 1 ErrorAnswer, 277 Grouped) |
+| Сгенерировано | 617 заголовков (47 reviewed source-файлов, 1230 AVP, 274 message definitions, 1 ErrorAnswer, 277 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности
@@ -121,6 +121,7 @@ fastdiam/
 - RFC 6733 §7.2: generic `answer-message` генерируется как один `fastdiam::any::ErrorAnswer`; пользователь добавляет его в MessageRegistry один раз, а decode находит по E-flag через wildcard-маршрут по app-id и command-code.
 - Толерантный разбор: неизвестный mandatory AVP сохраняется как первая `UnknownMandatoryAvpError`, но разбор продолжается до конца; известные поля до/после доступны при ошибке. Сохраняется только первая ошибка, последующие игнорируются. Wildcard `*[ AVP ]` не создаёт typed-полей в Data; неизвестный optional по-прежнему игнорируется/wildcard. Любая AVP-ошибка сохраняется первой и разбор продолжается, пока граница следующего AVP известна; невалидный framing останавливает только текущий уровень.
 - `Failed-AVP` (279) и `QoS-Parameters` (576) — wildcard-only AVP: их payload моделируется как raw `OctetString` (`view()` → span), а не как Grouped Data-структура. На wire они остаются Grouped TLV. `FailedAvpAvp::ValueType` и `QosParametersAvp::ValueType` равны `OctetString`.
+- TS 29.061 V19.1.0: 14 сообщений (Gmb — 8 в namespace `gmb`, app-id 16777223; SGmb — 6 в `sgmb`, app-id 16777292), 48 AVP, 9 enum-каталогов (19 значений), 2 flag-каталога (3 bits). SGmb-варианты AVP 924/925 локально переименованы в `SGmb-MBMS-GW-SSM-IP-Address` / `SGmb-MBMS-GW-SSM-IPv6-Address` из-за коллизии имён с TS29.468 (коды и тип OctetString сохранены; alias в TS29.230 registry). Scope — только Gmb/SGmb, без Gi/Sgi и RADIUS.
 - Enum/flags audit (R19): добавлены enum-каталоги RFC6733 (`Result-Code` 33, `Experimental-Result-Code` 148, `Inband-Security-Id` 2), TS29.336 `Event-Handling`, 15 named-Unsigned32 enum-каталогов TS29.212/214/217, а также flags для Session-Binding, OC-Feature-Vector/OC-Peer-Algo, Reachability-Type, IMEI-Change, Preferred-Data-Mode, 10 TS29.272 bitmask, HSS-Cause/S6t-HSS-Cause/Battery-Indicator, Reporting-Trigger и 3 TS29.273 mask. Итого 99 flags / 429 bits. Не смоделированы глобально: `Feature-List` (семантика по Application-ID/Feature-List-ID), `List-Of-Measurements` (per-RAT bitmap) и `Absent-User-Diagnostic-SM` (текстовая ссылка на TS23.040 §3.3.2 без числовых кодов).
 
 ## Сборка

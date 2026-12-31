@@ -40,7 +40,6 @@ enum class DerFlags : std::uint32_t
     ErpReAuthentication           = 1U << 6,  // ERP-Re-Authentication
 };
 
-using CallingStationIdAvp       = Avp<31, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using DerFlagsAvp               = Avp<1520, 10415, BitMask<DerFlags>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using FullNetworkNameAvp        = Avp<1516, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using ShortNetworkNameAvp       = Avp<1517, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;

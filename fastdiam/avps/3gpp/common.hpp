@@ -155,6 +155,13 @@ enum class ChargingCorrelationIndicator : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class CnIpMulticastDistribution : std::uint32_t
+{
+    NoIpMulticast = 0,  // NO-IP-MULTICAST
+    IpMulticast   = 1,  // IP-MULTICAST
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class CollectionPeriodM6Nr : std::uint32_t
 {
     Ms120   = 0,   // 120 ms
@@ -820,6 +827,27 @@ enum class LossOfConnectivityReason : std::uint32_t
     MaxDetectionTimeExpiredSgsn = 3,  // MAX_DETECTION_TIME_EXPIRED_SGSN
     UePurgedMme                 = 4,  // UE_PURGED_MME
     UePurgedSgsn                = 5,  // UE_PURGED_SGSN
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class MbmsHcIndicator : std::uint32_t
+{
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class MbmsStartstopIndication : std::uint32_t
+{
+    Start     = 0,  // START
+    Stop      = 1,  // STOP
+    Update    = 2,  // UPDATE
+    Heartbeat = 3,  // HEARTBEAT
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
+enum class MbmsUserDataModeIndication : std::uint32_t
+{
+    Unicast             = 0,  // Unicast
+    MulticastAndUnicast = 1,  // Multicast and Unicast
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
@@ -2105,6 +2133,7 @@ using Avp3gppChargingCharacteristicsAvp           = Avp<13, 10415, UTF8String, A
 using Avp3gppGgsnAddressAvp                       = Avp<7, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using Avp3gppGgsnIpv6AddressAvp                   = Avp<16, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using Avp3gppMsTimezoneAvp                        = Avp<23, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using Avp3gppRatTypeAvp                           = Avp<21, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using Avp3gppSelectionModeAvp                     = Avp<12, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using Avp3gppSgsnAddressAvp                       = Avp<6, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using Avp3gppSgsnIpv6AddressAvp                   = Avp<15, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
@@ -2124,6 +2153,7 @@ using CalledAssertedIdentityAvp                   = Avp<1250, 10415, UTF8String,
 using CalledPartyAddressAvp                       = Avp<832, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using CalledStationIdAvp                          = Avp<30, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using CallingPartyAddressAvp                      = Avp<831, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using CallingStationIdAvp                         = Avp<31, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using CarrierFrequencyAvp                         = Avp<1696, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using CcRequestNumberAvp                          = Avp<415, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using CellGlobalIdentityAvp                       = Avp<1604, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
@@ -2134,6 +2164,7 @@ using ClassifierIdAvp                             = Avp<512, 0, OctetString, Avp
 using ClientIdentityAvp                           = Avp<1480, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using CoaIpAddressAvp                             = Avp<1035, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
 using CollectionPeriodM7NrAvp                     = Avp<1724, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using CommonTunnelEndpointIdentifierAvp           = Avp<3524, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using CommunicationDurationTimeAvp                = Avp<3116, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ConfidentialityKeyAvp                       = Avp<625, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using CongestionLevelRangeAvp                     = Avp<4003, 10415, BitMask<CongestionLevelRange>, AvpFlag::None, AvpFlag::Mandatory>;
@@ -2247,6 +2278,22 @@ using MaximumResponseTimeAvp                      = Avp<3134, 10415, Unsigned32,
 using MaximumRetransmissionTimeAvp                = Avp<3330, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
 using MaximumUeAvailabilityTimeAvp                = Avp<3329, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
 using MaximumWaitTimeAvp                          = Avp<1537, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using MbmsBmscSsmIpAddressAvp                     = Avp<918, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MbmsBmscSsmIpv6AddressAvp                   = Avp<919, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MbmsCellListAvp                             = Avp<934, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using MbmsEnbIpMulticastAddressAvp                = Avp<3520, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
+using MbmsEnbIpv6MulticastAddressAvp              = Avp<3521, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
+using MbmsFlowIdentifierAvp                       = Avp<920, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MbmsGgsnAddressAvp                          = Avp<916, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MbmsGgsnIpv6AddressAvp                      = Avp<917, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MbmsGwSsmIpAddressAvp                       = Avp<3522, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
+using MbmsGwSsmIpv6AddressAvp                     = Avp<3523, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
+using MbmsGwUdpPortAvp                            = Avp<927, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using MbmsServiceAreaAvp                          = Avp<903, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MbmsSessionDurationAvp                      = Avp<904, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MbmsSessionIdentityAvp                      = Avp<908, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MbmsSessionRepetitionNumberAvp              = Avp<912, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MbmsTimeToDataTransferAvp                   = Avp<911, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MbsfnAreaIdAvp                              = Avp<1695, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using MdtAllowedPlmnIdAvp                         = Avp<1671, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using MeKeyMaterialAvp                            = Avp<405, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -2334,6 +2381,7 @@ using ReportingTriggerAvp                         = Avp<1626, 10415, BitMask<Rep
 using RequestedPartyAddressAvp                    = Avp<1251, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using RequestedRetransmissionTimeAvp              = Avp<3331, 10415, Time, AvpFlag::None, AvpFlag::Mandatory>;
 using ResetIdAvp                                  = Avp<1670, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using RestartCounterAvp                           = Avp<932, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using RestorationPriorityAvp                      = Avp<1663, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using RevalidationTimeAvp                         = Avp<1042, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using RoutingAreaIdentityAvp                      = Avp<1605, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
@@ -2414,6 +2462,7 @@ using TimeOfDayEndAvp                             = Avp<562, 0, Unsigned32, AvpF
 using TimeOfDayStartAvp                           = Avp<561, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using TimeZoneAvp                                 = Avp<1642, 10415, UTF8String, AvpFlag::None, AvpFlag::None>;
 using TimezoneOffsetAvp                           = Avp<571, 0, Integer32, AvpFlag::None, AvpFlag::None>;
+using TmgiAvp                                     = Avp<900, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TosTrafficClassAvp                          = Avp<1014, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TraceCollectionEntityAvp                    = Avp<1452, 10415, Address, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TraceEventListAvp                           = Avp<1465, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
@@ -2463,6 +2512,7 @@ using CancellationTypeAvp                         = Avp<1420, 10415, Cancellatio
 using CauseTypeAvp                                = Avp<4301, 10415, CauseType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using CcRequestTypeAvp                            = Avp<416, 0, CcRequestType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ChargingCorrelationIndicatorAvp             = Avp<1073, 10415, ChargingCorrelationIndicator, AvpFlag::None, AvpFlag::Mandatory>;
+using CnIpMulticastDistributionAvp                = Avp<921, 10415, CnIpMulticastDistribution, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using CollectionPeriodM6NrAvp                     = Avp<1723, 10415, CollectionPeriodM6Nr, AvpFlag::None, AvpFlag::None>;
 using CollectionPeriodRrmLteAvp                   = Avp<1657, 10415, CollectionPeriodRrmLte, AvpFlag::None, AvpFlag::None>;
 using CollectionPeriodRrmNrAvp                    = Avp<1722, 10415, CollectionPeriodRrmNr, AvpFlag::None, AvpFlag::None>;
@@ -2511,6 +2561,9 @@ using LoadTypeAvp                                 = Avp<651, 0, LoadType, AvpFla
 using LoggingDurationAvp                          = Avp<1632, 10415, LoggingDuration, AvpFlag::None, AvpFlag::None>;
 using LoggingIntervalAvp                          = Avp<1631, 10415, LoggingInterval, AvpFlag::None, AvpFlag::None>;
 using LossOfConnectivityReasonAvp                 = Avp<3162, 10415, LossOfConnectivityReason, AvpFlag::None, AvpFlag::Mandatory>;
+using MbmsHcIndicatorAvp                          = Avp<922, 10415, MbmsHcIndicator, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MbmsStartstopIndicationAvp                  = Avp<902, 10415, MbmsStartstopIndication, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using MbmsUserDataModeIndicationAvp               = Avp<915, 10415, MbmsUserDataModeIndication, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MdtUserConsentAvp                           = Avp<1634, 10415, MdtUserConsent, AvpFlag::None, AvpFlag::None>;
 using MeasurementPeriodLteAvp                     = Avp<1655, 10415, MeasurementPeriodLte, AvpFlag::None, AvpFlag::None>;
 using MeasurementPeriodUmtsAvp                    = Avp<1656, 10415, MeasurementPeriodUmts, AvpFlag::None, AvpFlag::None>;
@@ -3760,6 +3813,17 @@ struct Load
 };
 
 using LoadAvp = Avp<650, 0, Load, AvpFlag::None, AvpFlag::None>;
+
+struct LocalM1Information
+{
+    Optional<MbmsEnbIpMulticastAddressAvp>      mbmsEnbIpMulticastAddress;
+    Optional<MbmsEnbIpv6MulticastAddressAvp>    mbmsEnbIpv6MulticastAddress;
+    Optional<MbmsGwSsmIpAddressAvp>             mbmsGwSsmIpAddress;
+    Optional<MbmsGwSsmIpv6AddressAvp>           mbmsGwSsmIpv6Address;
+    Optional<CommonTunnelEndpointIdentifierAvp> commonTunnelEndpointIdentifier;
+};
+
+using LocalM1InformationAvp = Avp<3518, 10415, LocalM1Information, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct LocalTimeZone
 {
