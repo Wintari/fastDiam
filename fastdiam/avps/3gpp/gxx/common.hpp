@@ -15,13 +15,12 @@
 namespace fastdiam
 {
 
-using AccessNetworkChargingIdentifierValueAvp = Avp<503, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using Avp3gppGgsnAddressAvp                   = Avp<7, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using Avp3gppGgsnIpv6AddressAvp               = Avp<16, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using QosRuleBaseNameAvp                      = Avp<1074, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using QosRuleNameAvp                          = Avp<1054, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TunnelHeaderFilterAvp                   = Avp<1036, 10415, IPFilterRule, AvpFlag::None, AvpFlag::Mandatory>;
-using TunnelHeaderLengthAvp                   = Avp<1037, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
+using Avp3gppGgsnAddressAvp     = Avp<7, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using Avp3gppGgsnIpv6AddressAvp = Avp<16, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using QosRuleBaseNameAvp        = Avp<1074, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
+using QosRuleNameAvp            = Avp<1054, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using TunnelHeaderFilterAvp     = Avp<1036, 10415, IPFilterRule, AvpFlag::None, AvpFlag::Mandatory>;
+using TunnelHeaderLengthAvp     = Avp<1037, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct TunnelInformation
 {

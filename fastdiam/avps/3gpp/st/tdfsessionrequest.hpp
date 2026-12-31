@@ -15,9 +15,8 @@
 namespace fastdiam
 {
 
-using CalledStationIdAvp = Avp<30, 0, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using RequestTypeAvp     = Avp<2838, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using RequestTypeAvp = Avp<2838, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
-}  // namespace fastdiam
+}
 
 #endif
