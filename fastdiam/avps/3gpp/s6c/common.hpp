@@ -28,12 +28,6 @@ enum class SmsfNon3gppSbiSupportIndicator : std::uint32_t
     SupportSbi    = 1,  // SUPPORT_SBI
 };
 
-using Smsf3gppNameAvp                   = Avp<3340, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
-using Smsf3gppNumberAvp                 = Avp<3338, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using Smsf3gppRealmAvp                  = Avp<3342, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
-using SmsfNon3gppNameAvp                = Avp<3341, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
-using SmsfNon3gppNumberAvp              = Avp<3339, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using SmsfNon3gppRealmAvp               = Avp<3343, 10415, DiameterIdentity, AvpFlag::None, AvpFlag::Mandatory>;
 using Smsf3gppSbiSupportIndicatorAvp    = Avp<3346, 10415, Smsf3gppSbiSupportIndicator, AvpFlag::None, AvpFlag::Mandatory>;
 using SmsfNon3gppSbiSupportIndicatorAvp = Avp<3347, 10415, SmsfNon3gppSbiSupportIndicator, AvpFlag::None, AvpFlag::Mandatory>;
 

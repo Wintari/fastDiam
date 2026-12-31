@@ -15,10 +15,6 @@
 namespace fastdiam
 {
 
-using OldReferenceNumberAvp = Avp<3011, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using PayloadAvp            = Avp<3004, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using ValidityTimeAvp       = Avp<448, 0, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
 struct TriggerData
 {
     Required<PayloadAvp>                   payload;
