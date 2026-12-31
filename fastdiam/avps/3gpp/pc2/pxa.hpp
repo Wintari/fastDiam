@@ -22,14 +22,10 @@ enum class MetadataIndicator : std::uint32_t
     MetadataUpdateAllowed    = 2,  // METADATA_UPDATE_ALLOWED
 };
 
-using BeginningSuffixAvp          = Avp<3848, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using EndingSuffixAvp             = Avp<3849, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using PduidAvp                    = Avp<3604, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using ProseApplicationMetadataAvp = Avp<3853, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using SuffixCodeAvp               = Avp<3609, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using SuffixMaskAvp               = Avp<3610, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using TargetedEpuidAvp            = Avp<3817, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MetadataIndicatorAvp        = Avp<3612, 10415, MetadataIndicator, AvpFlag::None, AvpFlag::Mandatory>;
+using PduidAvp             = Avp<3604, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using SuffixCodeAvp        = Avp<3609, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using SuffixMaskAvp        = Avp<3610, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
+using MetadataIndicatorAvp = Avp<3612, 10415, MetadataIndicator, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct ProseCodeSuffixMask
 {
@@ -48,22 +44,6 @@ struct MonitorTarget
 };
 
 using MonitorTargetAvp = Avp<3607, 10415, MonitorTarget, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct ProseAppCodeSuffixRange
-{
-    Required<BeginningSuffixAvp> beginningSuffix;
-    Optional<EndingSuffixAvp>    endingSuffix;
-};
-
-using ProseAppCodeSuffixRangeAvp = Avp<3867, 10415, ProseAppCodeSuffixRange, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct ProseRestrictedCodeSuffixRange
-{
-    Required<BeginningSuffixAvp> beginningSuffix;
-    Optional<EndingSuffixAvp>    endingSuffix;
-};
-
-using ProseRestrictedCodeSuffixRangeAvp = Avp<3847, 10415, ProseRestrictedCodeSuffixRange, AvpFlag::None, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 

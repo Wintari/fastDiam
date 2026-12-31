@@ -78,7 +78,6 @@ using GeranPositioningDataAvp             = Avp<2525, 10415, OctetString, AvpFla
 using LcsNameStringAvp                    = Avp<1238, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using LcsReferenceNumberAvp               = Avp<2531, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
 using LcsServiceTypeIdAvp                 = Avp<2520, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using LocationEstimateAvp                 = Avp<1242, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ReportingAmountAvp                  = Avp<2541, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using ReportingIntervalAvp                = Avp<2542, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using UtranAdditionalPositioningDataAvp   = Avp<2558, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;

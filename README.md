@@ -8,7 +8,7 @@
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
 | Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc), TS 29.128 (T6a/T6b), TS 29.368 (Tsp), TS 29.337 (T4), TS 29.153 (Ns), TS 29.154 (Nt/Nta), TS 29.343 (PC2), TS 29.389 (V6), TS 29.468 (MB2-C), TS 29.283 (DDM), TS 29.212 (Gx/Gxx/Sd/S15/St), TS 29.214 (Rx), TS 29.215 (S9/S9a), TS 29.217 (Np), TS 29.219 (Sy) |
-| Сгенерировано | 626 заголовков (48 reviewed source-файлов, 1302 AVP, 278 message definitions, 1 ErrorAnswer, 295 Grouped) |
+| Сгенерировано | 659 заголовков (48 reviewed source-файлов, 1359 AVP, 294 message definitions, 1 ErrorAnswer, 313 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности
@@ -124,6 +124,7 @@ fastdiam/
 - TS 29.061 V19.1.0: 14 сообщений (Gmb — 8 в namespace `gmb`, app-id 16777223; SGmb — 6 в `sgmb`, app-id 16777292), 48 AVP, 9 enum-каталогов (19 значений), 2 flag-каталога (3 bits). SGmb-варианты AVP 924/925 локально переименованы в `SGmb-MBMS-GW-SSM-IP-Address` / `SGmb-MBMS-GW-SSM-IPv6-Address` из-за коллизии имён с TS29.468 (коды и тип OctetString сохранены; alias в TS29.230 registry). Scope — только Gmb/SGmb, без Gi/Sgi и RADIUS.
 - TS 29.172 V19.0.0: 4 сообщения (PLR/PLA, LRR/LRA) в namespace `slg` (app-id 16777255); 67 SLg AVP, 18 Grouped, 14 enum-каталогов (55 значений; включая named-Uint32 Area-Type и открытый SLg-Termination-Cause), 7 flag-каталогов (31 bit), плюс 5 reused LCS-AVP из TS32.299. Применён ренейм SLg-Termination-Cause (2548) из-за коллизии с RFC6733; `Area-Identification` исправлен на OctetString; в LRR добавлен пропущенный в CCF AMF-Instance-Id по §6.3.2.
 - TS 29.329 V19.1.0: обновлена существующая Sh (8 сообщений, 23 AVP, 3 Grouped, 10 enum-каталогов / 45 значений, 1 flag-каталог / 2 bits): `Data-Reference` дополнен `ASRegistrationInfo (36)`. Sh-ee (§8: 4 сообщения, 25 AVP, 7 enum, 7 Grouped) **сознательно не реализован** по решению пользователя.
+- TS 29.345 V19.0.0: 16 сообщений в namespace `pc6pc7` (app-id 16777340); 68 AVP, 20 Grouped, 5 enum-каталогов (18 значений), 3 flag-каталога (3 bits). По решению пользователя исключены undefined-поля ProSe-Query-Code/ProSe-Response-Code из Discovery-Auth-Request/Response (3 restricted Model B Discovery-Type помечены неподдерживаемыми; PDR/PDA остаются). Исправлены типы по §6.3 (WLAN-Link-Layer-Id, suffix-ranges → Grouped; ProSe-App-Code/App-Mask → OctetString); локальные имена PC6PC7-MAC-Address/PC6PC7-Time-Window с registry alias.
 - Enum/flags audit (R19): добавлены enum-каталоги RFC6733 (`Result-Code` 33, `Experimental-Result-Code` 148, `Inband-Security-Id` 2), TS29.336 `Event-Handling`, 15 named-Unsigned32 enum-каталогов TS29.212/214/217, а также flags для Session-Binding, OC-Feature-Vector/OC-Peer-Algo, Reachability-Type, IMEI-Change, Preferred-Data-Mode, 10 TS29.272 bitmask, HSS-Cause/S6t-HSS-Cause/Battery-Indicator, Reporting-Trigger и 3 TS29.273 mask. Итого 99 flags / 429 bits. Не смоделированы глобально: `Feature-List` (семантика по Application-ID/Feature-List-ID), `List-Of-Measurements` (per-RAT bitmap) и `Absent-User-Diagnostic-SM` (текстовая ссылка на TS23.040 §3.3.2 без числовых кодов).
 
 ## Сборка
