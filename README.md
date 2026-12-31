@@ -109,7 +109,7 @@ std::vector<std::byte> makeUpdateLocationAnswer(std::string_view session)
 }
 ```
 
-Строковые AVP принимают `std::string_view` напрямую: `answer->sessionId = session`, `answer->originHost = "hss.example.com"`. `create` принимает hop-by-hop и end-to-end ID и возвращает `MessagePtr`; пустой указатель означает ошибку создания. `encode` возвращает число записанных байт; размер буфера должен быть не меньше `encodedSize(*answer)`.
+Строковые AVP принимают `std::string_view` напрямую: подходят `std::string`, `std::string_view`, строковые литералы и `char[]` — всё, что неявно приводится к `std::string_view`. `answer->sessionId = session`, `answer->originHost = "hss.example.com"`. `create` принимает hop-by-hop и end-to-end ID и возвращает `MessagePtr`; пустой указатель означает ошибку создания. `encode` возвращает число записанных байт; размер буфера должен быть не меньше `encodedSize(*answer)`.
 
 ### Статическая маршрутизация
 
@@ -147,6 +147,80 @@ void dispatch(std::span<const std::byte> wire)
 ```
 
 `UpdateLocation` и `AuthenticationInfo` — message-типы из сгенерированных заголовков. `Registry` — compile-time таблица только нужных приложению типов; результат `decode<Registry>` приходит как `BaseMessage`-указатель, поэтому тип уточняется через `as<T>()`.
+
+
+### Ручная диспетчеризация: Application-ID, command code и ErrorCode
+
+Если нужен явный разбор вместо `as<T>()`, используйте `getApplicationId()`/`getCommandCode()` и публичные статические константы `MessageT::applicationId`/`MessageT::commandCode`. Для ошибок предусмотрен `switch (error->getErrorCode())`.
+
+```cpp
+#include <fastdiam/core/decode.hpp>
+#include <fastdiam/core/error.hpp>
+#include <fastdiam/messages/3gpp/s6a/air.hpp>
+#include <fastdiam/messages/3gpp/s6a/ulr.hpp>
+
+#include <cstddef>
+#include <iostream>
+#include <span>
+
+using UpdateLocation      = fastdiam::s6a::UpdateLocationRequest;
+using AuthenticationInfo = fastdiam::s6a::AuthenticationInformationRequest;
+
+using Registry = fastdiam::MessageRegistry<UpdateLocation, AuthenticationInfo>;
+
+void route(std::span<const std::byte> wire)
+{
+    auto [message, error] = fastdiam::decode<Registry>(wire);
+    if (error)
+    {
+        switch (error->getErrorCode())
+        {
+        case fastdiam::ErrorCode::MissingRequiredAvp:
+            if (auto* e = error->as<fastdiam::MissingRequiredAvpError>())
+            {
+                std::cerr << "missing AVP " << e->getMissing().getCode() << '\n';
+            }
+            break;
+        case fastdiam::ErrorCode::UnknownMandatoryAvp:
+            if (auto* e = error->as<fastdiam::UnknownMandatoryAvpError>())
+            {
+                std::cerr << "unknown AVP " << e->getAvp().getKey().getCode() << '\n';
+            }
+            break;
+        default:
+            std::cerr << "error " << static_cast<int>(error->getErrorCode()) << '\n';
+            break;
+        }
+        return;
+    }
+
+    switch (message->getApplicationId())
+    {
+    case UpdateLocation::applicationId:
+        switch (message->getCommandCode())
+        {
+        case UpdateLocation::commandCode:
+            if (auto* request = message->as<UpdateLocation>())
+            {
+                std::cout << "ULR from " << request->originHost->view() << '\n';
+            }
+            return;
+        case AuthenticationInfo::commandCode:
+            if (auto* request = message->as<AuthenticationInfo>())
+            {
+                std::cout << "AIR from " << request->originHost->view() << '\n';
+            }
+            return;
+        default:
+            return;
+        }
+    default:
+        return;
+    }
+}
+```
+
+`getApplicationId()` и `getCommandCode()` — значения из Diameter header; `applicationId`/`commandCode` у message-типа — их статические аналоги для `switch`. Конкретный тип ошибки после `switch` сужается обычным `as<...>()`.
 
 ## API
 
@@ -209,13 +283,15 @@ void dispatch(std::span<const std::byte> wire)
 
 Замер 2026-12-31: Intel Core i5-12400, WSL2 Ubuntu 20.04, g++ 10.5.0, один поток. Значения — ns/операция, медиана пяти независимых запусков. `decode cold` — после `_mm_clflush` cache lines входного wire (TLB не вытесняется); `encode cold*` — после CLFLUSH выходного буфера.
 
-| Shape | Bytes | decode warm | decode cold | encode warm | encode cold* |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| CLA | 176 | 111.0 | 173.5 | 21.0 | 22.8 |
-| ULA_S | 220 | 184.3 | 245.2 | 158.6 | 141.0 |
-| ULR_S | 364 | 190.0 | 244.4 | 52.2 | 50.9 |
-| ULR_L | 1808 | 630.1 | 762.0 | 160.1 | 243.6 |
-| ULA_L | 2164 | 1698.7 | 1780.0 | 557.8 | 620.2 |
+`AVP top / total` — число AVP верхнего уровня и с учётом вложенных.
+
+| Shape | Bytes | AVP top / total | decode warm | decode cold | encode warm | encode cold* |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CLA | 176 | 5 / 5 | 111.0 | 173.5 | 21.0 | 22.8 |
+| ULA_S | 220 | 6 / 8 | 184.3 | 245.2 | 158.6 | 141.0 |
+| ULR_S | 364 | 10 / 12 | 190.0 | 244.4 | 52.2 | 50.9 |
+| ULR_L | 1808 | 38 / 48 | 630.1 | 762.0 | 160.1 | 243.6 |
+| ULA_L | 2164 | 10 / 133 | 1698.7 | 1780.0 | 557.8 | 620.2 |
 
 На тех же ULR/ULA-фикстурах fastDiam (warm) быстрее go-diameter v4.26.0 (Go 1.27.5) в 7.7–16.2× на decode и 2.3–16.4× на encode. Полная сравнительная таблица, оговорки и методика — в `docs/benchmarks.md`. `*` encode cold отражает CLFLUSH только выходного буфера и близок к warm.
 
