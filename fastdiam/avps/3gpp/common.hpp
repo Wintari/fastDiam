@@ -1412,6 +1412,43 @@ enum class VplmnLipaAllowed : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class CongestionLevelRange : std::uint32_t
+{
+    NoCongestion      = 1U << 0,   // No congestion
+    CongestionLevel1  = 1U << 1,   // Congestion level 1
+    CongestionLevel2  = 1U << 2,   // Congestion level 2
+    CongestionLevel3  = 1U << 3,   // Congestion level 3
+    CongestionLevel4  = 1U << 4,   // Congestion level 4
+    CongestionLevel5  = 1U << 5,   // Congestion level 5
+    CongestionLevel6  = 1U << 6,   // Congestion level 6
+    CongestionLevel7  = 1U << 7,   // Congestion level 7
+    CongestionLevel8  = 1U << 8,   // Congestion level 8
+    CongestionLevel9  = 1U << 9,   // Congestion level 9
+    CongestionLevel10 = 1U << 10,  // Congestion level 10
+    CongestionLevel11 = 1U << 11,  // Congestion level 11
+    CongestionLevel12 = 1U << 12,  // Congestion level 12
+    CongestionLevel13 = 1U << 13,  // Congestion level 13
+    CongestionLevel14 = 1U << 14,  // Congestion level 14
+    CongestionLevel15 = 1U << 15,  // Congestion level 15
+    CongestionLevel16 = 1U << 16,  // Congestion level 16
+    CongestionLevel17 = 1U << 17,  // Congestion level 17
+    CongestionLevel18 = 1U << 18,  // Congestion level 18
+    CongestionLevel19 = 1U << 19,  // Congestion level 19
+    CongestionLevel20 = 1U << 20,  // Congestion level 20
+    CongestionLevel21 = 1U << 21,  // Congestion level 21
+    CongestionLevel22 = 1U << 22,  // Congestion level 22
+    CongestionLevel23 = 1U << 23,  // Congestion level 23
+    CongestionLevel24 = 1U << 24,  // Congestion level 24
+    CongestionLevel25 = 1U << 25,  // Congestion level 25
+    CongestionLevel26 = 1U << 26,  // Congestion level 26
+    CongestionLevel27 = 1U << 27,  // Congestion level 27
+    CongestionLevel28 = 1U << 28,  // Congestion level 28
+    CongestionLevel29 = 1U << 29,  // Congestion level 29
+    CongestionLevel30 = 1U << 30,  // Congestion level 30
+    CongestionLevel31 = 1U << 31,  // Congestion level 31
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class CreditManagementStatus : std::uint32_t
 {
     EndUserServiceDenied          = 1U << 0,  // End User Service Denied
@@ -1625,6 +1662,8 @@ using CoaIpAddressAvp                             = Avp<1035, 10415, Address, Av
 using CollectionPeriodM7NrAvp                     = Avp<1724, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using CommunicationDurationTimeAvp                = Avp<3116, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ConfidentialityKeyAvp                       = Avp<625, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using CongestionLevelRangeAvp                     = Avp<4003, 10415, BitMask<CongestionLevelRange>, AvpFlag::None, AvpFlag::Mandatory>;
+using CongestionLevelValueAvp                     = Avp<4005, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ContentVersionAvp                           = Avp<552, 10415, Unsigned64, AvpFlag::None, AvpFlag::Mandatory>;
 using ContextIdentifierAvp                        = Avp<1423, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using CoreNetworkRestrictionsAvp                  = Avp<1704, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;

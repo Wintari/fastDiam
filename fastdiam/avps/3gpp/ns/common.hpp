@@ -15,8 +15,6 @@
 namespace fastdiam
 {
 
-using CongestionLevelValueAvp = Avp<4005, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
 struct NetworkCongestionAreaReport
 {
     Required<NetworkAreaInfoListAvp>  networkAreaInfoList;

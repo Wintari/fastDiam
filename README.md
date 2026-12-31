@@ -7,8 +7,8 @@
 | Язык | C++20 |
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
-| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc), TS 29.128 (T6a/T6b), TS 29.368 (Tsp), TS 29.337 (T4), TS 29.153 (Ns), TS 29.154 (Nt/Nta), TS 29.343 (PC2), TS 29.389 (V6), TS 29.468 (MB2-C), TS 29.283 (DDM), TS 29.212 (Gx/Gxx/Sd/S15/St), TS 29.214 (Rx), TS 29.215 (S9/S9a) |
-| Сгенерировано | 561 заголовок (46 reviewed source-файлов, 1184 AVP, 248 message definitions, 1 ErrorAnswer, 271 Grouped) |
+| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc), TS 29.128 (T6a/T6b), TS 29.368 (Tsp), TS 29.337 (T4), TS 29.153 (Ns), TS 29.154 (Nt/Nta), TS 29.343 (PC2), TS 29.389 (V6), TS 29.468 (MB2-C), TS 29.283 (DDM), TS 29.212 (Gx/Gxx/Sd/S15/St), TS 29.214 (Rx), TS 29.215 (S9/S9a), TS 29.217 (Np) |
+| Сгенерировано | 574 заголовка (46 reviewed source-файлов, 1194 AVP, 254 message definitions, 1 ErrorAnswer, 275 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности
@@ -53,6 +53,7 @@
 | TS 29.212 | Gx/Gxx/Sd/S15/St protocol details | `gx` (16777238), `gxx` (16777266), `sd` (16777303), `st` (16777349), `s15` (16777318) |
 | TS 29.214 | Rx protocol details | `rx` (16777236) |
 | TS 29.215 | S9/S9a protocol details | `s9` (16777267), `s9a` (16777319), `s9astar` (16777320) |
+| TS 29.217 | Np protocol details | `np` (16777342) |
 | TS 29.228 | Cx/Dx flows and IE contents | reference-only: собственных Diameter-грамматических определений нет |
 | TS 29.230 | Application-/command-/AVP-code registry | только validation |
 
@@ -111,6 +112,7 @@ fastdiam/
 - TS 29.212 V19.1.0: 24 сообщения (Gx/Gxx 4+4, Sd 6, St 6, S15 4) в namespace gx/gxx/sd/st/s15; 148 AVP, 38 Grouped, 39 enum-каталогов (163 значения) и 3 flag-каталога (10 bits). Добавлены зависимости TS29.214/32.299/29.061/RFC4006/8506/ETSI/3GPP2; часть dependency-групп RFC4006 оформлена wildcard-placeholder, dependency-enums — open без полного списка значений.
 - TS 29.214 V19.3.0: 8 сообщений (AAR/AAA, RAR/RAA, STR/STA, ASR/ASA) в namespace `rx` (app-id 16777236); 82 AVP, 11 Grouped, 15 enum-каталогов (72 значения), 3 flag-каталога (7 bits). Добавлены зависимости TS29.212/29.061/TS32.299/RFC4006/ETSI; `Reservation-Priority` и `TWAN-Identifier`.
 - TS 29.215 V19.0.0: 16 сообщений (S9 6, S9a 6, S9a* 4) в namespace s9/s9a/s9astar; 9 AVP, 2 Grouped, 4 enum-каталога (7 значений). Попутно исправлено обрезание CCF-полей с квантификаторами в TS29.212/29.214 и добавлены пропущенные Routing-Rule-Install (1081) и 3GPP-Selection-Mode (12).
+- TS 29.217 V19.0.0: 6 сообщений (NRR/NRA, ARR/ARA, MUR/MUA) в namespace `np` (app-id 16777342); 14 AVP, 4 Grouped, 2 flag-каталога (33 bits).
 - TS 29.234 V11.2.0: покрыты только Wx/Pr; RTR/RTA добавлены по exact-copy Cx §6.4.4 с исключением Public-Identity; недостающие RFC4005 prerequisites добавлены в rfc4005.md; `Charging-Characteristics` приведён к Integer32.
 - RFC 6733: `Inband-Security-Id` имеет MUST M; `Proxy-Info` CCF содержит `*[ AVP ]`; source citations первых 18 AVP и 3 групп исправлены. V-бит с Vendor-ID 0 отклоняется; P-бит проверяется по PXY metadata.
 - RFC 6733 §7.2: generic `answer-message` генерируется как один `fastdiam::any::ErrorAnswer`; пользователь добавляет его в MessageRegistry один раз, а decode находит по E-flag через wildcard-маршрут по app-id и command-code.
