@@ -1646,6 +1646,12 @@ enum class VplmnLipaAllowed : std::uint32_t
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class AaaFailureIndication : std::uint32_t
+{
+    AaaFailure = 1U << 0,  // AAA Failure
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
 enum class AccessRestrictionData : std::uint32_t
 {
     UtranNotAllowed                                                                                                                                                                                                                                                          = 1U << 0,   // UTRAN Not Allowed
@@ -1836,6 +1842,18 @@ enum class DsrFlags : std::uint32_t
     ActiveTimeWithdrawal                        = 1U << 29,  // Active-Time-Withdrawal
     EdrxCycleLengthWithdrawal                   = 1U << 30,  // eDRX-Cycle-Length-Withdrawal
     ServiceGapTimeWithdrawal                    = 1U << 31,  // Service-Gap-Time-Withdrawal
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class EmergencyServices : std::uint32_t
+{
+    EmergencyIndication = 1U << 0,  // Emergency-Indication
+};
+
+// NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
+enum class HighPriorityAccessInfo : std::uint32_t
+{
+    HpaConfigured = 1U << 0,  // HPA_Configured
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the wire mask width
@@ -2038,7 +2056,7 @@ enum class WlanOffloadabilityUtran : std::uint32_t
 };
 
 using AMsisdnAvp                                  = Avp<1643, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using AaaFailureIndicationAvp                     = Avp<1518, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using AaaFailureIndicationAvp                     = Avp<1518, 10415, BitMask<AaaFailureIndication>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using AbsentUserDiagnosticSmAvp                   = Avp<3322, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using AbsoluteEndFractionalSecondsAvp             = Avp<569, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using AbsoluteEndTimeAvp                          = Avp<568, 0, Time, AvpFlag::None, AvpFlag::None>;
@@ -2126,7 +2144,7 @@ using EUtranCellGlobalIdentityAvp                 = Avp<1602, 10415, OctetString
 using EapMasterSessionKeyAvp                      = Avp<464, 0, OctetString, AvpFlag::None, AvpFlag::None>;
 using EapPayloadAvp                               = Avp<462, 0, OctetString, AvpFlag::None, AvpFlag::None>;
 using EdrxCycleLengthValueAvp                     = Avp<1692, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
-using EmergencyServicesAvp                        = Avp<1538, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using EmergencyServicesAvp                        = Avp<1538, 10415, BitMask<EmergencyServices>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using EnodebIdAvp                                 = Avp<4008, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
 using EthEtherTypeAvp                             = Avp<550, 0, OctetString, AvpFlag::None, AvpFlag::None>;
 using EthSapAvp                                   = Avp<551, 0, OctetString, AvpFlag::None, AvpFlag::None>;
@@ -2171,7 +2189,7 @@ using GuaranteedBitrateUlAvp                      = Avp<1026, 10415, Unsigned32,
 using GuaranteedFlowBitratesAvp                   = Avp<1715, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
 using HenbLocalIpAddressAvp                       = Avp<2804, 10415, Address, AvpFlag::None, AvpFlag::Mandatory>;
 using HessidAvp                                   = Avp<1525, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
-using HighPriorityAccessInfoAvp                   = Avp<1542, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
+using HighPriorityAccessInfoAvp                   = Avp<1542, 10415, BitMask<HighPriorityAccessInfo>, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using HighUserPriorityAvp                         = Avp<559, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using HplmnOdbAvp                                 = Avp<1418, 10415, BitMask<HplmnOdb>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using HssIdAvp                                    = Avp<3325, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
