@@ -7,8 +7,8 @@
 | Язык | C++20 |
 | Сборка | CMake ≥ 3.26 + Ninja |
 | Генератор | Python ≥ 3.11, находится в контейнере проекта: `../generator/` |
-| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc), TS 29.128 (T6a/T6b), TS 29.368 (Tsp), TS 29.337 (T4), TS 29.153 (Ns), TS 29.154 (Nt/Nta), TS 29.343 (PC2), TS 29.389 (V6), TS 29.468 (MB2-C), TS 29.283 (DDM), TS 29.212 (Gx/Gxx/Sd/S15/St) |
-| Сгенерировано | 509 заголовков (46 reviewed source-файлов, 1110 AVP, 224 message definitions, 1 ErrorAnswer, 259 Grouped) |
+| Покрытие | RFC 6733, TS 29.272, TS 29.273, TS 29.228/29.229, TS 29.328/29.329, TS 29.336, TS 29.338, TS 29.173, TS 29.109, TS 29.234 (Wx/Pr), TS 29.344 (PC4a), TS 29.388 (V4), TS 29.330 (Sc), TS 29.128 (T6a/T6b), TS 29.368 (Tsp), TS 29.337 (T4), TS 29.153 (Ns), TS 29.154 (Nt/Nta), TS 29.343 (PC2), TS 29.389 (V6), TS 29.468 (MB2-C), TS 29.283 (DDM), TS 29.212 (Gx/Gxx/Sd/S15/St), TS 29.214 (Rx) |
+| Сгенерировано | 526 заголовков (46 reviewed source-файлов, 1174 AVP, 232 message definitions, 1 ErrorAnswer, 268 Grouped) |
 | Тесты | GoogleTest 1.18, запуск через CTest |
 
 ## Возможности
@@ -51,6 +51,7 @@
 | TS 29.468 | MB2-C protocol details | `mb2c` (16777335) |
 | TS 29.283 | Diameter Data Management protocol details | `ddm` (16777351) |
 | TS 29.212 | Gx/Gxx/Sd/S15/St protocol details | `gx` (16777238), `gxx` (16777266), `sd` (16777303), `st` (16777349), `s15` (16777318) |
+| TS 29.214 | Rx protocol details | `rx` (16777236) |
 | TS 29.228 | Cx/Dx flows and IE contents | reference-only: собственных Diameter-грамматических определений нет |
 | TS 29.230 | Application-/command-/AVP-code registry | только validation |
 
@@ -107,6 +108,7 @@ fastdiam/
 - TS 29.468 V19.0.0: 4 сообщения (GAR/GAA, GNR/GNA) в namespace `mb2c` (app-id 16777335); 34 AVP, 12 Grouped, 6 flag-каталогов (43 bits), 2 enum-каталога; 6 feature bits (Heartbeat, MBMS Cell List, V2X Localized User Plane, FEC, ROHC, IPv4v6) — per-application Feature-List, не глобальный flags-каталог. Reused из TS29.061/29.212/29.214; MBMS-Session-Duration исправлен на OctetString, ROHC-Request/Userplane-Protocol-Result code 3526/3529.
 - TS 29.283 V19.0.0: 6 сообщений (DPR/DPA, DUR/DUA, NDR/NDA) в namespace `ddm` (app-id 16777351); 16 DDM AVP (Sequence-Number уже из TS29.329), 3 Grouped, 4 непустых flag-каталога (6 bits) и 3 явно пустых (DUA/NDR/NDA-Flags, в релизе нет битов); registry 4513–4515 исправлен на Data/MCVideo-ID/MCData-ID.
 - TS 29.212 V19.1.0: 24 сообщения (Gx/Gxx 4+4, Sd 6, St 6, S15 4) в namespace gx/gxx/sd/st/s15; 148 AVP, 38 Grouped, 39 enum-каталогов (163 значения) и 3 flag-каталога (10 bits). Добавлены зависимости TS29.214/32.299/29.061/RFC4006/8506/ETSI/3GPP2; часть dependency-групп RFC4006 оформлена wildcard-placeholder, dependency-enums — open без полного списка значений.
+- TS 29.214 V19.3.0: 8 сообщений (AAR/AAA, RAR/RAA, STR/STA, ASR/ASA) в namespace `rx` (app-id 16777236); 82 AVP, 11 Grouped, 15 enum-каталогов (72 значения), 3 flag-каталога (7 bits). Добавлены зависимости TS29.212/29.061/TS32.299/RFC4006/ETSI; `Reservation-Priority` и `TWAN-Identifier`.
 - TS 29.234 V11.2.0: покрыты только Wx/Pr; RTR/RTA добавлены по exact-copy Cx §6.4.4 с исключением Public-Identity; недостающие RFC4005 prerequisites добавлены в rfc4005.md; `Charging-Characteristics` приведён к Integer32.
 - RFC 6733: `Inband-Security-Id` имеет MUST M; `Proxy-Info` CCF содержит `*[ AVP ]`; source citations первых 18 AVP и 3 групп исправлены. V-бит с Vendor-ID 0 отклоняется; P-бит проверяется по PXY metadata.
 - RFC 6733 §7.2: generic `answer-message` генерируется как один `fastdiam::any::ErrorAnswer`; пользователь добавляет его в MessageRegistry один раз, а decode находит по E-flag через wildcard-маршрут по app-id и command-code.

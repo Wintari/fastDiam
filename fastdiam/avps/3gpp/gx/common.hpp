@@ -15,11 +15,6 @@
 namespace fastdiam
 {
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class AfSignallingProtocol : std::uint32_t
-{
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
 enum class ChargingCorrelationIndicator : std::uint32_t
 {
     ChargingIdentifierRequired = 0,  // CHARGING_IDENTIFIER_REQUIRED
@@ -30,11 +25,6 @@ enum class DefaultBearerIndication : std::uint32_t
 {
     BindToDefBearer        = 0,  // BIND_TO_DEF_BEARER
     BindToApplicableBearer = 1,  // BIND_TO_APPLICABLE_BEARER
-};
-
-// NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
-enum class FinalUnitAction : std::uint32_t
-{
 };
 
 // NOLINTNEXTLINE(performance-enum-size): matches the 32-bit wire enum
@@ -49,45 +39,13 @@ enum class ResourceReleaseNotification : std::uint32_t
     EnableNotification = 0,  // ENABLE_NOTIFICATION
 };
 
-using AfChargingIdentifierAvp         = Avp<505, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CalledAssertedIdentityAvp       = Avp<1250, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CalledPartyAddressAvp           = Avp<832, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using CallingPartyAddressAvp          = Avp<831, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ChargingRuleBaseNameAvp         = Avp<1004, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ChargingRuleNameAvp             = Avp<1005, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using DefaultQosNameAvp               = Avp<2817, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
-using FlowNumberAvp                   = Avp<509, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MaxPlrDlAvp                     = Avp<2852, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using MaxPlrUlAvp                     = Avp<2853, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using MediaComponentNumberAvp         = Avp<518, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using MediaComponentStatusAvp         = Avp<549, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using RequestedPartyAddressAvp        = Avp<1251, 10415, UTF8String, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using AfSignallingProtocolAvp         = Avp<529, 10415, AfSignallingProtocol, AvpFlag::None, AvpFlag::Mandatory>;
 using ChargingCorrelationIndicatorAvp = Avp<1073, 10415, ChargingCorrelationIndicator, AvpFlag::None, AvpFlag::Mandatory>;
 using DefaultBearerIndicationAvp      = Avp<2844, 10415, DefaultBearerIndication, AvpFlag::None, AvpFlag::Mandatory>;
-using FinalUnitActionAvp              = Avp<449, 0, FinalUnitAction, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using PsToCsSessionContinuityAvp      = Avp<1099, 10415, PsToCsSessionContinuity, AvpFlag::None, AvpFlag::None>;
 using ResourceReleaseNotificationAvp  = Avp<2841, 10415, ResourceReleaseNotification, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct CalleeInformation
-{
-    Optional<CalledPartyAddressAvp>                                                 calledPartyAddress;
-    Repeated<RequestedPartyAddressAvp, 0, std::numeric_limits<std::size_t>::max()>  requestedPartyAddress;
-    Repeated<CalledAssertedIdentityAvp, 0, std::numeric_limits<std::size_t>::max()> calledAssertedIdentity;
-};
-
-using CalleeInformationAvp = Avp<565, 10415, CalleeInformation, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct Flows
-{
-    Required<MediaComponentNumberAvp>                                       mediaComponentNumber;
-    Repeated<FlowNumberAvp, 0, std::numeric_limits<std::size_t>::max()>     flowNumber;
-    Repeated<ContentVersionAvp, 0, std::numeric_limits<std::size_t>::max()> contentVersion;
-    Optional<FinalUnitActionAvp>                                            finalUnitAction;
-    Optional<MediaComponentStatusAvp>                                       mediaComponentStatus;
-};
-
-using FlowsAvp = Avp<510, 10415, Flows, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct ChargingRuleDefinition
 {

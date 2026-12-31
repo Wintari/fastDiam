@@ -15,7 +15,6 @@
 namespace fastdiam
 {
 
-using ReferenceIdAvp       = Avp<4202, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TransferEndTimeAvp   = Avp<4205, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TransferPolicyIdAvp  = Avp<4208, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using TransferStartTimeAvp = Avp<4206, 10415, Time, AvpFlag::Mandatory, AvpFlag::Mandatory>;

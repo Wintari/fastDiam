@@ -23,7 +23,6 @@ enum class EventReportingResults : std::uint32_t
 
 using EventReportingResultsAvp   = Avp<4214, 10415, BitMask<EventReportingResults>, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using ExtendedScefReferenceIdAvp = Avp<4216, 10415, Unsigned64, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-using TcpSourcePortAvp           = Avp<2843, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct AccessNetworkReports
 {
