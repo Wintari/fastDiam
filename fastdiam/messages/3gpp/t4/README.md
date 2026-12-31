@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::t4`
 - **Application-ID:** `16777311`
 - **Спецификация:** TS 29.337 — T4 V19.0.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29337.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29337.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/t4)
 

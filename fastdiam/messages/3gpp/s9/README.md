@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::s9`
 - **Application-ID:** `16777267`
 - **Спецификация:** TS 29.215 — S9 / S9a / S9a* V19.0.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29215.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29215.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/s9)
 

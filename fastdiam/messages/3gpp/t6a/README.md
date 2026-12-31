@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::t6a`
 - **Application-ID:** `16777346`
 - **Спецификация:** TS 29.128 — T6a / T6b V19.2.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29128.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29128.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/t6a)
 

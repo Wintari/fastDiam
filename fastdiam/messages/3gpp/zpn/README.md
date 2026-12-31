@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::zpn`
 - **Application-ID:** `16777268`
 - **Спецификация:** TS 29.109 — Zh / Zn / Zpn
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29109.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29109.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/zpn)
 

@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::pc6pc7`
 - **Application-ID:** `16777340`
 - **Спецификация:** TS 29.345 — PC6 / PC7 V19.0.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29345.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29345.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/pc6pc7)
 

@@ -1,6 +1,6 @@
 # fastDiam
 
-C++20-библиотека для типизированной работы с Diameter. Сообщения, AVP, Grouped-структуры, enum и bitmask-типы генерируются из reviewed-грамматик RFC 6733 и 3GPP. Декодер и энкодер header-only, без исключений и RTTI.
+C++20-библиотека для типизированной работы с Diameter. Сообщения, AVP, Grouped-структуры, enum и bitmask-типы построены по reviewed-грамматикам RFC 6733 и 3GPP. Декодер и энкодер header-only, без исключений и RTTI.
 
 [Возможности](#возможности) · [Быстрый старт](#быстрый-старт) · [Примеры](#примеры) · [Поддерживаемые интерфейсы](#поддерживаемые-интерфейсы) · [Бенчмарки](#бенчмарки) · [Checks](#checks)
 
@@ -8,7 +8,7 @@ C++20-библиотека для типизированной работы с D
 | --- | --- |
 | Язык | C++20 |
 | Поставка | header-only, CMake ≥ 3.26 |
-| Сгенерировано | 668 заголовков: 1811 AVP, 420 Grouped, 298 message definitions |
+| Состав | 668 заголовков: 1811 AVP, 420 Grouped, 298 message definitions |
 | Грамматики | RFC 6733, RFC 4006 и 3GPP Rel-19 |
 | Тесты | GoogleTest 1.18 + CTest |
 
@@ -19,11 +19,10 @@ C++20-библиотека для типизированной работы с D
 - **Кодирование без скрытых аллокаций.** `encodedSize(message)` и `encode(message, output)` пишут в предоставленный буфер.
 - **Arena-владение.** Результат декодирования владеет arena, в которой размещены строки, grouped-структуры и repeated-поля. Можно передать свой `BlockSource`.
 - **Статическая маршрутизация.** `MessageRegistry<...>` и `decode<Registry>` выбирают тип по Application-ID, command code и kind; есть generic `fastdiam::any::ErrorAnswer` для `answer-message`.
-- **Генератор.** Reviewed-грамматики и dependency registry проверяются командами `generate.py --check --strict-registry`.
 
 ## Быстрый старт
 
-Нужны компилятор C++20 (проверено на clang 23.1.8), CMake ≥ 3.26 и Ninja. Python ≥ 3.11 нужен только для перегенерации грамматик.
+Нужны компилятор C++20 (проверено на clang 23.1.8), CMake ≥ 3.26 и Ninja.
 
 ```powershell
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
@@ -31,11 +30,11 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-Для подключения из CMake добавьте репозиторий как подпроект и слинкуйте цель `fastdiam::generated` (она включает и core, и сгенерированные сообщения; для core без сообщений есть `fastdiam::core`):
+Для подключения из CMake добавьте репозиторий как подпроект и слинкуйте цель `fastdiam::fastdiam` — он включает и core, и типы сообщений.
 
 ```cmake
 add_subdirectory(path/to/fastdiam)
-target_link_libraries(my_app PRIVATE fastdiam::generated)
+target_link_libraries(my_app PRIVATE fastdiam::fastdiam)
 ```
 
 При первом configure CMake подтягивает закреплённый commit `yet-another-cpp-utils` через FetchContent. Для офлайн-сборки укажите `-DFETCHCONTENT_SOURCE_DIR_CPP_UTILS=<path>`. Тестовые цели подключаются при `BUILD_TESTING=ON` (см. `CMakeLists.txt`).
@@ -46,6 +45,7 @@ target_link_libraries(my_app PRIVATE fastdiam::generated)
 
 ```cpp
 #include <fastdiam/core/decode.hpp>
+#include <fastdiam/core/error.hpp>
 #include <fastdiam/messages/3gpp/s6a/ulr.hpp>
 
 #include <cstddef>
@@ -54,12 +54,21 @@ target_link_libraries(my_app PRIVATE fastdiam::generated)
 
 void printOrigin(std::span<const std::byte> wire)
 {
-    auto [request, error] =
-        fastdiam::decodeMessage<fastdiam::s6a::UpdateLocationRequest>(wire);
+    auto [request, error] = fastdiam::decodeMessage<fastdiam::s6a::UpdateLocationRequest>(wire);
 
-    if (error or not request)
+    if (error)
     {
-        return;  // error — типизированный fastdiam::ErrorPtr
+        if (auto* unknown = error->as<fastdiam::UnknownMandatoryAvpError>())
+        {
+            const auto key = unknown->getAvp().getKey();
+            std::cerr << "unknown mandatory AVP: " << key.getCode()
+                      << ", vendor " << key.getVendor() << '\n';
+        }
+        else
+        {
+            std::cerr << "decode error: " << static_cast<int>(error->getErrorCode()) << '\n';
+        }
+        return;
     }
 
     std::cout << request->originHost->view() << '\n'
@@ -67,7 +76,7 @@ void printOrigin(std::span<const std::byte> wire)
 }
 ```
 
-`error` имеет тип `ErrorPtr`; конкретную ошибку можно получить через `error->as<fastdiam::...>()`. При частично валидном payload сообщение и ошибка могут присутствовать одновременно.
+`error` — типизированный `ErrorPtr`. `error->as<...>()` сужает ошибку до конкретного типа (`UnknownMandatoryAvpError`, `MissingRequiredAvpError`, `InvalidAvpLengthError` и т. д.), `getErrorCode()` даёт общий код ошибки. При ошибке на уровне AVP сообщение может остаться частично заполненным.
 
 ### Кодирование ответа
 
@@ -87,10 +96,10 @@ std::vector<std::byte> makeUpdateLocationAnswer(std::string_view session)
         return {};
     }
 
-    answer->sessionId        = fastdiam::UTF8String {session};
+    answer->sessionId        = session;
     answer->authSessionState = fastdiam::AuthSessionState::NoStateMaintained;
-    answer->originHost       = fastdiam::DiameterIdentity {"hss.example.com"};
-    answer->originRealm      = fastdiam::DiameterIdentity {"example.com"};
+    answer->originHost       = "hss.example.com";
+    answer->originRealm      = "example.com";
     answer->resultCode       = fastdiam::ResultCode::DiameterSuccess;
 
     std::vector<std::byte> wire(fastdiam::encodedSize(*answer));
@@ -100,38 +109,44 @@ std::vector<std::byte> makeUpdateLocationAnswer(std::string_view session)
 }
 ```
 
-`create` принимает hop-by-hop и end-to-end ID и возвращает `MessagePtr`; пустой указатель означает ошибку создания. `encode` возвращает число записанных байт; размер буфера должен быть не меньше `encodedSize(*answer)`.
+Строковые AVP принимают `std::string_view` напрямую: `answer->sessionId = session`, `answer->originHost = "hss.example.com"`. `create` принимает hop-by-hop и end-to-end ID и возвращает `MessagePtr`; пустой указатель означает ошибку создания. `encode` возвращает число записанных байт; размер буфера должен быть не меньше `encodedSize(*answer)`.
 
 ### Статическая маршрутизация
 
 ```cpp
 #include <fastdiam/core/decode.hpp>
-#include <fastdiam/messages/3gpp/s6a/ula.hpp>
+#include <fastdiam/messages/3gpp/s6a/air.hpp>
 #include <fastdiam/messages/3gpp/s6a/ulr.hpp>
 
 #include <cstddef>
 #include <iostream>
 #include <span>
 
-using Registry = fastdiam::MessageRegistry<fastdiam::s6a::UpdateLocationRequest,
-                                          fastdiam::s6a::UpdateLocationAnswer>;
+using UpdateLocation    = fastdiam::s6a::UpdateLocationRequest;
+using AuthenticationInfo = fastdiam::s6a::AuthenticationInformationRequest;
+
+using Registry = fastdiam::MessageRegistry<UpdateLocation, AuthenticationInfo>;
 
 void dispatch(std::span<const std::byte> wire)
 {
     auto [message, error] = fastdiam::decode<Registry>(wire);
-    if (error or not message)
+    if (error)
     {
         return;
     }
 
-    if (auto* request = message->as<fastdiam::s6a::UpdateLocationRequest>())
+    if (auto* request = message->as<UpdateLocation>())
     {
-        std::cout << request->originHost->view() << '\n';
+        std::cout << "ULR from " << request->originHost->view() << '\n';
+    }
+    else if (auto* request = message->as<AuthenticationInfo>())
+    {
+        std::cout << "AIR from " << request->originHost->view() << '\n';
     }
 }
 ```
 
-Реестр — compile-time таблица: в него включаются только нужные приложению типы. Ответ приходит как `BaseMessage`-указатель, поэтому для доступа к полям используется `as<T>()`.
+`UpdateLocation` и `AuthenticationInfo` — message-типы из сгенерированных заголовков. `Registry` — compile-time таблица только нужных приложению типов; результат `decode<Registry>` приходит как `BaseMessage`-указатель, поэтому тип уточняется через `as<T>()`.
 
 ## API
 
@@ -144,7 +159,7 @@ void dispatch(std::span<const std::byte> wire)
 | `<fastdiam/core/bitMask.hpp>` | `BitMask<Enum>` и сгенерированные bitmask-enum |
 | `<fastdiam/core/error.hpp>` | `ErrorPtr` и типизированные ошибки |
 | `<fastdiam/core/header.hpp>`, `<fastdiam/core/wireTypes.hpp>` | Diameter header и wire value types |
-| `<fastdiam/messages/...>` | сгенерированные типы сообщений; подробности по namespace — в соседнем `README.md` |
+| `<fastdiam/messages/...>` | типы сообщений; подробности по namespace — в соседнем `README.md` |
 
 Основные операции: `decodeMessage<MessageT>(bytes[, source])` проверяет, что header соответствует `MessageT`; `decode<Registry>(bytes[, source])` выбирает message-тип по зарегистрированным ключам. Обе функции возвращают `{message, error}`. Опциональная `source` — `BlockSource` для переиспользуемого пула памяти. Сгенерированный `MessageT::create(...)` создаёт сообщение для encode; `encodedSize` и `encode` работают с предоставленным буфером.
 
@@ -188,20 +203,21 @@ void dispatch(std::span<const std::byte> wire)
 | TS 29.468 — MB2-C | [mb2c (16777335)](fastdiam/messages/3gpp/mb2c/README.md) |
 | TS 32.299 — Rf / Ro | [ro (4)](fastdiam/messages/3gpp/ro/README.md) |
 
-Справочные `TS 29.228` и `TS 29.328` не задают собственных Diameter-сообщений; `TS 29.230` используется как реестр application-, command- и AVP-кодов при validation. Общие замечания о покрытии и ограничениях моделирования — в `docs/coverage-notes.md`.
+Справочные `TS 29.228` и `TS 29.328` не задают собственных Diameter-сообщений; `TS 29.230` используется как реестр application-, command- и AVP-кодов при проверке. Общие замечания о покрытии и ограничениях моделирования — в `docs/coverage-notes.md`.
 
 ## Бенчмарки
 
-S6a ULR/ULA: полный decode или encode, один поток; значения — ns на операцию. Замер 2026-12-28 на Intel Core i5-12400 (WSL2 Ubuntu 20.04, g++ 10.5.0, Go 1.27.5, 20 000 итераций × 5 trials × 5 interleaved rounds). ULR — 180 B, ULA — 116 B; fastDiam использует `BlockAllocator<4096, 4096, 1024>`.
+Замер 2026-12-31: Intel Core i5-12400, WSL2 Ubuntu 20.04, g++ 10.5.0, один поток. Значения — ns/операция, медиана пяти независимых запусков. `decode cold` — после `_mm_clflush` cache lines входного wire (TLB не вытесняется); `encode cold*` — после CLFLUSH выходного буфера.
 
-| Операция | fastDiam | go-diameter | openDiameter | Ускорение vs go | vs openDiameter |
+| Shape | Bytes | decode warm | decode cold | encode warm | encode cold* |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| decode ULR | 210.3 | 929.9 | 40 568.0 | 4.42× | 192.87× |
-| decode ULA | 155.6 | 647.7 | 26 164.5 | 4.16× | 168.13× |
-| encode ULR | 32.1 | 321.0 | 1 448.1 | 10.00× | 45.14× |
-| encode ULA | 24.0 | 214.6 | 936.9 | 8.94× | 39.01× |
+| CLA | 176 | 111.0 | 173.5 | 21.0 | 22.8 |
+| ULA_S | 220 | 184.3 | 245.2 | 158.6 | 141.0 |
+| ULR_S | 364 | 190.0 | 244.4 | 52.2 | 50.9 |
+| ULR_L | 1808 | 630.1 | 762.0 | 160.1 | 243.6 |
+| ULA_L | 2164 | 1698.7 | 1780.0 | 557.8 | 620.2 |
 
-Это микробенчмарк одного среза S6a, а не RTT или пропускная способность сети. Методика, условия и дополнительные замеры — в `docs/benchmarks.md`. Исходные benchmark-скрипты и CSV лежат в локальном `benchmarks/` (каталог исключён из Git).
+На тех же ULR/ULA-фикстурах fastDiam (warm) быстрее go-diameter v4.26.0 (Go 1.27.5) в 7.7–16.2× на decode и 2.3–16.4× на encode. Полная сравнительная таблица, оговорки и методика — в `docs/benchmarks.md`. `*` encode cold отражает CLFLUSH только выходного буфера и близок к warm.
 
 ## Структура
 
@@ -224,39 +240,17 @@ docs/benchmarks.md
 
 ## Checks
 
-Из корня code-репозитория:
+Из корня репозитория:
 
 ```powershell
+cmake --build build
+ctest --test-dir build --output-on-failure
 python runClangFormat.py
-python runClangTidy.py --build-dir build
-python runCppcheck.py --build-dir build
 ```
 
-Из контейнера проекта (там, где лежит `generator/`):
-
-```powershell
-python generator/generate.py --check
-python generator/generate.py --check --strict-registry
-python -m unittest discover -s generator -p "test_*.py"
-```
-
-- `runClangFormat.py` проверяет только рукописные C++-файлы; generated-заголовки форматирует генератор.
-- `clang-tidy` и `cppcheck` — дополнительные статические проверки; в текущем main есть их прежние замечания.
-- `cpp_utils` подтягивается через FetchContent с закреплённым commit.
-- Сгенерированные заголовки коммитятся, но вручную не редактируются; `--check` ловит расхождение с генератором.
-- На Windows проверено с MSYS2 clang64: `D:msys64clang64in` в `PATH`, clang 23.1.8.
-- OpenSpec-валидация проекта: `openspec validate --all --store fast-diam` (из контейнера проекта).
-
-## Не-цели
-
-- транспорт и фрейминг TCP/SCTP, установление соединений;
-- хранение состояния сессий, Hop-by-Hop routing, детекция дублей;
-- полноценный DRA/relay и политика сетевой маршрутизации;
-- проверка бизнес-логики: согласованность Application-ID с Auth-/Acct-Application-ID и Vendor-Specific-Application-ID;
-- учёт позиционного порядка AVP сверх CCF-полей: декодер принимает AVP в любом порядке, encoder сохраняет CCF-порядок.
+Дополнительно доступны `runClangTidy.py --build-dir build` и `runCppcheck.py --build-dir build` (нужен `compile_commands.json`, см. быстрый старт). `cpp_utils` подтягивается через FetchContent с закреплённым commit. Сборка проверялась на Windows (MSYS2 clang64) с clang 23.1.8.
 
 ## Ссылки
 
-- [Генератор и reviewed-грамматики](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/README.md)
 - [OpenSpec-спеки проекта](https://github.com/Wintari/yet-another-pet-projects/tree/main/projects/fast-diam/spec/openspec/specs)
 - [Дорожная карта покрытия](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/spec/openspec/roadmap.md)

@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::pr`
 - **Application-ID:** `16777230`
 - **Спецификация:** TS 29.234 — Wx / Pr V11.2.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29234.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29234.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/pr)
 

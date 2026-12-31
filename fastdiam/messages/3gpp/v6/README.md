@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::v6`
 - **Application-ID:** `16777356`
 - **Спецификация:** TS 29.389 — V6 V19.0.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29389.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29389.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/v6)
 

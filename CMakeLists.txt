@@ -35,10 +35,10 @@ endif()
 
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/fastdiam" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 
-add_library(fastdiamGenerated INTERFACE)
-add_library(fastdiam::generated ALIAS fastdiamGenerated)
-target_link_libraries(fastdiamGenerated INTERFACE fastdiamCore)
-target_include_directories(fastdiamGenerated INTERFACE ${FASTDIAM_PUBLIC_INCLUDE_DIRS})
+add_library(fastdiam INTERFACE)
+add_library(fastdiam::fastdiam ALIAS fastdiam)
+target_link_libraries(fastdiam INTERFACE fastdiamCore)
+target_include_directories(fastdiam INTERFACE ${FASTDIAM_PUBLIC_INCLUDE_DIRS})
 
 if(BUILD_TESTING)
   set(BUILD_GMOCK OFF CACHE BOOL "Disable GoogleMock for fastDiam tests" FORCE)

@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::sh`
 - **Application-ID:** `16777217`
 - **Спецификация:** TS 29.329 — Sh V19.1.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29329.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29329.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/sh)
 

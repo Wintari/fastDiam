@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::cx`
 - **Application-ID:** `16777216`
 - **Спецификация:** TS 29.229 — Cx / Dx
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29229.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29229.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/cx)
 

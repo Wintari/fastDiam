@@ -3,7 +3,6 @@
 - **C++ namespace:** `fastdiam::gxx`
 - **Application-ID:** `16777266`
 - **Спецификация:** TS 29.212 — Gx / Gxx / Sd / S15 / St V19.1.0
-- **Грамматика:** [projects/fast-diam/generator/sources/ts29212.md](https://github.com/Wintari/yet-another-pet-projects/blob/main/projects/fast-diam/generator/sources/ts29212.md)
 
 [← README проекта](../../../../README.md) · [AVP-каталог](../../../avps/3gpp/gxx)
 
