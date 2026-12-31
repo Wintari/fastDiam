@@ -21,8 +21,7 @@ enum class NsRequestType : std::uint32_t
     CancellationRequest = 1,  // cancellation request
 };
 
-using CongestionLevelRangeAvp = Avp<4003, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using NsRequestTypeAvp        = Avp<4102, 10415, NsRequestType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using NsRequestTypeAvp = Avp<4102, 10415, NsRequestType, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 }  // namespace fastdiam
 
