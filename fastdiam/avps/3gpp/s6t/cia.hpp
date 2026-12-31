@@ -21,8 +21,7 @@ enum class CiaFlags : std::uint32_t
     GroupConfigurationInProgress = 1U << 0,  // Group-Configuration-In-Progress
 };
 
-using CiaFlagsAvp    = Avp<3164, 10415, BitMask<CiaFlags>, AvpFlag::None, AvpFlag::Mandatory>;
-using NumberOfUesAvp = Avp<4209, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
+using CiaFlagsAvp = Avp<3164, 10415, BitMask<CiaFlags>, AvpFlag::None, AvpFlag::Mandatory>;
 
 struct AeseErrorReport
 {

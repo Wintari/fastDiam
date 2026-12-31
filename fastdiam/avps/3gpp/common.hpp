@@ -1213,6 +1213,7 @@ using GmlcAddressAvp                              = Avp<2405, 10415, Address, Av
 using GmlcNumberAvp                               = Avp<1474, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using GmmCauseAvp                                 = Avp<4304, 10415, Unsigned32, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using GroupPlmnIdAvp                              = Avp<1677, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using GroupReportingGuardTimerAvp                 = Avp<3163, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
 using GuaranteedFlowBitratesAvp                   = Avp<1715, 10415, Integer32, AvpFlag::None, AvpFlag::None>;
 using HessidAvp                                   = Avp<1525, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
 using HighPriorityAccessInfoAvp                   = Avp<1542, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory | AvpFlag::Protected>;
@@ -1275,7 +1276,9 @@ using MscNumberAvp                                = Avp<2403, 10415, OctetString
 using MsisdnAvp                                   = Avp<701, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using MtcProviderIdAvp                            = Avp<3179, 10415, UTF8String, AvpFlag::None, AvpFlag::Mandatory>;
 using NafIdAvp                                    = Avp<402, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+using NetworkAreaInfoListAvp                      = Avp<4201, 10415, OctetString, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 using NrCellGlobalIdentityAvp                     = Avp<1726, 10415, OctetString, AvpFlag::None, AvpFlag::None>;
+using NumberOfUesAvp                              = Avp<4209, 10415, Unsigned32, AvpFlag::None, AvpFlag::None>;
 using OcFeatureVectorAvp                          = Avp<622, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
 using OcPeerAlgoAvp                               = Avp<648, 0, Unsigned64, AvpFlag::None, AvpFlag::None>;
 using OcReductionPercentageAvp                    = Avp<627, 0, Unsigned32, AvpFlag::None, AvpFlag::None>;
@@ -2067,6 +2070,15 @@ struct EmergencyInfo
 
 using EmergencyInfoAvp = Avp<1687, 10415, EmergencyInfo, AvpFlag::None, AvpFlag::None>;
 
+struct LocationInformationConfiguration
+{
+    Optional<MonteLocationTypeAvp> monteLocationType;
+    Optional<AccuracyAvp>          accuracy;
+    Optional<PeriodicTimeAvp>      periodicTime;
+};
+
+using LocationInformationConfigurationAvp = Avp<3135, 10415, LocationInformationConfiguration, AvpFlag::Mandatory, AvpFlag::Mandatory>;
+
 struct ExcludeIdentifiers
 {
     Repeated<ExternalIdentifierAvp, 0, std::numeric_limits<std::size_t>::max()> externalIdentifier;
@@ -2268,15 +2280,6 @@ struct LocalTimeZone
 };
 
 using LocalTimeZoneAvp = Avp<1649, 10415, LocalTimeZone, AvpFlag::None, AvpFlag::None>;
-
-struct LocationInformationConfiguration
-{
-    Optional<MonteLocationTypeAvp> monteLocationType;
-    Optional<AccuracyAvp>          accuracy;
-    Optional<PeriodicTimeAvp>      periodicTime;
-};
-
-using LocationInformationConfigurationAvp = Avp<3135, 10415, LocationInformationConfiguration, AvpFlag::Mandatory, AvpFlag::Mandatory>;
 
 struct MbsfnArea
 {
