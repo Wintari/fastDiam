@@ -4,55 +4,6 @@
 #ifndef FASTDIAM_AVPS_3GPP_RX_STA_HPP
 #define FASTDIAM_AVPS_3GPP_RX_STA_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/3gpp/rx/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-
-using Avp5gmmCauseAvp             = Avp<573, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using Avp5gsmCauseAvp             = Avp<574, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using GliIdentifierAvp            = Avp<580, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using HfcNodeIdentifierAvp        = Avp<579, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using LineTypeAvp                 = Avp<581, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using NgapGroupAvp                = Avp<576, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using NgapValueAvp                = Avp<577, 10415, Unsigned32, AvpFlag::None, AvpFlag::Mandatory>;
-using NidAvp                      = Avp<569, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using RanNasReleaseCauseAvp       = Avp<2819, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using ServingSatelliteIdentityAvp = Avp<583, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-using TwanIdentifierAvp           = Avp<29, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct NgapCause
-{
-    Required<NgapGroupAvp> ngapGroup;
-    Required<NgapValueAvp> ngapValue;
-};
-
-using NgapCauseAvp = Avp<575, 10415, NgapCause, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct Avp5gsRanNasReleaseCause
-{
-    Optional<Avp5gmmCauseAvp> avp5gmmCause;
-    Optional<Avp5gsmCauseAvp> avp5gsmCause;
-    Optional<NgapCauseAvp>    ngapCause;
-};
-
-using Avp5gsRanNasReleaseCauseAvp = Avp<572, 10415, Avp5gsRanNasReleaseCause, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct WirelineUserLocationInfo
-{
-    Optional<HfcNodeIdentifierAvp> hfcNodeIdentifier;
-    Optional<GliIdentifierAvp>     gliIdentifier;
-    Optional<LineTypeAvp>          lineType;
-};
-
-using WirelineUserLocationInfoAvp = Avp<578, 10415, WirelineUserLocationInfo, AvpFlag::None, AvpFlag::Mandatory>;
-
-}  // namespace fastdiam
 
 #endif

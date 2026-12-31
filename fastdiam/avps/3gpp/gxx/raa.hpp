@@ -4,28 +4,6 @@
 #ifndef FASTDIAM_AVPS_3GPP_GXX_RAA_HPP
 #define FASTDIAM_AVPS_3GPP_GXX_RAA_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/3gpp/gxx/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-
-struct QosRuleReport
-{
-    Repeated<QosRuleNameAvp, 0, std::numeric_limits<std::size_t>::max()>     qosRuleName;
-    Repeated<QosRuleBaseNameAvp, 0, std::numeric_limits<std::size_t>::max()> qosRuleBaseName;
-    Optional<PccRuleStatusAvp>                                               pccRuleStatus;
-    Optional<RuleFailureCodeAvp>                                             ruleFailureCode;
-    Repeated<ContentVersionAvp, 0, std::numeric_limits<std::size_t>::max()>  contentVersion;
-};
-
-using QosRuleReportAvp = Avp<1055, 10415, QosRuleReport, AvpFlag::Mandatory, AvpFlag::Mandatory>;
-
-}  // namespace fastdiam
 
 #endif

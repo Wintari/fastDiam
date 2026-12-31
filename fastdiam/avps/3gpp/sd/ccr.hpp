@@ -4,28 +4,6 @@
 #ifndef FASTDIAM_AVPS_3GPP_SD_CCR_HPP
 #define FASTDIAM_AVPS_3GPP_SD_CCR_HPP
 
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-
 #include <fastdiam/avps/3gpp/sd/common.hpp>
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/wireTypes.hpp>
-
-namespace fastdiam
-{
-
-using TdfApplicationInstanceIdentifierAvp = Avp<2802, 10415, OctetString, AvpFlag::None, AvpFlag::Mandatory>;
-
-struct ApplicationDetectionInformation
-{
-    Required<TdfApplicationIdentifierAvp>                                    tdfApplicationIdentifier;
-    Optional<TdfApplicationInstanceIdentifierAvp>                            tdfApplicationInstanceIdentifier;
-    Repeated<FlowInformationAvp, 0, std::numeric_limits<std::size_t>::max()> flowInformation;
-};
-
-using ApplicationDetectionInformationAvp = Avp<1098, 10415, ApplicationDetectionInformation, AvpFlag::None, AvpFlag::Mandatory>;
-
-}  // namespace fastdiam
 
 #endif

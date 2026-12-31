@@ -14,18 +14,35 @@ namespace fastdiam::gx
 {
 struct ReAuthAnswerData
 {
-    Required<SessionIdAvp>           sessionId;
-    Optional<DrmpAvp>                drmp;
-    Required<OriginHostAvp>          originHost;
-    Required<OriginRealmAvp>         originRealm;
-    Optional<ResultCodeAvp>          resultCode;
-    Optional<ExperimentalResultAvp>  experimentalResult;
-    Optional<OriginStateIdAvp>       originStateId;
-    Optional<OcSupportedFeaturesAvp> ocSupportedFeatures;
-    Optional<OcOlrAvp>               ocOlr;
-    Optional<IpCanTypeAvp>           ipCanType;
-    Optional<RatTypeAvp>             ratType;
-    Optional<AnTrustedAvp>           anTrusted;
+    Required<SessionIdAvp>                                                      sessionId;
+    Optional<DrmpAvp>                                                           drmp;
+    Required<OriginHostAvp>                                                     originHost;
+    Required<OriginRealmAvp>                                                    originRealm;
+    Optional<ResultCodeAvp>                                                     resultCode;
+    Optional<ExperimentalResultAvp>                                             experimentalResult;
+    Optional<OriginStateIdAvp>                                                  originStateId;
+    Optional<OcSupportedFeaturesAvp>                                            ocSupportedFeatures;
+    Optional<OcOlrAvp>                                                          ocOlr;
+    Optional<IpCanTypeAvp>                                                      ipCanType;
+    Optional<RatTypeAvp>                                                        ratType;
+    Optional<AnTrustedAvp>                                                      anTrusted;
+    Repeated<AnGwAddressAvp, 0, 2>                                              anGwAddress;
+    Optional<Avp3gppSgsnMccMncAvp>                                              avp3gppSgsnMccMnc;
+    Optional<Avp3gppSgsnAddressAvp>                                             avp3gppSgsnAddress;
+    Optional<Avp3gppSgsnIpv6AddressAvp>                                         avp3gppSgsnIpv6Address;
+    Optional<RaiAvp>                                                            rai;
+    Optional<Avp3gppUserLocationInfoAvp>                                        avp3gppUserLocationInfo;
+    Optional<UserLocationInfoTimeAvp>                                           userLocationInfoTime;
+    Optional<NetlocAccessSupportAvp>                                            netlocAccessSupport;
+    Optional<UserCsgInformationAvp>                                             userCsgInformation;
+    Optional<Avp3gppMsTimezoneAvp>                                              avp3gppMsTimezone;
+    Optional<DefaultQosInformationAvp>                                          defaultQosInformation;
+    Repeated<ChargingRuleReportAvp, 0, std::numeric_limits<std::size_t>::max()> chargingRuleReport;
+    Optional<PcSessionRecoveryStatusAvp>                                        pcSessionRecoveryStatus;
+    Optional<ErrorMessageAvp>                                                   errorMessage;
+    Optional<ErrorReportingHostAvp>                                             errorReportingHost;
+    Optional<FailedAvpAvp>                                                      failedAvp;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>          proxyInfo;
 };
 
 using ReAuthAnswer = Message<ReAuthAnswerData, ApplicationId<16777238>, CommandCode<258>, MessageType::Answer, ProxiablePolicy::Allowed>;

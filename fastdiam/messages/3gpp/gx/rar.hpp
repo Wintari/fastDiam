@@ -35,6 +35,15 @@ struct ReAuthRequestData
     Optional<RevalidationTimeAvp>                                                       revalidationTime;
     Repeated<UsageMonitoringInformationAvp, 0, std::numeric_limits<std::size_t>::max()> usageMonitoringInformation;
     Optional<PcscfRestorationIndicationAvp>                                             pcscfRestorationIndication;
+    Repeated<ConditionalPolicyInformationAvp, 0, 4>                                     conditionalPolicyInformation;
+    Optional<RemovalOfAccessAvp>                                                        removalOfAccess;
+    Optional<IpCanTypeAvp>                                                              ipCanType;
+    Optional<PraInstallAvp>                                                             praInstall;
+    Optional<PraRemoveAvp>                                                              praRemove;
+    Repeated<CsgInformationReportingAvp, 0, std::numeric_limits<std::size_t>::max()>    csgInformationReporting;
+    Optional<PcSessionRecoveryStatusAvp>                                                pcSessionRecoveryStatus;
+    Repeated<ProxyInfoAvp, 0, std::numeric_limits<std::size_t>::max()>                  proxyInfo;
+    Repeated<RouteRecordAvp, 0, std::numeric_limits<std::size_t>::max()>                routeRecord;
 };
 
 using ReAuthRequest = Message<ReAuthRequestData, ApplicationId<16777238>, CommandCode<258>, MessageType::Request, ProxiablePolicy::Allowed>;
