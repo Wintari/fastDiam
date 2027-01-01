@@ -1,10 +1,10 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test helper writes header bytes.
-#include <fastdiam/core/decode.hpp>
-#include <fastdiam/core/encode.hpp>
-#include <fastdiam/core/error.hpp>
-#include <fastdiam/messages/3gpp/s6a/ula.hpp>
-#include <fastdiam/messages/ietf/any/errorAnswer.hpp>
-#include <fastdiam/messages/ietf/common/cea.hpp>
+#include <fastdiam/codec/decode.hpp>
+#include <fastdiam/codec/encode.hpp>
+#include <fastdiam/codec/error.hpp>
+#include <fastdiam/dictionary/messages/3gpp/s6a/ula.hpp>
+#include <fastdiam/dictionary/messages/ietf/any/errorAnswer.hpp>
+#include <fastdiam/dictionary/messages/ietf/common/cea.hpp>
 #include <gtest/gtest.h>
 
 #include <algorithm>

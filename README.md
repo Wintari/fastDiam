@@ -30,12 +30,17 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-Для подключения из CMake добавьте репозиторий как подпроект и слинкуйте цель `fastdiam::fastdiam` — он включает и core, и типы сообщений.
+Библиотека разделена на два CMake target’а:
+
+- `fastdiam::codec` (реальный target `fastdiam-codec`) — обобщённый кодек: `Avp`, `Message`, decode/encode, ошибки, registry и wire-типы;
+- `fastdiam::dictionary` (target `fastdiam-dictionary`) — сгенерированные типы сообщений и AVP; зависит от `fastdiam::codec` в одну сторону.
 
 ```cmake
 add_subdirectory(path/to/fastdiam)
-target_link_libraries(my_app PRIVATE fastdiam::fastdiam)
+target_link_libraries(my_app PRIVATE fastdiam::codec fastdiam::dictionary)
 ```
+
+Если используются только собственные структуры сообщений, достаточно `fastdiam::codec`. Umbrella-target нет: выбор библиотеки остаётся явным.
 
 При первом configure CMake подтягивает закреплённый commit `yet-another-cpp-utils` через FetchContent. Для офлайн-сборки укажите `-DFETCHCONTENT_SOURCE_DIR_CPP_UTILS=<path>`. Тестовые цели подключаются при `BUILD_TESTING=ON` (см. `CMakeLists.txt`).
 
@@ -44,9 +49,9 @@ target_link_libraries(my_app PRIVATE fastdiam::fastdiam)
 ### Декодирование входящего сообщения
 
 ```cpp
-#include <fastdiam/core/decode.hpp>
-#include <fastdiam/core/error.hpp>
-#include <fastdiam/messages/3gpp/s6a/ulr.hpp>
+#include <fastdiam/codec/decode.hpp>
+#include <fastdiam/codec/error.hpp>
+#include <fastdiam/dictionary/messages/3gpp/s6a/ulr.hpp>
 
 #include <cstddef>
 #include <iostream>
@@ -91,8 +96,8 @@ void printOrigin(std::span<const std::byte> wire)
 ### Кодирование ответа
 
 ```cpp
-#include <fastdiam/core/encode.hpp>
-#include <fastdiam/messages/3gpp/s6a/ula.hpp>
+#include <fastdiam/codec/encode.hpp>
+#include <fastdiam/dictionary/messages/3gpp/s6a/ula.hpp>
 
 #include <cassert>
 #include <string_view>
@@ -124,9 +129,9 @@ std::vector<std::byte> makeUpdateLocationAnswer(std::string_view session)
 ### Статическая маршрутизация
 
 ```cpp
-#include <fastdiam/core/decode.hpp>
-#include <fastdiam/messages/3gpp/s6a/air.hpp>
-#include <fastdiam/messages/3gpp/s6a/ulr.hpp>
+#include <fastdiam/codec/decode.hpp>
+#include <fastdiam/dictionary/messages/3gpp/s6a/air.hpp>
+#include <fastdiam/dictionary/messages/3gpp/s6a/ulr.hpp>
 
 #include <cstddef>
 #include <iostream>
@@ -164,10 +169,10 @@ void dispatch(std::span<const std::byte> wire)
 Если нужен явный разбор вместо `as<T>()`, используйте `getApplicationId()`/`getCommandCode()` и публичные статические константы `MessageT::applicationId`/`MessageT::commandCode`. Для ошибок предусмотрен `switch (error->getErrorCode())`.
 
 ```cpp
-#include <fastdiam/core/decode.hpp>
-#include <fastdiam/core/error.hpp>
-#include <fastdiam/messages/3gpp/s6a/air.hpp>
-#include <fastdiam/messages/3gpp/s6a/ulr.hpp>
+#include <fastdiam/codec/decode.hpp>
+#include <fastdiam/codec/error.hpp>
+#include <fastdiam/dictionary/messages/3gpp/s6a/air.hpp>
+#include <fastdiam/dictionary/messages/3gpp/s6a/ulr.hpp>
 
 #include <cstddef>
 #include <iostream>
@@ -236,14 +241,14 @@ void route(std::span<const std::byte> wire)
 
 | Заголовок | Назначение |
 | --- | --- |
-| `<fastdiam/core/decode.hpp>` | `decodeMessage<MessageT>`, `decode<Registry>`, `decodeDiamHeader` |
-| `<fastdiam/core/encode.hpp>` | `encodedSize`, `encode` |
-| `<fastdiam/core/message.hpp>` | `Message<Data, ApplicationId, CommandCode, Kind, ...>`, `create`, `createWithApplicationId`, `createWithApplicationIdAndCommandCode` |
-| `<fastdiam/core/avp.hpp>` | `Avp`, `Required`, `Optional`, `Repeated` и value-типы |
-| `<fastdiam/core/bitMask.hpp>` | `BitMask<Enum>` и сгенерированные bitmask-enum |
-| `<fastdiam/core/error.hpp>` | `ErrorPtr` и типизированные ошибки |
-| `<fastdiam/core/header.hpp>`, `<fastdiam/core/wireTypes.hpp>` | Diameter header и wire value types |
-| `<fastdiam/messages/...>` | типы сообщений; подробности по namespace — в соседнем `README.md` |
+| `<fastdiam/codec/decode.hpp>` | `decodeMessage<MessageT>`, `decode<Registry>`, `decodeDiamHeader` |
+| `<fastdiam/codec/encode.hpp>` | `encodedSize`, `encode` |
+| `<fastdiam/codec/message.hpp>` | `Message<Data, ApplicationId, CommandCode, Kind, ...>`, `create`, `createWithApplicationId`, `createWithApplicationIdAndCommandCode` |
+| `<fastdiam/codec/avp.hpp>` | `Avp`, `Required`, `Optional`, `Repeated` и value-типы |
+| `<fastdiam/codec/bitMask.hpp>` | `BitMask<Enum>` и сгенерированные bitmask-enum |
+| `<fastdiam/codec/error.hpp>` | `ErrorPtr` и типизированные ошибки |
+| `<fastdiam/codec/header.hpp>`, `<fastdiam/codec/wireTypes.hpp>` | Diameter header и wire value types |
+| `<fastdiam/dictionary/messages/...>` | типы сообщений; подробности по namespace — в соседнем `README.md` |
 
 Основные операции: `decodeMessage<MessageT>(bytes[, source])` проверяет, что header соответствует `MessageT`; `decode<Registry>(bytes[, source])` выбирает message-тип по зарегистрированным ключам. Обе функции возвращают `{message, error}`. Опциональная `source` — `BlockSource` для переиспользуемого пула памяти. Сгенерированный `MessageT::create(...)` создаёт сообщение для encode; `encodedSize` и `encode` работают с предоставленным буфером.
 
@@ -255,37 +260,37 @@ void route(std::span<const std::byte> wire)
 
 | Спецификация | Namespace (Application-ID) |
 | --- | --- |
-| RFC 6733 — Diameter Base Protocol | [common (0)](fastdiam/messages/ietf/common/README.md), [accounting (3)](fastdiam/messages/ietf/accounting/README.md), [any (any)](fastdiam/messages/ietf/any/README.md) |
-| TS 29.061 — Gmb / SGmb | [gmb (16777223)](fastdiam/messages/3gpp/gmb/README.md), [sgmb (16777292)](fastdiam/messages/3gpp/sgmb/README.md) |
-| TS 29.109 — Zh / Zn / Zpn | [zh (16777221)](fastdiam/messages/3gpp/zh/README.md), [zn (16777220)](fastdiam/messages/3gpp/zn/README.md), [zpn (16777268)](fastdiam/messages/3gpp/zpn/README.md) |
-| TS 29.128 — T6a / T6b | [t6a (16777346)](fastdiam/messages/3gpp/t6a/README.md) |
-| TS 29.153 — Ns | [ns (16777347)](fastdiam/messages/3gpp/ns/README.md) |
-| TS 29.154 — Nt / Nta | [nt (16777348)](fastdiam/messages/3gpp/nt/README.md), [nta (16777358)](fastdiam/messages/3gpp/nta/README.md) |
-| TS 29.172 — SLg | [slg (16777255)](fastdiam/messages/3gpp/slg/README.md) |
-| TS 29.173 — SLh | [slh (16777291)](fastdiam/messages/3gpp/slh/README.md) |
-| TS 29.212 — Gx / Gxx / Sd / S15 / St | [gx (16777238)](fastdiam/messages/3gpp/gx/README.md), [gxx (16777266)](fastdiam/messages/3gpp/gxx/README.md), [sd (16777303)](fastdiam/messages/3gpp/sd/README.md), [s15 (16777318)](fastdiam/messages/3gpp/s15/README.md), [st (16777349)](fastdiam/messages/3gpp/st/README.md) |
-| TS 29.214 — Rx | [rx (16777236)](fastdiam/messages/3gpp/rx/README.md) |
-| TS 29.215 — S9 / S9a / S9a* | [s9 (16777267)](fastdiam/messages/3gpp/s9/README.md), [s9a (16777319)](fastdiam/messages/3gpp/s9a/README.md), [s9astar (16777320)](fastdiam/messages/3gpp/s9astar/README.md) |
-| TS 29.217 — Np | [np (16777342)](fastdiam/messages/3gpp/np/README.md) |
-| TS 29.219 — Sy | [sy (16777302)](fastdiam/messages/3gpp/sy/README.md) |
-| TS 29.229 — Cx / Dx | [cx (16777216)](fastdiam/messages/3gpp/cx/README.md) |
-| TS 29.234 — Wx / Pr | [wx (16777219)](fastdiam/messages/3gpp/wx/README.md), [pr (16777230)](fastdiam/messages/3gpp/pr/README.md) |
-| TS 29.272 — S6a / S6d / S7a / S7d / S13 | [s6a (16777251)](fastdiam/messages/3gpp/s6a/README.md), [s7a (16777308)](fastdiam/messages/3gpp/s7a/README.md), [s13 (16777252)](fastdiam/messages/3gpp/s13/README.md) |
-| TS 29.273 — SWm / SWx / STa / S6b | [sta (16777250)](fastdiam/messages/3gpp/sta/README.md), [swm (16777264)](fastdiam/messages/3gpp/swm/README.md), [swx (16777265)](fastdiam/messages/3gpp/swx/README.md), [s6b (16777272)](fastdiam/messages/3gpp/s6b/README.md) |
-| TS 29.283 — DDM | [ddm (16777351)](fastdiam/messages/3gpp/ddm/README.md) |
-| TS 29.329 — Sh | [sh (16777217)](fastdiam/messages/3gpp/sh/README.md) |
-| TS 29.330 — Sc | [sc (16777363)](fastdiam/messages/3gpp/sc/README.md) |
-| TS 29.336 — S6m / S6n / S6t | [s6m (16777310)](fastdiam/messages/3gpp/s6m/README.md), [s6t (16777345)](fastdiam/messages/3gpp/s6t/README.md) |
-| TS 29.337 — T4 | [t4 (16777311)](fastdiam/messages/3gpp/t4/README.md) |
-| TS 29.338 — S6c / SGd | [s6c (16777312)](fastdiam/messages/3gpp/s6c/README.md), [sgd (16777313)](fastdiam/messages/3gpp/sgd/README.md) |
-| TS 29.343 — PC2 | [pc2 (16777350)](fastdiam/messages/3gpp/pc2/README.md) |
-| TS 29.344 — PC4a | [pc4a (16777336)](fastdiam/messages/3gpp/pc4a/README.md) |
-| TS 29.345 — PC6 / PC7 | [pc6pc7 (16777340)](fastdiam/messages/3gpp/pc6pc7/README.md) |
-| TS 29.368 — Tsp | [tsp (16777309)](fastdiam/messages/3gpp/tsp/README.md) |
-| TS 29.388 — V4 | [v4 (16777355)](fastdiam/messages/3gpp/v4/README.md) |
-| TS 29.389 — V6 | [v6 (16777356)](fastdiam/messages/3gpp/v6/README.md) |
-| TS 29.468 — MB2-C | [mb2c (16777335)](fastdiam/messages/3gpp/mb2c/README.md) |
-| TS 32.299 — Rf / Ro | [ro (4)](fastdiam/messages/3gpp/ro/README.md) |
+| RFC 6733 — Diameter Base Protocol | [common (0)](fastdiam/dictionary/messages/ietf/common/README.md), [accounting (3)](fastdiam/dictionary/messages/ietf/accounting/README.md), [any (any)](fastdiam/dictionary/messages/ietf/any/README.md) |
+| TS 29.061 — Gmb / SGmb | [gmb (16777223)](fastdiam/dictionary/messages/3gpp/gmb/README.md), [sgmb (16777292)](fastdiam/dictionary/messages/3gpp/sgmb/README.md) |
+| TS 29.109 — Zh / Zn / Zpn | [zh (16777221)](fastdiam/dictionary/messages/3gpp/zh/README.md), [zn (16777220)](fastdiam/dictionary/messages/3gpp/zn/README.md), [zpn (16777268)](fastdiam/dictionary/messages/3gpp/zpn/README.md) |
+| TS 29.128 — T6a / T6b | [t6a (16777346)](fastdiam/dictionary/messages/3gpp/t6a/README.md) |
+| TS 29.153 — Ns | [ns (16777347)](fastdiam/dictionary/messages/3gpp/ns/README.md) |
+| TS 29.154 — Nt / Nta | [nt (16777348)](fastdiam/dictionary/messages/3gpp/nt/README.md), [nta (16777358)](fastdiam/dictionary/messages/3gpp/nta/README.md) |
+| TS 29.172 — SLg | [slg (16777255)](fastdiam/dictionary/messages/3gpp/slg/README.md) |
+| TS 29.173 — SLh | [slh (16777291)](fastdiam/dictionary/messages/3gpp/slh/README.md) |
+| TS 29.212 — Gx / Gxx / Sd / S15 / St | [gx (16777238)](fastdiam/dictionary/messages/3gpp/gx/README.md), [gxx (16777266)](fastdiam/dictionary/messages/3gpp/gxx/README.md), [sd (16777303)](fastdiam/dictionary/messages/3gpp/sd/README.md), [s15 (16777318)](fastdiam/dictionary/messages/3gpp/s15/README.md), [st (16777349)](fastdiam/dictionary/messages/3gpp/st/README.md) |
+| TS 29.214 — Rx | [rx (16777236)](fastdiam/dictionary/messages/3gpp/rx/README.md) |
+| TS 29.215 — S9 / S9a / S9a* | [s9 (16777267)](fastdiam/dictionary/messages/3gpp/s9/README.md), [s9a (16777319)](fastdiam/dictionary/messages/3gpp/s9a/README.md), [s9astar (16777320)](fastdiam/dictionary/messages/3gpp/s9astar/README.md) |
+| TS 29.217 — Np | [np (16777342)](fastdiam/dictionary/messages/3gpp/np/README.md) |
+| TS 29.219 — Sy | [sy (16777302)](fastdiam/dictionary/messages/3gpp/sy/README.md) |
+| TS 29.229 — Cx / Dx | [cx (16777216)](fastdiam/dictionary/messages/3gpp/cx/README.md) |
+| TS 29.234 — Wx / Pr | [wx (16777219)](fastdiam/dictionary/messages/3gpp/wx/README.md), [pr (16777230)](fastdiam/dictionary/messages/3gpp/pr/README.md) |
+| TS 29.272 — S6a / S6d / S7a / S7d / S13 | [s6a (16777251)](fastdiam/dictionary/messages/3gpp/s6a/README.md), [s7a (16777308)](fastdiam/dictionary/messages/3gpp/s7a/README.md), [s13 (16777252)](fastdiam/dictionary/messages/3gpp/s13/README.md) |
+| TS 29.273 — SWm / SWx / STa / S6b | [sta (16777250)](fastdiam/dictionary/messages/3gpp/sta/README.md), [swm (16777264)](fastdiam/dictionary/messages/3gpp/swm/README.md), [swx (16777265)](fastdiam/dictionary/messages/3gpp/swx/README.md), [s6b (16777272)](fastdiam/dictionary/messages/3gpp/s6b/README.md) |
+| TS 29.283 — DDM | [ddm (16777351)](fastdiam/dictionary/messages/3gpp/ddm/README.md) |
+| TS 29.329 — Sh | [sh (16777217)](fastdiam/dictionary/messages/3gpp/sh/README.md) |
+| TS 29.330 — Sc | [sc (16777363)](fastdiam/dictionary/messages/3gpp/sc/README.md) |
+| TS 29.336 — S6m / S6n / S6t | [s6m (16777310)](fastdiam/dictionary/messages/3gpp/s6m/README.md), [s6t (16777345)](fastdiam/dictionary/messages/3gpp/s6t/README.md) |
+| TS 29.337 — T4 | [t4 (16777311)](fastdiam/dictionary/messages/3gpp/t4/README.md) |
+| TS 29.338 — S6c / SGd | [s6c (16777312)](fastdiam/dictionary/messages/3gpp/s6c/README.md), [sgd (16777313)](fastdiam/dictionary/messages/3gpp/sgd/README.md) |
+| TS 29.343 — PC2 | [pc2 (16777350)](fastdiam/dictionary/messages/3gpp/pc2/README.md) |
+| TS 29.344 — PC4a | [pc4a (16777336)](fastdiam/dictionary/messages/3gpp/pc4a/README.md) |
+| TS 29.345 — PC6 / PC7 | [pc6pc7 (16777340)](fastdiam/dictionary/messages/3gpp/pc6pc7/README.md) |
+| TS 29.368 — Tsp | [tsp (16777309)](fastdiam/dictionary/messages/3gpp/tsp/README.md) |
+| TS 29.388 — V4 | [v4 (16777355)](fastdiam/dictionary/messages/3gpp/v4/README.md) |
+| TS 29.389 — V6 | [v6 (16777356)](fastdiam/dictionary/messages/3gpp/v6/README.md) |
+| TS 29.468 — MB2-C | [mb2c (16777335)](fastdiam/dictionary/messages/3gpp/mb2c/README.md) |
+| TS 32.299 — Rf / Ro | [ro (4)](fastdiam/dictionary/messages/3gpp/ro/README.md) |
 
 Справочные `TS 29.228` и `TS 29.328` не задают собственных Diameter-сообщений; `TS 29.230` используется как реестр application-, command- и AVP-кодов при проверке. Общие замечания о покрытии и ограничениях моделирования — в `docs/coverage-notes.md`.
 
@@ -309,20 +314,21 @@ void route(std::span<const std::byte> wire)
 
 ```text
 fastdiam/
-├── core/                # Avp, Message, MessageRegistry, decode, encode, wire types
-├── avps/
-│   ├── common.hpp       # AVP, общие для нескольких семейств
-│   ├── ietf/<interface>/
-│   ├── 3gpp/<interface>/
-│   └── etsi/<interface>/
-└── messages/
-    ├── ietf/<interface>/ # тонкие message-заголовки
-    └── 3gpp/<interface>/ # README.md с поддержкой namespace
+├── codec/               # Avp, Message, MessageRegistry, decode, encode, wire types
+└── dictionary/
+    ├── avps/             # сгенерированные AVP-каталоги
+    │   ├── common.hpp    # AVP, общие для нескольких семейств
+    │   ├── ietf/<interface>/
+    │   ├── 3gpp/<interface>/
+    │   └── etsi/<interface>/
+    └── messages/
+        ├── ietf/<interface>/ # тонкие message-заголовки
+        └── 3gpp/<interface>/ # README.md с поддержкой namespace
 tests/
 docs/benchmarks.md
 ```
 
-Заголовки AVP разложены по области использования: `avps/common.hpp` — несколько семейств, `avps/<family>/common.hpp` — несколько интерфейсов семейства, `avps/<family>/<interface>/common.hpp` — несколько сообщений, `avps/<family>/<interface>/<message>.hpp` — одно сообщение. Message-заголовок тонкий: тип сообщения и alias, плюс включение своего per-message AVP-заголовка.
+Заголовки AVP разложены по области использования: `fastdiam/dictionary/avps/common.hpp` — несколько семейств, `fastdiam/dictionary/avps/<family>/common.hpp` — несколько интерфейсов семейства, `fastdiam/dictionary/avps/<family>/<interface>/common.hpp` — несколько сообщений, `fastdiam/dictionary/avps/<family>/<interface>/<message>.hpp` — одно сообщение. Message-заголовок тонкий: тип сообщения и alias, плюс включение своего per-message AVP-заголовка.
 
 ## Checks
 

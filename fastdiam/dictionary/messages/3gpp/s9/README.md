@@ -1,0 +1,24 @@
+# S9 — TS 29.215 V19.0.0
+
+- **C++ namespace:** `fastdiam::s9`
+- **Application-ID:** `16777267`
+- **Спецификация:** TS 29.215 — S9 / S9a / S9a* V19.0.0
+
+[← README проекта](../../../../../README.md) · [AVP-каталог](../../../avps/3gpp/s9)
+
+## Сообщения
+
+| Тип | Command code | Kind |
+| --- | ---: | --- |
+| [`ReAuthRequest`](rar.hpp) | 258 | Request |
+| [`ReAuthAnswer`](raa.hpp) | 258 | Answer |
+| [`CcRequest`](ccr.hpp) | 272 | Request |
+| [`CcAnswer`](cca.hpp) | 272 | Answer |
+| [`TriggerEstablishmentRequest`](ter.hpp) | 8388656 | Request |
+| [`TriggerEstablishmentAnswer`](tea.hpp) | 8388656 | Answer |
+
+## Особенности поддержки
+
+TS 29.215 V19.0.0: 16 сообщений (S9 6, S9a 6, S9a* 4) в namespace s9/s9a/s9astar; 9 AVP, 2 Grouped, 4 enum-каталога (7 значений). Попутно исправлено обрезание CCF-полей с квантификаторами в TS29.212/29.214 и добавлены пропущенные Routing-Rule-Install (1081) и 3GPP-Selection-Mode (12).
+
+Соседние namespace этой спецификации: [`s9a`](../s9a/README.md), [`s9astar`](../s9astar/README.md).

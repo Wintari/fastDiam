@@ -1,0 +1,28 @@
+# SWm — TS 29.273
+
+- **C++ namespace:** `fastdiam::swm`
+- **Application-ID:** `16777264`
+- **Спецификация:** TS 29.273 — SWa / STa / SWd / SWm / SWx / S6b
+
+[← README проекта](../../../../../README.md) · [AVP-каталог](../../../avps/3gpp/swm)
+
+## Сообщения
+
+| Тип | Command code | Kind |
+| --- | ---: | --- |
+| [`ReAuthRequest`](rar.hpp) | 258 | Request |
+| [`ReAuthAnswer`](raa.hpp) | 258 | Answer |
+| [`AaRequest`](aar.hpp) | 265 | Request |
+| [`AaAnswer`](aaa.hpp) | 265 | Answer |
+| [`DiameterEapRequest`](der.hpp) | 268 | Request |
+| [`DiameterEapAnswer`](dea.hpp) | 268 | Answer |
+| [`AbortSessionRequest`](asr.hpp) | 274 | Request |
+| [`AbortSessionAnswer`](asa.hpp) | 274 | Answer |
+| [`SessionTerminationRequest`](str.hpp) | 275 | Request |
+| [`SessionTerminationAnswer`](sta.hpp) | 275 | Answer |
+
+## Особенности поддержки
+
+Отдельных ограничений поддержки для этого namespace не зафиксировано: используются все сообщения и AVP из указанной грамматики.
+
+Соседние namespace этой спецификации: [`sta`](../sta/README.md), [`swx`](../swx/README.md), [`s6b`](../s6b/README.md).

@@ -1,4 +1,4 @@
-#include <fastdiam/core/wireTypes.hpp>
+#include <fastdiam/codec/wireTypes.hpp>
 #include <gtest/gtest.h>
 
 #include <cstddef>

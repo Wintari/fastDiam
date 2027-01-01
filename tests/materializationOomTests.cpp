@@ -1,5 +1,5 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): the test builds fixed-size wire bytes itself.
-#include <fastdiam/core/decode.hpp>
+#include <fastdiam/codec/decode.hpp>
 #include <gtest/gtest.h>
 
 #include <yautils/allocators/arena.hpp>
