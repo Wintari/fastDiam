@@ -1,14 +1,14 @@
 # Общие заметки о покрытии
 
-Этот файл дополняет [главный README](../README.md) и интерфейсные README в `fastdiam/messages/`: здесь собраны замечания, которые относятся сразу к нескольким namespace.
+Этот файл дополняет [главный README](../README.md) и интерфейсные README в `fastdiam/dictionary/messages/`: здесь собраны замечания, которые относятся сразу к нескольким namespace.
 
 ## Область
 
 Грамматики основаны на RFC 6733 и 3GPP-спецификациях Rel-19; для части интерфейсов используется последняя доступная версия из исходных документов (заголовки grammar-файлов и README соответствующего namespace содержат версию). Подробности по конкретному namespace и перенесённые решения о поддержке — в его README.
 
 ```text
-fastdiam/messages/3gpp/<namespace>/README.md   # сообщения, app-id и ограничения
-fastdiam/messages/ietf/<family>/README.md      # RFC 6733 / generic wrappers
+fastdiam/dictionary/messages/3gpp/<namespace>/README.md   # сообщения, app-id и ограничения
+fastdiam/dictionary/messages/ietf/<family>/README.md      # RFC 6733 / generic wrappers
 ```
 
 `TS 29.228` и `TS 29.328` — reference-only: они не задают собственных Diameter-сообщений. `TS 29.230` — реестр application-, command- и AVP-кодов, используется при validation. `TS 29.002` V19.1.0 — dependency-only: каталог `LCS-Capabilities-Sets` (AVP 2404 из TS 29.173, bits 0–4).

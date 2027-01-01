@@ -1,6 +1,6 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test checks raw wire offsets after its own size assertions.
-#include <fastdiam/core/decode.hpp>
-#include <fastdiam/core/encode.hpp>
+#include <fastdiam/codec/decode.hpp>
+#include <fastdiam/codec/encode.hpp>
 #include <gtest/gtest.h>
 #include <yautils/allocators/blockAllocator.hpp>
 

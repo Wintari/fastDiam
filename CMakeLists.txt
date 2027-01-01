@@ -20,25 +20,25 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(cpp_utils)
 set(BUILD_TESTING ${FASTDIAM_BUILD_TESTING} CACHE BOOL "Build fastDiam tests" FORCE)
 
-add_library(fastdiamCore INTERFACE)
-add_library(fastdiam::core ALIAS fastdiamCore)
-target_compile_features(fastdiamCore INTERFACE cxx_std_20)
-target_link_libraries(fastdiamCore INTERFACE yautils::allocators yautils::intrusiveContainers yautils::expected yautils::reflect yautils::staticHash)
+add_library(fastdiam-codec INTERFACE)
+add_library(fastdiam::codec ALIAS fastdiam-codec)
+target_compile_features(fastdiam-codec INTERFACE cxx_std_20)
+target_link_libraries(fastdiam-codec INTERFACE yautils::allocators yautils::intrusiveContainers yautils::expected yautils::reflect yautils::staticHash)
 set(FASTDIAM_PUBLIC_INCLUDE_DIRS
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
     "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
-target_include_directories(fastdiamCore INTERFACE ${FASTDIAM_PUBLIC_INCLUDE_DIRS})
+target_include_directories(fastdiam-codec INTERFACE ${FASTDIAM_PUBLIC_INCLUDE_DIRS})
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-  target_compile_options(fastdiamCore INTERFACE -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic)
+  target_compile_options(fastdiam-codec INTERFACE -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic)
 endif()
 
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/fastdiam" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 
-add_library(fastdiam INTERFACE)
-add_library(fastdiam::fastdiam ALIAS fastdiam)
-target_link_libraries(fastdiam INTERFACE fastdiamCore)
-target_include_directories(fastdiam INTERFACE ${FASTDIAM_PUBLIC_INCLUDE_DIRS})
+# Generated message and AVP types; one-way dependency on the hand-written codec.
+add_library(fastdiam-dictionary INTERFACE)
+add_library(fastdiam::dictionary ALIAS fastdiam-dictionary)
+target_link_libraries(fastdiam-dictionary INTERFACE fastdiam-codec)
 
 if(BUILD_TESTING)
   set(BUILD_GMOCK OFF CACHE BOOL "Disable GoogleMock for fastDiam tests" FORCE)

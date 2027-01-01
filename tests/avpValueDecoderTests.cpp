@@ -1,5 +1,5 @@
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access): test helper writes wire bytes.
-#include <fastdiam/core/decoder/avpDecoder.hpp>
+#include <fastdiam/codec/decoder/avpDecoder.hpp>
 #include <gtest/gtest.h>
 
 #include <algorithm>

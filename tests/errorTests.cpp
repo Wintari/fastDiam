@@ -1,4 +1,4 @@
-#include <fastdiam/core/error.hpp>
+#include <fastdiam/codec/error.hpp>
 #include <gtest/gtest.h>
 
 #include <cstddef>

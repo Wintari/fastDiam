@@ -1,6 +1,6 @@
-#include <fastdiam/core/decode.hpp>
-#include <fastdiam/core/encode.hpp>
-#include <fastdiam/core/message.hpp>
+#include <fastdiam/codec/decode.hpp>
+#include <fastdiam/codec/encode.hpp>
+#include <fastdiam/codec/message.hpp>
 #include <gtest/gtest.h>
 
 #include <cstddef>

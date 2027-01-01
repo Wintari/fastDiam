@@ -1,6 +1,6 @@
-#include <fastdiam/core/avp.hpp>
-#include <fastdiam/core/header.hpp>
-#include <fastdiam/core/wireTypes.hpp>
+#include <fastdiam/codec/avp.hpp>
+#include <fastdiam/codec/header.hpp>
+#include <fastdiam/codec/wireTypes.hpp>
 #include <gtest/gtest.h>
 
 #include <yautils/allocators/arena.hpp>
